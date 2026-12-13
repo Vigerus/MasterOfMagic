@@ -134,6 +134,9 @@ endif()
 # All executables and DLLs go to one directory (per-config on multi-config generators).
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/$<CONFIG>")
 
+# Visual Studio: F5 runs the game instead of ALL_BUILD.
+set_property(DIRECTORY ${CMAKE_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT ReMoM)
+
 # Single asset-staging step.  All executables (DeMoM, ReMoM, savedump,
 # rmr2hms, tests, ...) share the same bin/$<CONFIG> directory, so the asset
 # tree is copied there exactly once per build instead of being copied
