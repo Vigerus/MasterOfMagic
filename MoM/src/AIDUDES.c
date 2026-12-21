@@ -455,6 +455,13 @@ void AI_Landmass_Values_And_Strengths(int16_t player_idx)
     for(itr = 0; itr < _ai_all_own_stack_count; itr++)
     {
         wp = _ai_all_own_stacks[itr].wp;
+
+        if(wp >= NUM_PLANES)
+        {
+            // unit killed earlier this turn: wp -1 stored as 255
+            continue;
+        }
+
         landmass_idx = _landmasses[((wp * WORLD_SIZE) + (_ai_all_own_stacks[itr].wy * WORLD_WIDTH) + _ai_all_own_stacks[itr].wx)];
         if(landmass_idx < NUM_LANDMASSES)
         {
@@ -468,6 +475,13 @@ void AI_Landmass_Values_And_Strengths(int16_t player_idx)
     for(itr = 0; itr < _ai_all_enemy_stack_count; itr++)
     {
         wp = _ai_all_enemy_stacks[itr].wp;
+
+        if(wp >= NUM_PLANES)
+        {
+            // unit killed earlier this turn
+            continue;
+        }
+
         landmass_idx = _landmasses[((wp * WORLD_SIZE) + (_ai_all_enemy_stacks[itr].wy * WORLD_WIDTH) + _ai_all_enemy_stacks[itr].wx)];
         if(landmass_idx < NUM_LANDMASSES)
         {
