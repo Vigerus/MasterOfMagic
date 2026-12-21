@@ -452,22 +452,29 @@ int16_t Platform_Audio_Play_Sound(void *sound_buffer, uint32_t sound_buffer_size
         } break;
         case 2:  /* VOC file */
         {
-            Convert_VOC_To_WAV(sound_buffer, sound_buffer_size, &wav_sound_buffer, &wav_sound_buffer_size);
+            if (Convert_VOC_To_WAV(sound_buffer, sound_buffer_size, &wav_sound_buffer, &wav_sound_buffer_size))
+            {
+                LOG_DEBUG(LOG_CAT_PFL, "ERROR:  Convert_VOC_To_WAV()");
+                return 1;
+            }
             sdl2_rw_ops = SDL_RWFromMem(wav_sound_buffer, wav_sound_buffer_size);
             if(sdl2_rw_ops == NULL)
             {
                 LOG_DEBUG(LOG_CAT_PFL, "ERROR:  SDL_RWFromMem()  %s", SDL_GetError());
+                return 1;
             }
             sdl2_audio_data_chunk = Mix_LoadWAV_RW(sdl2_rw_ops, 0);
             if(sdl2_audio_data_chunk == NULL)
             {
                 LOG_DEBUG(LOG_CAT_PFL, "ERROR:  Mix_LoadWAV_RW()  %s", SDL_GetError());
+                return 1;
             }
             Mix_VolumeChunk(sdl2_audio_data_chunk, (int)(MIX_MAX_VOLUME * 0.75));
             sdl2_play_channel_result = Mix_PlayChannel(0, sdl2_audio_data_chunk, 0);
             if(sdl2_play_channel_result == -1)
             {
                 LOG_DEBUG(LOG_CAT_PFL, "ERROR:  Mix_PlayChannel()  %s", SDL_GetError());
+                return 1;
             }
         } break;
         default:
@@ -562,6 +569,7 @@ int Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, uint8_t ** out
     {
         STU_DEBUG_BREAK();
         // Pssst... is your size var for lbxload_entry_length a uint32_t?
+        return 1;
     }
 #endif
 
@@ -577,11 +585,13 @@ int Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, uint8_t ** out
     if(wav_buffers[wav_buffer_idx] == NULL)
     {
         STU_DEBUG_BREAK();
+        return 1;
     }
     wav_buffer = wav_buffers[wav_buffer_idx];
     if(NULL == wav_buffer)
     {
         STU_DEBUG_BREAK();
+        return 1;
     }
     if(NULL != wav_buffer)
     {
@@ -639,6 +649,7 @@ int Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, uint8_t ** out
             if(voc_len >= (128 * 1024))
             {
                 STU_DEBUG_BREAK();
+                return 1;
             }
 #endif
             voc_len -= 6;  // -6 for block type, block size, sample rate, and codec id
@@ -648,6 +659,7 @@ int Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, uint8_t ** out
             if(voc_block_codec_id != 0)
             {
                 STU_DEBUG_BREAK();
+                return 1;
             }
             wav_sample_count += voc_block_size;
             voc_len -= voc_block_size;
@@ -656,6 +668,7 @@ int Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, uint8_t ** out
     if(voc_len >= (128 * 1024))
     {
         STU_DEBUG_BREAK();
+        return 1;
     }
 #endif
 
@@ -673,6 +686,7 @@ int Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, uint8_t ** out
             {
                 LOG_DEBUG(LOG_CAT_PFL, "voc_block_size: %u", voc_block_size);
                 STU_DEBUG_BREAK();
+                return 1;
             }
 #endif
             }
@@ -714,6 +728,7 @@ int Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, uint8_t ** out
     if(NULL == wav_buffer)
     {
         STU_DEBUG_BREAK();
+        return 1;
     }
 
     if(NULL != wav_buffer)
