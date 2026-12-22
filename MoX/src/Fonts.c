@@ -2214,18 +2214,20 @@ style num
 void Set_Font_Style(int16_t font_idx, int16_t color1, int16_t color2, int16_t color3)
 {
     int16_t itr = 0;
+    int16_t normal_color = 0;
 
     // color1 = (color1 < COLOR_SET_COUNT) ? color1 : 0;
     // color2 = (color2 < COLOR_SET_COUNT) ? color2 : 0;
     // color3 = (color3 < COLOR_SET_COUNT) ? color3 : 0;
     /* OGBUG  53 WIZARDS call sites push only three words (e.g. Lair_Confirm, Confirmation_Box: 15, 4, 4), so color3 is whatever word lies on the caller's stack, kept when < 16 (else 0);
        ReMoM's call sites pass ST_NULL there */
+    normal_color = (((uint16_t)color1 <= FONT_COLOR_GOLD_GRADIENT) ? color1 : 0);
     color1 = ((uint16_t)color1 < COLOR_SET_COUNT) ? color1 : 0;  /* CLAUDE  asm seg018 Set_Font_Style: `cmp ax, e_COLOR_SET_COUNT; jb` is unsigned */
     color2 = ((uint16_t)color2 < COLOR_SET_COUNT) ? color2 : 0;  /* CLAUDE */
     color3 = ((uint16_t)color3 < COLOR_SET_COUNT) ? color3 : 0;  /* CLAUDE */
 
     m_current_font_style = font_idx;
-    m_current_normal_color = color1;
+    m_current_normal_color = normal_color;
     m_current_highlight_color = color2;
     m_current_special_color = color3;
 
@@ -2441,6 +2443,23 @@ int16_t Print_Character_To_Bitmap(int16_t x, int16_t y, uint8_t char_num, SAMB_p
 }
 
 
+static const uint8_t gold_gradient_rows[] = { 209, 209, 176, 176, 178, 178, 180 };
+
+static uint8_t Font_Pixel_Color(uint8_t color_index, byte_ptr screen_pos, int16_t y_start)
+{
+    int16_t row = 0;
+
+    if(m_current_normal_color != FONT_COLOR_GOLD_GRADIENT)
+    {
+        return font_header->current_colors[color_index];
+    }
+
+    row = (int16_t)((screen_pos - current_video_page) / SCREEN_WIDTH) - y_start;
+    SETMAX(row, (int16_t)(sizeof(gold_gradient_rows) - 1));
+
+    return gold_gradient_rows[row];
+}
+
 // WZD s18p05
 void Print_Character_ASM(int16_t x_start, int16_t y_start, int16_t width, byte_ptr font_data_offset)
 {
@@ -2495,7 +2514,7 @@ void Print_Character_ASM(int16_t x_start, int16_t y_start, int16_t width, byte_p
 
                 // *screen_pos = font_header->current_colors[color_index];
                 // FTW palette_index = font_header->current_colors[color_index];
-                palette_index = GET_1B_OFS(font_style_data,FONT_HDR_POS_CURRENT_COLORS + color_index);
+                palette_index = Font_Pixel_Color(color_index, screen_pos, y_start);
 
                 *screen_pos = palette_index;
 
@@ -2567,7 +2586,7 @@ void Print_Character_No_Alias_ASM(int16_t x_start, int16_t y_start, int16_t widt
                 {
                     color_index = (font_data_byte & 0x0F);  // _BX_ in Dasm
 
-                    palette_index = font_header->current_colors[color_index];
+                    palette_index = Font_Pixel_Color(color_index, screen_pos, y_start);
 
                     *screen_pos = palette_index;
                     screen_pos += SCREEN_WIDTH;

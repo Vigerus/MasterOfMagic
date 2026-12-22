@@ -17,6 +17,9 @@
 #define SZ_FONT_HDR                             2714
 
 #define COLOR_SET_COUNT                           16
+
+/* as color1 of Set_Font_Style(): the gold gradient of the large button font, applied by row to a font without one */
+#define FONT_COLOR_GOLD_GRADIENT                  COLOR_SET_COUNT
 #define COLOR_SET_HIGHLIGHT                        1
 #define COLOR_SET_SPECIAL                          2
 

@@ -632,7 +632,7 @@ void Production_Screen_Add_Fields(void)
     production_screen_ok_button = Add_Button_Field((popup_base_x + 135), (popup_base_y + 181), "OK", red_button_seg, "O", ST_UNDEFINED);
 
     // "Buildings" is too wide for the button in font 4
-    Set_Font_Style(3, 4, 0, 0);
+    Set_Font_Style(3, FONT_COLOR_GOLD_GRADIENT, 0, 0);
     production_screen_toggle_button = Add_Button_Field((popup_base_x + 189), (popup_base_y + 181), (production_show_units ? "Buildings" : "Units"), red_button_seg, "", ST_UNDEFINED);
 
 }
