@@ -19,10 +19,10 @@ extern "C" {
 
 
 
-int16_t City_Can_Produce(int16_t city_idx, int16_t product_idx);
+/* with the city's buildings and the first 'queued_count' products of 'queue' */
+int16_t City_Can_Produce(int16_t city_idx, int16_t product_idx, const struct s_CITY_QUEUE * queue, int16_t queued_count);
 
 /* editing a queue */
-int16_t City_Queue_Contains(const struct s_CITY_QUEUE * queue, int16_t product_idx);
 int16_t City_Queue_Add(struct s_CITY_QUEUE * queue, int16_t product_idx);
 void City_Queue_Remove(struct s_CITY_QUEUE * queue, int16_t queue_idx);
 void City_Queue_Toggle_Last(struct s_CITY_QUEUE * queue);

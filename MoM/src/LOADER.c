@@ -1542,6 +1542,9 @@ void GFX_Swap_AppendUView(void)
     // UNITVIEW.LBX,  32  BUILDTAB    right city bld tab
     IMG_CTY_RightBldTab = LBX_Reload_Next(unitview_lbx_file, 32, g_graphics_cache_seg);
 
+    // UNLKTAB product unlocked by the queue
+    production_unlocked_tab_seg = LBX_Reload_Next(remomart_lbx_file, 1, g_graphics_cache_seg);
+
     // UNITVIEW.LBX,  33  PORTBORD    portrait border
     IMG_USW_Portrt_Brdr = LBX_Reload_Next(unitview_lbx_file, 33, g_graphics_cache_seg);
 

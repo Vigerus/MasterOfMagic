@@ -5,6 +5,7 @@
 extern "C" {
 #endif
 #include "../src/CityQueue.h"
+#include "../src/UNITTYPE.h"
 #include "../../MoX/src/MOM_DAT.h"
 #ifdef __cplusplus
 }
@@ -147,4 +148,64 @@ TEST_F(City_Queue_City_test, SkipEndsRepeat)
     City_Queue_Skip(0);
     Expect_Queue(_city_queues[0], { bt_TradeGoods });
     EXPECT_EQ(test_cities[0].construction, bt_TradeGoods);
+}
+
+/* Barracks -> Armory -> Fighters Guild -> Pikemen */
+class City_Queue_Unlock_test : public City_Queue_City_test
+{
+protected:
+    static const int16_t PIKEMEN = 212;
+    struct s_BLDG_DATA test_bldg_data[NUM_BUILDINGS];
+    struct s_BLDG_DATA * saved_bldg_data = nullptr;
+
+    void SetUp() override
+    {
+        City_Queue_City_test::SetUp();
+        saved_bldg_data = bldg_data_table;
+        memset(test_bldg_data, 0, sizeof(test_bldg_data));
+        test_bldg_data[bt_Armory].reqd_bldg_1 = bt_Barracks;
+        test_bldg_data[bt_FightersGuild].reqd_bldg_1 = bt_Armory;
+        bldg_data_table = &test_bldg_data[0];
+        test_cities[0].race = _unit_type_table[(PIKEMEN - bt_NUM_BUILDINGS)].race_type;
+        memset(test_cities[0].bldg_status, bs_NotBuilt, sizeof(test_cities[0].bldg_status));
+        test_cities[0].bldg_status[bt_NONE] = bs_Replaced;
+    }
+
+    void TearDown() override
+    {
+        bldg_data_table = saved_bldg_data;
+        City_Queue_City_test::TearDown();
+    }
+};
+
+TEST_F(City_Queue_Unlock_test, QueuedBuildingsUnlock)
+{
+    struct s_CITY_QUEUE queue = Queue({ bt_Barracks, bt_Armory, bt_FightersGuild, bt_Housing });
+
+    EXPECT_TRUE(City_Can_Produce(0, bt_Barracks, &queue, 0));
+    EXPECT_FALSE(City_Can_Produce(0, bt_Barracks, &queue, 1));
+    EXPECT_FALSE(City_Can_Produce(0, bt_Armory, &queue, 0));
+    EXPECT_TRUE(City_Can_Produce(0, bt_Armory, &queue, 1));
+    EXPECT_FALSE(City_Can_Produce(0, PIKEMEN, &queue, 2));
+    EXPECT_TRUE(City_Can_Produce(0, PIKEMEN, &queue, 3));
+}
+
+TEST_F(City_Queue_Unlock_test, DroppingBuildingDropsDependents)
+{
+    struct s_CITY_QUEUE queue = Queue({ bt_Barracks, bt_Smithy, bt_Armory, bt_FightersGuild, PIKEMEN, bt_Repeat });
+
+    EXPECT_EQ(City_Queue_Remove_Unavailable(&queue, 0), 0);
+
+    City_Queue_Remove(&queue, 0);
+    EXPECT_EQ(City_Queue_Remove_Unavailable(&queue, 0), 3);
+    Expect_Queue(queue, { bt_Smithy, bt_TradeGoods });
+}
+
+TEST_F(City_Queue_Unlock_test, FinishedBuildingKeepsDependents)
+{
+    _city_queues[0] = Queue({ bt_Barracks, bt_Armory, bt_Housing });
+    test_cities[0].bldg_status[bt_Barracks] = bs_Built;
+    City_Queue_Next(0);
+    Expect_Queue(_city_queues[0], { bt_Armory, bt_Housing });
+    EXPECT_EQ(test_cities[0].construction, bt_Armory);
 }

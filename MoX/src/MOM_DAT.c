@@ -1725,6 +1725,7 @@ SAMB_ptr red_button_seg;
 // WZD dseg:949A
 // drake178: IMG_CTY_RightBldTab@
 SAMB_ptr IMG_CTY_RightBldTab;
+SAMB_ptr production_unlocked_tab_seg;
 
 // WZD dseg:949C
 // drake178: IMG_CTY_LeftBldTab@

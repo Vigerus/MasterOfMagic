@@ -915,6 +915,9 @@ Combat_Figure_Effect(int16_t figure_effect)
 #define PAL_TURQUOISE_DIM    251
 #define PAL_TURQUOISE_BRIGHT 255
 
+#define PAL_STEEL_LIGHT       97
+#define PAL_STEEL_DARK       101
+
 
 /*
     EGA / VGA Colors

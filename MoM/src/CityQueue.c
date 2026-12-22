@@ -14,19 +14,28 @@
 
 
 
-static int16_t City_Has_Building(int16_t city_idx, int16_t bldg_idx)
+static int16_t City_Will_Have_Building(int16_t city_idx, int16_t bldg_idx, const struct s_CITY_QUEUE * queue, int16_t queued_count)
 {
     int16_t status = _CITIES[city_idx].bldg_status[bldg_idx];
+    int16_t itr = 0;
+
+    for(itr = 0; itr < queued_count; itr++)
+    {
+        if(queue->products[itr] == bldg_idx)
+        {
+            return ST_TRUE;
+        }
+    }
 
     return ((status == bs_Built) || (status == bs_Replaced));
 }
 
-static int16_t City_Can_Build(int16_t city_idx, int16_t bldg_idx)
+static int16_t City_Can_Build(int16_t city_idx, int16_t bldg_idx, const struct s_CITY_QUEUE * queue, int16_t queued_count)
 {
     int16_t city_race = _CITIES[city_idx].race;
     int16_t itr = 0;
 
-    if(City_Has_Building(city_idx, bldg_idx))
+    if(City_Will_Have_Building(city_idx, bldg_idx, queue, queued_count))
     {
         return ST_FALSE;
     }
@@ -39,7 +48,7 @@ static int16_t City_Can_Build(int16_t city_idx, int16_t bldg_idx)
         }
     }
 
-    if(!City_Has_Building(city_idx, bldg_data_table[bldg_idx].reqd_bldg_2))
+    if(!City_Will_Have_Building(city_idx, bldg_data_table[bldg_idx].reqd_bldg_2, queue, queued_count))
     {
         return ST_FALSE;
     }
@@ -49,10 +58,10 @@ static int16_t City_Can_Build(int16_t city_idx, int16_t bldg_idx)
         return City_Check_Terrain_Requisite(city_idx, bldg_data_table[bldg_idx].reqd_terrain);
     }
 
-    return City_Has_Building(city_idx, bldg_data_table[bldg_idx].reqd_bldg_1);
+    return City_Will_Have_Building(city_idx, bldg_data_table[bldg_idx].reqd_bldg_1, queue, queued_count);
 }
 
-static int16_t City_Can_Train(int16_t city_idx, int16_t unit_type)
+static int16_t City_Can_Train(int16_t city_idx, int16_t unit_type, const struct s_CITY_QUEUE * queue, int16_t queued_count)
 {
     if(
         (_unit_type_table[unit_type].race_type != _CITIES[city_idx].race)
@@ -64,20 +73,20 @@ static int16_t City_Can_Train(int16_t city_idx, int16_t unit_type)
     }
 
     return (
-        City_Has_Building(city_idx, (uint8_t)_unit_type_table[unit_type].reqd_bldg_1)
+        City_Will_Have_Building(city_idx, (uint8_t)_unit_type_table[unit_type].reqd_bldg_1, queue, queued_count)
         &&
-        City_Has_Building(city_idx, (uint8_t)_unit_type_table[unit_type].reqd_bldg_2)
+        City_Will_Have_Building(city_idx, (uint8_t)_unit_type_table[unit_type].reqd_bldg_2, queue, queued_count)
     );
 }
 
-int16_t City_Can_Produce(int16_t city_idx, int16_t product_idx)
+int16_t City_Can_Produce(int16_t city_idx, int16_t product_idx, const struct s_CITY_QUEUE * queue, int16_t queued_count)
 {
     if(product_idx >= bt_NUM_BUILDINGS)
     {
-        return City_Can_Train(city_idx, (product_idx - bt_NUM_BUILDINGS));
+        return City_Can_Train(city_idx, (product_idx - bt_NUM_BUILDINGS), queue, queued_count);
     }
 
-    return City_Can_Build(city_idx, product_idx);
+    return City_Can_Build(city_idx, product_idx, queue, queued_count);
 }
 
 
@@ -92,21 +101,6 @@ static void City_Queue_Fix_Last(struct s_CITY_QUEUE * queue)
     {
         queue->products[(queue->count - 1)] = bt_TradeGoods;
     }
-}
-
-int16_t City_Queue_Contains(const struct s_CITY_QUEUE * queue, int16_t product_idx)
-{
-    int16_t itr = 0;
-
-    for(itr = 0; itr < queue->count; itr++)
-    {
-        if(queue->products[itr] == product_idx)
-        {
-            return ST_TRUE;
-        }
-    }
-
-    return ST_FALSE;
 }
 
 int16_t City_Queue_Add(struct s_CITY_QUEUE * queue, int16_t product_idx)
@@ -162,14 +156,19 @@ void City_Queue_Toggle_Last(struct s_CITY_QUEUE * queue)
     }
 }
 
+/* From the top, so that dropping a building also drops what needs it below. */
 int16_t City_Queue_Remove_Unavailable(struct s_CITY_QUEUE * queue, int16_t city_idx)
 {
     int16_t removed_count = 0;
     int16_t itr = 0;
 
-    for(itr = (queue->count - 2); itr >= 0; itr--)
+    while(itr < (queue->count - 1))
     {
-        if(!City_Can_Produce(city_idx, queue->products[itr]))
+        if(City_Can_Produce(city_idx, queue->products[itr], queue, itr))
+        {
+            itr++;
+        }
+        else
         {
             City_Queue_Remove(queue, itr);
             removed_count++;

@@ -77,6 +77,7 @@ struct s_CITY_QUEUE production_queue;                   // the city gets it on O
 int16_t production_queue_fields[CITY_QUEUE_SIZE];
 int16_t production_queue_hover;                         // row under the mouse, or ST_UNDEFINED
 int16_t production_list[PRODUCTION_LIST_MAX];           // products on the right side
+int16_t production_list_unlocked[PRODUCTION_LIST_MAX];  // only possible after something in the queue
 int16_t production_list_count;
 int16_t production_list_fields[PRODUCTION_LIST_MAX];
 int16_t production_list_hover;                          // row under the mouse, or ST_UNDEFINED
@@ -160,12 +161,7 @@ static void Production_Screen_Fill_List(int16_t show_units, int16_t skip_basic_u
 
     for(; product_idx <= last_product_idx; product_idx++)
     {
-        if(City_Can_Produce(_city_idx, product_idx) == ST_FALSE)
-        {
-            continue;
-        }
-
-        if(!show_units && City_Queue_Contains(&production_queue, product_idx))
+        if(City_Can_Produce(_city_idx, product_idx, &production_queue, (production_queue.count - 1)) == ST_FALSE)
         {
             continue;
         }
@@ -186,6 +182,7 @@ static void Production_Screen_Fill_List(int16_t show_units, int16_t skip_basic_u
         if(production_list_count < PRODUCTION_LIST_MAX)
         {
             production_list[production_list_count] = product_idx;
+            production_list_unlocked[production_list_count] = !City_Can_Produce(_city_idx, product_idx, &production_queue, 0);
         }
         production_list_count++;
     }
@@ -279,6 +276,7 @@ static void Production_Screen_Click_Queue(int16_t queue_idx)
     else
     {
         City_Queue_Remove(&production_queue, queue_idx);
+        City_Queue_Remove_Unavailable(&production_queue, _city_idx);
     }
 
     Production_Screen_Build_List();
@@ -667,14 +665,14 @@ static void Production_Screen_Draw_Tab(int16_t x, int16_t y, int16_t text_x, SAM
 
     Draw(x, y, tab_seg);
 
-    Set_Outline_Color(PAL_TURQUOISE_LIGHT);
+    Set_Outline_Color((tab_seg == production_unlocked_tab_seg) ? PAL_STEEL_LIGHT : PAL_TURQUOISE_LIGHT);
     if(hovered)
     {
         colors[0] = PAL_TURQUOISE_LIGHT;
         colors[1] = PAL_TURQUOISE_BRIGHT;
-        Set_Outline_Color(PAL_TURQUOISE_DARK);
+        Set_Outline_Color((tab_seg == production_unlocked_tab_seg) ? PAL_STEEL_DARK : PAL_TURQUOISE_DARK);
     }
-    if((garrison_full == ST_TRUE) && (tab_seg == IMG_CTY_RightBldTab) && (product_idx >= bt_NUM_BUILDINGS))
+    if((garrison_full == ST_TRUE) && (tab_seg != IMG_CTY_LeftBldTab) && (product_idx >= bt_NUM_BUILDINGS))
     {
         colors[0] = PAL_GREY_DARK;
         colors[1] = PAL_GREY_LIGHT;
@@ -808,7 +806,7 @@ void Production_Screen_Draw_(void)
     for(itr = 0; itr < production_list_count; itr++)
     {
         ystart = (product_list_y1 + (itr * list_item_height));
-        Production_Screen_Draw_Tab(product_list_x1, ystart, (product_list_x1 + 3), IMG_CTY_RightBldTab, production_list[itr], (itr == production_list_hover));
+        Production_Screen_Draw_Tab(product_list_x1, ystart, (product_list_x1 + 3), (production_list_unlocked[itr] ? production_unlocked_tab_seg : IMG_CTY_RightBldTab), production_list[itr], (itr == production_list_hover));
     }
 
 }

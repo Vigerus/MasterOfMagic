@@ -3441,6 +3441,7 @@ extern SAMB_ptr red_button_seg;
 
 // WZD dseg:949A
 extern SAMB_ptr IMG_CTY_RightBldTab;
+extern SAMB_ptr production_unlocked_tab_seg;
 
 // WZD dseg:949C
 extern SAMB_ptr IMG_CTY_LeftBldTab;
