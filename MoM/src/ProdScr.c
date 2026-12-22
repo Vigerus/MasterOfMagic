@@ -70,14 +70,14 @@ SAMB_ptr PS_product_pict_seg;
 int16_t UU_ProdScr_flag;
 int16_t production_screen_ok_button;
 int16_t production_screen_cancel_button;
+int16_t production_screen_toggle_button;
+int16_t production_show_units;
 // WZD dseg:C00E 00 00                                           _ulw_window_field dw 0                         ; DATA XREF: IDK_ULW_Add_Fields+20vw ...
 // WZD dseg:C010 00 00                                           _ulw_full_screen_ESC_field dw 0               ; DATA XREF: Unit_List_Window_Pup+272vr ...
 int16_t * product_fields;
-int16_t bldg_list_y1;
-int16_t bldg_list_x1;
 int16_t list_item_height;
-int16_t unit_list_y1;
-int16_t unit_list_x1;
+int16_t product_list_y1;
+int16_t product_list_x1;
 int16_t IDK_ProdScr_w42ABE;
 int16_t IDK_ProdScr_w42AC0;
 int16_t UU_height_28;
@@ -173,10 +173,8 @@ void Production_Screen(void)
     IDK_ProdScr_w42AC0 = 102;
     IDK_ProdScr_w42ABE = 55;
 
-    unit_list_x1 = popup_base_x + 240;
-    unit_list_y1 = popup_base_y + 4;
-    bldg_list_x1 = popup_base_x;
-    bldg_list_y1 = popup_base_y + 4;
+    product_list_x1 = popup_base_x + 240;
+    product_list_y1 = popup_base_y + 4;
 
     Set_Production_Screen_Help();
 
@@ -205,6 +203,8 @@ void Production_Screen(void)
     }
 
     current_index = product_indexes[current_item];  // MoO2  _active_prod
+
+    production_show_units = (current_index >= 100);
 
     uv_specials_list_count = 0;
 
@@ -426,6 +426,13 @@ void Production_Screen(void)
             Do_City_Calculations(_city_idx);
         }
 
+        if(input_field_idx == production_screen_toggle_button)
+        {
+            Play_Left_Click();
+            production_show_units = !production_show_units;
+            screen_changed = ST_TRUE;
+        }
+
         /*
             'Thing View' Up/Dn Buttons
         */
@@ -506,42 +513,40 @@ void Production_Screen_Allocate_First_Block(void)
 // WZD o56p04
 void Production_Screen_Add_Fields(void)
 {
-    int16_t unit_item_cnt;
-    int16_t UU_var_0A;
+    int16_t list_item_cnt;
     int16_t y2;
     int16_t x2;
     int16_t y1;
     int16_t x1;
-    int16_t itr;  // _SI_
-    int16_t bldg_item_cnt;  // _DI_
+    int16_t itr;
 
-    UU_var_0A = 0;
+    for(itr = 0; itr < 13; itr++)
+    {
+        _help_entries[(13 + itr)].help_idx = ST_UNDEFINED;
+    }
 
-    bldg_item_cnt = 0;
-    unit_item_cnt = 0;
+    list_item_cnt = 0;
 
     for(itr = 0; itr < build_table_field_count; itr++)
     {
-        if(product_indexes[itr] < 100)
+        if((product_indexes[itr] >= 100) != production_show_units)
         {
-            x1 = bldg_list_x1;
-            y1 = (bldg_list_y1 + (bldg_item_cnt * list_item_height));
-            // _help_entries[bldg_item_cnt].help_idx = HLP_BUILDING_OPTIONS
-            /* CLAUDE */ /* REBUG */ _help_entries[bldg_item_cnt].help_idx = HLP_BUILDING_OPTIONS;  /* asm: mov ax, _DI_bldg_item_cnt / mov dx, 10 / imul dx / mov bx, ax / mov [word ptr _help_entries.help_00.help_idx+bx], HLP_BUILDING_OPTIONS */
-            bldg_item_cnt++;
+            product_fields[itr] = INVALID_FIELD;
+            continue;
         }
-        else
-        {
-            x1 = unit_list_x1;
-            y1 = (unit_list_y1 + (unit_item_cnt * list_item_height));
-            // _help_entries[(13 + unit_item_cnt)].help_idx = HLP_UNIT_OPTIONS
-            /* CLAUDE */ /* REBUG */ _help_entries[(13 + unit_item_cnt)].help_idx = HLP_UNIT_OPTIONS;  /* asm: mov ax, [bp+unit_item_cnt] / mov dx, 10 / imul dx / mov bx, ax / mov [_help_entries.help_13.help_idx+bx], HLP_UNIT_OPTIONS */
-            unit_item_cnt++;
-        }
+
+        x1 = product_list_x1;
+        y1 = (product_list_y1 + (list_item_cnt * list_item_height));
         x2 = x1 + list_field_width - 1;
         y2 = y1 + list_field_height - 1;
 
         product_fields[itr] = Add_Hidden_Field(x1, y1, x2, y2, "", ST_UNDEFINED);
+
+        if(list_item_cnt < 13)
+        {
+            _help_entries[(13 + list_item_cnt)].help_idx = (production_show_units ? HLP_UNIT_OPTIONS : HLP_BUILDING_OPTIONS);
+        }
+        list_item_cnt++;
     }
 
     UV_Clear_Specials_Fields();
@@ -579,8 +584,9 @@ void Production_Screen_Add_Fields(void)
 
     production_screen_ok_button = Add_Button_Field((popup_base_x + 135), (popup_base_y + 181), "OK", red_button_seg, "O", ST_UNDEFINED);
 
-    // no label and no action yet
-    Add_Button_Field((popup_base_x + 189), (popup_base_y + 181), "", red_button_seg, "", ST_UNDEFINED);
+    // "Buildings" is too wide for the button in font 4
+    Set_Font_Style(3, 4, 0, 0);
+    production_screen_toggle_button = Add_Button_Field((popup_base_x + 189), (popup_base_y + 181), (production_show_units ? "Buildings" : "Units"), red_button_seg, "", ST_UNDEFINED);
 
 }
 
@@ -597,8 +603,7 @@ void Production_Screen_Draw(void)
 void Production_Screen_Draw_(void)
 {
     uint8_t colors[6] = {0, 0, 0, 0, 0, 0};
-    int16_t build_table_bldg_item_cnt = 0;
-    int16_t build_table_unit_item_cnt = 0;
+    int16_t list_item_cnt = 0;
     int16_t unit_type = 0;
     int16_t product_idx = 0;
     int16_t var_A = 0;
@@ -707,25 +712,17 @@ void Production_Screen_Draw_(void)
     // overlap with build table left and right
     Thing_View_Draw((popup_base_x + list_field_width), popup_base_y, 0, product_idx, prod_specials_list, uv_specials_list_count, PS_product_pict_seg);
 
-    build_table_unit_item_cnt = 0;
-    build_table_bldg_item_cnt = 0;
-
     for(itr = 0; itr < build_table_field_count; itr++)
     {
-        if(product_indexes[itr] < 100)
+        if((product_indexes[itr] >= 100) != production_show_units)
         {
-            xstart = bldg_list_x1;
-            ystart = (bldg_list_y1 + (build_table_bldg_item_cnt * list_item_height));
-            Draw(xstart, ystart, IMG_CTY_LeftBldTab);
-            build_table_bldg_item_cnt++;
+            continue;
         }
-        else
-        {
-            xstart = unit_list_x1;
-            ystart = (unit_list_y1 + (build_table_unit_item_cnt * list_item_height));
-            Draw(xstart, ystart, IMG_CTY_RightBldTab);
-            build_table_unit_item_cnt++;
-        }
+
+        xstart = product_list_x1;
+        ystart = (product_list_y1 + (list_item_cnt * list_item_height));
+        Draw(xstart, ystart, IMG_CTY_RightBldTab);
+        list_item_cnt++;
 
         if(itr < G_CTY_ProducableCount2)
         {
@@ -760,7 +757,7 @@ void Production_Screen_Draw_(void)
 
         if(product_indexes[itr] < 100)
         {
-            Print((xstart + 2), (ystart + 1), bldg_data_table[product_indexes[itr]].name);
+            Print((xstart + 3), (ystart + 1), bldg_data_table[product_indexes[itr]].name);
         }
         else
         {
