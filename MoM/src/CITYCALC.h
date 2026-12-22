@@ -246,6 +246,9 @@ int16_t City_Mana_Production(int16_t city_idx);
 // WZD o142p15
 int16_t City_Growth_Rate(int16_t city_idx);
 
+/* 0 if the city is not growing */
+int16_t City_N_Turns_To_Grow(int16_t city_idx);
+
 // WZD o142p16
 int16_t City_Current_Product_Cost(int16_t city_idx);
 

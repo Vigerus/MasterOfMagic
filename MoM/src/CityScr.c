@@ -1208,6 +1208,7 @@ void City_Screen_Draw2(void)
     SAMB_ptr bitmap = 0;
     int16_t product_idx = 0;
     int16_t pops = 0;  // _SI_
+    int16_t n_turns = 0;
     int16_t unit_type = 0;  // _DI_
     int16_t para_width = 0;  // _DI_
     int16_t para_height = 0;  // _DI_
@@ -1322,15 +1323,17 @@ void City_Screen_Draw2(void)
     Set_Outline_Color(19);
     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
 
-    if(
-        (m_city_n_turns_to_produce > 0) &&
-        (_CITIES[_city_idx].construction != bt_Housing) &&
-        (_CITIES[_city_idx].construction != bt_TradeGoods)
-    )
+    n_turns = m_city_n_turns_to_produce;
+    if(_CITIES[_city_idx].construction == bt_Housing)
     {
-        Print_Integer_Right(286, 140, m_city_n_turns_to_produce);
+        n_turns = City_N_Turns_To_Grow(_city_idx);
+    }
 
-        if(m_city_n_turns_to_produce > 1)
+    if((n_turns > 0) && (_CITIES[_city_idx].construction != bt_TradeGoods))
+    {
+        Print_Integer_Right(286, 140, n_turns);
+
+        if(n_turns > 1)
         {
             stu_strcpy(GUI_String_1, "Turns");
         }

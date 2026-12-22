@@ -2703,6 +2703,22 @@ Done:
     return population_growth_rate;
 }
 
+int16_t City_N_Turns_To_Grow(int16_t city_idx)
+{
+    int16_t growth_rate = City_Growth_Rate(city_idx);
+    int16_t turns = 0;
+
+    if(growth_rate <= 0)
+    {
+        return 0;
+    }
+
+    turns = (((100 - _CITIES[city_idx].Pop_10s) + growth_rate - 1) / growth_rate);
+    SETMIN(turns, 1);
+
+    return turns;
+}
+
 
 // WZD o142p16
 // drake178: CTY_GetProdCost()
