@@ -134,6 +134,11 @@ void Set_Alchemy_Screen_Help_List(void)
 void Set_Production_Screen_Help(void)
 {
     LBX_Load_Data_Static(hlpentry_lbx_file, 12, (SAMB_ptr)_help_entries, 0, 43, 10);
+    // the Cancel and OK buttons moved to fit a third one
+    _help_entries[26].x1 = 81;
+    _help_entries[26].x2 = 129;
+    _help_entries[27].x1 = 135;
+    _help_entries[27].x2 = 183;
     Set_Help_List((char *)&_help_entries[0], 43);
 }
 

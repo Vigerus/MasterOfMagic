@@ -156,6 +156,7 @@ jobs:
             --desktop-file packaging/remom.desktop \
             --icon-file packaging/remom.png \
             --custom-apprun "$GITHUB_WORKSPACE/packaging/AppRun"
+          cp assets/REMOMART.LBX AppDir/usr/bin/
 
           # Use the desktop's GLib, not a bundled one.  SDL2_mixer's MIDI libraries (libfluidsynth, libinstpatch) pull the
           # build machine's GLib into the bundle; on a newer desktop, libdecor's GTK plugin (window title bars under Wayland)
@@ -259,10 +260,11 @@ jobs:
           echo "::group::dpkg -I"; dpkg -I "$DEB"; echo "::endgroup::"
           echo "::group::dpkg -c"; dpkg -c "$DEB"; echo "::endgroup::"
 
-          # Engine-only: exactly these files, nothing else. No .LBX, no saves, no
+          # Engine-only: exactly these files, nothing else. No original .LBX, no saves, no
           # test fixtures, no bundled libSDL2.
           ACTUAL="$(dpkg -c "$DEB" | awk '$1 !~ /^d/ {print $6}' | sed 's|^\./|/|' | sort)"
           EXPECTED="$(printf '%s\n' \
+            /usr/bin/REMOMART.LBX \
             /usr/bin/ReMoM \
             /usr/share/applications/remom.desktop \
             /usr/share/doc/remom/PLAYING.md \
@@ -345,7 +347,7 @@ jobs:
           mkdir -p "$STAGE"
           BIN="$(find out/build/macos-release/bin -type f -name ReMoM | head -1)"
           cp "$BIN" "$STAGE/ReMoM"
-          cp PLAYING.md "$STAGE/"
+          cp PLAYING.md assets/REMOMART.LBX "$STAGE/"
           # Copy SDL dylibs next to the binary and rewrite install names so the
           # app runs without Homebrew present.
           ( cd "$STAGE" && dylibbundler -od -b -x ./ReMoM -d ./libs -p @executable_path/libs )

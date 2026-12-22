@@ -573,11 +573,14 @@ void Production_Screen_Add_Fields(void)
     Set_Font_Style(4, 4, 0, 0);
     Set_Alias_Color(203);
 
-    production_screen_cancel_button = Add_Button_Field((popup_base_x + 99), (popup_base_y + 181), "Cancel", red_button_seg, "C", ST_UNDEFINED);
+    production_screen_cancel_button = Add_Button_Field((popup_base_x + 81), (popup_base_y + 181), "Cancel", red_button_seg, "C", ST_UNDEFINED);
 
     production_screen_ok_button = INVALID_FIELD;
 
-    production_screen_ok_button = Add_Button_Field((popup_base_x + 172), (popup_base_y + 181), "OK", red_button_seg, "O", ST_UNDEFINED);
+    production_screen_ok_button = Add_Button_Field((popup_base_x + 135), (popup_base_y + 181), "OK", red_button_seg, "O", ST_UNDEFINED);
+
+    // no label and no action yet
+    Add_Button_Field((popup_base_x + 189), (popup_base_y + 181), "", red_button_seg, "", ST_UNDEFINED);
 
 }
 

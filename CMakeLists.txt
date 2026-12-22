@@ -407,6 +407,9 @@ install(TARGETS ReMoM
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
+# ReMoM's own art; the game looks for it next to the executable.
+install(FILES "${PROJECT_SOURCE_DIR}/assets/REMOMART.LBX" DESTINATION ${CMAKE_INSTALL_BINDIR})
+
 # Ship ReMoM.pdb next to the exe so STU_BRAK symbolizes app frames in crash reports
 # from players'/testers' machines (the PDB is emitted for every config -- see the /Zi
 # block above; the 2026-07-28 AI-turn SIGSEGV was unreadable because no PDB shipped).

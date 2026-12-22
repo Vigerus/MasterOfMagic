@@ -106,6 +106,8 @@ char cityscap_lbx_file[] = "CITYSCAP";
 // WZD dseg:2A59
 char unitview_lbx_file[] = "UNITVIEW";
 
+char remomart_lbx_file[] = "REMOMART";
+
 // WZD dseg:2A62
 char special_lbx_file[] = "SPECIAL";
 
@@ -1446,8 +1448,8 @@ void GFX_Swap_AppendUView(void)
 
     // load {0,1,2,3,4} from UNITVIEW.LBX
 
-    // UNITBACK small unit backgrn
-    unitview_small_background_seg = LBX_Reload_Next(unitview_lbx_file, 0, g_graphics_cache_seg);
+    // PRODPANL production panel, three buttons
+    unitview_small_background_seg = LBX_Reload_Next(remomart_lbx_file, 0, g_graphics_cache_seg);
     // FULLUNIT large unit backgrn
     unitview_large_background_seg = LBX_Reload_Next(unitview_lbx_file, 1, g_graphics_cache_seg);
     // BLDBUTBK button background

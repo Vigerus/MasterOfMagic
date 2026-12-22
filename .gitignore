@@ -105,6 +105,7 @@ FATV10.BNK
 !assets/SAVE_SPELL_OF_RETURN.GAM
 *.LBX
 *.lbx
+!assets/REMOMART.LBX
 *.MOM
 *.mom
 *.SET
