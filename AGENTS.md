@@ -1,128 +1,37 @@
----
-applyTo: "**"
----
+# Rules for this fork
 
-Ignore the Register annotations. (e.g., `_DI_`, `_SI_`, `_CX_`, etc.) They are just for reference when disassembling in IDA Pro 5.5.
+This branch (`vigermain`) is Viger's own line of ReMoM. It is not sent as pull requests to Jim Balcomb's repo, and his original agent rules do not apply here.
 
-# Project general coding standards
+## Working on the code
+- The game code may be changed freely. It does not have to match the disassembly.
+- Keep changes minimal: edit the line in place. Do not comment out the old code and add a replacement below it; git has the history.
+- Do not write `/* CLAUDE */`, `REBUG` or `BEGIN` / `END` markers. Leave the existing ones alone.
+- Do not comment on simple code. Comment only when the reason is not clear from the code, and keep it to one short line.
+- Match the style of the surrounding code: Allman braces, `lower_snake_case` variables, `Proper_Snake_Case` functions, `UPPER_SNAKE_CASE` macros.
 
-## Editing Original Game Code — 100% fidelity to the disassembly is the target (hard rule)
-- **The target is 100% fidelity to the disassembly.** The asm is ground truth. "Original code" means the reconstruction that is *faithful to the asm*.
-- **NEVER delete code that is faithful to the asm** (anything with an asm counterpart) — not a line, a declaration, a comment, commented-out scratch, or whitespace. There is no "it's dead / unused / stale / scratch / cleaner" excuse. If faithful code must change, **comment out the original and add the replacement below it**, and mark changes `/* CLAUDE */`.
-- **`REBUG` marks a reconstruction error that was fixed** — the counterpart of `OGBUG`. When ReMoM's reconstruction differed from the asm and is corrected to match it, the replacement line reads `/* CLAUDE */  /* REBUG */  /* asm: <the instructions it now matches> */`, with the commented-out original directly above showing what it was. Removing code the reconstruction added that the asm does not have is also a `REBUG` (`/* CLAUDE */  /* REBUG */  /* asm: <what the asm does instead> */` beside the commented-out lines). Plain `/* CLAUDE */` (no `REBUG`) is for every other change: adding `/* HACK */` stand-ins, non-asm glue, names and style. Do not use `DNE` for any of this: `DNE` is a DEDU note about the original (see the Glossary), not a removal tag. `OGBUG` = the original game is wrong (kept); `REBUG` = our reconstruction was wrong (fixed).
-- **Where the markers go** (so clang-format leaves them alone, and they sit at the start of a line where the eye finds them):
-  - a changed **block** gets marker lines around it — `/* BEGIN:   REBUG */` / `/* BEGIN:   CLAUDE */` above, `/* END:     CLAUDE */` / `/* END:     REBUG */` below — and the code between is formatted normally;
-  - a changed **single line** gets a leading marker with one space: `/* CLAUDE */ /* REBUG */ x = 2;  /* asm: ... */`, `/* HACK */ x = 2;`;
-  - do **not** prefix every line of a block with `/* CLAUDE */` (`/* CLAUDE */      x = ...;`): clang-format re-indents and mangles it. One space between markers is fine; the two-space gaps in the examples above are not required.
-- **VERIFY against the asm before classifying anything as phantom.** Faithful-but-ugly code, `; `-style asm-derived comments, and reconstruction notes are NOT phantom — preserve them. When you cannot verify no-asm-counterpart, do NOT delete — ask.
-- **Deleting and style-matching are two COMPLETELY DIFFERENT concerns.** Style conformance (renaming a reconstructed local to `lower_snake_case`, whitespace/formatting) removes nothing — allowed. Deleting faithful code is forbidden.
+Example, fixing `magic_realm = Random(5);`
 
-### Exception: branches `remom-mods` and `remom-warlord` only
-- **Scope:** this exception applies only when the checked-out branch is `remom-mods` or `remom-warlord` (check with `git branch --show-current`). On every other branch, `main` included, the hard rule above applies with no exception. The exception lives in `main`'s copy of this file only so that both branches see it; it does not apply on `main`. Merging this text into another branch does not carry the exception with it: when `remom-mods` becomes `main`, the rule for `main` is rewritten on purpose, not inherited. The plan is in `doc/@AI_Plans/PRD-Bug-Triage-For-Mods.md`.
-- **The reference is the frozen base branch.** That branch is the faithful 1.31 reconstruction running on modern systems. Until it exists, the reference is `main` at the commit where the branch left it. On these branches the game code may be restructured into a mod host, as long as the behaviour can still be checked against that reference.
-- **What may change:**
-  - Game code may be split at a rule or decision so that a mod supplies it, through a hook, a Lua rule, a data table, or a named C fix a mod switches on.
-  - The 1.31 behaviour of everything moved this way is supplied by the v1.31 mod. The engine does not keep a second copy of it behind an `#if` or a runtime switch.
-  - Code moved out of a function does not have to stay behind commented out. The frozen base branch holds the original.
-- **What does not change:**
-  - **The v1.31 mod must reproduce the reference.** The checks are the DeMoM goldens from the frozen base branch and OG-MoM's results in DOSBox with the same seed. Where the original reads memory ReMoM can't reproduce (`ub` rows in the bug ledger), DOSBox's values are recorded and injected. A restructuring isn't done until those checks pass with the v1.31 mod loaded.
-  - **Notes go with the code they describe.** Moved code keeps its `OGBUG`, `REBUG`, `; ` asm and drake178 comments word for word. It also keeps its 1.31 id comment (`// WZD o143p01`), so it can be found on the base branch.
-  - **Original-game bugs are never fixed in the engine.** A fix changes behaviour only when a mod asks for it: a bug-fix mod, a patch mod, or another mod.
-  - **Reconstruction errors are still fixed against the asm (`REBUG`)**, and the fix goes to `main` first, before the freeze, so the base branch gets it too.
-  - **Markers:**
-    - every change is marked `/* CLAUDE */`, as above;
-    - a call into the mod layer from game code is also marked `/* MOD */`, so every hook point can be found with `grep`.
-  - **Code that isn't being made moddable stays under the hard rule above.** That covers the platform layer, the MoX engine code, and any function a change doesn't need to touch.
+Wrong:
 
-## Style Guide
-- Use Allman style braces
-- Wrap block comments at 180 characters
-- Use "square", not "tile"
-
-## Naming Conventions
-- Use lower_snake_case for variable names  (e.g., )
-- Use Proper_Snake_Case for function names  (e.g., Simulate_World_Map_Generation)
-- Use UPPER_SNAKE_CASE for manifest constants and macro names
-- Name shared modules by what they do, not by which target first uses them. A file/symbol prefix that names one consumer (e.g., `DeMoM_*` on code that is also linked into ReMoM) reads as a layering violation and misleads readers. Reserve target-specific naming for code that genuinely cannot be linked into another target (e.g., main entry points, target-specific glue).
-
-## Filenames
-- One period per filename, reserved for the extension. Use underscores to separate stem components — `demom_seed12345_stderr.log`, not `demom.seed12345.stderr.log` or `demom_seed12345.stderr.log`. Multiple dots confuse tools (shell glob behaviour, IDE syntax detection, archive extractors) and obscure which suffix is actually the extension.
-- Use real, recognized extensions (`.log`, `.txt`, `.csv`, `.json`). Do not use words like `raw`, `trace`, `out`, or `dump` as extensions — they aren't recognized by editors/tools and trigger "unknown file type" handling. If you need to distinguish kinds of output, encode that in the stem (`*_stderr.log`, `*_rng.log`), not the extension.
-
-## Presenting answers in chat (all agents)
-- **Every reference to a file, function, line, or symbol is a clickable markdown link.** `[Combat.c:15086](MoM/src/Combat.c#L15086)` — never a bare `Combat.c:15086`, never a backticked path, never a plain path. Ranges are `#L15086-L15090`; folders are `[MoM/src/](MoM/src/)`. Paths are workspace-relative from the repo root. (Docs under `doc/@CodeReview/` sit one level down and use `../../MoM/src/...`.)
-- **No exceptions, and brevity is never one.** "Just give me a short list", a one-line status answer, a findings table, a correction, a summary — all get links. A line number that cannot be clicked is worth *less* than none, because it still has to be hunted for by hand.
-- **Check before sending.** Scan the outgoing message for `Filename.ext:NNNN` or bare paths and convert every one.
-- **Commands are Bash, prose is not a command.** See *Shell and scripting* below — when a command belongs in the answer, give the command, not a description of it.
-
-## Shell and scripting (all agents)
-- **Commands given to the user are Bash (Git Bash on Windows).** Use `/c/STU/devel/ReMoM/...` paths, real Unix tools, and `./ReMoM.exe`. Never hand over `C:\...` paths, PowerShell/cmd forms, or a prose description where a command belongs. This holds regardless of what an agent harness reports as the "primary" shell.
-- **All scripting defaults to Python, invoked as `python3`.** Not bare `python`, not `py`, not a sed/awk one-liner, not PowerShell.
-- **If `python3` cannot be found, STOP** — halt and ask. Do not fall back to `python`, `py`, or a shell equivalent. On this project's Windows boxes `python` is Python **2.7** while `python3` is **3.x**, so a silent fallback runs the wrong interpreter and produces confidently wrong results (a Python 2 run of a Python 3 script reports zero matches rather than failing, which reads as a data problem and wastes the time it takes to chase one). The Python 2 tell in output: `print("a:", x)` renders as `('a:', x)` — if you see that, fix the interpreter, don't rewrite the script.
-
-## Error Handling
-- Always log errors with contextual information
-
-## Verification — prefer deterministic tools over guessing
-- When a question can be answered deterministically by running a tool, run the tool. Do not read source and claim "this should work" without verification.
-- Compiler/linker is the authority for: will it compile, will it link, are types right, are includes correct. Build the affected target with the project's CMake preset (`cmake --build --preset MSVC-debug`) — never use ad-hoc build directories or bare `cmake -S . -B build`.
-- `git log --diff-filter=A --format='%h %ai %an %s' -- <path>` and `git blame -L start,end <path>` are the authority for who introduced a piece of code and when. Do not assume.
-- Word-boundary `grep` over the appropriate file types is near-canonical for C symbol cross-references. IDE "Find All References" without a clean compile_commands.json is also just text search — be honest about the limitation.
-- Static analysis: MSVC compiler warnings are first-class — treat them like errors.
-- Existing valgrind suppressions live in `valgrind-suppressions-all.supp`.
-- The action loop is: change → run the smallest validating tool → read the output → fix and repeat → only then summarize. If a build wasn't run, say so explicitly ("unverified — please build to confirm") rather than implying validation that didn't happen.
-
-## Pre-push gate (optional but recommended)
-A repo-tracked `pre-push` Git hook lives at `tools/git-hooks/pre-push`. It mirrors the VS Code `check: safe-to-push` task: builds Debug, builds Release (catches unguarded `dbg_prn` / `trc_prn` and other Debug-only-symbol leakage), then runs the test suite. Short-circuits on first failure.
-
-The hook only runs when at least one ref being pushed targets `refs/heads/main`. Pushes to feature branches skip the gate so iterative work doesn't pay the full build+test cost. Run the VS Code `check: safe-to-push` task manually on a feature branch when you want to verify locally before opening a merge.
-
-One-time setup per clone:
-```
-git config core.hooksPath tools/git-hooks
+```c
+// magic_realm = Random(5);
+/* CLAUDE */ magic_realm = (Random(5) - 1);  /* Random(5) is 1..5, sbr_* is 0..4 */
 ```
 
-Bypass for emergencies (only meaningful on a main-bound push, since other pushes already skip the gate):
+Right:
+
+```c
+magic_realm = Random(5) - 1;
 ```
-git push --no-verify
-```
 
-The same gate is also wired up as the VS Code task `check: safe-to-push` (`Tasks: Run Task...`) for on-demand IDE-side runs. See `doc/@AI_Plans/PRD-Git-Hook-Pre-Push-Release-Check.md` and `doc/@AI_Plans/PRD-VSCode-Task-Safe-To-Push.md`.
+## New art
+- New graphics go into `assets/REMOMART.LBX` with `tools/remomart.py`; the source PNGs are in `art/remomart/`. Do not edit the original LBX files.
 
-## PRDs and Plans
-- Product requirements documents (`PRD-*.md`) and implementation plans live in `doc/@AI_Plans/`.
-
-## Glossary of Terms
-- Dasm stands for Disassembly  (the disassembley of the Borland C++ 3.1 code from IDA Pro 5.5)
-- DBG stands for Debug
-- DEDU stands for Deduce  (like a to-do list item where some code or logic needs figured out or validated and then documented)
-- DNE stands for Does Not Exist  (usually mean it seems like it should based on some similar code elsewhere or a bug or SimTex's coding style)
-- IDK stands for I don't know
-- IDGI stands for I don't get it
-- NIU stands for Not In Use
-- PFL stands for Platform
-- OGBUG stands for Original Game Bug  (do not try to fix these in the base-line ReMoM code-base)
-- src stands for Source
-- dst stands for Destination
-- sgmt stands for Segment
-- ofst stands for Offset
-- OG-MoM stand for Original Master of Magic (1994)
-- DeMoM — Driven Master of Magic: the windowless game (`src/DeMoM.c`), driven by an Automation Driver scenario, an `.RMR` replay, or (planned) an RL agent; used for tests, CI and replay. Formerly HeMoM
-- Automation Driver — scripted user input: reads a `.hms` scenario and injects clicks, typing and keys through the real input path (`src/Automation_Driver.c`; `--scenario FILE.hms`; doc `doc/@Devel/HMS-Scripting.md`). Works in DeMoM and ReMoM. Formerly "Artificial Human Player" (AHP) and, before that, `HeMoM_Player`; renamed in the code too (2026-11-17) — its scenario save names are `AD-YYYYMMDDHHMM`
-- windowless — runs with no window and no audio (DeMoM, the `platform/windowless/` backend, `Platform_Windowless`), but still takes input from an Automation Driver scenario or an `.RMR` replay. Avoid the old word "head-less" (written without the hyphen): it reads as "no input at all". Renamed in the code too (2026-11-18); ReMoM's offscreen-SDL flag is `--offscreen`, with the old flag name kept as an alias
-
-## Vetting third-party dependencies (all agents)
-Before recommending, installing, or adding ANY external binary, library, package, or tool — including
-anything from winget/choco/vcpkg/`FetchContent`, and any DLL committed to the repo — follow
-`doc/@Devel/Dependency-Vetting.md`. Run `python3 tools/vet_dependency.py --repo OWNER/NAME
-[--upstream OWNER/NAME --author "Exact Name"] [--tier A|B|C]` for the checkable facts.
-
-Two rules that are easy to break:
-- **Never produce a trust score** (no 0-100, no letter grade, no low/medium/high). Report verified
-  facts, flags, and the questions you could not answer. An unchecked item is a gap, never a pass.
-- **Classify blast-radius tier first** (A ships to users / B builds the product / C dev-only scratch).
-  Scrutiny must be proportional. Do not write a rigorous analysis of a dev tool while binaries that
-  ship to users go unexamined.
-
-Note that these checks would all have passed xz-utils (CVE-2024-3094); only build transparency would
-have caught it. Read the policy doc rather than trusting the checklist.
+## Terms used in the existing comments
+- Dasm: the disassembly of the original game (IDA Pro 5.5)
+- DNE: Does Not Exist (in the original)
+- NIU: Not In Use
+- OGBUG: a bug of the original game
+- REBUG: a fixed reconstruction error
+- OG-MoM: the original Master of Magic (1994)
+- DeMoM: the windowless game used for tests (`src/DeMoM.c`), driven by `.hms` scenarios or `.RMR` replays
