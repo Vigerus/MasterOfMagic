@@ -399,7 +399,7 @@ int16_t Platform_Audio_Play_Sound(void *sound_buffer, uint32_t sound_buffer_size
        button clicks, which only Load_WZD_Resources() -> Load_Button_Sounds() loads.  MAGIC.EXE's Warning_Message
        calls Play_Standard_Click_MGC there instead (MAGIC ovr053), so on the New Game screens -- before any game is loaded --
        snd_standard_button_click is still NULL, and the header read below faulted on an invalid custom-wizard pick. */
-    if(sound_buffer == NULL)
+    if(sound_buffer == NULL || sound_buffer_size == 0)
     {
         LOG_DEBUG(LOG_CAT_SDL2_AUDIO, "Platform_Audio_Play_Sound(): NULL sound buffer (size %u) -- sound not loaded, nothing played", (unsigned int)sound_buffer_size);
         return 1;
@@ -642,6 +642,7 @@ int Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, uint8_t ** out
             if(voc_len >= (128 * 1024))
             {
                 STU_DEBUG_BREAK();
+                return 1;
             }
 #endif
             voc_block_size -= 2;  // -2 for sample rate and codec id
