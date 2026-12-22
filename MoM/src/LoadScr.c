@@ -478,6 +478,19 @@ void Load_Screen(void)
         }
 
 
+        if(
+            (input_field_idx == loadsave_load_button)
+            &&
+            (selected_load_game_slot_idx >= 0)
+            &&
+            (SAVE_GAM_Is_Supported(selected_load_game_slot_idx) == ST_FALSE)
+        )
+        {
+            Platform_Show_Error("ReMoM - Load Game", "This game was saved by a newer version of ReMoM.");
+            input_field_idx = 0;
+        }
+
+
         if( (input_field_idx == loadsave_load_button) && (selected_load_game_slot_idx >= 0) )
         {
             loadsave_settings_flag = ST_UNDEFINED;

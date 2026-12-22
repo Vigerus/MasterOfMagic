@@ -11,6 +11,7 @@ set(LIBMOM_SOURCES
     CITYCALC.c
     CityList.c
     CITYSCAP.c
+    CityQueue.c
     CityScr.c
     City_ovr55.c
     CMBMAGIC.c

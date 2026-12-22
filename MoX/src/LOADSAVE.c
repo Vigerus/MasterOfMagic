@@ -40,6 +40,132 @@ const char * g_load_save_gam_name_override = NULL;
 
 
 
+/*
+    ReMoM's own data follows the original save data:
+        char id[4], int16_t version, int16_t city count, then for each city: int16_t queue size, int16_t products[queue size]
+    A save without it is an original one.
+*/
+#define SAVE_GAM_VERSION 1
+
+static const char save_gam_id[4] = { 'R', 'E', 'M', 'O' };
+
+static void Write_SAVE_GAM_Extension(FILE * file_pointer)
+{
+    int16_t version = SAVE_GAM_VERSION;
+    int16_t itr = 0;
+
+    stu_fwrite(save_gam_id, 1, sizeof(save_gam_id), file_pointer);
+    stu_fwrite(&version, sizeof(version), 1, file_pointer);
+    stu_fwrite(&_cities, sizeof(_cities), 1, file_pointer);
+
+    for(itr = 0; itr < _cities; itr++)
+    {
+        stu_fwrite(&_city_queues[itr].count, sizeof(int16_t), 1, file_pointer);
+        stu_fwrite(_city_queues[itr].products, sizeof(int16_t), _city_queues[itr].count, file_pointer);
+    }
+}
+
+/* returns 0 if there is none */
+static int16_t Read_SAVE_GAM_Version(FILE * file_pointer)
+{
+    char id[4] = { 0, 0, 0, 0 };
+    int16_t version = 0;
+
+    if(
+        (stu_fread(id, 1, sizeof(id), file_pointer) != sizeof(id))
+        ||
+        (memcmp(id, save_gam_id, sizeof(id)) != 0)
+        ||
+        (stu_fread(&version, sizeof(version), 1, file_pointer) != 1)
+    )
+    {
+        return 0;
+    }
+
+    return version;
+}
+
+static int16_t Read_City_Queues(FILE * file_pointer)
+{
+    int16_t city_count = 0;
+    int16_t itr = 0;
+
+    if((stu_fread(&city_count, sizeof(city_count), 1, file_pointer) != 1) || (city_count != _cities))
+    {
+        return ST_FALSE;
+    }
+
+    for(itr = 0; itr < city_count; itr++)
+    {
+        if(
+            (stu_fread(&_city_queues[itr].count, sizeof(int16_t), 1, file_pointer) != 1)
+            ||
+            (_city_queues[itr].count < 0)
+            ||
+            (_city_queues[itr].count > CITY_QUEUE_SIZE)
+            ||
+            (stu_fread(_city_queues[itr].products, sizeof(int16_t), _city_queues[itr].count, file_pointer) != (size_t)_city_queues[itr].count)
+        )
+        {
+            return ST_FALSE;
+        }
+    }
+
+    return ST_TRUE;
+}
+
+/* Cities left without a queue get one from what they produce, see City_Queue_Sync(). */
+static void Read_SAVE_GAM_Extension(FILE * file_pointer)
+{
+    int16_t version = 0;
+
+    memset(_city_queues, 0, sizeof(_city_queues));
+
+    version = Read_SAVE_GAM_Version(file_pointer);
+
+    if(version == 0)
+    {
+        return;
+    }
+
+    if((version > SAVE_GAM_VERSION) || (Read_City_Queues(file_pointer) == ST_FALSE))
+    {
+        LOG_ERROR(LOG_CAT_LOADSAVE, "Load_SAVE_GAM() can't read the city queues (save version %d)", version);
+        memset(_city_queues, 0, sizeof(_city_queues));
+    }
+}
+
+int16_t SAVE_GAM_Is_Supported(int16_t save_gam_idx)
+{
+    char file_name[LEN_FILE_NAME] = { 0 };
+    const char * name = file_name;
+    FILE * file_pointer = NULL;
+    int16_t version = 0;
+
+    snprintf(file_name, sizeof(file_name), "SAVE%d.GAM", (save_gam_idx + 1));
+
+    if(g_load_save_gam_name_override != NULL)
+    {
+        name = g_load_save_gam_name_override;
+    }
+
+    file_pointer = STU_GRAF_Open_User(name, "rb");
+    if(file_pointer == NULL)
+    {
+        return ST_TRUE;
+    }
+
+    if(fseek(file_pointer, LEN_SAVE_GAM_FILE, SEEK_SET) == 0)
+    {
+        version = Read_SAVE_GAM_Version(file_pointer);
+    }
+
+    stu_fclose(file_pointer);
+
+    return (version <= SAVE_GAM_VERSION);
+}
+
+
 // WZD o50p01
 void Save_SAVE_GAM(int16_t save_gam_idx)
 {
@@ -198,6 +324,8 @@ void Save_SAVE_GAM(int16_t save_gam_idx)
     file_pointer_position = stu_ftell(file_pointer);
     assert(file_pointer_position == LEN_SAVE_GAM_FILE);
 
+    Write_SAVE_GAM_Extension(file_pointer);
+
     fclose(file_pointer);
 
     if(save_gam_idx != ST_UNDEFINED)  /* HACK */
@@ -280,7 +408,7 @@ void Load_SAVE_GAM(int16_t save_gam_idx)
     // DONT  assert(file_size != 0);  crashes if there are no game-save files, like on first run
     
     // dx 1, ax 57764 === 65536 + 57764 = 123300
-    if(file_size != LEN_SAVE_GAM_FILE)
+    if(file_size < LEN_SAVE_GAM_FILE)
     {
         file_size_flag = ST_TRUE;
     }
@@ -456,6 +584,8 @@ void Load_SAVE_GAM(int16_t save_gam_idx)
     // assert(file_pointer_position == LEN_SAVE_GAM_FILE);
     /* CLAUDE */  /* no asm counterpart; a short (old-format) save skips the 560-byte hero block and ends at 122740, so test the full length only for a full save */
     assert((file_size_flag != ST_FALSE) || (file_pointer_position == LEN_SAVE_GAM_FILE));
+
+    Read_SAVE_GAM_Extension(file_pointer);
 
     stu_fclose(file_pointer);
 

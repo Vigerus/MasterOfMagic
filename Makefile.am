@@ -211,6 +211,7 @@ libmom_a_SOURCES = \
     MoM/src/CITYCALC.c \
     MoM/src/CityList.c \
     MoM/src/CITYSCAP.c \
+    MoM/src/CityQueue.c \
     MoM/src/CityScr.c \
     MoM/src/City_ovr55.c \
     MoM/src/CMBTAI.c \

@@ -44,6 +44,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "CityQueue.h"
 #include "CityScr.h"
 
 
@@ -809,10 +810,7 @@ void City_Screen(void)
                             {
                                 City_Sell_Building(cityscape_bldg_idx, _city_idx, building_value);
 
-                                if(reqd_bldg_idx == ST_TRUE)
-                                {
-                                    _CITIES[_city_idx].construction = bt_Housing;
-                                }
+                                City_Queue_Refresh(_city_idx);
 
                                 City_Screen_Required_Buildings_List(_city_idx);
                                 Do_City_Calculations(_city_idx);

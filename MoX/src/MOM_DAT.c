@@ -2655,6 +2655,7 @@ uint8_t * _map_square_terrain_specials;                 // load in Load_SAVE_GAM
 IDGI, but _CITIES is reused in Diplomacy_Screen_Load()
 */
 struct s_CITY * _CITIES;
+struct s_CITY_QUEUE _city_queues[NUM_CITIES];
 struct s_LAIR * _LAIRS;
 struct s_TOWER * _TOWERS;
 /*

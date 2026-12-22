@@ -11,6 +11,7 @@ add_executable(MOM_tests
     test_Build_Land_Linked_List.cpp
     test_Reload_Melee_Sound.cpp
     test_Set_Gibs.cpp
+    test_City_Queue.cpp
     test_Clear_Gibs.cpp
     test_Ranged_Mouse_Image.cpp
     test_Combat_Mouse_Image_Grid_Guard.cpp

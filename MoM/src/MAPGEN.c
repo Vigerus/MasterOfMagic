@@ -1054,6 +1054,7 @@ Loop_Location_1:
 // @@Do_The_Cities:
 
             _cities = 0;  /* NOTE: first settings of _cities */
+            memset(_city_queues, 0, sizeof(_city_queues));
 
             for(itr_players = 0; itr_players < _num_players; itr_players++)
             {

@@ -838,6 +838,7 @@ void Event_Twiddle(void)
         }
         _CITIES[city_idx].owner_idx = (int8_t)player_idx;
         _CITIES[city_idx].construction = bt_TradeGoods;
+        _city_queues[city_idx].count = 0;
         _CITIES[city_idx].Prod_Accu = 0;
         _CITIES[city_idx].sold_building = ST_FALSE;
         if(player_idx == _current_player_idx)  /* ¿ current player ? */

@@ -54,6 +54,7 @@
 #include "OverSpel.h"
 #include "DIPLOMAC.h"
 #include "LVLMAKE.h"
+#include "CityQueue.h"
 #include "CityScr.h"  /* City_Screen(); */
 #include "MainScr.h"
 #include "MainScr_Maps.h"
@@ -373,6 +374,15 @@ void Next_Turn_Proc(void)
                     city_built_bldg_idx = MSG_Building_Complete[itr_msg].bldg_type_idx;
                     Center_Map(&_map_x, &_map_y, _CITIES[_city_idx].wx, _CITIES[_city_idx].wy, _map_plane);
                     City_Built_Building_Message(5, 101, _city_idx, city_built_bldg_idx);
+
+                    /* the city goes on with its queue, no need to open it */
+                    if(_city_queues[_city_idx].count > 1)
+                    {
+                        cityscreen_city_built_bldg_idx = ST_UNDEFINED;
+                        _map_plane = orig_map_plane;
+                        MSG_Building_Complete[itr_msg].city_idx = ST_UNDEFINED;
+                        continue;
+                    }
                 }
                 else  /* (MSG_Building_Complete[itr_msg].bldg_type_idx < bt_NONE) */
                 {
@@ -406,6 +416,7 @@ void Next_Turn_Proc(void)
                         }
                         stu_strcat(GUI_NearMsgString, ".");
                         Warn0(GUI_NearMsgString);
+                        City_Queue_Refresh(_city_idx);
                     }
                 }
 
@@ -2300,6 +2311,7 @@ void City_Apply_Production(int16_t city_idx)
     int16_t uu_troops[MAX_STACK] = { 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB };  // HACK
     int16_t uu_troop_count;
     int16_t product_cost;
+    int16_t finished_bldg_idx;
 
     /* CLAUDE */  /* original reconstruction, kept for reference: the asm tests construction < 100 first (cmp / jl building), reads production_units zero-extended and tests grand_vizier == e_ST_FALSE in the unit-cap branch */
     //
@@ -2450,6 +2462,11 @@ void City_Apply_Production(int16_t city_idx)
         return;
     }
 
+    if(_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX)
+    {
+        City_Queue_Sync(city_idx);
+    }
+
     if(_CITIES[city_idx].construction < 100)  /* *Product* is 'Building' */
     {
         if(_CITIES[city_idx].construction < bt_Barracks)  /* ~== not a *real* building */
@@ -2497,19 +2514,17 @@ void City_Apply_Production(int16_t city_idx)
                 _CITIES[city_idx].Prod_Accu = 0;
                 if(_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX)
                 {
+                    finished_bldg_idx = _CITIES[city_idx].construction;
+                    City_Queue_Next(city_idx);
                     if(g_bldg_msg_ctr < 20)
                     {
                         MSG_Building_Complete[g_bldg_msg_ctr].city_idx = (int8_t)city_idx;
-                        MSG_Building_Complete[g_bldg_msg_ctr].bldg_type_idx = _CITIES[city_idx].construction;
+                        MSG_Building_Complete[g_bldg_msg_ctr].bldg_type_idx = finished_bldg_idx;
                         g_bldg_msg_ctr++;
                     }
-                    if(grand_vizier == ST_TRUE)
+                    if((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < bt_Barracks))
                     {
                         _CITIES[city_idx].construction = bt_AUTOBUILD;
-                    }
-                    else
-                    {
-                        _CITIES[city_idx].construction = bt_Housing;
                     }
                 }
                 else
@@ -2529,10 +2544,14 @@ void City_Apply_Production(int16_t city_idx)
                 Create_Unit((_CITIES[city_idx].construction - 100), _CITIES[city_idx].owner_idx, _CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp, city_idx);
                 Evict_Weakest_Unit((_units - 1));
                 Army_At_City(city_idx, &uu_troop_count, &uu_troops[0]);
+                if(_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX)
+                {
+                    City_Queue_Next(city_idx);
+                }
                 if(
                     (_CITIES[city_idx].owner_idx != HUMAN_PLAYER_IDX)
                     ||
-                    (grand_vizier == ST_TRUE)
+                    ((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < bt_Barracks))
                 )
                 {
                     _CITIES[city_idx].construction = bt_AUTOBUILD;
@@ -2547,15 +2566,8 @@ void City_Apply_Production(int16_t city_idx)
                     stu_strcat(GUI_NearMsgString, city_name);
                     stu_strcat(GUI_NearMsgString, cnst_TooManyUnits);  // ". You must disband some units if you wish to build or summon any more."
                     Warn0(GUI_NearMsgString);
-                    if(
-                        (_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX)
-                        &&
-                        (grand_vizier == ST_FALSE)
-                    )
-                    {
-                        _CITIES[city_idx].construction = bt_TradeGoods;
-                    }
-                    else
+                    City_Queue_Skip(city_idx);
+                    if((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < bt_Barracks))
                     {
                         _CITIES[city_idx].construction = bt_AUTOBUILD;
                     }

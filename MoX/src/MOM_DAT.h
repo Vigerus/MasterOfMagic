@@ -627,6 +627,8 @@ enum e_BUILDING_TYPE
     bt_MinersGuild        =  34,
     bt_CityWalls          =  35,
 
+    bt_Repeat             =  99,  /* only as the last product of a city queue */
+
     bt_NUM_BUILDINGS      = 100,
 
     bt_Summoning_Circle   = 100,
@@ -4096,6 +4098,16 @@ extern uint8_t * _map_square_terrain_specials;          // alloc in Allocate_Dat
 // WZD dseg:9CC8
 // WZD dseg:9CCC
 extern struct s_CITY * _CITIES;
+
+#define CITY_QUEUE_SIZE 13
+
+struct s_CITY_QUEUE
+{
+    int16_t count;
+    int16_t products[CITY_QUEUE_SIZE];
+};
+
+extern struct s_CITY_QUEUE _city_queues[NUM_CITIES];
 extern struct s_LAIR * _LAIRS;
 extern struct s_TOWER * _TOWERS;
 extern struct s_FORTRESS * _FORTRESSES;

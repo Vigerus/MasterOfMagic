@@ -38,6 +38,7 @@
 #include "Explore.h"
 #include "../../MoX/src/MOM_DEF.h"
 #include "UNITTYPE.h"
+#include "CityQueue.h"
 #include "CityScr.h"
 #include "../../MoX/src/Help.h"
 #include "ProdScr.h"
@@ -693,6 +694,7 @@ int16_t Init_Outpost(void)
     _CITIES[_cities].Pop_10s = 0;
     _CITIES[_cities].contacts = 0;
     _CITIES[_cities].construction = bt_Housing;
+    _city_queues[_cities].count = 0;
     _CITIES[_cities].bldg_cnt = 0;
 
     for(itr = 0; itr < NUM_BUILDINGS; itr++)
@@ -832,6 +834,8 @@ _CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp, 2);  // TODO  
 
     _CITIES[city_idx].construction = bt_TradeGoods;
 
+    _city_queues[city_idx].count = 0;
+
     _CITIES[city_idx].Prod_Accu = 0;
 
     _CITIES[city_idx].sold_building = ST_FALSE;
@@ -925,6 +929,7 @@ void Destroy_City(int16_t city_idx)
         if(itr_cities == city_idx)
         {
             Delete_Structure(itr_cities, (uint8_t *)&_CITIES[0], (int16_t)sizeof(struct s_CITY), _cities);
+            Delete_Structure(itr_cities, (uint8_t *)&_city_queues[0], (int16_t)sizeof(struct s_CITY_QUEUE), _cities);
 
             City_Delete_Building_Complete_Messages(city_idx);
 
@@ -1354,7 +1359,7 @@ void City_Cancel_Production(int16_t city_idx)
         else
         {
 
-            _CITIES[city_idx].construction = bt_Housing;
+            City_Queue_Refresh(city_idx);
 
         }
         

@@ -222,6 +222,14 @@ void Screen_Control(void)
 
             case scr_Continue:
             {
+                if(SAVE_GAM_Is_Supported(8) == ST_FALSE)
+                {
+                    g_load_save_gam_name_override = NULL;
+                    Platform_Show_Error("ReMoM - Load Game", "This game was saved by a newer version of ReMoM.");
+                    current_screen = scr_Main_Menu_Screen;
+                    break;
+                }
+
                 LOG_DEBUG(LOG_CAT_MOM_SCR, "DEBUG: [%s, %d]: Screen_Control(): swicth(): scr_Continue", __FILE__, __LINE__);
                 LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Screen_Control(): swicth(): scr_Continue", __FILE__, __LINE__);
                 LOG_TRACE(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Screen_Control(): swicth(): scr_Continue", __FILE__, __LINE__);
