@@ -149,6 +149,17 @@ add_custom_target(copy_assets ALL
     VERBATIM
 )
 
+# The game does not run without a current REMOMART.LBX, so building just the game
+# (F5 in Visual Studio) has to stage it too.
+add_custom_target(copy_remomart
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+        "${PROJECT_SOURCE_DIR}/assets/REMOMART.LBX"
+        "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
+    VERBATIM
+)
+add_dependencies(copy_assets copy_remomart)
+
 # Copy SDL runtime DLLs to both Debug and Release output dirs at configure time.
 if(WIN32 AND NOT USE_WIN32)
     if(USE_SDL3)
@@ -406,6 +417,9 @@ endif()
 install(TARGETS ReMoM
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+add_dependencies(ReMoM copy_remomart)
+add_dependencies(DeMoM copy_remomart)
 
 # ReMoM's own art; the game looks for it next to the executable.
 install(FILES "${PROJECT_SOURCE_DIR}/assets/REMOMART.LBX" DESTINATION ${CMAKE_INSTALL_BINDIR})
