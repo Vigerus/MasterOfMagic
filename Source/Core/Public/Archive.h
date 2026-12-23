@@ -1,6 +1,8 @@
 #ifndef CORE_ARCHIVE_H
 #define CORE_ARCHIVE_H
 
+#include <algorithm>
+#include <array>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -72,7 +74,7 @@ public:
         return *this;
     }
 
-    // An enum with a Count is checked when loading: None (-1) up to Count - 1.
+    // An enum with a Count is checked when loading: 0, or None if that is negative, up to Count - 1.
     template<typename T> requires std::is_enum_v<T>
     FArchive & operator<<(T & Value)
     {
@@ -80,7 +82,12 @@ public:
         *this << Number;
         if constexpr(requires { T::Count; })
         {
-            Require((Number >= -1) && (Number < static_cast<int32_t>(T::Count)));
+            int32_t First = 0;
+            if constexpr(requires { T::None; })
+            {
+                First = std::min(First, static_cast<int32_t>(T::None));
+            }
+            Require((Number >= First) && (Number < static_cast<int32_t>(T::Count)));
         }
         Value = bHasError ? T{} : static_cast<T>(Number);
         return *this;
@@ -105,6 +112,16 @@ public:
             Values.clear();
             Values.resize(Count);
         }
+        for(T & Value : Values)
+        {
+            *this << Value;
+        }
+        return *this;
+    }
+
+    template<typename T, size_t TCount>
+    FArchive & operator<<(std::array<T, TCount> & Values)
+    {
         for(T & Value : Values)
         {
             *this << Value;

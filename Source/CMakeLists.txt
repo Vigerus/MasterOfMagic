@@ -27,8 +27,19 @@ function(magic_module name)
     endforeach()
 endfunction()
 
+# The rules of the game. They see each other's Public headers, and nothing of Engine, Platform and Game.
+# AI, GameUI and Network never get them in USES.
+set(RULES_MODULES Wizards Units Towns Diplomacy Spells Battle World Pathfinding Session)
+function(rules_module name)
+    magic_module(${name} USES Defs Core GameApi ${RULES_MODULES})
+endfunction()
+
 add_subdirectory(Defs)
 add_subdirectory(Core)
+add_subdirectory(GameApi)
+foreach(module IN LISTS RULES_MODULES)
+    add_subdirectory(${module})
+endforeach()
 add_subdirectory(Platform)
 add_subdirectory(Engine)
 add_subdirectory(Game)

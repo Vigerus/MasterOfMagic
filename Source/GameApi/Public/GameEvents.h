@@ -1,0 +1,63 @@
+#ifndef GAMEAPI_GAME_EVENTS_H
+#define GAMEAPI_GAME_EVENTS_H
+
+#include <optional>
+#include <variant>
+#include <vector>
+
+#include "Delegate.h"
+#include "GameIds.h"
+#include "LairTypes.h"
+#include "MapPosition.h"
+#include "Retorts.h"
+#include "SpellDefs.h"
+#include "Spells.h"
+#include "UnitTypes.h"
+
+// A spell book or a retort
+struct FSpecialReward
+{
+    int BookRealm = sbr_NONE;
+    ERetort Retort = ERetort::None;
+
+    bool operator==(const FSpecialReward &) const = default;
+};
+
+struct FLairReward
+{
+    int Gold = 0;
+    int Mana = 0;
+    std::vector<FItemId> Items;
+    std::optional<ESpell> Spell;
+    std::vector<FSpecialReward> Specials;
+    std::optional<EUnitType> Prisoner;
+    int PartCount = 0;      // as counted by the original (a book counts twice), which decides about ", " and " and " in the message
+
+    bool operator==(const FLairReward &) const = default;
+};
+
+// A wizard was asked about a lair, so from now on knows what guards it.
+struct FLairFound
+{
+    FWizardId Wizard;
+    FLairId Lair;
+    ELairType Type = ELairType::None;
+    FMapPosition Position;
+};
+
+struct FLairCleared
+{
+    FWizardId Wizard;
+    FLairId Lair;
+    ELairType Type = ELairType::None;
+    FMapPosition Position;
+    FLairReward Reward;
+};
+
+// Everything the rules can tell, with all that is needed to show it. New kinds are added at the end.
+using FGameEvent = std::variant<FLairFound, FLairCleared>;
+
+// One stream for all rules modules, so the order is kept. The session passes on to each player what that player may see.
+using FGameEvents = TDelegate<const FGameEvent &>;
+
+#endif // GAMEAPI_GAME_EVENTS_H
