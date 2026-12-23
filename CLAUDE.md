@@ -1,0 +1,21 @@
+# Magic
+
+- When a decision is uncertain, ask the user before doing it.
+- Keep changes minimal: edit the line in place. Do not comment out the old code and add a replacement below it; git has the history.
+- Do not write `/* CLAUDE */` markers, including `BEGIN` / `END` blocks.
+- Do not comment on simple code. Comment only when the reason is not clear from the code, and keep it to one short line.
+
+Example, fixing `magic_realm = Random(5);`
+
+Wrong:
+
+```c
+// magic_realm = Random(5);
+/* CLAUDE */ magic_realm = (Random(5) - 1);  /* Random(5) is 1..5, sbr_* is 0..4 */
+```
+
+Right:
+
+```c
+magic_realm = Random(5) - 1;
+```

@@ -1,5 +1,0 @@
-
-
-
-
-_screen_seg

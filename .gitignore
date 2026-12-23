@@ -154,3 +154,11 @@ stdout.txt
 *.odg#
 *.ods#
 *.odt#
+
+
+# CMake generates the solution in the repository root, and the projects next to their CMakeLists.txt.
+/bin/
+*.dir/
+/generated/
+*.slnx
+CMakeUserPresets.json
