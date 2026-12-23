@@ -1,6 +1,6 @@
 # Magic: architecture
 
-The target, and the rules on the way there. Decided with Łukasz in nine rounds of questions on 2026-12-23. What has been done so far is in [PLAN.md](PLAN.md). The rules of a single module are in the `CLAUDE.md` in its folder, `Source/<Module>`.
+The target, and the rules on the way there. Decided with Łukasz in nine rounds of questions on 2026-12-23, new UI and hotseat on 2026-12-24. What has been done so far is in [PLAN.md](PLAN.md). The rules of a single module are in the `CLAUDE.md` in its folder, `Source/<Module>`.
 
 If something here turns out to be wrong in practice, ask first, then change this file together with the code.
 
@@ -124,6 +124,14 @@ private:
 - **A stack of screens and one main loop.** A question box is a screen on top of the others. When the rules ask something, the UI opens that screen and runs the loop until it is closed.
 - Drawing (Engine) knows nothing about the game: pictures, fonts, palettes, shapes.
 - The game is in English only. Texts may stay in the UI code. The rules still send facts, not sentences.
+- The positions and pictures of a screen's widgets are in the C++ class of the screen, not in data files.
+
+**New screens and windows** (decided on 2026-12-24)
+
+- A screen or window the original never had is **first drawn as a 320x200 mock-up from original blocks**. Nobody writes code for it before Łukasz has approved the picture.
+- The widgets are proven first on one simple existing screen, **Load/Save**, compared with the original pixel by pixel. New screens come after that.
+- UI work starts when the first three modules (lairs, Pathfinding, Wizards) are finished and connected. One UI agent does it: first the widgets, then Load/Save. It counts towards the three agents at a time.
+- Old screens with their own loops and new screens live side by side until all are converted.
 
 ## 5. Combat
 
@@ -171,6 +179,8 @@ private:
 
 ## 7. Network, lobby, hotseat, saves
 
+**Not now:** the server, the connection, the lobby and any client for them. Hotseat is the furthest goal at the moment. What follows about them is the plan for later: the interfaces must not prevent it, but nothing is built for it.
+
 **Server**
 
 - One separate program without a game window. It has a lobby and any number of games at once, each session on its own thread. It is not built into the game.
@@ -185,11 +195,22 @@ private:
 - **A player is known by name only.** There is no password, so it is meant for people who trust each other. A name is unique within a game, and a seat can only be taken while its player is not connected.
 - When a player loses the connection, the game waits. **The host can let an AI play for them**, and they get their seat back whenever they return.
 
-**Hotseat**
+**Hotseat** (decided on 2026-12-24)
 
 - One session on one computer, one UI. When the turn goes to another person, the UI gets that player's view and answers for them.
-- Before that, a neutral screen names the next player, so nobody sees another's map.
-- What happened to a player since their last turn is shown at the start of their turn.
+- **Setup:** a new setting "Players" on the options screen of New Game, no slot screen. "Opponents" keeps its meaning, everyone except the first player. "Players" says how many of all wizards are people, from 1 to Opponents + 1. The rest are AI.
+- People create their wizards one after another in the original screens, with the hand-over screen in between.
+- **The hand-over screen** comes before another person sees anything, so nobody sees another's map: portrait and name of the next wizard in original art on a dark background, click to go on.
+- What happened to a player since their last turn is shown at the start of their turn, as messages in the original message window, one after another. Moves are not replayed.
+- **A person who is attacked outside their turn leads their own side**, also when an AI attacks: hand-over, then fight or auto, then back to the player whose turn it is.
+- **Battle between two people:** one hand-over at the start, then they alternate at the same screen. The battle bar shows whose turn it is.
+- **Diplomacy between people:** the offer is made in the original diplomacy screen and answered as a question at the start of the other person's turn. So Diplomacy has to store and save offers.
+
+**Assumed, not asked** (say so if you disagree):
+
+- A defeated person gets the original defeat screen, and the others play on.
+- Loading a hotseat game starts with the hand-over screen.
+- The slots of the lobby (see Server) belong to the network and are on hold.
 
 **Saves**
 
@@ -338,11 +359,11 @@ Decided on 2026-12-23: an architect agent and module agents build the new module
 | 6 | **Anyone can be a person:** remove the about 1,030 uses of `HUMAN_PLAYER_IDX` as "the player at the screen"; exploration stored for every wizard | a recorded game with the person as player 2 works |
 | 7 | **Owners:** Wizards, World, Units, Towns, Spells, Diplomacy take over their data, one at a time | their globals are gone |
 | 8 | **Session:** turns one by one, `FPlayerView`, actions. The main screen plays through them. A new save format, with one block for whatever is still old | single player goes only through the session |
-| 9 | **First goal: hotseat.** Several people in the new game setup, the screen between turns, news per player, battles between people. The first widgets, for the new screens | two people can play a whole game on one computer |
+| 9 | **First goal: hotseat**, as in part 7: "Players" in the new game options, the hand-over screen, messages at the start of a turn, people leading their own side when attacked, battles and diplomacy between people. New screens only after their picture is approved | two people can play a whole game on one computer |
 | 10 | **Battle:** setup in, result out, no UI needed. The quick formula goes. Chance to win | 1,000 battles run in a test, and players see a percentage |
 | 11 | **AI module:** the original AI moves out of Game, with its deprecated methods; the interface; AI per player | Game has no AI code, and a second, simple AI can be selected |
-| 12 | **UI:** all screens as classes with widgets; art put together at the start instead of `REMOMART.LBX` | no drawing or input outside GameUI and Engine |
-| 13 | **Network:** messages, `MagicServer`, lobby, reconnecting | a game over the internet with people and AI |
+| 12 | **UI:** starts when lairs, Pathfinding and Wizards are connected: the widgets, then Load/Save as the first screen. In the end all screens as classes with widgets; art put together at the start instead of `REMOMART.LBX` | no drawing or input outside GameUI and Engine |
+| 13 | **Network** (not now)**:** messages, `MagicServer`, lobby, reconnecting | a game over the internet with people and AI |
 | 14 | **New AIs**, one per level, playing fair | the original AI, its bonuses and the deprecated methods are gone |
 
 The order of 10 to 14 can change. Hotseat before network is fixed: network needs everything hotseat does.

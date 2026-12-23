@@ -4,7 +4,7 @@ For picking the work up again, also in a new Claude session. Last update: 2026-1
 
 ## Goal
 
-Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing and network separated, no globals, playable alone, in hotseat and over the network, with AIs that play fair. It must keep looking exactly like the original. Matching the original program is no longer a goal: original bugs get fixed.
+Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing and network separated, no globals, playable alone and in hotseat (the network comes later, not now), with AIs that play fair. It must keep looking exactly like the original. Matching the original program is no longer a goal: original bugs get fixed.
 
 **How it is going to be built is in [ARCHITECTURE.md](ARCHITECTURE.md)**, with the steps in part 9 and the rules of each module in `Source/<Module>/CLAUDE.md`.
 
@@ -15,6 +15,8 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 - SDL3 only, C++20, CRLF line endings, 4 spaces.
 - Tests come with step 1 of the architecture, with GoogleTest. Other helper tools from ReMoM come over when needed.
 - No layouts, renames or fixes that change how the game plays without asking first.
+- Hotseat is the furthest goal for now. Network, server and lobby are not built, only not prevented (2026-12-24).
+- A new screen or window needs a picture approved by Łukasz before any code (ARCHITECTURE.md, part 4).
 - Łukasz pushes to GitHub himself. Work is delivered as local commits on `main`, one per change.
 
 ## Done
@@ -62,7 +64,10 @@ The architecture is decided (2026-12-23), nothing of it is built yet. It will be
 | 1 Safety net | open; GoogleTest has to be in `F:\progs\libs` |
 | 2 Foundation | open |
 | 3 Pilot: lairs | open |
-| 4 to 14 | see ARCHITECTURE.md |
+| 4 to 8, 10, 11, 14 | see ARCHITECTURE.md |
+| 9 Hotseat | decided on 2026-12-24, comes after 8 |
+| 12 UI | decided on 2026-12-24; one UI agent starts after lairs, Pathfinding and Wizards are connected, with the widgets and Load/Save |
+| 13 Network | not now |
 
 **Turning more defines into enums is paused.** When it continues, the magic realms are next, with one open question: they exist in two orders, `sbr_` (Nature, Sorcery, Chaos, Life, Death; about 700 uses) and `mr_` (Chaos, Death, Life, Nature, Sorcery; about 110 uses), and the data files and saves use both. The suggestion is one `ERealm` in the `sbr_` order, with one function that converts from the other. Not decided.
 
