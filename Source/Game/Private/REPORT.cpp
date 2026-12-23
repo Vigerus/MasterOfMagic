@@ -1010,7 +1010,7 @@ void Chancellor_Screen_Scroll_Draw(int16_t flag)
         for(itr = 0; MSG_UnitKilled_Count > itr; itr++)
         {
 
-            if(MSG_UnitKilled_Array[itr].Unit_Type <= ut_Chosen)
+            if(MSG_UnitKilled_Array[itr].Unit_Type <= ToIndex(UnitType::HeroChosen))
             {
                 String_Copy_Far(GUI_NearMsgString, hero_names_table[MSG_UnitKilled_Array[itr].Unit_Type].name);
             }

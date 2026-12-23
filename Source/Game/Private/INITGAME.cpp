@@ -2008,7 +2008,7 @@ void Init_Heroes(void)
                         if(((abilities & HSA_ARCANE_POWER2) == 0) && (mage_picks > 0))
                         {
                             /* OGBUG: the Knight has no caster picks, this should be $1E (the Elven Archer) */
-                            if(itr_hero_types != ut_Knight)  /* ¿ should ut_ElvenArcher  = 30 ? */
+                            if(itr_hero_types != ToIndex(UnitType::HeroKnight))  /* ¿ should UnitType::HeroElvenArcher  = 30 ? */
                             {
                                 /* OGBUG: excludes the Warlock and the Chaos Warrior, this should be $1E (Ranged_Lightning) */
                                 if(
@@ -2041,7 +2041,7 @@ void Init_Heroes(void)
                     } break;
                     case 9:  /* Noble */
                     {
-                        if(((abilities & HSA_NOBLE) == 0) && (itr_hero_types != ut_Chosen)) { abilities |= HSA_NOBLE; warrior_picks--; mage_picks--; }
+                        if(((abilities & HSA_NOBLE) == 0) && (itr_hero_types != ToIndex(UnitType::HeroChosen))) { abilities |= HSA_NOBLE; warrior_picks--; mage_picks--; }
                     } break;
                     case 10:  /* Charm */
                     {

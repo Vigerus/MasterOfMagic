@@ -3546,7 +3546,7 @@ void Lair_Make_Guardians(int16_t lair_idx)
     {
         if(Create_Unit(_LAIRS[lair_idx].guard1_unit_type, NEUTRAL_PLAYER_IDX, _LAIRS[lair_idx].wx, _LAIRS[lair_idx].wy, _LAIRS[lair_idx].wp, 2000) == ST_TRUE)
         {
-            if(_LAIRS[lair_idx].guard1_unit_type < ut_Magic_Spirit)
+            if(_LAIRS[lair_idx].guard1_unit_type < ToIndex(UnitType::MagicSpirit))
             {
                 _UNITS[(_units - 1)].mutations = (_UNITS[(_units - 1)].mutations | UM_UNDEAD);
             }
@@ -3558,7 +3558,7 @@ void Lair_Make_Guardians(int16_t lair_idx)
     {
         if(Create_Unit(_LAIRS[lair_idx].guard2_unit_type, NEUTRAL_PLAYER_IDX, _LAIRS[lair_idx].wx, _LAIRS[lair_idx].wy, _LAIRS[lair_idx].wp, 2000) == ST_TRUE)
         {
-            if(_LAIRS[lair_idx].guard2_unit_type < ut_Magic_Spirit)
+            if(_LAIRS[lair_idx].guard2_unit_type < ToIndex(UnitType::MagicSpirit))
             {
                 _UNITS[(_units - 1)].mutations = (_UNITS[(_units - 1)].mutations | UM_UNDEAD);
             }
@@ -4139,7 +4139,7 @@ int16_t Retreat_From_Combat(int16_t player_idx)
                             (battle_units[itr_battle_units].carry_capacity < 1)
                         )
                         {
-                            if(_UNITS[battle_units[itr_battle_units].unit_idx].type > ut_Chosen)
+                            if(_UNITS[battle_units[itr_battle_units].unit_idx].type > ToIndex(UnitType::HeroChosen))
                             {
                                 if(
                                     (Unit_Has_AirTravel_Item(battle_units[itr_battle_units].unit_idx) != ST_TRUE)
@@ -5274,7 +5274,7 @@ void Build_Flee_Loss_Message(int16_t troop_count, int16_t troop_list[])
             if(unit_type_tally[itr][1] == 1)
             {
                 /* don't drops 's' from s-ending singular names - Huntress, Priestess, etc. */
-                if(unit_type_tally[itr][0] != ut_Huntress && unit_type_tally[itr][0] != ut_Priestess)
+                if(unit_type_tally[itr][0] != ToIndex(UnitType::HeroHuntress) && unit_type_tally[itr][0] != ToIndex(UnitType::HeroPriestess))
                 {
                     last_char_idx = ((int16_t)stu_strlen(GUI_NearMsgString) - 1);
                     if(GUI_NearMsgString[last_char_idx] == 's')
@@ -12691,7 +12691,7 @@ void Summon_Demon(int16_t caster_idx)
             R_Param = 2000  bypasses both unit-count caps in Create_Unit() -- >950 for non-human owners, and >980 for anyone
     */
     /* OGBUG  no limit checks: the demon is created without testing the side's unit count or whether the battle unit slots are full, and Prepare_Battle_Unit_Summons() is then called with (_units - 1) regardless */
-    Create_Unit(ut_Demon, battle_units[caster_idx].controller_idx, 0, 0, 9, 2000);
+    Create_Unit(ToIndex(UnitType::Demon), battle_units[caster_idx].controller_idx, 0, 0, 9, 2000);
     /* OGBUG: will enter an infinite loop if all 9 squares that the unit's side can summon to are occupied */
     do {
         if(battle_units[caster_idx].controller_idx == _combat_attacker_player)
@@ -16038,15 +16038,15 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
                 experience_gained += 2;
             }
             zombies_raised++;
-            _UNITS[battle_units[itr_battle_units].unit_idx].type = ut_Zombies;
+            _UNITS[battle_units[itr_battle_units].unit_idx].type = ToIndex(UnitType::Zombies);
             _UNITS[battle_units[itr_battle_units].unit_idx].owner_idx = (int8_t)winner_player_idx;
             _UNITS[battle_units[itr_battle_units].unit_idx].XP = 0;
             _UNITS[battle_units[itr_battle_units].unit_idx].Level = 0;
             _UNITS[battle_units[itr_battle_units].unit_idx].wx = (int8_t)_combat_wx;
             _UNITS[battle_units[itr_battle_units].unit_idx].wy = (int8_t)_combat_wy;
             _UNITS[battle_units[itr_battle_units].unit_idx].wp = (int8_t)_combat_wp;
-            battle_units[itr_battle_units].figure_cnt = _unit_type_table[ut_Zombies].Figures;
-            battle_units[itr_battle_units].figure_max = _unit_type_table[ut_Zombies].Figures;
+            battle_units[itr_battle_units].figure_cnt = _unit_type_table[ToIndex(UnitType::Zombies)].Figures;
+            battle_units[itr_battle_units].figure_max = _unit_type_table[ToIndex(UnitType::Zombies)].Figures;
             battle_units[itr_battle_units].front_figure_damage = 0;
             battle_units[itr_battle_units].status = bus_Active;
             surviving_unit_count++;
@@ -16538,14 +16538,14 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
             _LAIRS[_combat_environ_idx].guard1_count = _LAIRS[_combat_environ_idx].guard2_count;
             _LAIRS[_combat_environ_idx].guard1_unit_type = _LAIRS[_combat_environ_idx].guard2_unit_type;
             _LAIRS[_combat_environ_idx].guard2_count = 0;
-            _LAIRS[_combat_environ_idx].guard2_unit_type = ut_Gargoyles;
+            _LAIRS[_combat_environ_idx].guard2_unit_type = ToIndex(UnitType::Gargoyles);
         }
         if(
             (undead_created > 0)
             &&
-            (_LAIRS[_combat_environ_idx].guard1_unit_type >= ut_Magic_Spirit)
+            (_LAIRS[_combat_environ_idx].guard1_unit_type >= ToIndex(UnitType::MagicSpirit))
             &&
-            (_LAIRS[_combat_environ_idx].guard2_unit_type >= ut_Magic_Spirit)
+            (_LAIRS[_combat_environ_idx].guard2_unit_type >= ToIndex(UnitType::MagicSpirit))
         )
         {
             undead_created = 0;
@@ -16653,7 +16653,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
             (
                 (battle_units[itr_battle_units].race < rt_Arcane)
                 ||
-                (_UNITS[battle_units[itr_battle_units].unit_idx].type == ut_Chosen)
+                (_UNITS[battle_units[itr_battle_units].unit_idx].type == ToIndex(UnitType::HeroChosen))
             )
         )
         {
@@ -16685,7 +16685,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
                 stu_strcat(GUI_NearMsgString, cnst_Zombie_Msg_2);
             }
             stu_strcat(GUI_NearMsgString, cnst_Zombie_Msg_3);
-            Undead_Animation(ut_Zombies);
+            Undead_Animation(ToIndex(UnitType::Zombies));
         }
         if(undead_created > 0)
         {
@@ -16814,8 +16814,8 @@ int16_t Find_Undead_Creator_Type(int16_t player_idx)
             unit_value = (100 + battle_units[itr1].upkeep);
             if(unit_value > highest_value)
             {
-                /* Only consider special unit types (likely monsters/summons) above 'ut_Chosen' */
-                if(_UNITS[battle_units[itr1].unit_idx].type > ut_Chosen)
+                /* Only consider special unit types (likely monsters/summons) above 'UnitType::HeroChosen' */
+                if(_UNITS[battle_units[itr1].unit_idx].type > ToIndex(UnitType::HeroChosen))
                 {
                     highest_value = unit_value;
                     unit_type = _UNITS[battle_units[itr1].unit_idx].type;
@@ -18085,7 +18085,7 @@ int16_t Battle_Unit_Is_Summoned_Creature(int16_t battle_unit_idx)
         ||
         (spell_data_table[spl_Air_Elemental].unit_type == unit_type)
         ||
-        (unit_type == ut_Demon)
+        (unit_type == ToIndex(UnitType::Demon))
     )
     {
         return ST_TRUE;

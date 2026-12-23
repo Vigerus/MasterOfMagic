@@ -487,9 +487,9 @@ void Make_Raiders(void)
 
             unit_type = _UNITS[troops[(Random(troop_count) - 1)]].type;
 
-            /* OGBUG  `<= ut_BarbSwordsmen` (40) drops every hero type and the race-14 ships / catapult, but also unit types 39 (Barbarian Spearmen) and 40 (Barbarian Swordsmen): a pick of either creates no raider */
+            /* OGBUG  `<= UnitType::BarbarianSwordsmen` (40) drops every hero type and the race-14 ships / catapult, but also unit types 39 (Barbarian Spearmen) and 40 (Barbarian Swordsmen): a pick of either creates no raider */
             /* OGBUG: This comparison excludes barbarian spearmen and swordsmen from raiding */
-            if(unit_type <= ut_BarbSwordsmen)
+            if(unit_type <= ToIndex(UnitType::BarbarianSwordsmen))
             {
                 continue;
             }

@@ -6751,7 +6751,7 @@ void Update_MovePathMap(int8_t * ptr_movepath_cost_map_moves2, int16_t boatrider
                 for(itr_troops = 0; itr_troops < checked_troop_count; itr_troops++)
                 {
                     if(
-                        (_UNITS[checked_troops[itr_troops]].type <= ut_Chosen) ||
+                        (_UNITS[checked_troops[itr_troops]].type <= ToIndex(UnitType::HeroChosen)) ||
                         (Unit_Has_AirTravel_Item(checked_troops[itr_troops]) == ST_TRUE) ||
                         (Unit_Has_WaterTravel_Item(checked_troops[itr_troops]) == ST_TRUE) ||
                         (Unit_Has_Swimming(checked_troops[itr_troops]) == ST_TRUE) ||
@@ -6803,7 +6803,7 @@ void Update_MovePathMap(int8_t * ptr_movepath_cost_map_moves2, int16_t boatrider
                     for(itr_troops = 0; itr_troops < checked_troop_count; itr_troops++)
                     {
                         if(
-                            (_UNITS[checked_troops[itr_troops]].type <= ut_Chosen) ||
+                            (_UNITS[checked_troops[itr_troops]].type <= ToIndex(UnitType::HeroChosen)) ||
                             (Unit_Has_AirTravel_Item(checked_troops[itr_troops]) == ST_TRUE) ||
                             (Unit_Has_WaterTravel_Item(checked_troops[itr_troops]) == ST_TRUE) ||
                             (Unit_Has_Swimming(checked_troops[itr_troops]) == ST_TRUE) ||
@@ -7222,7 +7222,7 @@ void Eval_Move_Path(int16_t player_idx, int8_t mvpth_x[], int8_t mvpth_y[], int1
                 for(itr_troops = 0; itr_troops < dst_troop_count; itr_troops++)
                 {
                     if(
-                        (_UNITS[dst_troops[itr_troops]].type <= ut_Chosen) ||
+                        (_UNITS[dst_troops[itr_troops]].type <= ToIndex(UnitType::HeroChosen)) ||
                         (Unit_Has_AirTravel_Item(dst_troops[itr_troops]) == ST_TRUE) ||
                         (Unit_Has_WaterTravel_Item(dst_troops[itr_troops]) == ST_TRUE) ||
                         (Unit_Has_Swimming(dst_troops[itr_troops]) == ST_TRUE) ||
@@ -7236,7 +7236,7 @@ void Eval_Move_Path(int16_t player_idx, int8_t mvpth_x[], int8_t mvpth_y[], int1
                 for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
                 {
                     if(
-                        (_UNITS[troops[itr_troops]].type <= ut_Chosen) ||
+                        (_UNITS[troops[itr_troops]].type <= ToIndex(UnitType::HeroChosen)) ||
                         (Unit_Has_AirTravel_Item(troops[itr_troops]) == ST_TRUE) ||
                         (Unit_Has_WaterTravel_Item(troops[itr_troops]) == ST_TRUE) ||
                         (Unit_Has_Swimming(troops[itr_troops]) == ST_TRUE) ||

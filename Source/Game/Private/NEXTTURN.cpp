@@ -1957,7 +1957,7 @@ _TrlSpearmen
         }
     }
 
-    _unit_type_table[ut_Dwarf].Sound = 102;
+    _unit_type_table[ToIndex(UnitType::HeroDwarf)].Sound = 102;
     _unit_type_table[(0x24 / sizeof(struct s_UNIT_TYPE))].Sound = 102;
     _unit_type_table[(0x48 / sizeof(struct s_UNIT_TYPE))].Sound = 103;
     _unit_type_table[(0x6C / sizeof(struct s_UNIT_TYPE))].Sound = 102;
@@ -2155,7 +2155,7 @@ _TrlSpearmen
     _unit_type_table[(0x1B6C / sizeof(struct s_UNIT_TYPE))].Sound = 182;
     _unit_type_table[(0x1B90 / sizeof(struct s_UNIT_TYPE))].Sound = 112;
 
-    _unit_type_table[ut_Nagas].Sound = 146;
+    _unit_type_table[ToIndex(UnitType::Nagas)].Sound = 146;
 
 
     LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: END: Patch_Units_Upkeep_And_Sound()", __FILE__, __LINE__);
@@ -2878,7 +2878,7 @@ void WIZ_MatchFoodUpkeep(int16_t player_idx, int16_t food_excess, int16_t food_u
             &&
             ((_unit_type_table[_UNITS[itr_units].type].Abilities & UA_FANTASTIC) == 0)
             &&
-            (_UNITS[itr_units].type > ut_Chosen)
+            (_UNITS[itr_units].type > ToIndex(UnitType::HeroChosen))
             &&
             (_unit_type_table[_UNITS[itr_units].type].Transport == 0)
         )
@@ -2893,7 +2893,7 @@ void WIZ_MatchFoodUpkeep(int16_t player_idx, int16_t food_excess, int16_t food_u
                     if(
                         ((_unit_type_table[_UNITS[itr_units].type].Abilities & UA_FANTASTIC) == 0)
                         && 
-                        (_UNITS[itr_units].type > ut_Chosen)
+                        (_UNITS[itr_units].type > ToIndex(UnitType::HeroChosen))
                     )
                     {
                         food_upkeep--;
@@ -2948,7 +2948,7 @@ int16_t WIZ_MatchGoldUpkeep(int16_t player_idx, int16_t gold_upkeep)
         if(
             (_UNITS[itr_units].owner_idx == player_idx) &&
             ((_unit_type_table[_UNITS[itr_units].type].Abilities & UA_FANTASTIC) == 0) &&
-            (_UNITS[itr_units].type > ut_Chosen) &&
+            (_UNITS[itr_units].type > ToIndex(UnitType::HeroChosen)) &&
             (_unit_type_table[_UNITS[itr_units].type].Transport == 0)
         )
         {
@@ -5147,7 +5147,7 @@ void AI_Kill_Lame_Units(void)
                 &&
                 (_unit_type_table[unit_type].Transport == 0)
                 &&
-                (unit_type > ut_Trireme)  /* ¿ BUGBUG  `>=` || ut_Chosen (34) || 'Last Hero Unit Index' ? */
+                (unit_type > ToIndex(UnitType::Trireme))  /* ¿ BUGBUG  `>=` || UnitType::HeroChosen (34) || 'Last Hero Unit Index' ? */
                 &&
                 (_unit_type_table[unit_type].cost < (_players[unit_owner].average_unit_cost / 2))
                 &&

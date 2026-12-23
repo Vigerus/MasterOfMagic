@@ -345,7 +345,7 @@ void Hire_Hero_Load(int16_t unit_type)
     hirehero_unit_type_name = (char *)Near_Allocate_Next(13);
 
     // BUG  ~macro for unit figure or hero portrait, but only loading hero name records, and this whole function/popup is only for heros
-    if(unit_type > ut_Chosen)
+    if(unit_type > ToIndex(UnitType::HeroChosen))
     {
         Load_Unit_Figure(unit_type, 1);
     }

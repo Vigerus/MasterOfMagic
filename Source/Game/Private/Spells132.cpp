@@ -291,10 +291,10 @@ void Cast_Incarnation(int16_t player_idx)
     else
     {
 
-        if(_HEROES2[player_idx]->heroes[ut_Chosen].Level != -20)
+        if(_HEROES2[player_idx]->heroes[ToIndex(UnitType::HeroChosen)].Level != -20)
         {
 
-            unit_type = ut_Chosen;
+            unit_type = ToIndex(UnitType::HeroChosen);
 
         }
         else
@@ -1852,7 +1852,7 @@ int16_t Cast_Lycantrophy(int16_t player_idx)
             if(return_value == ST_TRUE)
             {
 
-                if(_UNITS[unit_idx].type < ut_Trireme)
+                if(_UNITS[unit_idx].type < ToIndex(UnitType::Trireme))
                 {
 
                     Full_Draw_Main_Screen();

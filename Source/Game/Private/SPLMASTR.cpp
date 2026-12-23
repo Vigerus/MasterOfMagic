@@ -2056,11 +2056,11 @@ void Undead_Animation_Load(int16_t unit_type)
     undead_rm_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr138, 30, _screen_seg);
     // CMBTFX.LBX, 031  "UNDEADFM"  ""
     undead_fm_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr138, 31, _screen_seg);
-    if(unit_type > ut_Druid)
+    if(unit_type > ToIndex(UnitType::HeroDruid))
     {
         undead_figure_seg = LBX_Reload_Next(monster_lbx_file__ovr138, (unit_type - spell_data_table[spl_Magic_Spirit].unit_type), _screen_seg);
     }
-    else if(unit_type == ut_Druid)
+    else if(unit_type == ToIndex(UnitType::HeroDruid))
     {
         // MONSTER.LBX, 046  "MONSTER2" "Sword"
         undead_figure_seg = LBX_Reload_Next(monster_lbx_file__ovr138, 46, _screen_seg);

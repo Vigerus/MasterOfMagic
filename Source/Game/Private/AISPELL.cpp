@@ -1591,8 +1591,8 @@ int16_t AI_Select_Spell_Group_Summon(int16_t player_idx)
     have_the_chosen = ST_FALSE;
     for(unit_idx = 0; unit_idx < _units; unit_idx++)
     {
-        /* OGBUG  tests for unit type 39 (ut_BarbSpearmen), not 34 (ut_Chosen, Torin): have_the_chosen is set when the AI owns any Barbarian Spearmen */
-        if(_UNITS[unit_idx].owner_idx == player_idx && _UNITS[unit_idx].type == ut_BarbSpearmen)  /* OGBUG: should be The Chosen, Barbarian Spearmen */
+        /* OGBUG  tests for unit type 39 (UnitType::BarbarianSpearmen), not 34 (UnitType::HeroChosen, Torin): have_the_chosen is set when the AI owns any Barbarian Spearmen */
+        if(_UNITS[unit_idx].owner_idx == player_idx && _UNITS[unit_idx].type == ToIndex(UnitType::BarbarianSpearmen))  /* OGBUG: should be The Chosen, Barbarian Spearmen */
         {
             have_the_chosen = ST_TRUE;
         }
@@ -4991,13 +4991,13 @@ int16_t Select_Unit_For_Enchantment(int16_t player_idx, int32_t unit_enchantment
         }
         /* exclude Fantastic Units */
         /* spl_Giant_Strength, spl_Eldritch_Weapon, spl_Chaos_Channels, spl_Flame_Blade, spl_Holy_Weapon, spl_Lycanthropy */
-        if(flag1 != ST_FALSE && _UNITS[itr_units].type >= ut_Magic_Spirit)
+        if(flag1 != ST_FALSE && _UNITS[itr_units].type >= ToIndex(UnitType::MagicSpirit))
         {
             continue;
         }
         /* exclude non-Fantastic Units*/
         /* spl_Spell_Lock */
-        if(flag2 != ST_FALSE && _UNITS[itr_units].type < ut_Magic_Spirit)
+        if(flag2 != ST_FALSE && _UNITS[itr_units].type < ToIndex(UnitType::MagicSpirit))
         {
             continue;
         }
@@ -5018,7 +5018,7 @@ int16_t Select_Unit_For_Enchantment(int16_t player_idx, int32_t unit_enchantment
         {
             continue;
         }
-        if(flag3 != ST_FALSE && _UNITS[itr_units].type <= ut_BarbSwordsmen)  /* OGBUG: should be ut_Warship, ut_BarbSwordsmen */
+        if(flag3 != ST_FALSE && _UNITS[itr_units].type <= ToIndex(UnitType::BarbarianSwordsmen))  /* OGBUG: should be UnitType::Warship, UnitType::BarbarianSwordsmen */
         {
             continue;
         }
@@ -5030,7 +5030,7 @@ int16_t Select_Unit_For_Enchantment(int16_t player_idx, int32_t unit_enchantment
             continue;
         }
         /* Phase ?: Movement Enchantments */
-        if(flag4 != ST_TRUE && _UNITS[itr_units].type == ut_Floating_Island)
+        if(flag4 != ST_TRUE && _UNITS[itr_units].type == ToIndex(UnitType::FloatingIsland))
         {
             continue;
         }

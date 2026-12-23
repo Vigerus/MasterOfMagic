@@ -253,7 +253,7 @@ void Combat_Unit_Statistics_Window(int16_t x_start, int16_t y_start, int16_t x1,
 
     Unit_View_Allocate();
 
-    if(_UNITS[unit_idx].type > ut_Chosen)
+    if(_UNITS[unit_idx].type > ToIndex(UnitType::HeroChosen))
     {
         Load_Unit_Figure(unit_idx, 0);
     }
@@ -309,7 +309,7 @@ void Overland_Unit_Statistics_Window(int16_t x_start, int16_t y_start, int16_t x
 
     uv_combat = ST_FALSE;
     
-    if(_UNITS[unit_idx].type > ut_Chosen)
+    if(_UNITS[unit_idx].type > ToIndex(UnitType::HeroChosen))
     {
         Load_Unit_Figure(unit_idx, 0);
     }
@@ -515,7 +515,7 @@ void Unit_Statistics_Popup(int16_t x_start, int16_t y_start, int16_t x1, int16_t
                         Release_Block(_screen_seg);
                         Mark_Block(_screen_seg);
                         Unit_View_Allocate();
-                        if(_UNITS[uv_unit_idx].type > ut_Chosen)
+                        if(_UNITS[uv_unit_idx].type > ToIndex(UnitType::HeroChosen))
                         {
                             Load_Unit_Figure(uv_unit_idx, 0);
                         }
@@ -592,7 +592,7 @@ void Unit_Statistics_Popup(int16_t x_start, int16_t y_start, int16_t x1, int16_t
                                 Release_Block(_screen_seg);
                                 Mark_Block(_screen_seg);
                                 Unit_View_Allocate();
-                                if(_UNITS[uv_unit_idx].type > ut_Chosen)
+                                if(_UNITS[uv_unit_idx].type > ToIndex(UnitType::HeroChosen))
                                 {
                                     Load_Unit_Figure(uv_unit_idx, 0);
                                 }
@@ -1736,8 +1736,8 @@ void UV_Draw_Upkeep_Icons(int16_t xstart, int16_t ystart, int16_t unit_or_neg_ty
             // ((_unit_type_table[_UNITS[unit_idx].type].Abilities & UA_FANTASTIC) != 0)
             ((_unit_type_table[_UNITS[unit_idx].type].Abilities & UA_FANTASTIC) == 0)  /* CLAUDE */  /* REBUG */  /* asm: test Abilities, UA_FANTASTIC / jnz skip */
             &&
-            /* OGBUG  tests type > ut_Trireme where the real food upkeep (Player_Armies_Food_Upkeep, Players_Normal_Units) tests type > ut_Chosen: a Trireme pays 1 food but its unit view shows none */
-            (_UNITS[unit_idx].type > ut_Trireme)
+            /* OGBUG  tests type > UnitType::Trireme where the real food upkeep (Player_Armies_Food_Upkeep, Players_Normal_Units) tests type > UnitType::HeroChosen: a Trireme pays 1 food but its unit view shows none */
+            (_UNITS[unit_idx].type > ToIndex(UnitType::Trireme))
         )
         {
             food_upkeep = 1;

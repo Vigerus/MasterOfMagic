@@ -1073,7 +1073,7 @@ void AI_Player_Calculate_Target_Values(int16_t player_idx)
         unit_has_watertravel = Unit_Has_WaterTravel(itr_units);
 
         /* OGBUG: ignores Barbarian Spearmen */
-        if(_UNITS[itr_units].type < ut_BarbSwordsmen)  /* ¿ hero or boat ? */ 
+        if(_UNITS[itr_units].type < ToIndex(UnitType::BarbarianSwordsmen))  /* ¿ hero or boat ? */ 
         {
 
             unit_is_hero = ST_TRUE;

@@ -254,7 +254,7 @@ int16_t Cast_Death_Wish(int16_t player_idx)
 
                 }
 
-                /* OGBUG  empties the slot with 0, a real item index, not ST_UNDEFINED: for The Chosen (ut_Chosen), Kill_Unit() takes its dismissed branch, which calls Remove_Item() on every slot > -1 - so item #0 is freed (cost 0) while someone may still carry it */
+                /* OGBUG  empties the slot with 0, a real item index, not ST_UNDEFINED: for The Chosen (UnitType::HeroChosen), Kill_Unit() takes its dismissed branch, which calls Remove_Item() on every slot > -1 - so item #0 is freed (cost 0) while someone may still carry it */
                 _players[owner_idx].Heroes[_UNITS[itr].Hero_Slot].Items[itr_troops] = 0;
 
             }

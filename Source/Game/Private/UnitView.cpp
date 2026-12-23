@@ -1313,7 +1313,7 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
     if(
         (_UNITS[unit_idx].Level >= 0)  /* TODO:  Can/If/When is level negative? What does it mean? */
         &&
-        (unit_type < ut_Magic_Spirit)  /* Non-Fantastic ~ Normal/Recruit */
+        (unit_type < ToIndex(UnitType::MagicSpirit))  /* Non-Fantastic ~ Normal/Recruit */
         &&
         ((_UNITS[unit_idx].mutations & UM_UNDEAD) == 0)  // ¿ ; BUG: this should either not be a condition here, or should be the same for Chaos Channeled units ?
     )
@@ -3160,7 +3160,7 @@ void IDK_Drown_Units(int16_t unit_idx)
             var_10 = ST_FALSE;
             for(itr = 0; itr < troop_count; itr++)
             {
-                if(_UNITS[troops[itr]].type > ut_Chosen &&
+                if(_UNITS[troops[itr]].type > ToIndex(UnitType::HeroChosen) &&
                     _unit_type_table[_UNITS[troops[itr]].type].Transport <= 0)
                 {
                     if(var_10 > var_E)

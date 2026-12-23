@@ -1196,20 +1196,20 @@ Done_Done:
     {
         switch(_CITIES[itr_players].race)
         {
-            case rt_Barbarian: { unit_type = ut_BarbSpearmen;   } break;
-            case rt_Beastmen:  { unit_type = ut_BeastSpearmen;  } break;
-            case rt_Dark_Elf:  { unit_type = ut_DrowSpearmen;   } break;
-            case rt_Draconian: { unit_type = ut_DracSpearmen;   } break;
-            case rt_Dwarf:     { unit_type = ut_DwarfSwordsmen; } break;
-            case rt_Gnoll:     { unit_type = ut_GnollSpearmen;  } break;
-            case rt_Halfling:  { unit_type = ut_HflngSpearmen;  } break;
-            case rt_High_Elf:  { unit_type = ut_HElfSpearmen;   } break;
-            case rt_High_Men:  { unit_type = ut_HMenSpearmen;   } break;
-            case rt_Klackon:   { unit_type = ut_KlckSpearmen;   } break;
-            case rt_Lizardman: { unit_type = ut_LizSpearmen;    } break;
-            case rt_Nomad:     { unit_type = ut_NmdSpearmen;    } break;
-            case rt_Orc:       { unit_type = ut_OrcSpearmen;    } break;
-            case rt_Troll:     { unit_type = ut_TrlSpearmen;    } break;
+            case rt_Barbarian: { unit_type = ToIndex(UnitType::BarbarianSpearmen);  } break;
+            case rt_Beastmen:  { unit_type = ToIndex(UnitType::BeastmanSpearmen);   } break;
+            case rt_Dark_Elf:  { unit_type = ToIndex(UnitType::DarkElfSpearmen);    } break;
+            case rt_Draconian: { unit_type = ToIndex(UnitType::DraconianSpearmen);  } break;
+            case rt_Dwarf:     { unit_type = ToIndex(UnitType::DwarfSwordsmen);     } break;
+            case rt_Gnoll:     { unit_type = ToIndex(UnitType::GnollSpearmen);      } break;
+            case rt_Halfling:  { unit_type = ToIndex(UnitType::HalflingSpearmen);   } break;
+            case rt_High_Elf:  { unit_type = ToIndex(UnitType::HighElfSpearmen);    } break;
+            case rt_High_Men:  { unit_type = ToIndex(UnitType::HighManSpearmen);    } break;
+            case rt_Klackon:   { unit_type = ToIndex(UnitType::KlackonSpearmen);    } break;
+            case rt_Lizardman: { unit_type = ToIndex(UnitType::LizardmanSpearmen);  } break;
+            case rt_Nomad:     { unit_type = ToIndex(UnitType::NomadSpearmen);      } break;
+            case rt_Orc:       { unit_type = ToIndex(UnitType::OrcSpearmen);        } break;
+            case rt_Troll:     { unit_type = ToIndex(UnitType::TrollSpearmen);      } break;
         }
         if(_CITIES[itr_players].race != rt_Dwarf)
         {
@@ -1220,20 +1220,20 @@ Done_Done:
     {
         switch(_CITIES[itr_players].race)
         {
-            case rt_Barbarian: { unit_type = ut_BarbSwordsmen;  } break;
-            case rt_Beastmen:  { unit_type = ut_BeastSwordsmen; } break;
-            case rt_Dark_Elf:  { unit_type = ut_DrowSwordsmen;  } break;
-            case rt_Draconian: { unit_type = ut_DracSwordsmen;  } break;
-            case rt_Dwarf:     { unit_type = ut_DwarfSwordsmen; } break;
-            case rt_Gnoll:     { unit_type = ut_GnollSwordsmen; } break;
-            case rt_Halfling:  { unit_type = ut_HflngSwordsmen; } break;
-            case rt_High_Elf:  { unit_type = ut_HElfSwordsmen;  } break;
-            case rt_High_Men:  { unit_type = ut_HMenSwordsmen;  } break;
-            case rt_Klackon:   { unit_type = ut_KlckSwordsmen;  } break;
-            case rt_Lizardman: { unit_type = ut_LizSwordsmen;   } break;
-            case rt_Nomad:     { unit_type = ut_NmdSwordsmen;   } break;
-            case rt_Orc:       { unit_type = ut_OrcSwordsmen;   } break;
-            case rt_Troll:     { unit_type = ut_TrlSwordsmen;   } break;
+            case rt_Barbarian: { unit_type = ToIndex(UnitType::BarbarianSwordsmen); } break;
+            case rt_Beastmen:  { unit_type = ToIndex(UnitType::BeastmanSwordsmen);  } break;
+            case rt_Dark_Elf:  { unit_type = ToIndex(UnitType::DarkElfSwordsmen);   } break;
+            case rt_Draconian: { unit_type = ToIndex(UnitType::DraconianSwordsmen); } break;
+            case rt_Dwarf:     { unit_type = ToIndex(UnitType::DwarfSwordsmen);     } break;
+            case rt_Gnoll:     { unit_type = ToIndex(UnitType::GnollSwordsmen);     } break;
+            case rt_Halfling:  { unit_type = ToIndex(UnitType::HalflingSwordsmen);  } break;
+            case rt_High_Elf:  { unit_type = ToIndex(UnitType::HighElfSwordsmen);   } break;
+            case rt_High_Men:  { unit_type = ToIndex(UnitType::HighManSwordsmen);   } break;
+            case rt_Klackon:   { unit_type = ToIndex(UnitType::KlackonSwordsmen);   } break;
+            case rt_Lizardman: { unit_type = ToIndex(UnitType::LizardmanSwordsmen); } break;
+            case rt_Nomad:     { unit_type = ToIndex(UnitType::NomadSwordsmen);     } break;
+            case rt_Orc:       { unit_type = ToIndex(UnitType::OrcSwordsmen);       } break;
+            case rt_Troll:     { unit_type = ToIndex(UnitType::TrollSwordsmen);     } break;
         }
         if(_CITIES[itr_players].race == rt_Dwarf)
         {
@@ -5269,7 +5269,7 @@ void Generate_Neutral_Cities(int16_t wp)
 
         /* Phase 5: Select Garrison Units */
         Best_Melee_Unit = 0;
-        for(itr2 = ut_BarbSwordsmen; itr2 < ut_Magic_Spirit; itr2++)
+        for(itr2 = ToIndex(UnitType::BarbarianSwordsmen); itr2 < ToIndex(UnitType::MagicSpirit); itr2++)
         {
 
             if(
@@ -5308,7 +5308,7 @@ void Generate_Neutral_Cities(int16_t wp)
             }
         }
         Best_Ranged_Unit = 0;
-        for(itr2 = ut_BarbSwordsmen; itr2 < ut_Magic_Spirit; itr2++)
+        for(itr2 = ToIndex(UnitType::BarbarianSwordsmen); itr2 < ToIndex(UnitType::MagicSpirit); itr2++)
         {
             if(
                 (_unit_type_table[itr2].race_type == _CITIES[_cities].race)

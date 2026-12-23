@@ -258,7 +258,7 @@ int16_t Unit_Gold_Upkeep(int16_t unit_idx)
     unit_gold_upkeep = 0;
     if( (_unit_type_table[_UNITS[unit_idx].type].Abilities & UA_FANTASTIC) == 0)
     {
-        if(_UNITS[unit_idx].type > ut_Chosen)
+        if(_UNITS[unit_idx].type > ToIndex(UnitType::HeroChosen))
         {
             unit_gold_upkeep += _unit_type_table[_UNITS[unit_idx].type].Upkeep;
         }
@@ -271,7 +271,7 @@ int16_t Unit_Gold_Upkeep(int16_t unit_idx)
                 // (!HERO_NOBLE(unit_owner_idx, _UNITS[unit_idx].type))
                 /* HACK */  (!((unit_owner_idx == ST_UNDEFINED) ? ((Stack_Garbage() & 1) != 0) : HERO_NOBLE(unit_owner_idx, _UNITS[unit_idx].type)))
                 &&
-                (_UNITS[unit_idx].type != ut_Chosen)
+                (_UNITS[unit_idx].type != ToIndex(UnitType::HeroChosen))
             )
             {
                 unit_gold_upkeep += _unit_type_table[_UNITS[unit_idx].type].Upkeep;
@@ -352,7 +352,7 @@ int16_t Player_Armies_Food_Upkeep(int16_t player_idx)
         {
             if(
                 ((_unit_type_table[_UNITS[itr_units].type].Abilities & 0x1 /* Ab_Summoned */) == 0) &&
-                (_UNITS[itr_units].type > ut_Chosen) &&
+                (_UNITS[itr_units].type > ToIndex(UnitType::HeroChosen)) &&
                 ((_UNITS[itr_units].mutations & 0x20 /* R_Undead */) == 0)
             )
             {
@@ -400,7 +400,7 @@ void Players_Normal_Units(int16_t normal_units[])
         if(
             ((_unit_type_table[_UNITS[itr_units].type].Abilities & UA_FANTASTIC) == 0)
             &&
-            (_UNITS[itr_units].type > ut_Chosen)
+            (_UNITS[itr_units].type > ToIndex(UnitType::HeroChosen))
             &&
             // (_UNITS[itr_units].owner_idx < _num_players)
             (_UNITS[itr_units].owner_idx <= _num_players)  /* CLAUDE */  /* REBUG */  /* asm: cmp ax, [_num_players] / jg @@NextUnit */
@@ -769,7 +769,7 @@ void Kill_Unit(int16_t unit_idx, int16_t kill_type)
 
     // ¿ removal type 1 is "Dismiss" ?
     // ...can be resurected or reincarnated
-    if((kill_type == kt_Dismissed) || (_UNITS[unit_idx].type == ut_Chosen))
+    if((kill_type == kt_Dismissed) || (_UNITS[unit_idx].type == ToIndex(UnitType::HeroChosen)))
     {
 
         UNITS_FINISHED(unit_idx, ST_TRUE);
@@ -806,7 +806,7 @@ void Kill_Unit(int16_t unit_idx, int16_t kill_type)
 
         }
     }
-    else  /* ((kill_type != 1) && (_UNITS[unit_idx].type != ut_Chosen)) */
+    else  /* ((kill_type != 1) && (_UNITS[unit_idx].type != UnitType::HeroChosen)) */
     {
 
         UNITS_FINISHED(unit_idx, ST_TRUE);
@@ -2994,12 +2994,12 @@ void Generate_Mercenaries(int16_t player_idx, int16_t * wx, int16_t * wy, int16_
             continue;
         }
 
-        if(unit_type < ut_Trireme)
+        if(unit_type < ToIndex(UnitType::Trireme))
         {
             continue;
         }
 
-        if(unit_type == ut_NmdMagicians)
+        if(unit_type == ToIndex(UnitType::NomadMagicians))
         {
             continue;
         }
@@ -3829,7 +3829,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
                 &&
                 (_UNITS[itr_units].wp == city_wp)
                 &&
-                (_UNITS[itr_units].type < ut_Magic_Spirit)
+                (_UNITS[itr_units].type < ToIndex(UnitType::MagicSpirit))
             )
             {
 

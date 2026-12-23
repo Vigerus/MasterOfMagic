@@ -3268,7 +3268,7 @@ void AI_Disband_To_Balance_Budget(int16_t player_idx)
         {
 
             if(
-                (_UNITS[itr_units].type < ut_Magic_Spirit)
+                (_UNITS[itr_units].type < ToIndex(UnitType::MagicSpirit))
                 &&
                 (_UNITS[itr_units].owner_idx == player_idx)
             )
@@ -3342,7 +3342,7 @@ void AI_Disband_To_Balance_Budget(int16_t player_idx)
         {
 
             if(
-                (_UNITS[itr_units].type >= ut_Magic_Spirit)
+                (_UNITS[itr_units].type >= ToIndex(UnitType::MagicSpirit))
                 &&
                 (_UNITS[itr_units].owner_idx == player_idx)
             )
@@ -6281,8 +6281,8 @@ int16_t Make_Monster_List(int16_t budget, int16_t lair_race, int16_t * unit_type
         /* Generate a random unit index from the pool of rampage monsters */
         /* OGBUG: should be Random(44) */
         /* BUG: should be 153 (base index) */
-        /* ¿ is meant to be inclusively between { ut_Magic_Spirit  = 154, ..., ut_Nagas  = 197 } ? */
-        rolled_unit_type = (ut_TrollShaman + Random(47));
+        /* ¿ is meant to be inclusively between { UnitType::MagicSpirit  = 154, ..., UnitType::Nagas  = 197 } ? */
+        rolled_unit_type = (ToIndex(UnitType::TrollShaman) + Random(47));
 
         if(
             (_unit_type_table[rolled_unit_type].race_type == lair_race)

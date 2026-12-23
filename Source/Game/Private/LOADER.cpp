@@ -272,7 +272,7 @@ void Units_Upkeeps(void)
 
     for(itr = 0; itr < NUM_UNIT_TYPES; itr++)
     {
-        if(itr >= ut_Trireme)
+        if(itr >= ToIndex(UnitType::Trireme))
         {
             _unit_type_table[itr].Upkeep = ((_unit_type_table[itr].cost + 49) / 50);  // Dasm is doing a ceil(), somehow?
         }
