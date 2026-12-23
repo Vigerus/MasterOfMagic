@@ -1825,7 +1825,7 @@ int16_t City_Food_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].race == rt_Halfling)
+            (_CITIES[city_idx].race == ToIndex(Race::Halfling))
             ||
             (_CITIES[city_idx].bldg_status[ANIMISTS_GUILD] == bs_Built)
             ||
@@ -2012,9 +2012,9 @@ int16_t City_Production_Production(int16_t city_idx)
         worker_count = (_CITIES[city_idx].population - _CITIES[city_idx].farmer_count - City_Rebel_Count(city_idx));
 
         if(
-            (_CITIES[city_idx].race == rt_Dwarf)
+            (_CITIES[city_idx].race == ToIndex(Race::Dwarf))
             ||
-            (_CITIES[city_idx].race == rt_Klackon)
+            (_CITIES[city_idx].race == ToIndex(Race::Klackon))
         )
         {
 
@@ -2129,7 +2129,7 @@ int16_t City_Gold_Production(int16_t city_idx)
 
         gold_modifier = Square_Gold_Bonus(CITYX(), CITYY(), CITYP()) + City_Road_Trade_Bonus(city_idx);
 
-        if(_CITIES[city_idx].race == 0x0B /* R_Nomad */)
+        if(_CITIES[city_idx].race == ToIndex(Race::Nomad))
         {
             gold_modifier += 50;
         }
@@ -2194,7 +2194,7 @@ int16_t City_Gold_Production(int16_t city_idx)
 
         }
         
-        if(_CITIES[city_idx].race != rt_Dwarf)
+        if(_CITIES[city_idx].race != ToIndex(Race::Dwarf))
         {
             are_dwarf = ST_FALSE;
         }
@@ -2393,15 +2393,15 @@ int16_t City_Mana_Production(int16_t city_idx)
 
         city_wp = _CITIES[city_idx].wp;
 
-        if(_CITIES[city_idx].race == rt_Dark_Elf)
+        if(_CITIES[city_idx].race == ToIndex(Race::DarkElf))
         {
             mana_units += _CITIES[city_idx].population;
         }
 
         if(
-            (_CITIES[city_idx].race == rt_High_Elf) ||
-            (_CITIES[city_idx].race == rt_Beastmen) ||
-            (_CITIES[city_idx].race == rt_Draconian)
+            (_CITIES[city_idx].race == ToIndex(Race::HighElf)) ||
+            (_CITIES[city_idx].race == ToIndex(Race::Beastman)) ||
+            (_CITIES[city_idx].race == ToIndex(Race::Draconian))
         )
         {
             mana_units += (_CITIES[city_idx].population / 2);
@@ -2431,7 +2431,7 @@ int16_t City_Mana_Production(int16_t city_idx)
             }
         }
 
-        if(_CITIES[city_idx].race != rt_Dwarf)
+        if(_CITIES[city_idx].race != ToIndex(Race::Dwarf))
         {
             are_dwarf = ST_FALSE;
         }
@@ -2743,7 +2743,7 @@ int16_t City_Current_Product_Cost(int16_t city_idx)
 
     product_idx = _CITIES[city_idx].construction;
 
-    // if(_CITIES[city_idx].race != 4)  /* R_Dwarf */
+    // if(_CITIES[city_idx].race != 4)  /* Race::Dwarf */
     // {
     //     are_dwarf = ST_FALSE;
     // }
@@ -2751,8 +2751,8 @@ int16_t City_Current_Product_Cost(int16_t city_idx)
     // {
     //     are_dwarf = ST_TRUE;
     // }
-    /* CLAUDE */  /* REBUG */  /* asm: cmp race, rt_Dwarf / jnz -> FALSE, else TRUE */
-    if(_CITIES[city_idx].race == rt_Dwarf)
+    /* CLAUDE */  /* REBUG */  /* asm: cmp race, Race::Dwarf / jnz -> FALSE, else TRUE */
+    if(_CITIES[city_idx].race == ToIndex(Race::Dwarf))
     {
         are_dwarf = ST_TRUE;
     }
@@ -3005,7 +3005,7 @@ void Generate_Mercenaries(int16_t player_idx, int16_t * wx, int16_t * wy, int16_
         }
 
         if(
-            (_unit_type_table[unit_type].race_type == rt_Draconian)
+            (_unit_type_table[unit_type].race_type == ToIndex(Race::Draconian))
             &&
             (_unit_type_table[unit_type].Construction > 0)
         )
@@ -3014,15 +3014,15 @@ void Generate_Mercenaries(int16_t player_idx, int16_t * wx, int16_t * wy, int16_
         }
 
         if(
-            (_unit_type_table[unit_type].race_type == rt_Beastmen)
+            (_unit_type_table[unit_type].race_type == ToIndex(Race::Beastman))
             ||
-            (_unit_type_table[unit_type].race_type == rt_Dark_Elf)
+            (_unit_type_table[unit_type].race_type == ToIndex(Race::DarkElf))
             ||
-            (_unit_type_table[unit_type].race_type == rt_Draconian)
+            (_unit_type_table[unit_type].race_type == ToIndex(Race::Draconian))
             ||
-            (_unit_type_table[unit_type].race_type == rt_Dwarf)
+            (_unit_type_table[unit_type].race_type == ToIndex(Race::Dwarf))
             ||
-            (_unit_type_table[unit_type].race_type == rt_Troll)
+            (_unit_type_table[unit_type].race_type == ToIndex(Race::Troll))
         )
         {
             if(Myrror_Available == ST_FALSE)
@@ -3203,7 +3203,7 @@ int16_t City_Minimum_Farmers(int16_t city_idx)
             ||
             (_CITIES[city_idx].bldg_status[ANIMISTS_GUILD] == bs_Replaced)
             ||
-            (_CITIES[city_idx].race == rt_Halfling)
+            (_CITIES[city_idx].race == ToIndex(Race::Halfling))
         )
         {
 
@@ -4190,7 +4190,7 @@ void Compute_Base_Values_For_Map_Square(int16_t wx, int16_t wy, int16_t wp, int1
             *production_bonus += 100;
         }
 
-        if(_CITIES[city_idx].race == rt_Nomad)
+        if(_CITIES[city_idx].race == ToIndex(Race::Nomad))
         {
             *gold_bonus += 50;
         }
@@ -4517,7 +4517,7 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
     }
 
     if(
-        (_CITIES[city_idx].race == rt_Halfling)
+        (_CITIES[city_idx].race == ToIndex(Race::Halfling))
         ||
         (
             (_CITIES[city_idx].bldg_status[bt_AnimistsGuild] == bs_Built)
@@ -4555,7 +4555,7 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
     farmed_food_total = food_subtotal;
 
 
-    if(_CITIES[city_idx].race == rt_Halfling)
+    if(_CITIES[city_idx].race == ToIndex(Race::Halfling))
     {
 
         // Food_Sub_Sum = (_CITIES[city_idx].farmer_count / 3);
@@ -4614,7 +4614,7 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
         terrain_food = City_Food_Terrain(city_idx);
 
         if(
-            (_CITIES[city_idx].race == rt_Halfling)
+            (_CITIES[city_idx].race == ToIndex(Race::Halfling))
             ||
             (
                 (_CITIES[city_idx].bldg_status[bt_AnimistsGuild] == bs_Built)
@@ -4747,7 +4747,7 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
 
     breakdown->Taxes = gold_income;
 
-    if(_CITIES[city_idx].race == rt_Dwarf)
+    if(_CITIES[city_idx].race == ToIndex(Race::Dwarf))
     {
 
         are_dwarves = ST_TRUE;
@@ -4829,7 +4829,7 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
 
     }
 
-    if(_CITIES[city_idx].race == rt_Dwarf)
+    if(_CITIES[city_idx].race == ToIndex(Race::Dwarf))
     {
 
         breakdown->Taxes += breakdown->Taxes;
@@ -4838,7 +4838,7 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
 
     trade_percent = (Square_Gold_Bonus(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) + City_Road_Trade_Bonus(city_idx));
 
-    if(_CITIES[city_idx].race == rt_Nomad)
+    if(_CITIES[city_idx].race == ToIndex(Race::Nomad))
     {
 
         trade_percent += 50;
@@ -4897,7 +4897,7 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
         /* OGBUG  (#43) for Dwarves the Taxes line is already doubled, and the line below adds it again: 4 x the base taxes, where City_Gold_Production()'s +100% counts them twice */
         breakdown->Prosperity = (breakdown->Taxes + breakdown->Silver_Ores + breakdown->Gold_Ores + breakdown->Gems + breakdown->Miners_Guild);
 
-        if(_CITIES[city_idx].race == rt_Dwarf)
+        if(_CITIES[city_idx].race == ToIndex(Race::Dwarf))
         {
 
             breakdown->Prosperity += breakdown->Taxes;
@@ -4976,9 +4976,9 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     worker_count = ((_CITIES[city_idx].population - _CITIES[city_idx].farmer_count) - City_Rebel_Count(city_idx));
 
     if(
-        (_CITIES[city_idx].race == rt_Dwarf)
+        (_CITIES[city_idx].race == ToIndex(Race::Dwarf))
         ||
-        (_CITIES[city_idx].race == rt_Klackon)
+        (_CITIES[city_idx].race == ToIndex(Race::Klackon))
     )
     {
 
@@ -5417,7 +5417,7 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
 
     racial_power = 0;
 
-    if(_CITIES[city_idx].race == rt_Dark_Elf)
+    if(_CITIES[city_idx].race == ToIndex(Race::DarkElf))
     {
 
         racial_power += _CITIES[city_idx].population;
@@ -5425,11 +5425,11 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].race == rt_High_Elf)
+        (_CITIES[city_idx].race == ToIndex(Race::HighElf))
         ||
-        (_CITIES[city_idx].race == rt_Beastmen)
+        (_CITIES[city_idx].race == ToIndex(Race::Beastman))
         ||
-        (_CITIES[city_idx].race == rt_Draconian)
+        (_CITIES[city_idx].race == ToIndex(Race::Draconian))
     )
     {
 
@@ -5454,7 +5454,7 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
 
     }
 
-    if(_CITIES[city_idx].race == rt_Dwarf)
+    if(_CITIES[city_idx].race == ToIndex(Race::Dwarf))
     {
 
         are_dwarves = ST_TRUE;

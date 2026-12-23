@@ -906,7 +906,7 @@ sets values for own and enemy cities, stacks, garrisons
  *
  * @note The function preserves several documented original-game bugs noted in
  *       the local comments, including the human-city iterator mix-up, the
- *       Troll-race check using @c rt_Standard, and the late-pass stack and
+ *       Troll-race check using @c Race::Any, and the late-pass stack and
  *       garrison adjustments that use inconsistent indexes.
  * @note Neutral cities are always considered valid enemy-city targets, even
  *       when no hostility relationship exists.
@@ -954,15 +954,15 @@ void AI_Player_Calculate_Target_Values(int16_t player_idx)
                 _ai_all_enemy_city_values[itr_cities] = _CITIES[itr_cities].population;
 
                 if(
-                    (_CITIES[itr_cities].race == rt_Beastmen)
+                    (_CITIES[itr_cities].race == ToIndex(Race::Beastman))
                     ||
-                    (_CITIES[itr_cities].race == rt_Dark_Elf)
+                    (_CITIES[itr_cities].race == ToIndex(Race::DarkElf))
                     ||
-                    (_CITIES[itr_cities].race == rt_Draconian)
+                    (_CITIES[itr_cities].race == ToIndex(Race::Draconian))
                     ||
-                    (_CITIES[itr_cities].race == rt_Dwarf)
+                    (_CITIES[itr_cities].race == ToIndex(Race::Dwarf))
                     ||
-                    (_CITIES[itr_cities].race == rt_Standard)  /* OGBUG: should be rt_Trolls */
+                    (_CITIES[itr_cities].race == ToIndex(Race::Any))  /* OGBUG: should be Race::Troll */
                 )
                 {
 
@@ -1006,15 +1006,15 @@ void AI_Player_Calculate_Target_Values(int16_t player_idx)
             _ai_all_own_city_values[itr_cities] = _CITIES[itr_cities].population;
 
             if(
-                (_CITIES[itr_cities].race == rt_Beastmen)
+                (_CITIES[itr_cities].race == ToIndex(Race::Beastman))
                 ||
-                (_CITIES[itr_cities].race == rt_Dark_Elf)
+                (_CITIES[itr_cities].race == ToIndex(Race::DarkElf))
                 ||
-                (_CITIES[itr_cities].race == rt_Draconian)
+                (_CITIES[itr_cities].race == ToIndex(Race::Draconian))
                 ||
-                (_CITIES[itr_cities].race == rt_Dwarf)
+                (_CITIES[itr_cities].race == ToIndex(Race::Dwarf))
                 ||
-                (_CITIES[itr_cities].race == rt_Standard)  /* OGBUG: should be rt_Trolls */
+                (_CITIES[itr_cities].race == ToIndex(Race::Any))  /* OGBUG: should be Race::Troll */
             )
             {
 
@@ -1937,7 +1937,7 @@ void NPC_Farmers(void)
             unit_count = Map_Square_Unit_Count(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp);
             /* Check for production bonus (Halflings or Granary). */
             /* OGBUG: wrong calculation */
-            if(_CITIES[city_idx].race == rt_Halfling || _CITIES[city_idx].bldg_status[ANIMISTS_GUILD] == bs_Built)
+            if(_CITIES[city_idx].race == ToIndex(Race::Halfling) || _CITIES[city_idx].bldg_status[ANIMISTS_GUILD] == bs_Built)
             {
                 /* Halfling/Granary logic (3 food per farmer) */
                 temp_val = min_farmers + unit_count;

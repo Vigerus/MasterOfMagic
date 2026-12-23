@@ -80,7 +80,7 @@ Module: MAPGEN
 
 #include "MAPGEN.h"       /* Square_Has_Tower_NewGame() */
 #include "NewGame.h"      /* NEWG_Clicked_Race */
-#include "RACETYPE.h"     /* rt_High_Men */
+#include "RACETYPE.h"     /* Race::HighMan */
 #include "Terrain.h"      /* TS_NONE, TS_IRON, TS_WILDGAME, ... */
 #include "TerrType.h"     /* tt_Ocean1 */
 
@@ -1760,7 +1760,7 @@ static void New_Game_Screen_Mock(void)
     _num_players = (magic_set.Opponents + 1);
     _difficulty = magic_set.Difficulty;
 
-    NEWG_Clicked_Race = rt_Orc;
+    NEWG_Clicked_Race = ToIndex(Race::Orc);
 
 }
 

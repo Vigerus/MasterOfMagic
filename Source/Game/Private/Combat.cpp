@@ -9032,7 +9032,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             if(bu_ptr->Attribs_1 & USA_IMMUNITY_MAGIC) continue;
     //             if(spell_idx == spl_Star_Fires)
     //             {
-    //                 if(bu_ptr->race != rt_Death && bu_ptr->race != rt_Chaos) continue;
+    //                 if(bu_ptr->race != Race::Death && bu_ptr->race != Race::Chaos) continue;
     //             }
     //             if(spell_idx == spl_Psionic_Blast)
     //             {
@@ -9040,7 +9040,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             }
     //             if(spell_idx == spl_Life_Drain)
     //             {
-    //                 if(bu_ptr->race == rt_Death || (bu_ptr->Attribs_1 & USA_IMMUNITY_DEATH)) continue;
+    //                 if(bu_ptr->race == Race::Death || (bu_ptr->Attribs_1 & USA_IMMUNITY_DEATH)) continue;
     //             }
     //             enchantments = _UNITS[bu_ptr->unit_idx].enchantments;
     //             enchantments |= bu_ptr->enchantments;
@@ -9088,11 +9088,11 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             if((bu_ptr->Attribs_1 & USA_IMMUNITY_STONING) && spell_idx == spl_Petrify) continue;
     //             if(spell_idx == spl_Dispel_Evil)
     //             {
-    //                 if(bu_ptr->race != rt_Death && bu_ptr->race != rt_Chaos) continue;
+    //                 if(bu_ptr->race != Race::Death && bu_ptr->race != Race::Chaos) continue;
     //             }
     //             if(spell_idx == spl_Banish)
     //             {
-    //                 if(bu_ptr->race < rt_Arcane) continue; /* Only Fantastic creatures */
+    //                 if(bu_ptr->race < Race::Arcane) continue; /* Only Fantastic creatures */
     //             }
     //             enchantments = _UNITS[bu_ptr->unit_idx].enchantments;
     //             enchantments |= bu_ptr->enchantments;
@@ -9160,7 +9160,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             bu_ptr = &battle_units[battle_unit_idx];
     //             if(bu_ptr->controller_idx != player_idx) continue;
     //             if(bu_ptr->status != bus_Active) continue;
-    //             if(bu_ptr->race >= rt_Arcane) continue;
+    //             if(bu_ptr->race >= Race::Arcane) continue;
     //             enchantments = _UNITS[bu_ptr->unit_idx].enchantments;
     //             enchantments |= bu_ptr->enchantments;
     //             enchantments |= bu_ptr->item_enchantments;
@@ -9191,7 +9191,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             {
     //                 if(spell_data_table[spell_idx].magic_realm == sbr_Chaos || spell_data_table[spell_idx].magic_realm == sbr_Death) continue;
     //             }
-    //             if(spell_idx == spl_Creature_Binding && bu_ptr->race < rt_Arcane) continue;
+    //             if(spell_idx == spl_Creature_Binding && bu_ptr->race < Race::Arcane) continue;
     //             if(spell_idx == spl_Shatter)
     //             {
     //                 if(bu_ptr->melee <= 1 && bu_ptr->ranged <= 1) continue;
@@ -9226,7 +9226,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             }
     //             if(bu_ptr->controller_idx == player_idx) continue;
     //             if(bu_ptr->status != bus_Active) continue;
-    //             if(bu_ptr->race >= rt_Arcane) continue;
+    //             if(bu_ptr->race >= Race::Arcane) continue;
     //             if(!Target_Is_Visible(battle_unit_idx)) continue;
     //             unit_resistance = Combat_Effective_Resistance(battle_units[battle_unit_idx], spell_data_table[spell_idx].magic_realm);
     //             if(unit_resistance >= 10) continue;
@@ -9411,9 +9411,9 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                 if(
                     (spell_idx == spl_Star_Fires)
                     &&
-                    (battle_units[battle_unit_idx].race != rt_Death)
+                    (battle_units[battle_unit_idx].race != ToIndex(Race::Death))
                     &&
-                    (battle_units[battle_unit_idx].race != rt_Chaos)
+                    (battle_units[battle_unit_idx].race != ToIndex(Race::Chaos))
                 ) continue;
                 if(
                     (spell_idx == spl_Psionic_Blast)
@@ -9424,7 +9424,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                     (spell_idx == spl_Life_Drain)
                     &&
                     (
-                        (battle_units[battle_unit_idx].race == rt_Death)
+                        (battle_units[battle_unit_idx].race == ToIndex(Race::Death))
                         ||
                         ((battle_units[battle_unit_idx].Attribs_1 & USA_IMMUNITY_DEATH) != 0)
                     )
@@ -9482,14 +9482,14 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                 if(
                     (spell_idx == spl_Dispel_Evil)
                     &&
-                    (battle_units[battle_unit_idx].race != rt_Death)
+                    (battle_units[battle_unit_idx].race != ToIndex(Race::Death))
                     &&
-                    (battle_units[battle_unit_idx].race != rt_Chaos)
+                    (battle_units[battle_unit_idx].race != ToIndex(Race::Chaos))
                 ) continue;
                 if(
                     (spell_idx == spl_Banish)
                     &&
-                    (battle_units[battle_unit_idx].race < rt_Arcane)
+                    (battle_units[battle_unit_idx].race < ToIndex(Race::Arcane))
                 ) continue;
                 enchantments = (_UNITS[battle_units[battle_unit_idx].unit_idx].enchantments | battle_units[battle_unit_idx].enchantments | battle_units[battle_unit_idx].item_enchantments);
                 if(
@@ -9570,7 +9570,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
             {
                 if(battle_units[battle_unit_idx].controller_idx != player_idx) continue;
                 if(battle_units[battle_unit_idx].status != bus_Active) continue;
-                if(battle_units[battle_unit_idx].race >= rt_Arcane) continue;
+                if(battle_units[battle_unit_idx].race >= ToIndex(Race::Arcane)) continue;
                 enchantments = (_UNITS[battle_units[battle_unit_idx].unit_idx].enchantments | battle_units[battle_unit_idx].enchantments | battle_units[battle_unit_idx].item_enchantments);
                 if((enchantments & spell_data_table[spell_idx].enchantments) != 0) continue;
                 if(
@@ -9618,7 +9618,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                 if(
                     (spell_idx == spl_Creature_Binding)
                     &&
-                    (battle_units[battle_unit_idx].race < rt_Arcane)
+                    (battle_units[battle_unit_idx].race < ToIndex(Race::Arcane))
                 ) continue;
                 if(
                     (spell_idx == spl_Shatter)
@@ -9664,7 +9664,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                 ) continue;
                 if(battle_units[battle_unit_idx].controller_idx == player_idx) continue;
                 if(battle_units[battle_unit_idx].status != bus_Active) continue;
-                if(battle_units[battle_unit_idx].race >= rt_Arcane) continue;
+                if(battle_units[battle_unit_idx].race >= ToIndex(Race::Arcane)) continue;
                 if(Target_Is_Visible(battle_unit_idx) == ST_FALSE) continue;
                 unit_resistance = Combat_Effective_Resistance(battle_units[battle_unit_idx], spell_data_table[spell_idx].magic_realm);
                 if(unit_resistance >= 10) continue;
@@ -9877,9 +9877,9 @@ int16_t AITP_DarknessLight(int16_t spell_idx)
     for(itr = 0; itr < _combat_total_unit_count; itr++)
     {
         if(
-            (battle_units[itr].race == rt_Life)
+            (battle_units[itr].race == ToIndex(Race::Life))
             ||
-            (battle_units[itr].race == rt_Death)
+            (battle_units[itr].race == ToIndex(Race::Death))
         )
         {
             if(battle_units[itr].status == bus_Active)
@@ -9907,7 +9907,7 @@ int16_t AITP_Healing(int16_t player_idx)
         bu_ptr = &battle_units[battle_unit_idx];
         if(bu_ptr->controller_idx != player_idx) continue;
         if(bu_ptr->status != bus_Active) continue;
-        if(bu_ptr->race == rt_Death) continue;  /* Death creatures cannot be healed */
+        if(bu_ptr->race == ToIndex(Race::Death)) continue;  /* Death creatures cannot be healed */
         target_value = (((bu_ptr->figure_max - bu_ptr->figure_cnt) * bu_ptr->hits) + bu_ptr->front_figure_damage);
         if(target_value > 2)
         {
@@ -9992,7 +9992,7 @@ int16_t AITP_WarpCreature(int16_t player_idx)
         if(bu_ptr->combat_effects & bue_Warped_Resist) continue;
         if(bu_ptr->controller_idx == player_idx) continue;
         if(bu_ptr->status != bus_Active) continue;
-        if(bu_ptr->race >= rt_Arcane) continue;  /* Fantastic creatures are exempt */
+        if(bu_ptr->race >= ToIndex(Race::Arcane)) continue;  /* Fantastic creatures are exempt */
         if(!Target_Is_Visible(battle_unit_idx)) continue;
         unit_resist = Combat_Effective_Resistance(battle_units[battle_unit_idx], spell_data_table[spl_Warp_Creature].magic_realm);
         if(unit_resist >= 10) continue;
@@ -11053,7 +11053,7 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
 // WZD o111p09
 // drake178: AITP_HolyWord()
 /*
-Holy Word target check: looks for any enemy Fantastic (race >= rt_Arcane) battle unit not protected by Spell Lock.
+Holy Word target check: looks for any enemy Fantastic (race >= Race::Arcane) battle unit not protected by Spell Lock.
 OGBUG: the status test is `<= bus_Active` (skip), so only NON-active units (recalled, fled, dead, ...) are ever examined - active enemies never qualify
 OGBUG: does not check Magic Immunity
 OGBUG: the Dasm never moves the result (DI) into AX before returning: when a target is found AX happens to be 0 (left over from the `and ax, 0` in the enchantment test), otherwise
@@ -11073,7 +11073,7 @@ int16_t AITP_HolyWord(int16_t player_idx)
 
     //     if(bu_ptr->status <= bus_Active) continue;  /* OGBUG: skips active units */
     //     if(bu_ptr->controller_idx == player_idx) continue;
-    //     if(bu_ptr->race < rt_Arcane) continue;
+    //     if(bu_ptr->race < Race::Arcane) continue;
     //     if(bu_ptr->enchantments & UE_SPELL_LOCK) continue;
     //     if(_UNITS[bu_ptr->unit_idx].enchantments & UE_SPELL_LOCK) continue;
 
@@ -11096,7 +11096,7 @@ int16_t AITP_HolyWord(int16_t player_idx)
             &&
             (battle_units[battle_unit_idx].controller_idx != player_idx)
             &&
-            (battle_units[battle_unit_idx].race >= rt_Arcane)
+            (battle_units[battle_unit_idx].race >= ToIndex(Race::Arcane))
             &&
             ((battle_units[battle_unit_idx].enchantments & UE_SPELL_LOCK) == 0)
             &&
@@ -11117,7 +11117,7 @@ int16_t AITP_HolyWord(int16_t player_idx)
 */
 
 // WZD o113p01
-/* OGBUG: drake178 observed that Torin The Chosen fails the race < rt_Arcane test and so is excluded from normal-unit-only spells; unverified here — race_type comes from UNITS.LBX at runtime, not from the source */
+/* OGBUG: drake178 observed that Torin The Chosen fails the race < Race::Arcane test and so is excluded from normal-unit-only spells; unverified here — race_type comes from UNITS.LBX at runtime, not from the source */
 void Combat_Screen_Assign_Mouse_Images(void)
 {
     int16_t pointer_offset = 0;
@@ -11187,7 +11187,7 @@ void Combat_Screen_Assign_Mouse_Images(void)
                         (
                             (_combat_spell_target_type == cstt_EnemyNU)
                             &&
-                            (battle_units[battle_unit_idx].race < rt_Arcane)
+                            (battle_units[battle_unit_idx].race < ToIndex(Race::Arcane))
                         )
                     )
                     {
@@ -11210,7 +11210,7 @@ void Combat_Screen_Assign_Mouse_Images(void)
                         (
                             (_combat_spell_target_type == cstt_FriendlyNU)
                             &&
-                            (battle_units[battle_unit_idx].race < rt_Arcane)
+                            (battle_units[battle_unit_idx].race < ToIndex(Race::Arcane))
                         )
                         ||
                         (
@@ -11554,14 +11554,14 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                     if(
                         (_combat_spell_target_type == cstt_EnemyNU)
                         &&
-                        (battle_units[target_idx].race < rt_Arcane)
+                        (battle_units[target_idx].race < ToIndex(Race::Arcane))
                     )
                     {
                         leave_screen = ST_TRUE;
                     }
                     if(spell_idx == spl_Creature_Binding)
                     {
-                        if(battle_units[target_idx].race < rt_Arcane)
+                        if(battle_units[target_idx].race < ToIndex(Race::Arcane))
                         {
                             leave_screen = 0;
                             LBX_Load_Data_Static(message_lbx_file__ovr113__1of2, 0, (SAMB_ptr)&GUI_NearMsgString[0], 69, 1, 150);
@@ -11572,7 +11572,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                     }
                     if(spell_idx == spl_Banish)
                     {
-                        if(battle_units[target_idx].race < rt_Arcane)
+                        if(battle_units[target_idx].race < ToIndex(Race::Arcane))
                         {
                             leave_screen = 0;
                             LBX_Load_Data_Static(message_lbx_file__ovr113__1of2, 0, (SAMB_ptr)&GUI_NearMsgString[0], 69, 1, 150);
@@ -11581,13 +11581,13 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                             Warn1(GUI_NearMsgString);
                         }
                     }
-                    /* OGBUG  the Chaos / Death creature test exists only for Star Fires: Dispel Evil has none, so the human can cast it on Nature, Sorcery and Life units; and there is no Life Drain test (the AI's target picker skips rt_Death and USA_IMMUNITY_DEATH), so the human can drain Death creatures and Death-immune units */
+                    /* OGBUG  the Chaos / Death creature test exists only for Star Fires: Dispel Evil has none, so the human can cast it on Nature, Sorcery and Life units; and there is no Life Drain test (the AI's target picker skips Race::Death and USA_IMMUNITY_DEATH), so the human can drain Death creatures and Death-immune units */
                     if(spell_idx == spl_Star_Fires)
                     {
                         if(
-                            battle_units[target_idx].race != rt_Chaos
+                            battle_units[target_idx].race != ToIndex(Race::Chaos)
                             &&
-                            battle_units[target_idx].race != rt_Death
+                            battle_units[target_idx].race != ToIndex(Race::Death)
                         )
                         {
                             leave_screen = 0;
@@ -11681,7 +11681,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                     }
                     if(_combat_spell_target_type == cstt_FriendlyNU)
                     {
-                        if(battle_units[target_idx].race < rt_Arcane)
+                        if(battle_units[target_idx].race < ToIndex(Race::Arcane))
                         {
                             leave_screen = 1;
                         }
@@ -11696,7 +11696,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                     if(spell_idx == spl_Healing)
                     {
                         if(
-                            battle_units[target_idx].race == rt_Death
+                            battle_units[target_idx].race == ToIndex(Race::Death)
                             ||
                             (_UNITS[battle_units[target_idx].unit_idx].mutations & UM_UNDEAD)
                         )
@@ -14132,9 +14132,9 @@ void Battle_Unit_Process_Attack(int16_t attacker_battle_unit_idx, int16_t figure
                 ((attack_attributes & Att_DsplEvil) != 0)
                 &&
                 (
-                    (battle_units[defender_battle_unit_idx].race == rt_Chaos)
+                    (battle_units[defender_battle_unit_idx].race == ToIndex(Race::Chaos))
                     ||
-                    (battle_units[defender_battle_unit_idx].race == rt_Death)
+                    (battle_units[defender_battle_unit_idx].race == ToIndex(Race::Death))
                 )
             )
             {
@@ -14548,17 +14548,17 @@ int16_t Battle_Unit_Attack_Magic_Realm(int16_t attack_type, int16_t battle_unit_
     {
         case rat_NONE:
         {
-            if(battle_units[battle_unit_idx].race < rt_Arcane)
+            if(battle_units[battle_unit_idx].race < ToIndex(Race::Arcane))
             {
                 magic_realm = sbr_NONE;
             }
-            else if(battle_units[battle_unit_idx].race == rt_Arcane)
+            else if(battle_units[battle_unit_idx].race == ToIndex(Race::Arcane))
             {
                 magic_realm = sbr_Arcane;
             }
             else
             {
-                magic_realm = (battle_units[battle_unit_idx].race - rt_Nature);
+                magic_realm = (battle_units[battle_unit_idx].race - ToIndex(Race::Nature));
             }
         } break;
         case rat_Rock:
@@ -15998,7 +15998,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
             &&
             (battle_units[itr_battle_units].status == bus_Drained)
             &&
-            (battle_units[itr_battle_units].race != rt_Death)
+            (battle_units[itr_battle_units].race != ToIndex(Race::Death))
             &&
             (_UNITS[battle_units[itr_battle_units].unit_idx].Hero_Slot == ST_UNDEFINED)
             &&
@@ -16026,7 +16026,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
             &&
             (battle_units[itr_battle_units].status == bus_Dead)
             &&
-            (battle_units[itr_battle_units].race < rt_Arcane)
+            (battle_units[itr_battle_units].race < ToIndex(Race::Arcane))
             &&
             (_UNITS[battle_units[itr_battle_units].unit_idx].Hero_Slot == ST_UNDEFINED)
             &&
@@ -16651,7 +16651,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
             (battle_units[itr_battle_units].controller_idx == winner_player_idx)
             &&
             (
-                (battle_units[itr_battle_units].race < rt_Arcane)
+                (battle_units[itr_battle_units].race < ToIndex(Race::Arcane))
                 ||
                 (_UNITS[battle_units[itr_battle_units].unit_idx].type == ToIndex(UnitType::HeroChosen))
             )
@@ -19318,7 +19318,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             {
                 if(battle_units[battle_unit_idx].status != bus_Active) continue;
                 if(battle_units[battle_unit_idx].controller_idx == player_idx) continue;
-                if(battle_units[battle_unit_idx].race < rt_Arcane) continue;
+                if(battle_units[battle_unit_idx].race < ToIndex(Race::Arcane)) continue;
                 counter++;
             }
             if(counter == 1)
@@ -19512,7 +19512,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             {
                 if(battle_units[battle_unit_idx].status != bus_Active) continue;
                 if(battle_units[battle_unit_idx].controller_idx != player_idx) continue;
-                if(battle_units[battle_unit_idx].race >= rt_Arcane) continue;
+                if(battle_units[battle_unit_idx].race >= ToIndex(Race::Arcane)) continue;
                 counter++;
             }
             if(counter > 0)
@@ -19555,7 +19555,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
                 if(battle_units[battle_unit_idx].status != bus_Active) continue;
-                if(battle_units[battle_unit_idx].race != rt_Chaos) continue;
+                if(battle_units[battle_unit_idx].race != ToIndex(Race::Chaos)) continue;
                 if(battle_units[battle_unit_idx].controller_idx == player_idx)
                 {
                     counter++;
@@ -19638,11 +19638,11 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
                 if(battle_units[battle_unit_idx].status != bus_Active) continue;
-                if((battle_units[battle_unit_idx].controller_idx == player_idx) && (battle_units[battle_unit_idx].race == rt_Life))
+                if((battle_units[battle_unit_idx].controller_idx == player_idx) && (battle_units[battle_unit_idx].race == ToIndex(Race::Life)))
                 {
                     counter++;
                 }
-                else if((battle_units[battle_unit_idx].controller_idx != player_idx) && (battle_units[battle_unit_idx].race == rt_Death))
+                else if((battle_units[battle_unit_idx].controller_idx != player_idx) && (battle_units[battle_unit_idx].race == ToIndex(Race::Death)))
                 {
                     counter++;
                 }
@@ -19721,7 +19721,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             {
                 if(battle_units[battle_unit_idx].status <= bus_Active) continue;
                 if(battle_units[battle_unit_idx].controller_idx != player_idx) continue;
-                if(battle_units[battle_unit_idx].race >= rt_Arcane) continue;
+                if(battle_units[battle_unit_idx].race >= ToIndex(Race::Arcane)) continue;
                 if(battle_units[battle_unit_idx].status == bus_Gone) continue;
                 if(_UNITS[battle_units[battle_unit_idx].unit_idx].wp == 9) continue;
                 counter++;
@@ -19747,7 +19747,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 if(battle_units[battle_unit_idx].status != bus_Active) continue;
                 if(battle_units[battle_unit_idx].controller_idx == player_idx) continue;
                 if((Combat_Effective_Resistance(battle_units[battle_unit_idx], sbr_Life) - 2) >= 10) continue;
-                if(battle_units[battle_unit_idx].race < rt_Arcane) continue;
+                if(battle_units[battle_unit_idx].race < ToIndex(Race::Arcane)) continue;
                 counter += battle_units[battle_unit_idx].figure_cnt;
             }
             if(counter > 0)
@@ -19807,11 +19807,11 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
                 if(battle_units[battle_unit_idx].status != bus_Active) continue;
-                if((battle_units[battle_unit_idx].controller_idx == player_idx) && (battle_units[battle_unit_idx].race == rt_Death))
+                if((battle_units[battle_unit_idx].controller_idx == player_idx) && (battle_units[battle_unit_idx].race == ToIndex(Race::Death)))
                 {
                     counter++;
                 }
-                else if((battle_units[battle_unit_idx].controller_idx != player_idx) && (battle_units[battle_unit_idx].race == rt_Life))
+                else if((battle_units[battle_unit_idx].controller_idx != player_idx) && (battle_units[battle_unit_idx].race == ToIndex(Race::Life)))
                 {
                     counter++;
                 }
@@ -19967,7 +19967,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             {
                 if(battle_units[battle_unit_idx].status <= bus_Active) continue;
                 if(battle_units[battle_unit_idx].status == bus_Gone) continue;
-                if(battle_units[battle_unit_idx].race == rt_Death) continue;
+                if(battle_units[battle_unit_idx].race == ToIndex(Race::Death)) continue;
                 if(_UNITS[battle_units[battle_unit_idx].unit_idx].Hero_Slot != ST_UNDEFINED) continue;
                 if(_UNITS[battle_units[battle_unit_idx].unit_idx].wp == 9) continue;
                 counter++;

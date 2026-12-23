@@ -1521,9 +1521,9 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
                     (battle_units[itr].controller_idx != HUMAN_PLAYER_IDX)
                     &&
                     (
-                        (battle_units[itr].race == rt_Death)
+                        (battle_units[itr].race == ToIndex(Race::Death))
                         ||
-                        (battle_units[itr].race == rt_Chaos)
+                        (battle_units[itr].race == ToIndex(Race::Chaos))
                     )
                 )
                 {
@@ -1559,7 +1559,7 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
                     &&
                     (battle_units[itr].status != bus_Gone)  /* destroyed / disintegrated (doom damage?) */
                     &&
-                    (battle_units[itr].race != rt_Death)
+                    (battle_units[itr].race != ToIndex(Race::Death))
                     &&
                     // ((battle_units[itr].Attribs_1 & USA_IMMUNITY_MAGIC) == 0)
                     // &&
@@ -1596,7 +1596,7 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
         Check if there are any (valid) *dead* units.
             invalid: status <= bus_Active (0)  ¿ ?
             invalid: controller is not Current/Human Player
-            invalid: race >= rt_Arcane  ¿ ?
+            invalid: race >= Race::Arcane  ¿ ?
     */
     /* OGBUG: counts uninvolved, recalled, and fleeing units as valid targets; NOTE: confused units still count towards the owner's stack limit, even though they belong to the enemy for purposes of ending combat */
     if(spell_idx == spl_Raise_Dead)
@@ -1620,7 +1620,7 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
                     &&
                     (battle_units[itr].controller_idx == HUMAN_PLAYER_IDX)
                     &&
-                    (battle_units[itr].race < rt_Arcane)
+                    (battle_units[itr].race < ToIndex(Race::Arcane))
                     &&
                     (battle_units[itr].status != bus_Gone)  /* destroyed / disintegrated (doom damage?) */
                     &&
@@ -1684,7 +1684,7 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
                 if(
                     (battle_units[itr].controller_idx == HUMAN_PLAYER_IDX)
                     &&
-                    (battle_units[itr].race < rt_Arcane)
+                    (battle_units[itr].race < ToIndex(Race::Arcane))
                 )
                 {
                     legal_target_found = ST_TRUE;
@@ -1706,7 +1706,7 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
                 if(
                     (battle_units[itr].controller_idx != HUMAN_PLAYER_IDX)
                     &&
-                    (battle_units[itr].race < rt_Arcane)
+                    (battle_units[itr].race < ToIndex(Race::Arcane))
                 )
                 {
                     legal_target_found = ST_TRUE;

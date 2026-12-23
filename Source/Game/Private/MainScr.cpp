@@ -41,7 +41,7 @@
 
 #include "COMBINIT.h"
 #include "Outpost.h"
-#include "RACETYPE.h"  /* rt_Nature .. rt_Death */
+#include "RACETYPE.h"  /* Race::Nature .. Race::Death */
 #include "TerrType.h"
 #include "Terrain.h"
 #include "UNITTYPE.h"
@@ -7454,7 +7454,7 @@ int16_t Stack_Blocked_By_Spell_Ward(int16_t city_idx, int16_t * troop_count, int
 // drake178: CTY_CheckSpellWard()
 /*
 does a Spell Ward on city_idx stop any of troops[] (troop_count entries; ST_UNDEFINED entries are skipped)?
-    a unit of the warded realm (race_type rt_Nature .. rt_Death) is stopped;
+    a unit of the warded realm (race_type Race::Nature .. Race::Death) is stopped;
     the Chaos Ward also stops Chaos Channels units (CC_ARMOR / CC_FLIGHT / CC_BREATH), the Death Ward also stops undead (UM_UNDEAD)
 sets spell_ward_stack_realms[sbr_*] for each ward that stopped something (read by OVL_SpellWardError())
 returns ST_TRUE if any unit is stopped
@@ -7490,7 +7490,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
             if(
                 (l_troops[itr] != ST_UNDEFINED)
                 &&
-                (_unit_type_table[_UNITS[l_troops[itr]].type].race_type == rt_Nature)
+                (_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(Race::Nature))
             )
             {
 
@@ -7513,7 +7513,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
             if(
                 (l_troops[itr] != ST_UNDEFINED)
                 &&
-                (_unit_type_table[_UNITS[l_troops[itr]].type].race_type == rt_Sorcery)
+                (_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(Race::Sorcery))
             )
             {
 
@@ -7536,7 +7536,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
             if(l_troops[itr] != ST_UNDEFINED)
             {
 
-                if(_unit_type_table[_UNITS[l_troops[itr]].type].race_type == rt_Chaos)
+                if(_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(Race::Chaos))
                 {
 
                     /* OGBUG  the Chaos and Death wards write ST_UNDEFINED into the caller's troops[] (asm: mov [word ptr bx+_DI_l_troops], e_ST_UNDEFINED): the moving stack's own list loses the unit, so the callers after this work on _UNITS[-1], the unit's GOTO is never cleared, and the move is retried every click - the Spell Ward lock-up */
@@ -7578,7 +7578,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
             if(
                 (l_troops[itr] != ST_UNDEFINED)
                 &&
-                (_unit_type_table[_UNITS[l_troops[itr]].type].race_type == rt_Life)
+                (_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(Race::Life))
             )
             {
 
@@ -7601,7 +7601,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
             if(l_troops[itr] != ST_UNDEFINED)
             {
 
-                if(_unit_type_table[_UNITS[l_troops[itr]].type].race_type == rt_Death)
+                if(_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(Race::Death))
                 {
 
                     /* OGBUG  as the Chaos Ward above: the unit is blanked out of the caller's troops[] */

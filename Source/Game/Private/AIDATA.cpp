@@ -138,7 +138,7 @@ void Make_Monsters(void)
         if(_LAIRS[itr].intact == ST_TRUE && _LAIRS[itr].guard1_unit_type != 0)
         {
             /* If the guards are 'Life' based, they don't rampage */
-            if(_unit_type_table[_LAIRS[itr].guard1_unit_type].race_type != rt_Life)
+            if(_unit_type_table[_LAIRS[itr].guard1_unit_type].race_type != ToIndex(Race::Life))
             {
                 valid_zone_count++;
             }
@@ -182,7 +182,7 @@ void Make_Monsters(void)
                 &&
                 (_LAIRS[rolled_idx].guard1_unit_type != 0)
                 &&
-                (_unit_type_table[_LAIRS[rolled_idx].guard1_unit_type].race_type != rt_Life)
+                (_unit_type_table[_LAIRS[rolled_idx].guard1_unit_type].race_type != ToIndex(Race::Life))
             )
             {
                 /* Check if this lair is on a continent with any player city */
@@ -238,9 +238,9 @@ void Make_Monsters(void)
     if(_LAIRS[lair_idx].guard1_count > 0)
     {
         lair_race = _unit_type_table[_LAIRS[lair_idx].guard1_unit_type].race_type;
-        if(lair_race < rt_Arcane)
+        if(lair_race < ToIndex(Race::Arcane))
         {
-            lair_race = rt_Death;
+            lair_race = ToIndex(Race::Death);
         }
     }
 

@@ -66,7 +66,7 @@ static int16_t City_Can_Train(int16_t city_idx, int16_t unit_type, const struct 
     if(
         (_unit_type_table[unit_type].race_type != _CITIES[city_idx].race)
         &&
-        (_unit_type_table[unit_type].race_type != rt_Standard)
+        (_unit_type_table[unit_type].race_type != ToIndex(Race::Any))
     )
     {
         return ST_FALSE;

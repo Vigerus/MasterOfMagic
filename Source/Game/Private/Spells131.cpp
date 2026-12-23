@@ -761,7 +761,7 @@ void Combat_Battlefield_Instant(int16_t player_idx, int16_t spell_idx, int16_t a
                             &&
                             (battle_units[itr1].status == bus_Active)
                             &&
-                            (battle_units[itr1].race != rt_Death)
+                            (battle_units[itr1].race != ToIndex(Race::Death))
                         )
                         {
                             Battle_Unit_Heal(itr1, 5, 0);
@@ -832,7 +832,7 @@ void Combat_Battlefield_Instant(int16_t player_idx, int16_t spell_idx, int16_t a
                         &&
                         (battle_units[itr1].status == bus_Active)
                         &&
-                        (battle_units[itr1].race != rt_Death)
+                        (battle_units[itr1].race != ToIndex(Race::Death))
                         )
                         {
                             Battle_Unit_Heal(itr1, 5, 0);
@@ -939,7 +939,7 @@ void Apply_Holy_Word(int16_t player_idx)
                 &&
                 ((enchantments & UE_SPELL_LOCK) == 0)
                 &&
-                (battle_units[battle_unit_idx].race >= rt_Arcane)
+                (battle_units[battle_unit_idx].race >= ToIndex(Race::Arcane))
             )
             {
                 resistance_modifier = -2;
@@ -1214,7 +1214,7 @@ void Cast_Raise_Dead(int16_t player_idx, int16_t caster_idx, int16_t cgx, int16_
             &&
             (battle_units[itr].controller_idx == player_idx)
             &&
-            (battle_units[itr].race < rt_Arcane)  /* CLAUDE */  /* REBUG */  /* asm: cmp s_BATTLE_UNIT.race, rt_Arcane / jl */
+            (battle_units[itr].race < ToIndex(Race::Arcane))  /* CLAUDE */  /* REBUG */  /* asm: cmp s_BATTLE_UNIT.race, Race::Arcane / jl */
             &&
             (battle_units[itr].status != bus_Gone)
             &&
@@ -1383,13 +1383,13 @@ void Cast_Animate_Dead(int16_t player_idx, int16_t caster_idx)
         //     &&
         //     (_UNITS[battle_units[itr].unit_idx].wp != 9)
         // )
-        /* CLAUDE */  /* REBUG */  /* asm: status > bus_Active, != bus_Gone, race != rt_Death, a Magic Immune unit only if it is the caster's, Hero_Slot == -1, wp != 9 */
+        /* CLAUDE */  /* REBUG */  /* asm: status > bus_Active, != bus_Gone, race != Race::Death, a Magic Immune unit only if it is the caster's, Hero_Slot == -1, wp != 9 */
         if(
             (battle_units[itr].status > bus_Active)
             &&
             (battle_units[itr].status != bus_Gone)
             &&
-            (battle_units[itr].race != rt_Death)
+            (battle_units[itr].race != ToIndex(Race::Death))
             &&
             (
                 ((battle_units[itr].Attribs_1 & USA_IMMUNITY_MAGIC) == 0)

@@ -1170,8 +1170,8 @@ void Thing_View_Draw(int16_t x_start, int16_t y_start, int16_t CalledFromFlag, i
 //             {
 //                 unit_race = global_battle_unit->race;
 //                 bldg_pict_x1 = unit_type_idx;
-//                 // if(unit_race < rt_Arcane) // TODO  figure out how the Dasm makes sense for race-specific, race 14 Standard - Trireme, Galley, Catapult, Warship
-//                 if(unit_race < rt_Standard)
+//                 // if(unit_race < Race::Arcane) // TODO  figure out how the Dasm makes sense for race-specific, race 14 Standard - Trireme, Galley, Catapult, Warship
+//                 if(unit_race < Race::Any)
 //                 {
 //                     Print((UV_x_start_offset + UV_x_start + 51), (UV_y_start + 11), *_race_type_table[unit_race].name);
 //                     product_idx = Get_String_Width(*_race_type_table[unit_race].name);
@@ -1365,8 +1365,8 @@ void Thing_View_Draw(int16_t x_start, int16_t y_start, int16_t CalledFromFlag, i
 //             {
 //                 unit_race = global_battle_unit->race;
 //                 bldg_pict_x1 = unit_type_idx;
-//                 // if(unit_race < rt_Arcane) // TODO  figure out how the Dasm makes sense for race-specific, race 14 Standard - Trireme, Galley, Catapult, Warship
-//                 if(unit_race < rt_Standard)
+//                 // if(unit_race < Race::Arcane) // TODO  figure out how the Dasm makes sense for race-specific, race 14 Standard - Trireme, Galley, Catapult, Warship
+//                 if(unit_race < Race::Any)
 //                 {
 //                     Print((UV_x_start_offset + UV_x_start + 51), (UV_y_start + 11), *_race_type_table[unit_race].name);
 //                     product_idx = Get_String_Width(*_race_type_table[unit_race].name);
@@ -1379,7 +1379,7 @@ void Thing_View_Draw(int16_t x_start, int16_t y_start, int16_t CalledFromFlag, i
 //                     Print((UV_x_start_offset + UV_x_start + product_idx + 56), (UV_y_start + 11), *_unit_type_table[bldg_pict_x1].name);
 //                 }
 //             }
-            /* CLAUDE */ /* REBUG */  /* asm: or di, di / jnz / test [Attribs_1], attr_RaceSpecificUnit / jnz -- the race-specific branch is laid out first; it splits at rt_Arcane (cmp / jl), not rt_Standard */
+            /* CLAUDE */ /* REBUG */  /* asm: or di, di / jnz / test [Attribs_1], attr_RaceSpecificUnit / jnz -- the race-specific branch is laid out first; it splits at Race::Arcane (cmp / jl), not Race::Any */
             if(
                 (CalledFromFlag != uvt_Prod) &&
                 ((global_battle_unit->Attribs_1 & USA_RACE_SPECIFIC_UNIT) != 0)
@@ -1387,7 +1387,7 @@ void Thing_View_Draw(int16_t x_start, int16_t y_start, int16_t CalledFromFlag, i
             {
                 unit_race = global_battle_unit->race;
                 bldg_pict_x1 = unit_type_idx;
-                if(unit_race >= rt_Arcane)
+                if(unit_race >= ToIndex(Race::Arcane))
                 {
                     Print((UV_x_start_offset + UV_x_start + 51), (UV_y_start + 11), _race_type_names[unit_race]);  /* asm: [bx+1EBAh] -- the rtn14..rtn20 pointers just past _race_type_table, indexed by race */
                     product_idx = Get_String_Width(_race_type_names[unit_race]);
@@ -1395,7 +1395,7 @@ void Thing_View_Draw(int16_t x_start, int16_t y_start, int16_t CalledFromFlag, i
                 }
                 else
                 {
-                    /* HACK */  /* CLAUDE: the OG reads _race_type_table[unit_race].name, and for rt_Standard (14: the ships) that is one past the 14-entry table, landing on rtn14, the "" that is also _race_type_names[14]; ReMoM reads _race_type_names for it instead of running off the array */
+                    /* HACK */  /* CLAUDE: the OG reads _race_type_table[unit_race].name, and for Race::Any (14: the ships) that is one past the 14-entry table, landing on rtn14, the "" that is also _race_type_names[14]; ReMoM reads _race_type_names for it instead of running off the array */
                     Print((UV_x_start_offset + UV_x_start + 51), (UV_y_start + 11), ((unit_race < NUM_RACES) ? *_race_type_table[unit_race].name : _race_type_names[unit_race]));
                     product_idx = Get_String_Width(((unit_race < NUM_RACES) ? *_race_type_table[unit_race].name : _race_type_names[unit_race]));
                     Print((UV_x_start_offset + UV_x_start + product_idx + 56), (UV_y_start + 11), *_unit_type_table[bldg_pict_x1].name);

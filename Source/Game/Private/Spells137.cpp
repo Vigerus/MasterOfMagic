@@ -253,7 +253,7 @@ void Summon_Animation_Load(int16_t type_or_other, int16_t player_idx)
     int16_t unit_race = 0;
     if(type_or_other < 0)
     {
-        unit_race = rt_Arcane;  /* rt_Arcane = 15; 46 + 15 = 61; WTF? / * SPELLSCR.LBX, 059  "SUMMGREY"    "" * / */
+        unit_race = ToIndex(Race::Arcane);  /* Race::Arcane = 15; 46 + 15 = 61; WTF? / * SPELLSCR.LBX, 059  "SUMMGREY"    "" * / */
     }
     else
     {

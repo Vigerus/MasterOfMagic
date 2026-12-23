@@ -574,7 +574,7 @@ void AI_Stacks_Garrison_Sites(int16_t player_idx, int16_t wp, int16_t landmass_i
 
         /* Dwarf/Troll/Draconian units are high value, influencing garrison size logic */
         extra_strong_race = ST_FALSE;
-        if(_CITIES[itr].race == rt_Dwarf || _CITIES[itr].race == rt_Troll || _CITIES[itr].race == rt_Draconian)
+        if(_CITIES[itr].race == ToIndex(Race::Dwarf) || _CITIES[itr].race == ToIndex(Race::Troll) || _CITIES[itr].race == ToIndex(Race::Draconian))
         {
             extra_strong_race = ST_TRUE;
         }

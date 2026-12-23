@@ -47,7 +47,7 @@
 #include "UNITTYPE.h"
 #include "UnitMove.h"
 #include "OverSpel.h"  /* Get_Spell_For_City_Enchantment(); Calculate_Dispel_Difficulty() */
-#include "RACETYPE.h"  /* rt_Death */
+#include "RACETYPE.h"  /* Race::Death */
 #include "WZD_o059.h"
 #include "WZD_o143.h"
 
@@ -627,7 +627,7 @@ void Apply_Stream_Of_Life(int16_t city_idx)
     {
 
         if(
-            (_unit_type_table[_UNITS[unit_list[itr]].type].race_type != rt_Death)
+            (_unit_type_table[_UNITS[unit_list[itr]].type].race_type != ToIndex(Race::Death))
             &&
             ((_UNITS[unit_list[itr]].mutations & UM_UNDEAD) == 0)
         )

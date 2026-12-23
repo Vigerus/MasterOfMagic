@@ -1733,7 +1733,7 @@ void Apply_Call_Chaos(int16_t player_idx, int16_t effects[])
                 } break;
                 case cce_Heal_5:
                 {
-                    if(battle_units[battle_unit_idx].race != rt_Death)
+                    if(battle_units[battle_unit_idx].race != ToIndex(Race::Death))
                     {
                         Battle_Unit_Heal(battle_unit_idx, 5, ST_FALSE);
                     }

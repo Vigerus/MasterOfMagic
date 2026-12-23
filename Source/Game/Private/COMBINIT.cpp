@@ -647,7 +647,7 @@ void Battle_Unit_Regular_Stats(struct s_BATTLE_UNIT * battle_unit)
     }
     if(chaos_surge == ST_TRUE)
     {
-        if(battle_unit->race == rt_Chaos)
+        if(battle_unit->race == ToIndex(Race::Chaos))
         {
             if(battle_unit->ranged > 0)
             {
@@ -699,7 +699,7 @@ void Battle_Unit_Regular_Stats(struct s_BATTLE_UNIT * battle_unit)
     if(
         ((battle_unit->Abilities & UA_FANTASTIC) != 0)
         ||
-        (battle_unit->race > rt_Troll)
+        (battle_unit->race > ToIndex(Race::Troll))
     )
     {
         if(battle_unit->Weapon_Plus1 == 0)
@@ -754,7 +754,7 @@ void Apply_Enchantment_And_Mutation_Effects(struct s_BATTLE_UNIT * battle_unit, 
     }
     if((unit_mutations & UM_UNDEAD) != 0)
     {
-        battle_unit->race = rt_Death;
+        battle_unit->race = ToIndex(Race::Death);
         battle_unit->Abilities |= UA_FANTASTIC;
     }
     if((battle_unit_enchantments & UE_BLACK_CHANNELS) != 0)
@@ -773,7 +773,7 @@ void Apply_Enchantment_And_Mutation_Effects(struct s_BATTLE_UNIT * battle_unit, 
         battle_unit->Gold_Defense += 1;
         battle_unit->resist += 1;
         battle_unit->Gold_Resist += 1;
-        battle_unit->race = rt_Death;
+        battle_unit->race = ToIndex(Race::Death);
         battle_unit->Abilities |= UA_FANTASTIC;
         battle_unit->Attribs_1 |= (USA_IMMUNITY_ILLUSION | USA_IMMUNITY_COLD | USA_IMMUNITY_POISON);
     }
@@ -853,18 +853,18 @@ void Apply_Enchantment_And_Mutation_Effects(struct s_BATTLE_UNIT * battle_unit, 
     {
         battle_unit->defense += 3;
         battle_unit->Gold_Defense += 3;
-        battle_unit->race = rt_Chaos;
+        battle_unit->race = ToIndex(Race::Chaos);
     }
     if((unit_mutations & CC_FLIGHT) != 0)
     {
         battle_unit->Move_Flags |= MV_FLYING;
-        battle_unit->race = rt_Chaos;
+        battle_unit->race = ToIndex(Race::Chaos);
     }
     if((unit_mutations & CC_BREATH) != 0)
     {
         battle_unit->ranged = 2;
         battle_unit->ranged_type = srat_FireBreath;
-        battle_unit->race = rt_Chaos;
+        battle_unit->race = ToIndex(Race::Chaos);
     }
     if((battle_unit_enchantments & UE_LION_HEART) != 0)
     {
@@ -893,7 +893,7 @@ void Apply_Enchantment_And_Mutation_Effects(struct s_BATTLE_UNIT * battle_unit, 
         battle_unit->Gold_Defense += 2;
     }
     /* OGBUG: undead are also supposed to gain Cold, Poison, and Illusions Immunities (native Death units have all of these anyway) */
-    if(battle_unit->race == rt_Death)
+    if(battle_unit->race == ToIndex(Race::Death))
     {
         battle_unit->Attribs_1 |= USA_IMMUNITY_DEATH;
     }
@@ -1207,19 +1207,19 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
     //     (
     //         (_combat_node_type == cnt_Sorcery)
     //         &&
-    //         (battle_unit->race == rt_Sorcery)
+    //         (battle_unit->race == Race::Sorcery)
     //     )
     //     ||
     //     (
     //         (_combat_node_type == cnt_Chaos)
     //         &&
-    //         (battle_unit->race == rt_Chaos)
+    //         (battle_unit->race == Race::Chaos)
     //     )
     //     ||
     //     (
     //         (_combat_node_type == cnt_Nature)
     //         &&
-    //         (battle_unit->race == rt_Nature)
+    //         (battle_unit->race == Race::Nature)
     //     )
     // )
     // {
@@ -1229,7 +1229,7 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
     if(
         (_combat_node_type == cnt_Sorcery)
         &&
-        (battle_unit->race == rt_Sorcery)
+        (battle_unit->race == ToIndex(Race::Sorcery))
     )
     {
         magic_node_structure = ST_TRUE;
@@ -1237,7 +1237,7 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
     else if(
         (_combat_node_type == cnt_Chaos)
         &&
-        (battle_unit->race == rt_Chaos)
+        (battle_unit->race == ToIndex(Race::Chaos))
     )
     {
         magic_node_structure = ST_TRUE;
@@ -1245,7 +1245,7 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
     else if(
         (_combat_node_type == cnt_Nature)
         &&
-        (battle_unit->race == rt_Nature)
+        (battle_unit->race == ToIndex(Race::Nature))
     )
     {
         magic_node_structure = ST_TRUE;
@@ -1264,12 +1264,12 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
         battle_unit->defense += 2;
         battle_unit->Gold_Defense += 2;
     }
-    if(battle_unit->melee > 0 && battle_unit->race < rt_Arcane)
+    if(battle_unit->melee > 0 && battle_unit->race < ToIndex(Race::Arcane))
     {
         battle_unit->melee += _battlefield_leadership[battle_unit->controller_idx];
         battle_unit->Gold_Melee += _battlefield_leadership[battle_unit->controller_idx];
     }
-    if(battle_unit->ranged > 0 && battle_unit->race < rt_Arcane && (battle_unit->ranged_type / 10) != rag_Magic)
+    if(battle_unit->ranged > 0 && battle_unit->race < ToIndex(Race::Arcane) && (battle_unit->ranged_type / 10) != rag_Magic)
     {
         battle_unit->ranged += _battlefield_leadership[battle_unit->controller_idx] / 2;
         battle_unit->Gold_Ranged += _battlefield_leadership[battle_unit->controller_idx] / 2;
@@ -1332,7 +1332,7 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
         battle_unit->resist++;
         battle_unit->Gold_Resist++;
     }
-    if(battle_unit->race == rt_Life)
+    if(battle_unit->race == ToIndex(Race::Life))
     {
         if(combat_enchantments[TRUE_LIGHT_ATTKR] != 0 || combat_enchantments[TRUE_LIGHT_DFNDR] != 0)
         {
@@ -1363,7 +1363,7 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
             battle_unit->Grey_Defense++;
         }
     }
-    if(battle_unit->race == rt_Death)
+    if(battle_unit->race == ToIndex(Race::Death))
     {
         if(combat_enchantments[DARKNESS_ATTKR] != 0 || combat_enchantments[DARKNESS_DFNDR] != 0)
         {
@@ -1425,7 +1425,7 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
         battle_unit->enchantments |= UE_INVISIBILITY;
     }
     if((combat_enchantments[WARP_REALITY_ATTKR] != 0 || combat_enchantments[WARP_REALITY_DFNDR] != 0) &&
-        battle_unit->race != rt_Chaos)
+        battle_unit->race != ToIndex(Race::Chaos))
     {
         battle_unit->tohit -= 2;
     }

@@ -7,6 +7,7 @@
 #define NEWGAME_H
 
 #include "MOX_TYPE.h"
+#include "Races.h"
 
 
 enum e_Newgame_Screens
@@ -145,32 +146,7 @@ enum e_WIZARD_SPECIAL_ABILITY
 //     /* 18 */    int16_t Rare;
 //     /* 1A */
 // };
-// 
-enum enum_RACE_BYTE
-{
-    R_Barbarian  = 0,
-    R_Beastman  = 1,
-    R_Dark_Elf  = 2,
-    R_Draconian  = 3,
-    R_Dwarf  = 4,
-    R_Gnoll  = 5,
-    R_Halfling  = 6,
-    R_High_Elf  = 7,
-    R_High_Man  = 8,
-    R_Klackon  = 9,
-    R_Lizardman  = 10,
-    R_Nomad  = 11,
-    R_Orc  = 12,
-    R_Troll  = 13,
-    Race_Generic  = 14,
-    Race_Arcane  = 15,
-    Race_Nature  = 16,
-    Race_Sorcery  = 17,
-    Race_Chaos  = 18,
-    Race_Life  = 19,
-    Race_Death  = 20
-};
-
+//
 
 // MGC  dseg:8A42 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00+_start_spells s_Init_Spells_Table <0>   ; DATA XREF: GAME_New_Screen_5+171vw ...
 // ...needed by INITGAME.c

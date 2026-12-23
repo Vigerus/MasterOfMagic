@@ -818,10 +818,10 @@ uint8_t RP_COL_NEWG_5Font[5] = { 187, 187, 187, 187, 187 };
 // MGC  dseg:2ED7 00                                              align 2                                 ; 2ed6 is still free
 
 // MGC  dseg:2ED8
-int16_t TBL_Arcanian_Races[9] = { R_Barbarian, R_Gnoll, R_Halfling, R_High_Elf, R_High_Man, R_Klackon, R_Lizardman, R_Nomad, R_Orc };
+int16_t TBL_Arcanian_Races[9] = { ToIndex(Race::Barbarian), ToIndex(Race::Gnoll), ToIndex(Race::Halfling), ToIndex(Race::HighElf), ToIndex(Race::HighMan), ToIndex(Race::Klackon), ToIndex(Race::Lizardman), ToIndex(Race::Nomad), ToIndex(Race::Orc) };
 
 // MGC  dseg:2EEA
-int16_t TBL_Myrran_Races[5] = { R_Beastman, R_Dark_Elf, R_Draconian, R_Dwarf, R_Troll };
+int16_t TBL_Myrran_Races[5] = { ToIndex(Race::Beastman), ToIndex(Race::DarkElf), ToIndex(Race::Draconian), ToIndex(Race::Dwarf), ToIndex(Race::Troll) };
 
 // MGC  dseg:2EF4
 uint8_t RP_COL_NEWG_Font4[8] = { 187, 187, 187, 187, 187, 187, 187, 187 };
@@ -834,10 +834,10 @@ uint8_t COL_Available[2] = { 25, 50 };
 uint8_t COL_NEWG_RacesShadow[2] = { 2, 2 };
 
 // MGC  dseg:2F02
-int16_t RP_TBL_Arcanian_Races_2[9] = { R_Barbarian, R_Gnoll, R_Halfling, R_High_Elf, R_High_Man, R_Klackon, R_Lizardman, R_Nomad, R_Orc };
+int16_t RP_TBL_Arcanian_Races_2[9] = { ToIndex(Race::Barbarian), ToIndex(Race::Gnoll), ToIndex(Race::Halfling), ToIndex(Race::HighElf), ToIndex(Race::HighMan), ToIndex(Race::Klackon), ToIndex(Race::Lizardman), ToIndex(Race::Nomad), ToIndex(Race::Orc) };
 
 // MGC  dseg:2F14
-int16_t RP_TBL_Myrran_Races_2[5] = { R_Beastman, R_Dark_Elf, R_Draconian, R_Dwarf, R_Troll };
+int16_t RP_TBL_Myrran_Races_2[5] = { ToIndex(Race::Beastman), ToIndex(Race::DarkElf), ToIndex(Race::Draconian), ToIndex(Race::Dwarf), ToIndex(Race::Troll) };
 
 // MGC  dseg:2F1E
 uint8_t RP_COL_NEWG_5Shadow2[5] = { 31, 31, 31, 31, 31 };
@@ -3057,8 +3057,8 @@ int16_t Newgame_Screen_6(void)
     int16_t first_draw_done = 0;
     int16_t leave_screen = 0;
     int16_t input_field_idx = 0;
-    int16_t arcanus_races[NUM_RACES_ARCANUS] = { R_Barbarian, R_Gnoll, R_Halfling, R_High_Elf, R_High_Man, R_Klackon, R_Lizardman, R_Nomad, R_Orc };
-    int16_t myrran_races[NUM_RACES_MYRROR] = { R_Beastman, R_Dark_Elf, R_Draconian, R_Dwarf, R_Troll };
+    int16_t arcanus_races[NUM_RACES_ARCANUS] = { ToIndex(Race::Barbarian), ToIndex(Race::Gnoll), ToIndex(Race::Halfling), ToIndex(Race::HighElf), ToIndex(Race::HighMan), ToIndex(Race::Klackon), ToIndex(Race::Lizardman), ToIndex(Race::Nomad), ToIndex(Race::Orc) };
+    int16_t myrran_races[NUM_RACES_MYRROR] = { ToIndex(Race::Beastman), ToIndex(Race::DarkElf), ToIndex(Race::Draconian), ToIndex(Race::Dwarf), ToIndex(Race::Troll) };
     uint8_t niu_font_colors[8] = { 187, 187, 187, 187, 187, 187, 187, 187 };  /* OGBUG  dead store: initialised and never read */
     uint8_t highlight_colors[COLOR_SET_COUNT] = { 20, 176 };
     uint8_t normal_colors[COLOR_SET_COUNT] = { 25, 50 };
@@ -3271,8 +3271,8 @@ void Newgame_Screen_6_Draw(void)
 {
     int16_t bookshelf_x = 0;
     int16_t moused_control = 0;
-    int16_t arcanus_races[NUM_RACES_ARCANUS] = { R_Barbarian, R_Gnoll, R_Halfling, R_High_Elf, R_High_Man, R_Klackon, R_Lizardman, R_Nomad, R_Orc };
-    int16_t myrran_races[NUM_RACES_MYRROR] = { R_Beastman, R_Dark_Elf, R_Draconian, R_Dwarf, R_Troll };
+    int16_t arcanus_races[NUM_RACES_ARCANUS] = { ToIndex(Race::Barbarian), ToIndex(Race::Gnoll), ToIndex(Race::Halfling), ToIndex(Race::HighElf), ToIndex(Race::HighMan), ToIndex(Race::Klackon), ToIndex(Race::Lizardman), ToIndex(Race::Nomad), ToIndex(Race::Orc) };
+    int16_t myrran_races[NUM_RACES_MYRROR] = { ToIndex(Race::Beastman), ToIndex(Race::DarkElf), ToIndex(Race::Draconian), ToIndex(Race::Dwarf), ToIndex(Race::Troll) };
     uint8_t name_shadow_colors[COLOR_SET_COUNT] = { 31, 31, 31, 31, 31 };
     uint8_t name_colors[COLOR_SET_COUNT] = { 187, 187, 187, 187, 187 };
     uint8_t race_title_colors[COLOR_SET_COUNT] = { 180, 180, 180, 180, 180 };

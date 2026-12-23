@@ -4569,7 +4569,7 @@ void Heal_All_Units(void)
             }
         }
         if(
-            (_unit_type_table[_UNITS[itr_units].type].race_type != rt_Death)
+            (_unit_type_table[_UNITS[itr_units].type].race_type != ToIndex(Race::Death))
             &&
             ((_UNITS[itr_units].mutations & UM_UNDEAD) == 0)
         )
@@ -4614,7 +4614,7 @@ void Heal_All_Units(void)
             for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
             {
                 if(
-                    (_unit_type_table[_UNITS[troops[itr_troops]].type].race_type != rt_Death)
+                    (_unit_type_table[_UNITS[troops[itr_troops]].type].race_type != ToIndex(Race::Death))
                     &&
                     ((_UNITS[troops[itr_troops]].mutations & UM_UNDEAD) == 0)
                     &&
@@ -4819,7 +4819,7 @@ void Do_All_Units_XP_Check(void)
         if(
             (_players[_UNITS[itr_units].owner_idx].Globals[HERB_MASTERY] > 0)
             &&
-            (_unit_type_table[_UNITS[itr_units].type].race_type != rt_Death)
+            (_unit_type_table[_UNITS[itr_units].type].race_type != ToIndex(Race::Death))
             &&
             ((_UNITS[itr_units].mutations & UM_UNDEAD) == 0)
         )

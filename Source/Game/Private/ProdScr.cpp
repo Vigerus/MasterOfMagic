@@ -877,10 +877,10 @@ void Building_Allows_List(int16_t bldg_idx, int16_t * allows_list_count, int16_t
     /* Unit IDs in the table range from 35 to 197 */
     for(itr = NUM_HERO_TYPES; itr < NUM_UNIT_TYPES; itr++)
     {
-        /* Unit must either be race-specific to the city or a standard unit (rt_Standard) */
+        /* Unit must either be race-specific to the city or a standard unit (Race::Any) */
         if(
             (_unit_type_table[itr].race_type == city_race) ||
-            (_unit_type_table[itr].race_type == rt_Standard))
+            (_unit_type_table[itr].race_type == ToIndex(Race::Any)))
         {
             /* Check if the unit requires 'bldg_idx' */
             if(
@@ -966,7 +966,7 @@ void Calculate_Product_Array(int16_t city_idx, int16_t * total_count, int16_t * 
         if(
             (_unit_type_table[itr].race_type == city_race)
             ||
-            (_unit_type_table[itr].race_type == rt_Standard)
+            (_unit_type_table[itr].race_type == ToIndex(Race::Any))
         )
         {
 
@@ -1027,7 +1027,7 @@ void Calculate_Product_Array(int16_t city_idx, int16_t * total_count, int16_t * 
             if(
                 (_unit_type_table[itr].race_type == city_race)
                 ||
-                (_unit_type_table[itr].race_type == rt_Standard)
+                (_unit_type_table[itr].race_type == ToIndex(Race::Any))
             )
             {
 

@@ -1071,11 +1071,11 @@ Loop_Location_1:
                     {
                         switch((Random(5) - 1))
                         {
-                            case 0: { _CITIES[_cities].race = rt_Beastmen;  } break;
-                            case 1: { _CITIES[_cities].race = rt_Dark_Elf;  } break;
-                            case 2: { _CITIES[_cities].race = rt_Draconian; } break;
-                            case 3: { _CITIES[_cities].race = rt_Dwarf;     } break;
-                            case 4: { _CITIES[_cities].race = rt_Troll;     } break;
+                            case 0: { _CITIES[_cities].race = ToIndex(Race::Beastman);  } break;
+                            case 1: { _CITIES[_cities].race = ToIndex(Race::DarkElf);   } break;
+                            case 2: { _CITIES[_cities].race = ToIndex(Race::Draconian); } break;
+                            case 3: { _CITIES[_cities].race = ToIndex(Race::Dwarf);     } break;
+                            case 4: { _CITIES[_cities].race = ToIndex(Race::Troll);     } break;
                         }
                     }
                     else
@@ -1084,32 +1084,32 @@ Loop_Location_1:
                         {
                             switch((Random(5) - 1))
                             {
-                                case 0: { _CITIES[_cities].race = rt_Klackon;  } break;
-                                case 1: { _CITIES[_cities].race = rt_High_Elf; } break;
-                                case 2: { _CITIES[_cities].race = rt_Halfling; } break;
-                                case 3: { _CITIES[_cities].race = rt_High_Men; } break;
-                                case 4: { _CITIES[_cities].race = rt_Nomad;    } break;
+                                case 0: { _CITIES[_cities].race = ToIndex(Race::Klackon);  } break;
+                                case 1: { _CITIES[_cities].race = ToIndex(Race::HighElf);  } break;
+                                case 2: { _CITIES[_cities].race = ToIndex(Race::Halfling); } break;
+                                case 3: { _CITIES[_cities].race = ToIndex(Race::HighMan);  } break;
+                                case 4: { _CITIES[_cities].race = ToIndex(Race::Nomad);    } break;
                             }
                         }
                         else
                         {
                             switch((Random(9) - 1))
                             {
-                                case 0: { _CITIES[_cities].race = rt_Barbarian; } break;
-                                case 1: { _CITIES[_cities].race = rt_Gnoll;     } break;
-                                case 2: { _CITIES[_cities].race = rt_Halfling;  } break;
-                                case 3: { _CITIES[_cities].race = rt_High_Elf;  } break;
-                                case 4: { _CITIES[_cities].race = rt_High_Men;  } break;
-                                case 5: { _CITIES[_cities].race = rt_Klackon;   } break;
-                                case 6: { _CITIES[_cities].race = rt_Lizardman; } break;
-                                case 7: { _CITIES[_cities].race = rt_Nomad;     } break;
-                                case 8: { _CITIES[_cities].race = rt_Orc;       } break;
+                                case 0: { _CITIES[_cities].race = ToIndex(Race::Barbarian); } break;
+                                case 1: { _CITIES[_cities].race = ToIndex(Race::Gnoll);     } break;
+                                case 2: { _CITIES[_cities].race = ToIndex(Race::Halfling);  } break;
+                                case 3: { _CITIES[_cities].race = ToIndex(Race::HighElf);   } break;
+                                case 4: { _CITIES[_cities].race = ToIndex(Race::HighMan);   } break;
+                                case 5: { _CITIES[_cities].race = ToIndex(Race::Klackon);   } break;
+                                case 6: { _CITIES[_cities].race = ToIndex(Race::Lizardman); } break;
+                                case 7: { _CITIES[_cities].race = ToIndex(Race::Nomad);     } break;
+                                case 8: { _CITIES[_cities].race = ToIndex(Race::Orc);       } break;
                             }
                         }
                     }
                     /* OGBUG  wx / wy / wp here are left over from the last fortress site tried (the 6th, _FORTRESSES[5]), NOT this capital's square (_FORTRESSES[itr]): the High Elf AI capital's forest requirement tests the wrong square. asm loc_44375 pushes [bp+wx] / [bp+wy] / [bp+wp] */
                     if(
-                        (_CITIES[_cities].race == rt_High_Elf)
+                        (_CITIES[_cities].race == ToIndex(Race::HighElf))
                         &&
                         (Square_Is_Forest_NewGame(wx, wy, wp) == ST_FALSE)
                     )
@@ -1196,22 +1196,22 @@ Done_Done:
     {
         switch(_CITIES[itr_players].race)
         {
-            case rt_Barbarian: { unit_type = ToIndex(UnitType::BarbarianSpearmen);  } break;
-            case rt_Beastmen:  { unit_type = ToIndex(UnitType::BeastmanSpearmen);   } break;
-            case rt_Dark_Elf:  { unit_type = ToIndex(UnitType::DarkElfSpearmen);    } break;
-            case rt_Draconian: { unit_type = ToIndex(UnitType::DraconianSpearmen);  } break;
-            case rt_Dwarf:     { unit_type = ToIndex(UnitType::DwarfSwordsmen);     } break;
-            case rt_Gnoll:     { unit_type = ToIndex(UnitType::GnollSpearmen);      } break;
-            case rt_Halfling:  { unit_type = ToIndex(UnitType::HalflingSpearmen);   } break;
-            case rt_High_Elf:  { unit_type = ToIndex(UnitType::HighElfSpearmen);    } break;
-            case rt_High_Men:  { unit_type = ToIndex(UnitType::HighManSpearmen);    } break;
-            case rt_Klackon:   { unit_type = ToIndex(UnitType::KlackonSpearmen);    } break;
-            case rt_Lizardman: { unit_type = ToIndex(UnitType::LizardmanSpearmen);  } break;
-            case rt_Nomad:     { unit_type = ToIndex(UnitType::NomadSpearmen);      } break;
-            case rt_Orc:       { unit_type = ToIndex(UnitType::OrcSpearmen);        } break;
-            case rt_Troll:     { unit_type = ToIndex(UnitType::TrollSpearmen);      } break;
+            case ToIndex(Race::Barbarian): { unit_type = ToIndex(UnitType::BarbarianSpearmen); } break;
+            case ToIndex(Race::Beastman):  { unit_type = ToIndex(UnitType::BeastmanSpearmen);  } break;
+            case ToIndex(Race::DarkElf):   { unit_type = ToIndex(UnitType::DarkElfSpearmen);   } break;
+            case ToIndex(Race::Draconian): { unit_type = ToIndex(UnitType::DraconianSpearmen); } break;
+            case ToIndex(Race::Dwarf):     { unit_type = ToIndex(UnitType::DwarfSwordsmen);    } break;
+            case ToIndex(Race::Gnoll):     { unit_type = ToIndex(UnitType::GnollSpearmen);     } break;
+            case ToIndex(Race::Halfling):  { unit_type = ToIndex(UnitType::HalflingSpearmen);  } break;
+            case ToIndex(Race::HighElf):   { unit_type = ToIndex(UnitType::HighElfSpearmen);   } break;
+            case ToIndex(Race::HighMan):   { unit_type = ToIndex(UnitType::HighManSpearmen);   } break;
+            case ToIndex(Race::Klackon):   { unit_type = ToIndex(UnitType::KlackonSpearmen);   } break;
+            case ToIndex(Race::Lizardman): { unit_type = ToIndex(UnitType::LizardmanSpearmen); } break;
+            case ToIndex(Race::Nomad):     { unit_type = ToIndex(UnitType::NomadSpearmen);     } break;
+            case ToIndex(Race::Orc):       { unit_type = ToIndex(UnitType::OrcSpearmen);       } break;
+            case ToIndex(Race::Troll):     { unit_type = ToIndex(UnitType::TrollSpearmen);     } break;
         }
-        if(_CITIES[itr_players].race != rt_Dwarf)
+        if(_CITIES[itr_players].race != ToIndex(Race::Dwarf))
         {
             Create_Unit_NewGame(unit_type, itr_players, _CITIES[itr_players].wx, _CITIES[itr_players].wy, _CITIES[itr_players].wp, itr_players);
         }
@@ -1220,22 +1220,22 @@ Done_Done:
     {
         switch(_CITIES[itr_players].race)
         {
-            case rt_Barbarian: { unit_type = ToIndex(UnitType::BarbarianSwordsmen); } break;
-            case rt_Beastmen:  { unit_type = ToIndex(UnitType::BeastmanSwordsmen);  } break;
-            case rt_Dark_Elf:  { unit_type = ToIndex(UnitType::DarkElfSwordsmen);   } break;
-            case rt_Draconian: { unit_type = ToIndex(UnitType::DraconianSwordsmen); } break;
-            case rt_Dwarf:     { unit_type = ToIndex(UnitType::DwarfSwordsmen);     } break;
-            case rt_Gnoll:     { unit_type = ToIndex(UnitType::GnollSwordsmen);     } break;
-            case rt_Halfling:  { unit_type = ToIndex(UnitType::HalflingSwordsmen);  } break;
-            case rt_High_Elf:  { unit_type = ToIndex(UnitType::HighElfSwordsmen);   } break;
-            case rt_High_Men:  { unit_type = ToIndex(UnitType::HighManSwordsmen);   } break;
-            case rt_Klackon:   { unit_type = ToIndex(UnitType::KlackonSwordsmen);   } break;
-            case rt_Lizardman: { unit_type = ToIndex(UnitType::LizardmanSwordsmen); } break;
-            case rt_Nomad:     { unit_type = ToIndex(UnitType::NomadSwordsmen);     } break;
-            case rt_Orc:       { unit_type = ToIndex(UnitType::OrcSwordsmen);       } break;
-            case rt_Troll:     { unit_type = ToIndex(UnitType::TrollSwordsmen);     } break;
+            case ToIndex(Race::Barbarian): { unit_type = ToIndex(UnitType::BarbarianSwordsmen); } break;
+            case ToIndex(Race::Beastman):  { unit_type = ToIndex(UnitType::BeastmanSwordsmen);  } break;
+            case ToIndex(Race::DarkElf):   { unit_type = ToIndex(UnitType::DarkElfSwordsmen);   } break;
+            case ToIndex(Race::Draconian): { unit_type = ToIndex(UnitType::DraconianSwordsmen); } break;
+            case ToIndex(Race::Dwarf):     { unit_type = ToIndex(UnitType::DwarfSwordsmen);     } break;
+            case ToIndex(Race::Gnoll):     { unit_type = ToIndex(UnitType::GnollSwordsmen);     } break;
+            case ToIndex(Race::Halfling):  { unit_type = ToIndex(UnitType::HalflingSwordsmen);  } break;
+            case ToIndex(Race::HighElf):   { unit_type = ToIndex(UnitType::HighElfSwordsmen);   } break;
+            case ToIndex(Race::HighMan):   { unit_type = ToIndex(UnitType::HighManSwordsmen);   } break;
+            case ToIndex(Race::Klackon):   { unit_type = ToIndex(UnitType::KlackonSwordsmen);   } break;
+            case ToIndex(Race::Lizardman): { unit_type = ToIndex(UnitType::LizardmanSwordsmen); } break;
+            case ToIndex(Race::Nomad):     { unit_type = ToIndex(UnitType::NomadSwordsmen);     } break;
+            case ToIndex(Race::Orc):       { unit_type = ToIndex(UnitType::OrcSwordsmen);       } break;
+            case ToIndex(Race::Troll):     { unit_type = ToIndex(UnitType::TrollSwordsmen);     } break;
         }
-        if(_CITIES[itr_players].race == rt_Dwarf)
+        if(_CITIES[itr_players].race == ToIndex(Race::Dwarf))
         {
             Create_Unit_NewGame(unit_type, itr_players, _CITIES[itr_players].wx, _CITIES[itr_players].wy, _CITIES[itr_players].wp, itr_players);
         }
@@ -2719,26 +2719,26 @@ void Create_Lair(int16_t lair_idx, int16_t wp, int16_t wx, int16_t wy, int16_t n
     _LAIRS[lair_idx].guard2_count = 0;
     if(lair_type == 1)
     {
-        race_type = rt_Sorcery;
+        race_type = ToIndex(Race::Sorcery);
     }
     else if(lair_type == 3)
     {
-        race_type = rt_Chaos;
+        race_type = ToIndex(Race::Chaos);
     }
     else if(lair_type == 2)
     {
-        race_type = rt_Nature;
+        race_type = ToIndex(Race::Nature);
     }
     else if(lair_type == 0)  /* New Game Lair Type - Tower */
     {
         switch((Random(6) - 1))
         {
             case 0:
-            case 1: { race_type = rt_Death;   } break;
-            case 2: { race_type = rt_Chaos;   } break;
-            case 3: { race_type = rt_Life;    } break;
-            case 4: { race_type = rt_Nature;  } break;
-            case 5: { race_type = rt_Sorcery; } break;
+            case 1: { race_type = ToIndex(Race::Death);   } break;
+            case 2: { race_type = ToIndex(Race::Chaos);   } break;
+            case 3: { race_type = ToIndex(Race::Life);    } break;
+            case 4: { race_type = ToIndex(Race::Nature);  } break;
+            case 5: { race_type = ToIndex(Race::Sorcery); } break;
         }
     }
     else if(
@@ -2753,20 +2753,20 @@ void Create_Lair(int16_t lair_idx, int16_t wp, int16_t wx, int16_t wy, int16_t n
         {
             case 0:
             case 1:
-            case 2: { race_type = rt_Death; } break;
-            case 3: { race_type = rt_Life; } break;
+            case 2: { race_type = ToIndex(Race::Death); } break;
+            case 3: { race_type = ToIndex(Race::Life);  } break;
         }
     }
     else
     {
-        /* OGBUG  no break between the cases: every Random(5) roll falls through to rt_Nature, so every Cave / Dungeon / Keep / Monster Lair is guarded by Nature creatures (as written: Death 2/5, Chaos 2/5, Nature 1/5) */
+        /* OGBUG  no break between the cases: every Random(5) roll falls through to Race::Nature, so every Cave / Dungeon / Keep / Monster Lair is guarded by Nature creatures (as written: Death 2/5, Chaos 2/5, Nature 1/5) */
         switch((Random(5) - 1))
         {
-            case 0: { race_type = rt_Death;  }  /* OGBUG: falls through, missing break */
-            case 1: { race_type = rt_Death;  }  /* OGBUG: falls through, missing break */
-            case 2: { race_type = rt_Chaos;  }  /* OGBUG: falls through, missing break */
-            case 3: { race_type = rt_Chaos;  }  /* OGBUG: falls through, missing break */
-            case 4: { race_type = rt_Nature; }  /* OGBUG: falls through, missing break */
+            case 0: { race_type = ToIndex(Race::Death);  }  /* OGBUG: falls through, missing break */
+            case 1: { race_type = ToIndex(Race::Death);  }  /* OGBUG: falls through, missing break */
+            case 2: { race_type = ToIndex(Race::Chaos);  }  /* OGBUG: falls through, missing break */
+            case 3: { race_type = ToIndex(Race::Chaos);  }  /* OGBUG: falls through, missing break */
+            case 4: { race_type = ToIndex(Race::Nature); }  /* OGBUG: falls through, missing break */
         }
     }
     /* Pick Guard 1 */
@@ -4974,19 +4974,19 @@ void Generate_Neutral_Cities(int16_t wp)
         {
             switch((Random(NUM_RACES_ARCANUS) - 1))
             {
-                case  0: { m_landmasses_default_race[itr1] = rt_Barbarian; } break;
-                case  1: { m_landmasses_default_race[itr1] = rt_Gnoll;     } break;
-                case  2: { m_landmasses_default_race[itr1] = rt_Halfling;  } break;
-                case  3: { m_landmasses_default_race[itr1] = rt_High_Men;  } break;  /* NOTE: no Forest check, no High Elves */
-                case  4: { m_landmasses_default_race[itr1] = rt_High_Men;  } break;
-                case  5: { m_landmasses_default_race[itr1] = rt_Klackon;   } break;
-                case  6: { m_landmasses_default_race[itr1] = rt_Lizardman; } break;
-                case  7: { m_landmasses_default_race[itr1] = rt_Nomad;     } break;
-                case  8: { m_landmasses_default_race[itr1] = rt_Orc;       } break;
-                case  9: { m_landmasses_default_race[itr1] = rt_Barbarian; } break;
-                case 10: { m_landmasses_default_race[itr1] = rt_High_Men;  } break;
-                case 11: { m_landmasses_default_race[itr1] = rt_Nomad;     } break;
-                case 12: { m_landmasses_default_race[itr1] = rt_High_Men;  } break;
+                case  0: { m_landmasses_default_race[itr1] = ToIndex(Race::Barbarian); } break;
+                case  1: { m_landmasses_default_race[itr1] = ToIndex(Race::Gnoll);     } break;
+                case  2: { m_landmasses_default_race[itr1] = ToIndex(Race::Halfling);  } break;
+                case  3: { m_landmasses_default_race[itr1] = ToIndex(Race::HighMan);   } break;  /* NOTE: no Forest check, no High Elves */
+                case  4: { m_landmasses_default_race[itr1] = ToIndex(Race::HighMan);   } break;
+                case  5: { m_landmasses_default_race[itr1] = ToIndex(Race::Klackon);   } break;
+                case  6: { m_landmasses_default_race[itr1] = ToIndex(Race::Lizardman); } break;
+                case  7: { m_landmasses_default_race[itr1] = ToIndex(Race::Nomad);     } break;
+                case  8: { m_landmasses_default_race[itr1] = ToIndex(Race::Orc);       } break;
+                case  9: { m_landmasses_default_race[itr1] = ToIndex(Race::Barbarian); } break;
+                case 10: { m_landmasses_default_race[itr1] = ToIndex(Race::HighMan);   } break;
+                case 11: { m_landmasses_default_race[itr1] = ToIndex(Race::Nomad);     } break;
+                case 12: { m_landmasses_default_race[itr1] = ToIndex(Race::HighMan);   } break;
             }
 
         }
@@ -4994,11 +4994,11 @@ void Generate_Neutral_Cities(int16_t wp)
         {
             switch((Random(NUM_RACES_MYRROR) - 1))
             {
-                case 0: { m_landmasses_default_race[itr1] = rt_Beastmen;  } break;
-                case 1: { m_landmasses_default_race[itr1] = rt_Dark_Elf;  } break;
-                case 2: { m_landmasses_default_race[itr1] = rt_Draconian; } break;
-                case 3: { m_landmasses_default_race[itr1] = rt_Dwarf;     } break;
-                case 4: { m_landmasses_default_race[itr1] = rt_Troll;     } break;
+                case 0: { m_landmasses_default_race[itr1] = ToIndex(Race::Beastman);  } break;
+                case 1: { m_landmasses_default_race[itr1] = ToIndex(Race::DarkElf);   } break;
+                case 2: { m_landmasses_default_race[itr1] = ToIndex(Race::Draconian); } break;
+                case 3: { m_landmasses_default_race[itr1] = ToIndex(Race::Dwarf);     } break;
+                case 4: { m_landmasses_default_race[itr1] = ToIndex(Race::Troll);     } break;
             }
         }
     }
@@ -5092,30 +5092,30 @@ void Generate_Neutral_Cities(int16_t wp)
         {
             switch((Random(NUM_RACES_ARCANUS) - 1))
             {
-                case 0: { _CITIES[_cities].race = rt_Barbarian; } break;
-                case 1: { _CITIES[_cities].race = rt_Gnoll;     } break;
-                case 2: { _CITIES[_cities].race = rt_Halfling;  } break;
-                // case 3: { _CITIES[_cities].race = rt_High_Elf;  } break;
+                case 0: { _CITIES[_cities].race = ToIndex(Race::Barbarian); } break;
+                case 1: { _CITIES[_cities].race = ToIndex(Race::Gnoll);     } break;
+                case 2: { _CITIES[_cities].race = ToIndex(Race::Halfling);  } break;
+                // case 3: { _CITIES[_cities].race = Race::HighElf;  } break;
                 case 3: {
                     if(location_is_forest_square == ST_TRUE)
                     {
-                        _CITIES[_cities].race = rt_High_Elf;
+                        _CITIES[_cities].race = ToIndex(Race::HighElf);
                     }
                     else
                     {
-                        _CITIES[_cities].race = rt_High_Men;
+                        _CITIES[_cities].race = ToIndex(Race::HighMan);
                     }
                 } break;
-                case 4: { _CITIES[_cities].race = rt_High_Men;  } break;
-                case 5: { _CITIES[_cities].race = rt_Klackon;   } break;
-                case 6: { _CITIES[_cities].race = rt_Lizardman; } break;
-                case 7: { _CITIES[_cities].race = rt_Nomad;     } break;
-                case 8: { _CITIES[_cities].race = rt_Orc;       } break;
+                case 4: { _CITIES[_cities].race = ToIndex(Race::HighMan);   } break;
+                case 5: { _CITIES[_cities].race = ToIndex(Race::Klackon);   } break;
+                case 6: { _CITIES[_cities].race = ToIndex(Race::Lizardman); } break;
+                case 7: { _CITIES[_cities].race = ToIndex(Race::Nomad);     } break;
+                case 8: { _CITIES[_cities].race = ToIndex(Race::Orc);       } break;
                 // WTF?
-                case  9: { _CITIES[_cities].race = rt_Barbarian; } break;
-                case 10: { _CITIES[_cities].race = rt_High_Men;  } break;
-                case 11: { _CITIES[_cities].race = rt_Nomad;     } break;
-                case 12: { _CITIES[_cities].race = rt_High_Men;  } break;
+                case  9: { _CITIES[_cities].race = ToIndex(Race::Barbarian); } break;
+                case 10: { _CITIES[_cities].race = ToIndex(Race::HighMan);   } break;
+                case 11: { _CITIES[_cities].race = ToIndex(Race::Nomad);     } break;
+                case 12: { _CITIES[_cities].race = ToIndex(Race::HighMan);   } break;
             }
 
         }
@@ -5123,11 +5123,11 @@ void Generate_Neutral_Cities(int16_t wp)
         {
             switch((Random(NUM_RACES_MYRROR) - 1))
             {
-                case 0: { _CITIES[_cities].race = rt_Beastmen;  } break;
-                case 1: { _CITIES[_cities].race = rt_Dark_Elf;  } break;
-                case 2: { _CITIES[_cities].race = rt_Draconian; } break;
-                case 3: { _CITIES[_cities].race = rt_Dwarf;     } break;
-                case 4: { _CITIES[_cities].race = rt_Troll;     } break;
+                case 0: { _CITIES[_cities].race = ToIndex(Race::Beastman);  } break;
+                case 1: { _CITIES[_cities].race = ToIndex(Race::DarkElf);   } break;
+                case 2: { _CITIES[_cities].race = ToIndex(Race::Draconian); } break;
+                case 3: { _CITIES[_cities].race = ToIndex(Race::Dwarf);     } break;
+                case 4: { _CITIES[_cities].race = ToIndex(Race::Troll);     } break;
             }
         }
 
