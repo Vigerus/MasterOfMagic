@@ -7,9 +7,9 @@ The target, and the rules on the way there. It is being worked out in rounds of 
 | 1 | Session and turns | decided |
 | 2 | Data and contexts | decided |
 | 3 | Rules API: actions, events, random numbers, errors | decided |
-| 4 | UI and drawing | open |
-| 5 | AI | open |
-| 6 | Combat | open |
+| 4 | UI and drawing | decided |
+| 5 | Combat | partly decided |
+| 6 | AI | open |
 | 7 | Network, lobby, hotseat, saves | open |
 | 8 | Modules, code style, rules for each module | open |
 | 9 | The way there, step by step | open |
@@ -102,3 +102,34 @@ private:
 
 - Version 3.21.9 from `F:\progs\libs\protobuf-3.21.9`, with its path in a props file, as for SDL3.
 - It is from the last line that builds without the Abseil library. It gets no more security fixes, which matters for a server open to the internet. As it stays inside Network, it can be replaced later without touching anything else.
+
+## 4. UI and drawing
+
+**The rule above all others: the game looks exactly like the original.** The code inside is modern, the pixel art UI is not modified.
+
+- The picture is always 320x200. It is scaled up by whole numbers, with black borders where it does not fit. No screen shows more on a bigger monitor.
+- New features that need new buttons or windows are put together from the original art.
+- Such pieces are **not stored as finished pictures in an LBX file. They are generated at the start of the game from the original blocks.** This replaces the pictures in `REMOMART.LBX`.
+- How it is checked: a screen that is moved to the new code must give the same picture as before, pixel by pixel.
+
+**Structure**
+
+- The UI is its own module, separate from Game. It knows the player's view, the events and the actions, never the subsystems.
+- **A new widget system:** buttons, lists, panels, scroll bars and text as reusable classes, with the positions and art of the original.
+- One class per screen (`CityScreen`, `SpellbookScreen`), built from widgets.
+- **A stack of screens and one main loop.** A question box is a screen on top of the others. When the rules ask something, the UI opens that screen and runs the loop until it is closed.
+- Drawing (Engine) knows nothing about the game: pictures, fonts, palettes, shapes.
+- The game is in English only. Texts may stay in the UI code. The rules still send facts, not sentences.
+
+## 5. Combat
+
+**A battle is an object of its own: setup in, result out.** It needs no UI and touches nothing else in the game.
+
+- `BattleSetup` has everything that decides the fight: the units on both sides with their full state, the place, walls, enchantments, and the skill and mana of both wizards.
+- `BattleResult` has who won, the losses, damage, experience, mana spent, and what is destroyed. The session applies it to the world afterwards. The battle itself changes no wizard, city or unit of the world.
+- Each side is played by an `IBattlePlayer`: a person, an AI or a remote player.
+- A battle has its own random number generator, so the same setup and seed always give the same result.
+- What it is used for besides playing:
+  - the chance to win: run the same battle many times with different seeds and count
+  - the AI weighing an attack
+  - tests
