@@ -757,9 +757,7 @@ void AI_Update_Magic_Power(int16_t player_idx)
 
         }
 
-        /* OGBUG  spell 90 (Spell::FireElemental) where the neighbouring tests use Spell::SpellOfMastery: while the AI researches Fire Elemental its power goes 70 % research / 10 skill / 20 mana */
-        /* OGBUG: should be Spell::SpellOfMastery, not Spell::FireElemental */
-        if(_players[player_idx].researching_spell_idx == ToIndex(Spell::FireElemental))
+        if(_players[player_idx].researching_spell_idx == ToIndex(Spell::SpellOfMastery))
         {
             _players[player_idx].research_ratio = 70;
             _players[player_idx].skill_ratio = 10;
