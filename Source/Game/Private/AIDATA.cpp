@@ -937,9 +937,8 @@ sets _players[].Hostility[]
  *
  * @note The routine returns immediately before turn 100 or while the hostility
  *       countdown remains above zero.
- * @note The original logic still contains the known bug documented above: it
- *       treats casting Fire Elemental as an immediate trigger for warlike
- *       hostility.
+ * @note Casting the Spell of Mastery itself makes the wizard warlike toward
+ *       everyone it has met.
  */
 void AI_Evaluate_Hostility(int16_t player_idx)
 {
@@ -977,11 +976,10 @@ void AI_Evaluate_Hostility(int16_t player_idx)
             continue;
         }
 
-        /* OGBUG  tests the AI's OWN casting_spell_idx against spell 90 (Spell::FireElemental) (the Spell of Mastery tests below use Spell::SpellOfMastery and the OTHER wizard's casting_spell_idx): while the AI's own casting_spell_idx is 90, every contacted wizard is set to hostility 3 */
         if(
             (_players[player_idx].Dipl.Dipl_Status[itr_players] == DIPL_War)
             ||
-            (_players[player_idx].casting_spell_idx == ToIndex(Spell::FireElemental))  /* BUGBUG  should be Spell of Mastery */
+            (_players[player_idx].casting_spell_idx == ToIndex(Spell::SpellOfMastery))
         )
         {
 
