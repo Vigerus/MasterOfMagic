@@ -2051,15 +2051,15 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
             {
 
                 if(
-                    ((_CITIES[city_idx].enchantments[NATURE_WARD]) > ST_FALSE)
+                    ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::NatureWard)]) > ST_FALSE)
                     &&
-                    ((_CITIES[city_idx].enchantments[SORCERY_WARD]) > ST_FALSE)
+                    ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::SorceryWard)]) > ST_FALSE)
                     &&
-                    ((_CITIES[city_idx].enchantments[CHAOS_WARD]) > ST_FALSE)
+                    ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::ChaosWard)]) > ST_FALSE)
                     &&
-                    ((_CITIES[city_idx].enchantments[LIFE_WARD]) > ST_FALSE)
+                    ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::LifeWard)]) > ST_FALSE)
                     &&
-                    ((_CITIES[city_idx].enchantments[DEATH_WARD]) > ST_FALSE)
+                    ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DeathWard)]) > ST_FALSE)
                 )
                 {
 
@@ -2082,7 +2082,7 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
 
                     ctr = 0;
 
-                    if((_CITIES[city_idx].enchantments[NATURE_WARD]) == ST_FALSE)
+                    if((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::NatureWard)]) == ST_FALSE)
                     {
 
                         ward_list[ctr] = strings[0];
@@ -2093,7 +2093,7 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
 
                     }
 
-                    if((_CITIES[city_idx].enchantments[SORCERY_WARD]) == ST_FALSE)
+                    if((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::SorceryWard)]) == ST_FALSE)
                     {
 
                         ward_list[ctr] = strings[1];
@@ -2104,7 +2104,7 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
 
                     }
 
-                    if((_CITIES[city_idx].enchantments[CHAOS_WARD]) == ST_FALSE)
+                    if((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::ChaosWard)]) == ST_FALSE)
                     {
 
                         ward_list[ctr] = strings[2];
@@ -2115,7 +2115,7 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
 
                     }
 
-                    if((_CITIES[city_idx].enchantments[LIFE_WARD]) == ST_FALSE)
+                    if((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::LifeWard)]) == ST_FALSE)
                     {
 
                         ward_list[ctr] = strings[3];
@@ -2126,7 +2126,7 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
 
                     }
 
-                    if((_CITIES[city_idx].enchantments[DEATH_WARD]) == ST_FALSE)
+                    if((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DeathWard)]) == ST_FALSE)
                     {
 
                         ward_list[ctr] = strings[4];
@@ -2256,13 +2256,13 @@ void Apply_Consecration(int16_t city_idx)
     int16_t itr_wy = 0;
     int16_t itr_wx = 0;  // _DI_
 
-    _CITIES[city_idx].enchantments[CHAOS_RIFT] = 0;
-    _CITIES[city_idx].enchantments[EVIL_PRESENCE] = 0;
-    _CITIES[city_idx].enchantments[CURSED_LANDS] = 0;
-    _CITIES[city_idx].enchantments[FAMINE] = 0;
-    _CITIES[city_idx].enchantments[PESTILENCE] = 0;
-    // _CITIES[city_idx].enchantments[CHAOS_RIFT] = 0;
-    /* CLAUDE */  /* REBUG */  /* asm: five stores only (CHAOS_RIFT, EVIL_PRESENCE, CURSED_LANDS, FAMINE, PESTILENCE; asm 15-44) - no second CHAOS_RIFT clear */
+    _CITIES[city_idx].enchantments[ToIndex(CityEnchantment::ChaosRift)] = 0;
+    _CITIES[city_idx].enchantments[ToIndex(CityEnchantment::EvilPresence)] = 0;
+    _CITIES[city_idx].enchantments[ToIndex(CityEnchantment::CursedLands)] = 0;
+    _CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] = 0;
+    _CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Pestilence)] = 0;
+    // _CITIES[city_idx].enchantments[CityEnchantment::ChaosRift] = 0;
+    /* CLAUDE */  /* REBUG */  /* asm: five stores only (CityEnchantment::ChaosRift, CityEnchantment::EvilPresence, CityEnchantment::CursedLands, CityEnchantment::Famine, CityEnchantment::Pestilence; asm 15-44) - no second CityEnchantment::ChaosRift clear */
 
     city_wp = _CITIES[city_idx].wp;
 

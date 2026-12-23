@@ -2663,7 +2663,7 @@ void Move_Battle_Unit(int16_t battle_unit_idx, int16_t target_cgx, int16_t targe
     if(
         (battlefield->walled == ST_TRUE)
         ||
-        (battlefield->city_enchantments[FLYING_FORTRESS] > 0)
+        (battlefield->city_enchantments[ToIndex(CityEnchantment::FlyingFortress)] > 0)
     )
     {
         Update_Move_Map_City_Area_Restrictions(battle_unit_idx);
@@ -2939,7 +2939,7 @@ void Assign_Combat_Grids(void)
         _cmbt_movepath_cost_map[COMBAT_STRUCTURE_IDX] = INF;
     }
     /* same as in Move_Battle_Unit() */
-    if((battlefield->walled == ST_TRUE) || (battlefield->city_enchantments[FLYING_FORTRESS] > 0))
+    if((battlefield->walled == ST_TRUE) || (battlefield->city_enchantments[ToIndex(CityEnchantment::FlyingFortress)] > 0))
     {
         Update_Move_Map_City_Area_Restrictions(_active_battle_unit);
     }
@@ -5913,8 +5913,8 @@ void Combat_Information_Window(void)
     int16_t itr = 0;
     int16_t window_height = 0;
     g_center_square_structure = battlefield->center_square_structure;
-    _combat_info_cloud_of_shadow = battlefield->city_enchantments[CLOUD_OF_SHADOW];
-    _combat_info_heavenly_light = battlefield->city_enchantments[HEAVENLY_LIGHT];
+    _combat_info_cloud_of_shadow = battlefield->city_enchantments[ToIndex(CityEnchantment::CloudOfShadow)];
+    _combat_info_heavenly_light = battlefield->city_enchantments[ToIndex(CityEnchantment::HeavenlyLight)];
     Clear_Fields();
     Deactivate_Auto_Function();
     Assign_Auto_Function(Combat_Information_Window_Draw, 1);
@@ -6362,11 +6362,11 @@ int16_t Combat_Info_Effects_Count(void)
     }
     if(_combat_environ == cnv_Enemy_City)
     {
-        if(battlefield->city_enchantments[CLOUD_OF_SHADOW] > 0)
+        if(battlefield->city_enchantments[ToIndex(CityEnchantment::CloudOfShadow)] > 0)
         {
             battle_effects_count++;
         }
-        if(battlefield->city_enchantments[HEAVENLY_LIGHT] > 0)
+        if(battlefield->city_enchantments[ToIndex(CityEnchantment::HeavenlyLight)] > 0)
         {
             battle_effects_count++;
         }
@@ -14650,11 +14650,11 @@ void Calc_Battlefield_Bonuses(int16_t combat_structure)
     int16_t battle_unit_owner_idx = 0;
     // WTFmate:  Per the Dasm, battlefield is not even allocated for Strategic_Combat()  (and, I can't find where it's populated, in either case)
     /* OGBUG  the _battlefield_holybonus[] / _battlefield_leadership[] / _battlefield_resistall[] slots are indexed by battle_units[].controller_idx (the controller after Possession / Confusion / Creature Binding), and the hero abilities are read from _HEROES2[controller_idx], not from the hero's owner (_UNITS[].owner_idx) */
-    if(battlefield->city_enchantments[CLOUD_OF_SHADOW] > 0)
+    if(battlefield->city_enchantments[ToIndex(CityEnchantment::CloudOfShadow)] > 0)
     {
         combat_enchantments[DARKNESS_DFNDR] = 2;
     }
-    if(battlefield->city_enchantments[HEAVENLY_LIGHT] > 0)
+    if(battlefield->city_enchantments[ToIndex(CityEnchantment::HeavenlyLight)] > 0)
     {
         combat_enchantments[TRUE_LIGHT_DFNDR] = 2;
     }
@@ -17413,7 +17413,7 @@ void Update_Move_Map_City_Area_Restrictions(int16_t battle_unit_idx)
         _cmbt_movepath_cost_map[((CGY_LAIR * COMBAT_GRID_WIDTH) + CGX_LAIR)] = INF;
     }
     /* Check for units that ignore wall movement restrictions */
-    /* OGBUG  the Flying Fortress barrier (city_enchantments[FLYING_FORTRESS]) is built by this City Walls code with its exemptions: flying, teleporting, merging and non-corporeal units all ignore it; the Fortress only differs by also closing the gate square, so not only flying units may enter or leave */
+    /* OGBUG  the Flying Fortress barrier (city_enchantments[CityEnchantment::FlyingFortress]) is built by this City Walls code with its exemptions: flying, teleporting, merging and non-corporeal units all ignore it; the Fortress only differs by also closing the gate square, so not only flying units may enter or leave */
     // if(bu_ptr->Move_Flags & MV_FLYING)
     /* CLAUDE */  if((battle_units[battle_unit_idx].Move_Flags & MV_FLYING) != 0)
     {
@@ -17435,7 +17435,7 @@ void Update_Move_Map_City_Area_Restrictions(int16_t battle_unit_idx)
         goto Check_FlyingFortress_Bug;
     }
     /* Basic wall/fortress check */
-    if(battlefield->walled != ST_TRUE && battlefield->city_enchantments[FLYING_FORTRESS] == 0)
+    if(battlefield->walled != ST_TRUE && battlefield->city_enchantments[ToIndex(CityEnchantment::FlyingFortress)] == 0)
     {
         goto Check_FlyingFortress_Bug;
     }
@@ -17453,7 +17453,7 @@ void Update_Move_Map_City_Area_Restrictions(int16_t battle_unit_idx)
                     &&
                     ((MIN_CGY_CITY + j) == CGY_GATE)
                     &&
-                    (battlefield->city_enchantments[FLYING_FORTRESS] == 0)
+                    (battlefield->city_enchantments[ToIndex(CityEnchantment::FlyingFortress)] == 0)
                 )
                 {
                     continue;
@@ -17461,7 +17461,7 @@ void Update_Move_Map_City_Area_Restrictions(int16_t battle_unit_idx)
                 if(
                     battlefield->walls[j][i] == ST_TRUE
                     ||
-                    battlefield->city_enchantments[FLYING_FORTRESS] > 0
+                    battlefield->city_enchantments[ToIndex(CityEnchantment::FlyingFortress)] > 0
                 )
                 {
                     if(i == 0)  /* cax / left / west */
@@ -17513,12 +17513,12 @@ void Update_Move_Map_City_Area_Restrictions(int16_t battle_unit_idx)
                     &&
                     ((MIN_CGY_CITY + j) == CGY_GATE)
                     &&
-                    (battlefield->city_enchantments[FLYING_FORTRESS] == 0)
+                    (battlefield->city_enchantments[ToIndex(CityEnchantment::FlyingFortress)] == 0)
                 )
                 {
                     continue;
                 }
-                if(battlefield->walls[j][i] == ST_TRUE || battlefield->city_enchantments[FLYING_FORTRESS] > 0)
+                if(battlefield->walls[j][i] == ST_TRUE || battlefield->city_enchantments[ToIndex(CityEnchantment::FlyingFortress)] > 0)
                 {
                     _cmbt_movepath_cost_map[(MIN_CGY_CITY + j) * COMBAT_GRID_WIDTH + (MIN_CGX_CITY + i)] = INF;
                 }
@@ -17532,7 +17532,7 @@ Check_FlyingFortress_Bug:
     {
         return;
     }
-    if(battlefield->city_enchantments[FLYING_FORTRESS] == 0)
+    if(battlefield->city_enchantments[ToIndex(CityEnchantment::FlyingFortress)] == 0)
     {
         return;
     }
@@ -17635,11 +17635,11 @@ int16_t Combat_Structure(int16_t wx, int16_t wy, int16_t wp, int16_t set_city_fl
     }
     if(_combat_environ == cnv_Enemy_City)
     {
-        if(_CITIES[_combat_environ_idx].enchantments[HEAVENLY_LIGHT] > 0)
+        if(_CITIES[_combat_environ_idx].enchantments[ToIndex(CityEnchantment::HeavenlyLight)] > 0)
         {
             combat_enchantments[TRUE_LIGHT_DFNDR] = 2;
         }
-        if(_CITIES[_combat_environ_idx].enchantments[CLOUD_OF_SHADOW] > 0)
+        if(_CITIES[_combat_environ_idx].enchantments[ToIndex(CityEnchantment::CloudOfShadow)] > 0)
         {
             combat_enchantments[DARKNESS_DFNDR] = 2;
         }
@@ -19186,7 +19186,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             {
                 spell_value += group_1[player_mode_level];
             }
-            if((battlefield->city_enchantments[WALL_OF_FIRE] > 0) && (player_idx == _combat_attacker_player))
+            if((battlefield->city_enchantments[ToIndex(CityEnchantment::WallOfFire)] > 0) && (player_idx == _combat_attacker_player))
             {
                 spell_value = -100;
             }
@@ -20654,7 +20654,7 @@ void Combat_Screen_Map_Draw(void)
                     (cgy == MAX_CGY_CITY)
                 )
                 {
-                    if(battlefield->city_enchantments[FLYING_FORTRESS] != 0)
+                    if(battlefield->city_enchantments[ToIndex(CityEnchantment::FlyingFortress)] != 0)
                     {
                         Clipped_Draw((screen_x - 48), (screen_y - 48), cmbtcity_cmbcloud_segs[0]);
                     }
@@ -22093,7 +22093,7 @@ void Build_Battlefield(int16_t wx, int16_t wy, int16_t wp)
                 {
                     combat_house_style = rht_Tree;
                 }
-                if(_CITIES[itr].enchantments[FLYING_FORTRESS] != 0)
+                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::FlyingFortress)] != 0)
                 {
                     city_has_flying_fortress = ST_TRUE;
                 }
@@ -22102,11 +22102,11 @@ void Build_Battlefield(int16_t wx, int16_t wy, int16_t wp)
                     city_has_flying_fortress = ST_FALSE;
                 }
                 magic_wall_flags = 0;
-                if(_CITIES[itr].enchantments[WALL_OF_FIRE] != 0)
+                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::WallOfFire)] != 0)
                 {
                     magic_wall_flags = 1;  // 00000001b
                 }
-                if(_CITIES[itr].enchantments[WALL_OF_DARKNESS] != 0)
+                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::WallOfDarkness)] != 0)
                 {
                     magic_wall_flags += 2;  // 00000010b
                 }
@@ -22121,7 +22121,7 @@ void Build_Battlefield(int16_t wx, int16_t wy, int16_t wp)
             }
             enchantments_ptr1 = &_CITIES[itr].enchantments[0];
             enchantments_ptr2 = &battlefield->city_enchantments[0];
-            while(enchantments_ptr1 <= (int8_t *)&_CITIES[itr].enchantments[NIGHTSHADE])
+            while(enchantments_ptr1 <= (int8_t *)&_CITIES[itr].enchantments[ToIndex(CityEnchantment::Nightshade)])
             {
                 *enchantments_ptr2 = *enchantments_ptr1;
                 enchantments_ptr1++;
@@ -22287,8 +22287,8 @@ void Build_Battlefield(int16_t wx, int16_t wy, int16_t wp)
 magic_walls
     two-bit mask, and the consumer proves it — Combat.c:22490 and 22503 bit-test it rather than comparing values:
     bit source city enchantment     becomes
-    1    WALL_OF_FIRE                battlefield->wall_of_fire
-    2    WALL_OF_DARKNESS            battlefield->wall_of_darkness
+    1    CityEnchantment::WallOfFire                battlefield->wall_of_fire
+    2    CityEnchantment::WallOfDarkness            battlefield->wall_of_darkness
 flying_fortress_flag
     is passed and ignored
 city_walls

@@ -1175,7 +1175,7 @@ int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy
             _UNITS[_units].XP = TBL_Experience[UL_VETERAN];
         }
 
-        if(_CITIES[R_Param].enchantments[ALTAR_OF_BATTLE] > 0)
+        if(_CITIES[R_Param].enchantments[ToIndex(CityEnchantment::AltarOfBattle)] > 0)
         {
             _UNITS[_units].XP = TBL_Experience[UL_ELITE];
         }
@@ -3647,7 +3647,7 @@ void Apply_City_Changes(void)
             }
 
             // decrease population
-            if(_CITIES[itr_cities].enchantments[PESTILENCE] > 0)
+            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Pestilence)] > 0)
             {
 
                 if(_CITIES[itr_cities].population > Random(10))
@@ -3688,7 +3688,7 @@ void Apply_City_Changes(void)
         }
 
 
-        if(_CITIES[itr_cities].enchantments[CONSECRATION] > 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Consecration)] > 0)
         {
             Apply_Consecration(itr_cities);
             /* CLAUDE: GD 624_Apply_Consecration -- _UNITS after Apply_Consecration (line 3152).
@@ -3696,22 +3696,22 @@ void Apply_City_Changes(void)
             STU_GD_ONCE("624_Apply_Consecration_Return_U", STU_GD_Dump_Units("624_Apply_Consecration_Return_U"));  /* CLAUDE */
         }
 
-        if(_CITIES[itr_cities].enchantments[STREAM_OF_LIFE] > 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::StreamOfLife)] > 0)
         {
             Apply_Stream_Of_Life(itr_cities);
         }
 
-        if(_CITIES[itr_cities].enchantments[CHAOS_RIFT] > 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::ChaosRift)] > 0)
         {
             Apply_Chaos_Rift(itr_cities);
         }
 
-        if(_CITIES[itr_cities].enchantments[GAIAS_BLESSING] > 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] > 0)
         {
             Apply_Gaias_Blessing(itr_cities);
         }
         
-        if(_CITIES[itr_cities].enchantments[NIGHTSHADE] > 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Nightshade)] > 0)
         {
             Apply_Nightshade_Dispel(itr_cities);
         }

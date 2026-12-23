@@ -265,7 +265,7 @@ void Clear_Square_Scouted(int16_t wx, int16_t wy, int16_t wp)
  *   derives scouting radius from city state:
  *   - default radius `2`
  *   - `CITY_WALLS` raises it to `3`
- *   - `NATURES_EYE` raises it to `5`
+ *   - `CityEnchantment::NaturesEye` raises it to `5`
  *   - `ORACLE` sets it to `4`
  * - Applies the computed radius through `Set_Square_Scouted_Flags()`.
  * - Checks non-human, non-neutral cities on the same plane and marks both sides
@@ -287,7 +287,7 @@ void Clear_Square_Scouted(int16_t wx, int16_t wy, int16_t wp)
  *
  * @note The branch for `OverlandEnchantment::NaturesAwareness` is currently unimplemented, and the
  *       comment in the city logic indicates an existing bug where `ORACLE`
- *       overrides the larger `NATURES_EYE` scouting radius.
+ *       overrides the larger `CityEnchantment::NaturesEye` scouting radius.
  */
 void Update_Scouted_And_Contacted(void)
 {
@@ -386,7 +386,7 @@ void Update_Scouted_And_Contacted(void)
                     {
                         scout_level = 3;
                     }
-                    if(_CITIES[itr_cities].enchantments[NATURES_EYE] != ST_FALSE)
+                    if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::NaturesEye)] != ST_FALSE)
                     {
                         scout_level = 5;
                     }

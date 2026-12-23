@@ -1495,7 +1495,7 @@ int16_t Choose_Target_And_Action(int16_t battle_unit_idx, int16_t * selected_act
             /* Wall of Darkness / City Walls check */
             if(has_ranged_attack == ST_TRUE)
             {
-                if(battlefield->city_enchantments[WALL_OF_DARKNESS] > 0 && !(bu_ptr->Attribs_1 & USA_IMMUNITY_ILLUSION))   /* OGBUG: ignores combat-cast Wall of Darkness */
+                if(battlefield->city_enchantments[ToIndex(CityEnchantment::WallOfDarkness)] > 0 && !(bu_ptr->Attribs_1 & USA_IMMUNITY_ILLUSION))   /* OGBUG: ignores combat-cast Wall of Darkness */
                 {
                     // if(!Battle_Unit_Is_Within_City(battle_unit_idx) && Battle_Unit_Is_Within_City(itr_battle_units))
                     /* CLAUDE */  /* REBUG */  /* asm 465-468: cmp ax, e_ST_TRUE */

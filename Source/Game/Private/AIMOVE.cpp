@@ -3460,7 +3460,7 @@ void AI_Shift_Off_Home_Plane(int16_t player_idx)
                     if(
                         (_CITIES[itr_cities].owner_idx == player_idx)
                         &&
-                        (_CITIES[itr_cities].enchantments[ASTRAL_GATE] != 0)
+                        (_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::AstralGate)] != 0)
                     )
                     {
                         if(

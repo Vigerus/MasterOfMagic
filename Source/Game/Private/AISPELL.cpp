@@ -921,16 +921,16 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
         {
             if(_CITIES[itr].owner_idx == player_idx)
             {
-                if(_CITIES[itr].enchantments[CHAOS_RIFT] != 0) modifiers[4] += 40;
-                if(_CITIES[itr].enchantments[EVIL_PRESENCE] != 0) modifiers[4] += 40;
-                if(_CITIES[itr].enchantments[CURSED_LANDS] != 0) modifiers[4] += 40;
-                if(_CITIES[itr].enchantments[PESTILENCE] != 0) modifiers[4] += 40;
-                if(_CITIES[itr].enchantments[FAMINE] != 0) modifiers[4] += 40;
+                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::ChaosRift)] != 0) modifiers[4] += 40;
+                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::EvilPresence)] != 0) modifiers[4] += 40;
+                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::CursedLands)] != 0) modifiers[4] += 40;
+                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::Pestilence)] != 0) modifiers[4] += 40;
+                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::Famine)] != 0) modifiers[4] += 40;
             }
             // else if(_CITIES[itr].owner_idx == 0)
             /* CLAUDE */  /* REBUG */  if(_CITIES[itr].owner_idx == 0)  /* asm loc_E3EB0: both branches fall into cmp [es:bx+s_CITY.owner_idx], 0 / jnz - a separate if, not an else */
             {
-                if(_CITIES[itr].enchantments[FLYING_FORTRESS] != 0) modifiers[4] += 300;
+                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::FlyingFortress)] != 0) modifiers[4] += 300;
             }
         }
 
@@ -3531,7 +3531,7 @@ int16_t AITP_Move_Fortress(int16_t player_idx, int16_t * targeted_city_idx)
  * 1. Locates the player's fortress city by matching coordinates between @c _FORTRESSES[]
  *    and @c _CITIES[] (comparing wx, wy, and wp fields)
  * 2. Checks if the fortress city has the Flying Fortress enchantment active
- *    (i.e., @c _CITIES[fortress_city_idx].enchantments[FLYING_FORTRESS] != ST_FALSE)
+ *    (i.e., @c _CITIES[fortress_city_idx].enchantments[CityEnchantment::FlyingFortress] != ST_FALSE)
  * 3. If the enchantment is present, returns the fortress city index as the valid target
  * 4. If the enchantment is absent, returns FALSE (no valid target)
  *
@@ -3544,7 +3544,7 @@ int16_t AITP_Move_Fortress(int16_t player_idx, int16_t * targeted_city_idx)
  *                           Only written when the function returns ST_TRUE (enchantment present).
  *
  * @return ST_TRUE if the player's fortress city is located and currently has the
- *         Flying Fortress enchantment active (enchantments[FLYING_FORTRESS] != ST_FALSE),
+ *         Flying Fortress enchantment active (enchantments[CityEnchantment::FlyingFortress] != ST_FALSE),
  *         and @p targeted_city_idx was populated; ST_FALSE if the fortress does not have
  *         the enchantment or if no fortress is found.
  *
@@ -3579,7 +3579,7 @@ int16_t AITP_Flying_Fortress(int16_t player_idx, int16_t * targeted_city_idx)
 
     /* OGBUG  fortress_city_idx is never initialised in the asm: with no city on the fortress square, this reads stack garbage */
     /* OGBUG  inverted: targets the fortress only if it ALREADY has Flying Fortress, so the AI never casts it fresh */
-    if(_CITIES[fortress_city_idx].enchantments[FLYING_FORTRESS] == ST_FALSE)
+    if(_CITIES[fortress_city_idx].enchantments[ToIndex(CityEnchantment::FlyingFortress)] == ST_FALSE)
     {
         target_city_idx = ST_UNDEFINED;
     }
@@ -3615,7 +3615,7 @@ int16_t AITP_Flying_Fortress(int16_t player_idx, int16_t * targeted_city_idx)
  * 1. Iterates through all cities on the map
  * 2. Filters for cities owned by @p player_idx
  * 3. Further filters for cities without the Earth Gate enchantment already active
- *    (i.e., @c _CITIES[].enchantments[EARTH_GATE] == ST_FALSE)
+ *    (i.e., @c _CITIES[].enchantments[CityEnchantment::EarthGate] == ST_FALSE)
  * 4. Scores each candidate using the city's value from @c _ai_all_own_city_values[]
  * 5. Selects the city with the highest value and stores its index in @p targeted_city_idx
  *
@@ -3638,7 +3638,7 @@ int16_t AITP_Flying_Fortress(int16_t player_idx, int16_t * targeted_city_idx)
  * @note The city value is sourced from @c _ai_all_own_city_values[], which should be
  *       pre-computed or updated before calling this function. If this array is stale,
  *       targeting may be suboptimal.
- * @note A city with @c enchantments[EARTH_GATE] == ST_FALSE is the only valid target
+ * @note A city with @c enchantments[CityEnchantment::EarthGate] == ST_FALSE is the only valid target
  *       for this spell; cities that already have the Earth Gate enchantment are skipped.
  * @note Only player-owned cities are considered; neutral or enemy cities are excluded.
  *
@@ -3657,7 +3657,7 @@ int16_t AITP_Earth_Gate(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[EARTH_GATE] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::EarthGate)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -3696,7 +3696,7 @@ int16_t AITP_Earth_Gate(int16_t player_idx, int16_t * targeted_city_idx)
  * 1. Iterates through all cities on the map
  * 2. Filters for cities owned by @p player_idx
  * 3. Further filters for cities without the Gaia's Blessing enchantment already active
- *    (i.e., @c _CITIES[].enchantments[GAIAS_BLESSING] == ST_FALSE)
+ *    (i.e., @c _CITIES[].enchantments[CityEnchantment::GaiasBlessing] == ST_FALSE)
  * 4. Scores each candidate using the city's value from @c _ai_all_own_city_values[]
  * 5. Selects the city with the highest value and stores its index in @p targeted_city_idx
  *
@@ -3719,7 +3719,7 @@ int16_t AITP_Earth_Gate(int16_t player_idx, int16_t * targeted_city_idx)
  * @note The city value is sourced from @c _ai_all_own_city_values[], which should be
  *       pre-computed or updated before calling this function. If this array is stale,
  *       targeting may be suboptimal.
- * @note A city with @c enchantments[GAIAS_BLESSING] == ST_FALSE is the only valid target
+ * @note A city with @c enchantments[CityEnchantment::GaiasBlessing] == ST_FALSE is the only valid target
  *       for this spell; cities that already have the Gaia's Blessing enchantment are skipped.
  * @note Only player-owned cities are considered; neutral or enemy cities are excluded.
  *
@@ -3738,7 +3738,7 @@ int16_t AITP_Gaias_Blessing(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[GAIAS_BLESSING] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -3776,7 +3776,7 @@ int16_t AITP_Gaias_Blessing(int16_t player_idx, int16_t * targeted_city_idx)
  * 1. Iterates through all cities on the map
  * 2. Filters for cities owned by @p player_idx
  * 3. Further filters for cities without the Wall of Fire enchantment already active
- *    (i.e., @c _CITIES[].enchantments[WALL_OF_FIRE] == ST_FALSE)
+ *    (i.e., @c _CITIES[].enchantments[CityEnchantment::WallOfFire] == ST_FALSE)
  * 4. Scores each candidate using the city's value from @c _ai_all_own_city_values[]
  * 5. Selects the city with the highest value and stores its index in @p targeted_city_idx
  *
@@ -3799,7 +3799,7 @@ int16_t AITP_Gaias_Blessing(int16_t player_idx, int16_t * targeted_city_idx)
  * @note The city value is sourced from @c _ai_all_own_city_values[], which should be
  *       pre-computed or updated before calling this function. If this array is stale,
  *       targeting may be suboptimal.
- * @note A city with @c enchantments[WALL_OF_FIRE] == ST_FALSE is the only valid target
+ * @note A city with @c enchantments[CityEnchantment::WallOfFire] == ST_FALSE is the only valid target
  *       for this spell; cities that already have the Wall of Fire enchantment are skipped.
  * @note Only player-owned cities are considered; neutral or enemy cities are excluded.
  *
@@ -3818,7 +3818,7 @@ int16_t AITP_Wall_Of_Fire(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[WALL_OF_FIRE] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::WallOfFire)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -3856,7 +3856,7 @@ int16_t AITP_Wall_Of_Darkness(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[WALL_OF_DARKNESS] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::WallOfDarkness)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -3896,7 +3896,7 @@ int16_t AITP_Wall_Of_Darkness(int16_t player_idx, int16_t * targeted_city_idx)
  * 1. Iterates through all cities on the map
  * 2. Filters for cities owned by @p player_idx
  * 3. Further filters for cities without the Heavenly Light enchantment already active
- *    (i.e., @c _CITIES[].enchantments[HEAVENLY_LIGHT] == ST_FALSE)
+ *    (i.e., @c _CITIES[].enchantments[CityEnchantment::HeavenlyLight] == ST_FALSE)
  * 4. Scores each candidate using the city's value from @c _ai_all_own_city_values[]
  * 5. Selects the city with the highest value and stores its index in @p targeted_city_idx
  *
@@ -3919,7 +3919,7 @@ int16_t AITP_Wall_Of_Darkness(int16_t player_idx, int16_t * targeted_city_idx)
  * @note The city value is sourced from @c _ai_all_own_city_values[], which should be
  *       pre-computed or updated before calling this function. If this array is stale,
  *       targeting may be suboptimal.
- * @note A city with @c enchantments[HEAVENLY_LIGHT] == ST_FALSE is the only valid target
+ * @note A city with @c enchantments[CityEnchantment::HeavenlyLight] == ST_FALSE is the only valid target
  *       for this spell; cities that already have the Heavenly Light enchantment are skipped.
  * @note Only player-owned cities are considered; neutral or enemy cities are excluded.
  *
@@ -3938,7 +3938,7 @@ int16_t AITP_Heavenly_Light(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[HEAVENLY_LIGHT] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::HeavenlyLight)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -3975,7 +3975,7 @@ int16_t AITP_Altar_Of_Battle(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[ALTAR_OF_BATTLE] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::AltarOfBattle)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -4014,7 +4014,7 @@ int16_t AITP_Altar_Of_Battle(int16_t player_idx, int16_t * targeted_city_idx)
  * 1. Iterates through all cities on the map
  * 2. Filters for cities owned by @p player_idx
  * 3. Further filters for cities without the Stream of Life enchantment already active
- *    (i.e., @c _CITIES[].enchantments[STREAM_OF_LIFE] == ST_FALSE)
+ *    (i.e., @c _CITIES[].enchantments[CityEnchantment::StreamOfLife] == ST_FALSE)
  * 4. Scores each candidate using the city's value from @c _ai_all_own_city_values[]
  * 5. Selects the city with the highest value and stores its index in @p targeted_city_idx
  *
@@ -4037,7 +4037,7 @@ int16_t AITP_Altar_Of_Battle(int16_t player_idx, int16_t * targeted_city_idx)
  * @note The city value is sourced from @c _ai_all_own_city_values[], which should be
  *       pre-computed or updated before calling this function. If this array is stale,
  *       targeting may be suboptimal.
- * @note A city with @c enchantments[STREAM_OF_LIFE] == ST_FALSE is the only valid target
+ * @note A city with @c enchantments[CityEnchantment::StreamOfLife] == ST_FALSE is the only valid target
  *       for this spell; cities that already have the Stream of Life enchantment are skipped.
  * @note Only player-owned cities are considered; neutral or enemy cities are excluded.
  *
@@ -4056,7 +4056,7 @@ int16_t AITP_Stream_Of_Life(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[STREAM_OF_LIFE] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::StreamOfLife)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -4094,7 +4094,7 @@ int16_t AITP_Inspirations(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[INSPIRATIONS] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Inspirations)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -4131,7 +4131,7 @@ int16_t AITP_Prosperity(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[PROSPERITY] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Prosperity)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -4168,7 +4168,7 @@ int16_t AITP_Astral_Gate(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[ASTRAL_GATE] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::AstralGate)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -4205,7 +4205,7 @@ int16_t AITP_Dark_Rituals(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cites].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cites].enchantments[DARK_RITUALS] == ST_FALSE)
+            if(_CITIES[itr_cites].enchantments[ToIndex(CityEnchantment::DarkRituals)] == ST_FALSE)
             {
                 if(
                     _CITIES[itr_cites].bldg_status[ToIndex(Building::Temple)] == bs_Built
@@ -4249,7 +4249,7 @@ int16_t AITP_Cloud_Of_Shadow(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[CLOUD_OF_SHADOW] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::CloudOfShadow)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -4294,61 +4294,61 @@ int16_t AITP_Spell_Ward(int16_t player_idx, int16_t * targeted_city_idx, int16_t
         {
             if(_ai_all_own_city_values[itr_cities] > highest_value)
             {
-                if(human_player_primary_realm == sbr_Nature && _CITIES[itr_cities].enchantments[NATURE_WARD] == ST_FALSE)
+                if(human_player_primary_realm == sbr_Nature && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::NatureWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Nature;
                 }
-                else if(human_player_primary_realm == sbr_Chaos && _CITIES[itr_cities].enchantments[CHAOS_WARD] == ST_FALSE)
+                else if(human_player_primary_realm == sbr_Chaos && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::ChaosWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Chaos;
                 }
-                else if(human_player_primary_realm == sbr_Sorcery && _CITIES[itr_cities].enchantments[SORCERY_WARD] == ST_FALSE)
+                else if(human_player_primary_realm == sbr_Sorcery && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::SorceryWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Sorcery;
                 }
-                else if(human_player_primary_realm == sbr_Death && _CITIES[itr_cities].enchantments[DEATH_WARD] == ST_FALSE)
+                else if(human_player_primary_realm == sbr_Death && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::DeathWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Death;
                 }
-                else if(human_player_primary_realm == sbr_Life && _CITIES[itr_cities].enchantments[LIFE_WARD] == ST_FALSE)
+                else if(human_player_primary_realm == sbr_Life && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::LifeWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Life;
                 }
-                else if(human_player_secondary_realm == sbr_Nature && _CITIES[itr_cities].enchantments[NATURE_WARD] == ST_FALSE)
+                else if(human_player_secondary_realm == sbr_Nature && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::NatureWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Nature;
                 }
-                else if(human_player_secondary_realm == sbr_Chaos && _CITIES[itr_cities].enchantments[CHAOS_WARD] == ST_FALSE)
+                else if(human_player_secondary_realm == sbr_Chaos && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::ChaosWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Chaos;
                 }
-                else if(human_player_secondary_realm == sbr_Sorcery && _CITIES[itr_cities].enchantments[SORCERY_WARD] == ST_FALSE)
+                else if(human_player_secondary_realm == sbr_Sorcery && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::SorceryWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Sorcery;
                 }
-                else if(human_player_secondary_realm == sbr_Death && _CITIES[itr_cities].enchantments[DEATH_WARD] == ST_FALSE)
+                else if(human_player_secondary_realm == sbr_Death && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::DeathWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Death;
                 }
-                else if(human_player_secondary_realm == sbr_Life && _CITIES[itr_cities].enchantments[LIFE_WARD] == ST_FALSE)
+                else if(human_player_secondary_realm == sbr_Life && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::LifeWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
@@ -4405,7 +4405,7 @@ int16_t AITP_Consecration(int16_t player_idx, int16_t * targeted_city_idx)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
-                    if(_CITIES[itr_cities].enchantments[CONSECRATION] == ST_FALSE)
+                    if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Consecration)] == ST_FALSE)
                     {
                         best_city_idx = itr_cities;
                         highest_value = _ai_all_own_city_values[itr_cities];
@@ -4635,11 +4635,11 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
     else if(spell_target_type == stt_Enemy_City)
     {
 
-        /* OGBUG  Earthquake (a Nature spell) is grouped with Chaos Rift / Call the Void, so a city is skipped for it when it has CHAOS_WARD, and NATURE_WARD is never tested */
+        /* OGBUG  Earthquake (a Nature spell) is grouped with Chaos Rift / Call the Void, so a city is skipped for it when it has CityEnchantment::ChaosWard, and CityEnchantment::NatureWard is never tested */
         if(
             (spell_idx == ToIndex(Spell::Earthquake))
             ||
-            (spell_idx == ToIndex(Spell::ChaosRift))  /* ¿ BUGBUG  Chaos Rift is also dispelled by Consecration ? */  /* CLAUDE */  /* no: every city with CONSECRATION is skipped for all of these spells (asm loc_E7E24) */
+            (spell_idx == ToIndex(Spell::ChaosRift))  /* ¿ BUGBUG  Chaos Rift is also dispelled by Consecration ? */  /* CLAUDE */  /* no: every city with CityEnchantment::Consecration is skipped for all of these spells (asm loc_E7E24) */
             ||
             (spell_idx == ToIndex(Spell::CallTheVoid))
         )
@@ -4684,7 +4684,7 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
                 &&
                 (_CITIES[itr_cities].owner_idx != NEUTRAL_PLAYER_IDX)
                 &&
-                (_CITIES[itr_cities].enchantments[CONSECRATION] == 0)
+                (_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Consecration)] == 0)
             )
             {
 
@@ -4692,13 +4692,13 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
                     (
                         (consecration == ST_FALSE)
                         &&
-                        (_CITIES[itr_cities].enchantments[CHAOS_WARD] == 0)
+                        (_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::ChaosWard)] == 0)
                     )
                     ||
                     (
                         (consecration == ST_TRUE)
                         &&
-                        (_CITIES[itr_cities].enchantments[DEATH_WARD] == 0)
+                        (_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::DeathWard)] == 0)
                     )
                 )
                 {
@@ -4735,7 +4735,7 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
 
                             case ToIndex(Spell::ChaosRift):
                             {
-                                if(_CITIES[itr_cities].enchantments[CHAOS_RIFT] != 0)
+                                if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::ChaosRift)] != 0)
                                 {
                                     duped = ST_TRUE;
                                 }
@@ -4743,7 +4743,7 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
 
                             case ToIndex(Spell::EvilPresence):
                             {
-                                if(_CITIES[itr_cities].enchantments[EVIL_PRESENCE] != 0)
+                                if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::EvilPresence)] != 0)
                                 {
                                     duped = ST_TRUE;
                                 }
@@ -4751,7 +4751,7 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
 
                             case ToIndex(Spell::Famine):
                             {
-                                if(_CITIES[itr_cities].enchantments[FAMINE] != 0)
+                                if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Famine)] != 0)
                                 {
                                     duped = ST_TRUE;
                                 }
@@ -4759,7 +4759,7 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
 
                             case ToIndex(Spell::CursedLands):
                             {
-                                if(_CITIES[itr_cities].enchantments[CURSED_LANDS] != 0)
+                                if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::CursedLands)] != 0)
                                 {
                                     duped = ST_TRUE;
                                 }
@@ -4767,7 +4767,7 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
 
                             case ToIndex(Spell::Pestilence):
                             {
-                                if(_CITIES[itr_cities].enchantments[PESTILENCE] != 0)
+                                if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Pestilence)] != 0)
                                 {
                                     duped = ST_TRUE;
                                 }
@@ -6027,7 +6027,7 @@ int16_t AITP_Disenchant(int16_t player_idx, int16_t * targeted_wx, int16_t * tar
     {
         if(_CITIES[itr].owner_idx == HUMAN_PLAYER_IDX)
         {
-            if(_CITIES[itr].enchantments[FLYING_FORTRESS] != 0)
+            if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::FlyingFortress)] != 0)
             {
                 if(Random(2) == 1)
                 {
@@ -6073,13 +6073,13 @@ int16_t AITP_Disenchant(int16_t player_idx, int16_t * targeted_wx, int16_t * tar
         if(_CITIES[itr].owner_idx == player_idx)
         {
             if(
-                _CITIES[itr].enchantments[CURSED_LANDS] != 0
+                _CITIES[itr].enchantments[ToIndex(CityEnchantment::CursedLands)] != 0
                 ||
-                _CITIES[itr].enchantments[FAMINE] != 0
+                _CITIES[itr].enchantments[ToIndex(CityEnchantment::Famine)] != 0
                 ||
-                _CITIES[itr].enchantments[CHAOS_RIFT] != 0
+                _CITIES[itr].enchantments[ToIndex(CityEnchantment::ChaosRift)] != 0
                 ||
-                _CITIES[itr].enchantments[EVIL_PRESENCE] != 0
+                _CITIES[itr].enchantments[ToIndex(CityEnchantment::EvilPresence)] != 0
             )
             {
                 if(_ai_all_own_city_values[itr] > highest_cost)

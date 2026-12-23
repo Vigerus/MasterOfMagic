@@ -4902,7 +4902,7 @@ static void Cancel_Players_City_Enchantments(int16_t player1, int16_t player2)
 
             enchantments = &_CITIES[city_idx].enchantments[0];
 
-            /* OGBUG  loops all NUM_CITY_ENCHANTMENTS slots, including enchantments[NIGHTSHADE], which holds a count of Nightshade squares, not an owner + 1: a count equal to the other wizard's index + 1 is cleared to 0 */
+            /* OGBUG  loops all NUM_CITY_ENCHANTMENTS slots, including enchantments[CityEnchantment::Nightshade], which holds a count of Nightshade squares, not an owner + 1: a count equal to the other wizard's index + 1 is cleared to 0 */
             for(ench_idx = 0; ench_idx < NUM_CITY_ENCHANTMENTS; ench_idx++)
             {
 

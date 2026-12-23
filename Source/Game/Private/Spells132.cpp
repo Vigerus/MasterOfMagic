@@ -1783,7 +1783,7 @@ void Apply_Nightshade_Dispel(int16_t city_idx)
 
     city_enchantments = &_CITIES[city_idx].enchantments[0];
 
-    /* OGBUG  loops all NUM_CITY_ENCHANTMENTS slots, including enchantments[NIGHTSHADE], which holds a count of Nightshade squares, not an owner + 1: unless the count equals owner_idx + 1, it is treated as an enemy enchantment of player count - 1, Get_Spell_For_City_Enchantment() returns Spell::None, and the difficulty is read from spell_data_table[0] - a dispelled count is put back by All_City_Nightshade_Count() later in Next_Turn_Calc() */
+    /* OGBUG  loops all NUM_CITY_ENCHANTMENTS slots, including enchantments[CityEnchantment::Nightshade], which holds a count of Nightshade squares, not an owner + 1: unless the count equals owner_idx + 1, it is treated as an enemy enchantment of player count - 1, Get_Spell_For_City_Enchantment() returns Spell::None, and the difficulty is read from spell_data_table[0] - a dispelled count is put back by All_City_Nightshade_Count() later in Next_Turn_Calc() */
     for(itr = 0; itr < NUM_CITY_ENCHANTMENTS; itr++)
     {
 
@@ -1798,9 +1798,9 @@ void Apply_Nightshade_Dispel(int16_t city_idx)
 
             caster_idx = (city_enchantments[itr] - 1);
 
-            dispel_chance = (Calculate_Dispel_Difficulty(spell_data_table[spell_idx].casting_cost, caster_idx, spell_data_table[spell_idx].magic_realm) + (_CITIES[city_idx].enchantments[NIGHTSHADE] * 100));
+            dispel_chance = (Calculate_Dispel_Difficulty(spell_data_table[spell_idx].casting_cost, caster_idx, spell_data_table[spell_idx].magic_realm) + (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Nightshade)] * 100));
 
-            dispel_chance = ((_CITIES[city_idx].enchantments[NIGHTSHADE] * 25000) / dispel_chance);
+            dispel_chance = ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Nightshade)] * 25000) / dispel_chance);
 
             if(Random(250) <= dispel_chance)
             {

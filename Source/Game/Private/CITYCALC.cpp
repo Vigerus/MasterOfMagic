@@ -1634,7 +1634,7 @@ int16_t City_Food_Terrain(int16_t city_idx)
     {
         food_units_x2 += Square_Food_x2(wx_array[itr], wy_array[itr], city_wp);  /* returns ('food units' * 2) */
     }
-    if(_CITIES[city_idx].enchantments[GAIAS_BLESSING] > ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] > ST_FALSE)
     {
         food_units_x2 = ((food_units_x2 * 3) / 2);  /* +50% */
     }
@@ -1863,8 +1863,8 @@ int16_t City_Food_Production(int16_t city_idx)
 
         }
 
-        // if(_CITIES[city_idx].enchantments[FAMINE] != ST_FALSE)
-        if(_CITIES[city_idx].enchantments[FAMINE] > ST_FALSE)  /* CLAUDE */  /* REBUG */  /* asm: cmp FAMINE, e_ST_FALSE / jle */
+        // if(_CITIES[city_idx].enchantments[CityEnchantment::Famine] != ST_FALSE)
+        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] > ST_FALSE)  /* CLAUDE */  /* REBUG */  /* asm: cmp CityEnchantment::Famine, e_ST_FALSE / jle */
         {
 
             food_units = food_units / 2;
@@ -1925,7 +1925,7 @@ vs. MAPGEN  City_Maximum_Size_NewGame()?
  *
  * Calculation steps:
  * 1. Begin with @c City_Food_Terrain(city_idx).
- * 2. Halve the value if the city is under @c FAMINE.
+ * 2. Halve the value if the city is under @c CityEnchantment::Famine.
  * 3. Add +2 if @c GRANARY is built or replaced.
  * 4. Add +3 if @c FARMERS_MARKET is built or replaced.
  * 5. Add Wild Game bonus from @c City_Food_WildGame(city_idx).
@@ -1947,7 +1947,7 @@ int16_t City_Maximum_Size(int16_t city_idx)
 {
     int16_t maximum_size = 0;
     maximum_size = City_Food_Terrain(city_idx);
-    if(_CITIES[city_idx].enchantments[FAMINE] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] > 0)
     {
         maximum_size = (maximum_size / 2);
     }
@@ -2030,7 +2030,7 @@ int16_t City_Production_Production(int16_t city_idx)
 
         production_units = ((((worker_count * production2_per_worker) + _CITIES[city_idx].farmer_count) + 1) / 2);
 
-        if(_CITIES[city_idx].enchantments[GAIAS_BLESSING] != ST_FALSE)
+        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] != ST_FALSE)
         {
             have_gaias_blessing = ST_TRUE;
         }
@@ -2078,14 +2078,14 @@ int16_t City_Production_Production(int16_t city_idx)
             production_modifier += 50;
         }
 
-        if(_CITIES[city_idx].enchantments[INSPIRATIONS] != ST_FALSE)
+        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Inspirations)] != ST_FALSE)
         {
             production_modifier += 100;
         }
 
         production_units = ((production_units * production_modifier) / 100);
 
-        if(_CITIES[city_idx].enchantments[CURSED_LANDS] > 0)
+        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::CursedLands)] > 0)
         {
             production_units = ((production_units + 1) / 2);
         }
@@ -2176,7 +2176,7 @@ int16_t City_Gold_Production(int16_t city_idx)
             gold_modifier += 50;
         }
 
-        if(_CITIES[city_idx].enchantments[PROSPERITY] != ST_FALSE)
+        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Prosperity)] != ST_FALSE)
         {
             gold_modifier += 100;
         }
@@ -2334,7 +2334,7 @@ int16_t City_Mana_Production(int16_t city_idx)
             building_magic_power_modifier = 150;
         }
 
-        if(_CITIES[city_idx].enchantments[DARK_RITUALS] != ST_FALSE)
+        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DarkRituals)] != ST_FALSE)
         {
             building_magic_power_modifier = (building_magic_power_modifier * 2);
         }
@@ -2525,11 +2525,11 @@ int16_t City_Mana_Production(int16_t city_idx)
  * - Applies race growth modifier and fixed building bonuses
  *   (@c GRANARY, @c FARMERS_MARKET).
  * - Applies event/enchantment multipliers
- *   (@c STREAM_OF_LIFE, Population Boom).
+ *   (@c CityEnchantment::StreamOfLife, Population Boom).
  *
  * Growth modifier path:
  * - Starts at 0 percent.
- * - Applies @c DARK_RITUALS penalty.
+ * - Applies @c CityEnchantment::DarkRituals penalty.
  * - If building @c Building::Housing, applies worker-derived bonus and additional
  *   building bonuses (@c SAWMILL, @c BUILDERS_HALL).
  *
@@ -2618,7 +2618,7 @@ int16_t City_Growth_Rate(int16_t city_idx)
         goto Done;
     }
     /* Stream of Life doubles population growth */
-    if(_CITIES[city_idx].enchantments[STREAM_OF_LIFE] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::StreamOfLife)] > 0)
     {
         population_growth_rate = (population_growth_rate * 2);
     }
@@ -2635,7 +2635,7 @@ int16_t City_Growth_Rate(int16_t city_idx)
 */
     population_growth_modifier = 0;
     /* Dark Rituals reduces growth by 25% */
-    if(_CITIES[city_idx].enchantments[DARK_RITUALS] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DarkRituals)] > 0)
     {
         population_growth_modifier -= 25;
     }
@@ -3239,7 +3239,7 @@ int16_t City_Minimum_Farmers(int16_t city_idx)
 
             }
 
-            if(_CITIES[city_idx].enchantments[FAMINE] != ST_FALSE)
+            if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] != ST_FALSE)
             {
 
                 farmer_food /= 2;
@@ -3290,16 +3290,16 @@ OGBUG: difficulty-based outpost growth modifiers are applied to both AI and huma
  * 2. Add race outpost-growth bonus
  *    (@c _race_type_table[race].outpost_growth_rate).
  * 3. Add enchantment growth bonuses:
- *    - @c GAIAS_BLESSING: +20
- *    - @c STREAM_OF_LIFE: +10
+ *    - @c CityEnchantment::GaiasBlessing: +20
+ *    - @c CityEnchantment::StreamOfLife: +10
  * 4. Scan usable city-area squares and add terrain-special bonus:
  *    - @c TS_IRON or @c TS_SILVER: +5 each
  *    - Any other non-zero special: +10
  * 5. Build shrink chance starting at 5, then add:
- *    - @c EVIL_PRESENCE: +5
- *    - @c PESTILENCE: +10
- *    - @c FAMINE: +10
- *    - @c CHAOS_RIFT: +10
+ *    - @c CityEnchantment::EvilPresence: +5
+ *    - @c CityEnchantment::Pestilence: +10
+ *    - @c CityEnchantment::Famine: +10
+ *    - @c CityEnchantment::ChaosRift: +10
  * 6. Apply difficulty scaling to growth chance.
  * 7. Roll stochastic updates:
  *    - If @c Random(100) <= grow, increase @c Pop_10s by @c Random(3).
@@ -3342,11 +3342,11 @@ void All_Outpost_Population_Growth(void)
         }
         grow = City_Food_Terrain(itr_cities);
         grow += _race_type_table[_CITIES[itr_cities].race].outpost_growth_rate;
-        if(_CITIES[itr_cities].enchantments[GAIAS_BLESSING] != 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] != 0)
         {
             grow += 20;
         }
-        if(_CITIES[itr_cities].enchantments[STREAM_OF_LIFE] != 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::StreamOfLife)] != 0)
         {
             grow += 10;
         }
@@ -3379,19 +3379,19 @@ void All_Outpost_Population_Growth(void)
             }
         }
         shrink = 5;  // 5%  1:20
-        if(_CITIES[itr_cities].enchantments[EVIL_PRESENCE] != 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::EvilPresence)] != 0)
         {
             shrink += 5;  // 5%  1:20
         }
-        if(_CITIES[itr_cities].enchantments[PESTILENCE] != 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Pestilence)] != 0)
         {
             shrink += 10;  // 10%  2:20
         }
-        if(_CITIES[itr_cities].enchantments[FAMINE] != 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Famine)] != 0)
         {
             shrink += 10;  // 10%  2:20
         }
-        if(_CITIES[itr_cities].enchantments[CHAOS_RIFT] != 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::ChaosRift)] != 0)
         {
             shrink += 10;  // 10%  2:20
         }
@@ -3648,7 +3648,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
 
     unrest_percent = unrest_races + unrest_taxes;
 
-    if(_CITIES[city_idx].enchantments[FAMINE] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] != ST_FALSE)
     {
         
         unrest_percent += 25;
@@ -3660,7 +3660,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
     Pacify = 0;
 
     if(
-        (_CITIES[city_idx].enchantments[EVIL_PRESENCE] == ST_FALSE)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::EvilPresence)] == ST_FALSE)
         ||
         (_players[city_owner_idx].spellranks[sbr_Death] != 0)
     )
@@ -3776,7 +3776,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
     }
 
 
-    if(_CITIES[city_idx].enchantments[DARK_RITUALS] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DarkRituals)] != ST_FALSE)
     {
 
         Pacify -= 1;
@@ -3784,14 +3784,14 @@ int16_t City_Rebel_Count(int16_t city_idx)
     }
 
     // ¿ also counts as the 'Plague' Event ?
-    if(_CITIES[city_idx].enchantments[PESTILENCE] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Pestilence)] != ST_FALSE)
     {
 
         Pacify -= 2;
 
     }
 
-    if(_CITIES[city_idx].enchantments[CURSED_LANDS] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::CursedLands)] != ST_FALSE)
     {
 
         Pacify -= 1;
@@ -3805,7 +3805,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
 
     }
 
-    if(_players[city_owner_idx].Globals[GAIAS_BLESSING] != ST_FALSE)
+    if(_players[city_owner_idx].Globals[ToIndex(CityEnchantment::GaiasBlessing)] != ST_FALSE)
     {
 
         Pacify += 2;
@@ -3852,7 +3852,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
 
     }
 
-    if(_players[city_owner_idx].Globals[STREAM_OF_LIFE] != ST_FALSE)
+    if(_players[city_owner_idx].Globals[ToIndex(CityEnchantment::StreamOfLife)] != ST_FALSE)
     {
 
         rebel_count = 0;
@@ -4185,7 +4185,7 @@ void Compute_Base_Values_For_Map_Square(int16_t wx, int16_t wy, int16_t wp, int1
             *production_bonus += 50;
         }
 
-        if(_CITIES[city_idx].enchantments[INSPIRATIONS] > 0)
+        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Inspirations)] > 0)
         {
             *production_bonus += 100;
         }
@@ -4232,7 +4232,7 @@ void Compute_Base_Values_For_Map_Square(int16_t wx, int16_t wy, int16_t wp, int1
         }
 
 
-        if(_CITIES[city_idx].enchantments[PROSPERITY] > 0)
+        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Prosperity)] > 0)
         {
             *gold_bonus += 100;
         }
@@ -4537,7 +4537,7 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
 
     }
 
-    if(_CITIES[city_idx].enchantments[GAIAS_BLESSING] != 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] != 0)
     {
 
         terrain_food = ((terrain_food * 2) / 3);
@@ -4608,7 +4608,7 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
 
     }
 
-    if(_CITIES[city_idx].enchantments[GAIAS_BLESSING] != 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] != 0)
     {
 
         terrain_food = City_Food_Terrain(city_idx);
@@ -4649,7 +4649,7 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
     }
 
     /* OGBUG  shows Famine as half of the running total (the Farmers line + Foresters' Guild 2, or the Gaia's Blessing sum), not of the real pre-cap food */
-    if(_CITIES[city_idx].enchantments[FAMINE] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] > 0)
     {
 
         breakdown->Famine = (food_subtotal / 2);
@@ -4891,7 +4891,7 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
 
     }
 
-    if(_CITIES[city_idx].enchantments[PROSPERITY] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Prosperity)] > 0)
     {
 
         /* OGBUG  (#43) for Dwarves the Taxes line is already doubled, and the line below adds it again: 4 x the base taxes, where City_Gold_Production()'s +100% counts them twice */
@@ -5012,7 +5012,7 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     /* OGBUG  (#43) each percentage line (Terrain, Gaia's Blessing, Foresters' Guild, Sawmill, Miners' Guild, Mechanicians' Guild) is truncated on its own, where City_Production_Production() divides the summed modifier once: the lines can add up to less than the real production */
     breakdown->Terrain = ((terrain_percent * base_production) / 100);
 
-    if(_CITIES[city_idx].enchantments[GAIAS_BLESSING] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] > 0)
     {
 
         have_gaias_blessing = ST_TRUE;
@@ -5080,7 +5080,7 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
 
     }
 
-    if(_CITIES[city_idx].enchantments[INSPIRATIONS] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Inspirations)] > 0)
     {
 
         terrain_percent += 100;
@@ -5092,7 +5092,7 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     /* NOTE  the return value is terrain_percent x base_production / 100: the terrain bonus only, with no 100% base (unless Inspirations added it) and no building bonuses */
     base_production = ((terrain_percent * base_production) / 100);
 
-    if(_CITIES[city_idx].enchantments[CURSED_LANDS] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::CursedLands)] > 0)
     {
 
         /* OGBUG  (#43) shows the line sum / 2, rounded down; City_Production_Production() takes (production + 1) / 2 */
@@ -5315,7 +5315,7 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
 
     religious_power = ((religious_power * religion_percent) / 100);
 
-    if(_CITIES[city_idx].enchantments[DARK_RITUALS] != 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DarkRituals)] != 0)
     {
 
         breakdown->Dark_Rituals = religious_power;
@@ -5381,7 +5381,7 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     // /* OGBUG  inverted: the Evil Presence line is filled only when the owner HAS Death books, the one case where Evil Presence takes nothing away; the real religious-power calculation removes religion when the owner has NO Death books */
     /* OGBUG  (#43) a display-only line: City_Mana_Production() has no Evil Presence term (in the asm only City_Rebel_Count() tests it among the turn calculations); and the line is filled only when the owner HAS Death books, the inverse of the spell's rule */
     if(
-        (_CITIES[city_idx].enchantments[EVIL_PRESENCE] != 0)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::EvilPresence)] != 0)
         &&
         (_players[city_owner_idx].spellranks[sbr_Death] != 0)
     )

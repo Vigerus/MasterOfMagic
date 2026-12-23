@@ -778,7 +778,7 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
     success = ST_TRUE;
 
     if(
-        (_CITIES[city_idx].enchantments[CONSECRATION] > 0)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Consecration)] > 0)
         &&
         (
             (spell_data_table[spell_idx].magic_realm == sbr_Death)
@@ -795,7 +795,7 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
     }
 
     if(
-        (_CITIES[city_idx].enchantments[DEATH_WARD] > 0)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DeathWard)] > 0)
         &&
         (spell_data_table[spell_idx].magic_realm == sbr_Death)
     )
@@ -808,7 +808,7 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
     }
 
     if(
-        (_CITIES[city_idx].enchantments[LIFE_WARD] > 0)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::LifeWard)] > 0)
         &&
         (spell_data_table[spell_idx].magic_realm == sbr_Life)
     )
@@ -821,7 +821,7 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
     }
 
     if(
-        (_CITIES[city_idx].enchantments[NATURE_WARD] > 0)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::NatureWard)] > 0)
         &&
         (spell_data_table[spell_idx].magic_realm == sbr_Nature)
     )
@@ -834,7 +834,7 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
     }
 
     if(
-        (_CITIES[city_idx].enchantments[CHAOS_WARD] > 0)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::ChaosWard)] > 0)
         &&
         (spell_data_table[spell_idx].magic_realm == sbr_Chaos)
     )
@@ -847,7 +847,7 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
     }
 
     if(
-        (_CITIES[city_idx].enchantments[SORCERY_WARD] > 0)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::SorceryWard)] > 0)
         &&
         (spell_data_table[spell_idx].magic_realm == sbr_Sorcery)
     )
@@ -859,10 +859,10 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
         success = ST_FALSE;
     }
 
-    if(_CITIES[city_idx].enchantments[NIGHTSHADE] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Nightshade)] > 0)
     {
-        chance = (Calculate_Dispel_Difficulty(_players[player_idx].casting_cost_original, player_idx, spell_data_table[spell_idx].magic_realm) + (_CITIES[city_idx].enchantments[NIGHTSHADE] * 100));
-        chance = ((_CITIES[city_idx].enchantments[NIGHTSHADE] * 25000) / chance);
+        chance = (Calculate_Dispel_Difficulty(_players[player_idx].casting_cost_original, player_idx, spell_data_table[spell_idx].magic_realm) + (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Nightshade)] * 100));
+        chance = ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Nightshade)] * 25000) / chance);
         if(Random(250) <= chance)
         {
             if(show_message != ST_FALSE)

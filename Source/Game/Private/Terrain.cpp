@@ -1826,8 +1826,8 @@ void All_City_Nightshade_Count(void)
 
             }
 
-            /* OGBUG  the count is stored only for a city with one of the buildings above: a city that loses them (or never had them) keeps its old enchantments[NIGHTSHADE] count */
-            _CITIES[itr_cities].enchantments[NIGHTSHADE] = (uint8_t)nightshade_count;
+            /* OGBUG  the count is stored only for a city with one of the buildings above: a city that loses them (or never had them) keeps its old enchantments[CityEnchantment::Nightshade] count */
+            _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Nightshade)] = (uint8_t)nightshade_count;
 
         }
 

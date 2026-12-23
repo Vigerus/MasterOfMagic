@@ -168,19 +168,19 @@ void Cityscape_Window(int16_t city_idx, int16_t xstart, int16_t ystart, int16_t 
 
     new_bldg_idx = bldg_idx_2;
 
-    if(_CITIES[city_idx].enchantments[FLYING_FORTRESS] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::FlyingFortress)] != ST_FALSE)
     {
         cityscape_background_frame = 1;
     }
-    else if(_CITIES[city_idx].enchantments[CURSED_LANDS] != ST_FALSE)
+    else if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::CursedLands)] != ST_FALSE)
     {
         cityscape_background_frame = 0;
     }
-    else if(_CITIES[city_idx].enchantments[FAMINE] != ST_FALSE)
+    else if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] != ST_FALSE)
     {
         cityscape_background_frame = 2;
     }
-    else if(_CITIES[city_idx].enchantments[GAIAS_BLESSING] != ST_FALSE)
+    else if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] != ST_FALSE)
     {
         cityscape_background_frame = 3;
     }
@@ -1480,7 +1480,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
                 Draw_Picture(col_sx, (row_sy - 32), scratch_bitmap_seg);
 
                 /* OGBUG  Evil Presence overlay covers Building::Shrine..Building::Parthenon only; Cathedral is not in the range */
-                if((cr_bldg_idx >= ToIndex(Building::Shrine)) && (cr_bldg_idx <= ToIndex(Building::Parthenon)) && (_CITIES[city_idx].enchantments[EVIL_PRESENCE] != ST_FALSE))
+                if((cr_bldg_idx >= ToIndex(Building::Shrine)) && (cr_bldg_idx <= ToIndex(Building::Parthenon)) && (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::EvilPresence)] != ST_FALSE))
                 {
                     Set_Animation_Frame(cityscape_evilpresence_seg, cityscape_bldg_anim_ctr);
                     Draw_Picture_To_Bitmap(cityscape_evilpresence_seg, scratch_bitmap_seg);
@@ -1986,7 +1986,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         }
 
         if(
-            (_CITIES[city_idx].enchantments[EARTH_GATE] != ST_FALSE)
+            (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::EarthGate)] != ST_FALSE)
             ||
             (bldg_idx == ToIndex(Building::EarthGate))
         )
@@ -1995,7 +1995,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         }
 
         if(
-            (_CITIES[city_idx].enchantments[STREAM_OF_LIFE] != ST_FALSE)
+            (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::StreamOfLife)] != ST_FALSE)
             ||
             (bldg_idx == ToIndex(Building::StreamOfLife))
         )
@@ -2004,7 +2004,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         }
 
         if(
-            (_CITIES[city_idx].enchantments[ASTRAL_GATE] != ST_FALSE)
+            (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::AstralGate)] != ST_FALSE)
             ||
             (bldg_idx == ToIndex(Building::AstralGate))
         )
@@ -2013,7 +2013,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         }
 
         if(
-            (_CITIES[city_idx].enchantments[DARK_RITUALS] != ST_FALSE)
+            (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DarkRituals)] != ST_FALSE)
             ||
             (bldg_idx == ToIndex(Building::DarkRituals))
         )
@@ -2022,7 +2022,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         }
 
         if(
-            (_CITIES[city_idx].enchantments[ALTAR_OF_BATTLE] != ST_FALSE)
+            (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::AltarOfBattle)] != ST_FALSE)
             ||
             (bldg_idx == ToIndex(Building::AltarOfBattle))
         )
@@ -2491,7 +2491,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
     }
 
     if(
-        (_CITIES[city_idx].enchantments[EARTH_GATE] != ST_FALSE)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::EarthGate)] != ST_FALSE)
         ||
         (bldg_idx == ToIndex(Building::EarthGate))
     )
@@ -2505,7 +2505,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
     }
 
     if(
-        (_CITIES[city_idx].enchantments[STREAM_OF_LIFE] != ST_FALSE)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::StreamOfLife)] != ST_FALSE)
         ||
         (bldg_idx == ToIndex(Building::StreamOfLife))
     )
@@ -2519,7 +2519,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
     }
 
     if(
-        (_CITIES[city_idx].enchantments[ASTRAL_GATE] != ST_FALSE)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::AstralGate)] != ST_FALSE)
         ||
         (bldg_idx == ToIndex(Building::AstralGate))
     )
@@ -2533,7 +2533,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
     }
 
     if(
-        (_CITIES[city_idx].enchantments[ALTAR_OF_BATTLE] != ST_FALSE)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::AltarOfBattle)] != ST_FALSE)
         ||
         (bldg_idx == ToIndex(Building::AltarOfBattle))
     )
@@ -2546,7 +2546,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
     }
 
     if(
-        (_CITIES[city_idx].enchantments[DARK_RITUALS] != ST_FALSE)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DarkRituals)] != ST_FALSE)
         ||
         (bldg_idx == ToIndex(Building::DarkRituals))
     )
@@ -2703,66 +2703,66 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
     Wall of Darkness
     Wall of Fire
 NOTE: Cloud Of Shadow, Heavenly Light, and Chaos Rift are handled in Cityscape_Draw_Background()
-¿ FLYING_FORTRESS ?
+¿ CityEnchantment::FlyingFortress ?
 
 */
 void Cityscape_Draw_Foreground(int16_t city_idx, int16_t xstart, int16_t ystart)
 {
 
-    if(_CITIES[city_idx].enchantments[DEATH_WARD] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DeathWard)] != ST_FALSE)
     {
         Draw((xstart + 8), (ystart + 83), cityscape_black_ward_seg);
     }
 
-    if(_CITIES[city_idx].enchantments[CHAOS_WARD] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::ChaosWard)] != ST_FALSE)
     {
         Draw((xstart + 29), (ystart + 83), cityscape_red_ward_seg);
     }
 
-    if(_CITIES[city_idx].enchantments[NATURE_WARD] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::NatureWard)] != ST_FALSE)
     {
         Draw((xstart + 50), (ystart + 83), cityscape_green_ward_seg);
     }
 
-    if(_CITIES[city_idx].enchantments[LIFE_WARD] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::LifeWard)] != ST_FALSE)
     {
         Draw((xstart + 71), (ystart + 83), cityscape_white_ward_seg);
     }
 
-    if(_CITIES[city_idx].enchantments[SORCERY_WARD] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::SorceryWard)] != ST_FALSE)
     {
         Draw((xstart + 92), (ystart + 83), cityscape_blue_ward_seg);
     }
 
 
-    if(_CITIES[city_idx].enchantments[NATURES_EYE] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::NaturesEye)] != ST_FALSE)
     {
         Draw((xstart + 113), (ystart + 83), cityscape_natureseye_seg);
     }
 
-    if(_CITIES[city_idx].enchantments[INSPIRATIONS] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Inspirations)] != ST_FALSE)
     {
         Draw((xstart + 134), (ystart + 83), cityscape_inspirations_seg);
     }
 
-    if(_CITIES[city_idx].enchantments[PROSPERITY] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Prosperity)] != ST_FALSE)
     {
         Draw((xstart + 155), (ystart + 83), cityscape_prosperity_seg);
     }
 
-    if(_CITIES[city_idx].enchantments[CONSECRATION] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Consecration)] != ST_FALSE)
     {
         Draw((xstart + 176), (ystart + 83), cityscape_consecration_seg);
     }
 
-    if(_CITIES[city_idx].enchantments[WALL_OF_DARKNESS] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::WallOfDarkness)] != ST_FALSE)
     {
         Set_Animation_Frame(cityscape_wall_of_air_seg, cityscape_wall_anim_ctr);
         Draw_Picture_To_Bitmap(cityscape_wall_of_air_seg, cityscape_pict_seg);
         Draw_Picture(xstart, (ystart + 84), cityscape_pict_seg);
     }
 
-    if(_CITIES[city_idx].enchantments[WALL_OF_FIRE] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::WallOfFire)] != ST_FALSE)
     {
         Set_Animation_Frame(cityscape_wall_of_fire_seg, cityscape_wall_anim_ctr);
         Draw_Picture_To_Bitmap(cityscape_wall_of_fire_seg, cityscape_pict_seg);
@@ -2771,7 +2771,7 @@ void Cityscape_Draw_Foreground(int16_t city_idx, int16_t xstart, int16_t ystart)
 
 
     // 'Wall of Stone'
-    // if(_CITIES[city_idx].enchantments[WALL_OF_FIRE] != ST_FALSE)
+    // if(_CITIES[city_idx].enchantments[CityEnchantment::WallOfFire] != ST_FALSE)
     // {
     //     Set_Animation_Frame(cityscape_wall_of_stine_seg, cityscape_wall_anim_ctr);
     //     Draw_Picture_To_Bitmap(cityscape_wall_of_stine_seg, cityscape_pict_seg);
@@ -2873,9 +2873,9 @@ void Cityscape_Draw_Background(int16_t city_idx, int16_t xstart, int16_t ystart,
 
 
 
-    if(_CITIES[city_idx].enchantments[FLYING_FORTRESS] != ST_TRUE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::FlyingFortress)] != ST_TRUE)
     {
-        if(_CITIES[city_idx].enchantments[CLOUD_OF_SHADOW] == ST_TRUE)
+        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::CloudOfShadow)] == ST_TRUE)
         {
             if(city_wp == ARCANUS_PLANE)
             {
@@ -2886,7 +2886,7 @@ void Cityscape_Draw_Background(int16_t city_idx, int16_t xstart, int16_t ystart,
                 Draw(xstart, ystart, cityscape_background_myrror_darkcloud_seg);
             }
         }
-        else if(_CITIES[city_idx].enchantments[HEAVENLY_LIGHT] == ST_TRUE)
+        else if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::HeavenlyLight)] == ST_TRUE)
         {
             if(city_wp == ARCANUS_PLANE)
             {
@@ -2897,7 +2897,7 @@ void Cityscape_Draw_Background(int16_t city_idx, int16_t xstart, int16_t ystart,
                 Draw(xstart, ystart, cityscape_background_myrror_alkar_seg);
             }
         }
-        else if(_CITIES[city_idx].enchantments[CHAOS_RIFT] == ST_TRUE)
+        else if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::ChaosRift)] == ST_TRUE)
         {
             if(city_wp == ARCANUS_PLANE)
             {
@@ -3069,13 +3069,13 @@ void Outpost_Cityscape_Draw(int16_t city_idx, int16_t x_start, int16_t y_start)
 
     Set_Window(x_start, y_start, (x_start + 65), (y_start + 71));
 
-    if(_CITIES[city_idx].enchantments[GAIAS_BLESSING] != 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] != 0)
     {
         // ; BUG: this is not an actual image
         Set_Animation_Frame(cityscape_gaiasblessing_mask_seg, 0);
         Clipped_Draw((x_start - 65), y_start, cityscape_gaiasblessing_mask_seg);
     }
-    else if(_CITIES[city_idx].enchantments[FLYING_FORTRESS] != 0)
+    else if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::FlyingFortress)] != 0)
     {
         // ; BUG: this is not an actual image
         Set_Animation_Frame(cityscape_flyingfortress_mask_seg, 0);
@@ -3087,19 +3087,19 @@ void Outpost_Cityscape_Draw(int16_t city_idx, int16_t x_start, int16_t y_start)
         Clipped_Draw((x_start - 65), y_start, cityscape_background_arcanus_ground_seg);
     }
 
-    if(_CITIES[city_idx].enchantments[FAMINE] != 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] != 0)
     {
         Set_Animation_Frame(cityscape_famine_mask_seg, 0);
         Clipped_Draw((x_start - 65), y_start, cityscape_famine_mask_seg);
     }
 
-    if(_CITIES[city_idx].enchantments[CURSED_LANDS] != 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::CursedLands)] != 0)
     {
         Set_Animation_Frame(cityscape_cursedland_mask_seg, 0);
         Clipped_Draw((x_start - 65), y_start, cityscape_cursedland_mask_seg);
     }
 
-    if(_CITIES[city_idx].enchantments[FLYING_FORTRESS] == 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::FlyingFortress)] == 0)
     {
         if(
             (Square_Is_Mountain((city_wx - 1), (city_wy - 1), city_wp) == ST_TRUE) ||
@@ -3124,7 +3124,7 @@ void Outpost_Cityscape_Draw(int16_t city_idx, int16_t x_start, int16_t y_start)
 
     }
 
-    if(_CITIES[city_idx].enchantments[CLOUD_OF_SHADOW] != 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::CloudOfShadow)] != 0)
     {
         Set_Animation_Frame(cityscape_background_arcanus_darkcloud_seg, 0);
         for(itr_anim = 0; itr_anim < cityscape_bldg_anim_ctr; itr_anim++)
@@ -3134,7 +3134,7 @@ void Outpost_Cityscape_Draw(int16_t city_idx, int16_t x_start, int16_t y_start)
         }
     }
 
-    if(_CITIES[city_idx].enchantments[HEAVENLY_LIGHT] != 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::HeavenlyLight)] != 0)
     {
         Set_Animation_Frame(cityscape_background_arcanus_alkar_seg, 0);
         for(itr_anim = 0; itr_anim < cityscape_bldg_anim_ctr; itr_anim++)
@@ -3144,7 +3144,7 @@ void Outpost_Cityscape_Draw(int16_t city_idx, int16_t x_start, int16_t y_start)
         }
     }
 
-    if(_CITIES[city_idx].enchantments[CHAOS_RIFT] != 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::ChaosRift)] != 0)
     {
         Set_Animation_Frame(cityscape_background_arcanus_chaosrift_seg, 0);
         for(itr_anim = 0; itr_anim < cityscape_bldg_anim_ctr; itr_anim++)

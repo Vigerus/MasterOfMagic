@@ -3737,9 +3737,9 @@ int16_t EarthGateTeleport(int16_t wx, int16_t wy, int16_t wp)
         &&
         (_CITIES[src_city_idx].owner_idx == _CITIES[dst_city_idx].owner_idx)
         &&
-        (_CITIES[src_city_idx].enchantments[EARTH_GATE] == ST_TRUE)
+        (_CITIES[src_city_idx].enchantments[ToIndex(CityEnchantment::EarthGate)] == ST_TRUE)
         &&
-        (_CITIES[dst_city_idx].enchantments[EARTH_GATE] == ST_TRUE)
+        (_CITIES[dst_city_idx].enchantments[ToIndex(CityEnchantment::EarthGate)] == ST_TRUE)
     )
     {
         for(itr = 0; itr < _unit_stack_count; itr++)
@@ -4703,7 +4703,7 @@ int16_t Active_Stack_On_Astral_Gate(void)
     if(
         (city_idx != ST_UNDEFINED)
         &&
-        (_CITIES[city_idx].enchantments[ASTRAL_GATE] == ST_TRUE)
+        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::AstralGate)] == ST_TRUE)
     )
     {
         astral_gate = ST_TRUE;
@@ -7481,7 +7481,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
 
     cant_enter = ST_FALSE;
 
-    if(_CITIES[city_idx].enchantments[NATURE_WARD] > ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::NatureWard)] > ST_FALSE)
     {
 
         for(itr = 0; itr < local_troop_count; itr++)
@@ -7504,7 +7504,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
 
     }
 
-    if(_CITIES[city_idx].enchantments[SORCERY_WARD] > ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::SorceryWard)] > ST_FALSE)
     {
 
         for(itr = 0; itr < local_troop_count; itr++)
@@ -7527,7 +7527,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
 
     }
 
-    if(_CITIES[city_idx].enchantments[CHAOS_WARD] > ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::ChaosWard)] > ST_FALSE)
     {
 
         for(itr = 0; itr < local_troop_count; itr++)
@@ -7569,7 +7569,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
 
     }
 
-    if(_CITIES[city_idx].enchantments[LIFE_WARD] > ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::LifeWard)] > ST_FALSE)
     {
 
         for(itr = 0; itr < local_troop_count; itr++)
@@ -7592,7 +7592,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
 
     }
 
-    if(_CITIES[city_idx].enchantments[DEATH_WARD] > ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DeathWard)] > ST_FALSE)
     {
 
         for(itr = 0; itr < local_troop_count; itr++)
