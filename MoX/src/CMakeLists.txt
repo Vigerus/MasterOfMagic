@@ -41,8 +41,6 @@ set(LIBMOX_SOURCES
     Video2.cpp
 )
 
-# generated data; its designated initializers need C++20
-set_source_files_properties(Init_Data/FONTS_LBX.cpp PROPERTIES COMPILE_OPTIONS "$<IF:$<CXX_COMPILER_ID:MSVC>,/std:c++20,-std=c++20>")
 file(GLOB_RECURSE LIBMOX_HEADERS CONFIGURE_DEPENDS *.h)
 add_library(MOX STATIC ${LIBMOX_SOURCES} ${LIBMOX_HEADERS})
 

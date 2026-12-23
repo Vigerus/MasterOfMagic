@@ -6500,11 +6500,11 @@ void Animate_Oceans(void)
                     }
                 }
                 /* OGBUG: conflicting condition - will always jump (myrran square types are only valid in graphics) - coded as if Myrror has its own terrain type indices */
-                if(flat_map[map_idx] == (TerType_Count + tte_Ocean))
+                if(flat_map[map_idx] == ((int)TerType_Count + tte_Ocean))
                 {
                     if(Random(5) == 1)  /* 1:5  20% */
                     {
-                        flat_map[map_idx] = (TerType_Count + tte_OceanAnim);
+                        flat_map[map_idx] = ((int)TerType_Count + tte_OceanAnim);
                     }
                 }
             }
