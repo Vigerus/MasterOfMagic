@@ -470,21 +470,21 @@ uint8_t wziards_name_colors[8] = { 31, 30, 29, 28, 27, 26, 25, 24 };
 
 // MGC  dseg:2AD0
 struct s_WIZARD_PRESET _wizard_presets_table[15] = {
-    {"Merlin",  5,  0,  5, 0,  0, wsa_Sage_Master },
-    {"Raven",   0,  6,  5, 0,  0, wsa_NONE},
-    {"Sharee",  0,  0,  0, 5,  5, wsa_Conjurer},
-    {"Lo Pan",  0,  5,  0, 0,  5, wsa_Channeller},
-    {"Jafar",   0, 10,  0, 0,  0, wsa_Alchemy},
-    {"Oberic",  0,  0,  5, 0,  5, wsa_Mana_Focusing},
-    {"Rjak",    0,  0,  0, 9,  0, wsa_Infernal_Power},
-    {"Sss'ra",  4,  0,  0, 0,  4, wsa_Myrran},
-    {"Tauron",  0,  0,  0, 0, 10, wsa_Chaos_Mastery},
-    {"Freya",   0,  0, 10, 0,  0, wsa_Nature_Mastery},
-    {"Horus",   5,  5,  0, 0,  0, wsa_Archmage},
-    {"Ariel",  10,  0,  0, 0,  0, wsa_Charismatic},
-    {"Tlaloc",  0,  0,  4, 5,  0, wsa_Warlord},
-    {"Kali",    0,  5,  0, 5,  0, wsa_Artificer},
-    {"Custom",  0,  0,  0, 0,  0, wsa_NONE}
+    {"Merlin",  5,  0,  5, 0,  0, ToIndex(Retort::SageMaster) },
+    {"Raven",   0,  6,  5, 0,  0, ToIndex(Retort::None)},
+    {"Sharee",  0,  0,  0, 5,  5, ToIndex(Retort::Conjurer)},
+    {"Lo Pan",  0,  5,  0, 0,  5, ToIndex(Retort::Channeler)},
+    {"Jafar",   0, 10,  0, 0,  0, ToIndex(Retort::Alchemy)},
+    {"Oberic",  0,  0,  5, 0,  5, ToIndex(Retort::ManaFocusing)},
+    {"Rjak",    0,  0,  0, 9,  0, ToIndex(Retort::InfernalPower)},
+    {"Sss'ra",  4,  0,  0, 0,  4, ToIndex(Retort::Myrran)},
+    {"Tauron",  0,  0,  0, 0, 10, ToIndex(Retort::ChaosMastery)},
+    {"Freya",   0,  0, 10, 0,  0, ToIndex(Retort::NatureMastery)},
+    {"Horus",   5,  5,  0, 0,  0, ToIndex(Retort::Archmage)},
+    {"Ariel",  10,  0,  0, 0,  0, ToIndex(Retort::Charismatic)},
+    {"Tlaloc",  0,  0,  4, 5,  0, ToIndex(Retort::Warlord)},
+    {"Kali",    0,  5,  0, 5,  0, ToIndex(Retort::Artificer)},
+    {"Custom",  0,  0,  0, 0,  0, ToIndex(Retort::None)}
 };
 
 // MGC  dseg:2C1A 02 00 03 00 04 00 05 00 06 00 07 00 08 00 09 00+RP_Book_Table dw 2, 3, 4, 5, 6, 7, 8, 9, 0Ah, 0Bh ; repurposed in the worldgen customizer
@@ -627,34 +627,14 @@ struct s_DEFAULT_SPELLS _default_spells[5] = {
 // struct s_WIZARD_SPECIAL_ABILITIES_REQUIREMENTS wsa_prerequisites[18];
 /*
 column 1            column 2            column 3
-wsa_Alchemy         wsa_Sage_Master     wsa_Chaos_Mastery
-wsa_Warlord         wsa_Myrran          wsa_Nature_Mastery
-wsa_Channeller      wsa_Divine_Power    wsa_Sorcery_Mastery
-wsa_Archmage        wsa_Famous          wsa_Infernal_Power
-wsa_Artificer       wsa_Runemaster      wsa_Mana_Focusing
-wsa_Conjurer        wsa_Charismatic     wsa_Node_Mastery
+Retort::Alchemy     Retort::SageMaster   Retort::ChaosMastery
+Retort::Warlord     Retort::Myrran       Retort::NatureMastery
+Retort::Channeler   Retort::DivinePower  Retort::SorceryMastery
+Retort::Archmage    Retort::Famous       Retort::InfernalPower
+Retort::Artificer   Retort::Runemaster   Retort::ManaFocusing
+Retort::Conjurer    Retort::Charismatic  Retort::NodeMastery
 */
 /*
-enum e_WIZARD_SPECIAL_ABILITY
-    wsa_Alchemy          =  0
-    wsa_Warlord          =  1
-    wsa_Chaos_Mastery    =  2
-    wsa_Nature_Mastery   =  3
-    wsa_Sorcery_Mastery  =  4
-    wsa_Infernal_Power   =  5
-    wsa_Divine_Power     =  6
-    wsa_Sage_Master      =  7
-    wsa_Channeller       =  8
-    wsa_Myrran           =  9
-    wsa_Archmage         = 10
-    wsa_Mana_Focusing    = 11
-    wsa_Node_Mastery     = 12
-    wsa_Famous           = 13
-    wsa_Runemaster       = 14
-    wsa_Conjurer         = 15
-    wsa_Charismatic      = 16
-    wsa_Artificer        = 17
-
 0:
 1:
 2:
@@ -668,7 +648,7 @@ Node Mastery: To select Node Mastery you need: 1 pick in Chaos Magic, 1 pick in 
 Runemaster: To select Runemaster you need: 2 picks in any 3 Realms of Magic
 
 */
-int16_t wsa_prerequisites[NUM_WIZARD_SPECIAL_ABILITIES][7] =
+int16_t wsa_prerequisites[NUM_RETORTS][7] =
 {
     { 0, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0 },
@@ -691,26 +671,26 @@ int16_t wsa_prerequisites[NUM_WIZARD_SPECIAL_ABILITIES][7] =
 };
 
 // MGC  dseg:2DE8
-int16_t wsa_picklist_order[NUM_WIZARD_SPECIAL_ABILITIES] =
+int16_t wsa_picklist_order[NUM_RETORTS] =
 {
-    wsa_Alchemy,         /*  0 */
-    wsa_Warlord,         /*  1 */
-    wsa_Channeller,      /*  2 */
-    wsa_Archmage,        /*  3 */
-    wsa_Artificer,       /*  4 */
-    wsa_Conjurer,        /*  5 */
-    wsa_Sage_Master,     /*  6 */
-    wsa_Myrran,          /*  7 */
-    wsa_Divine_Power,    /*  8 */
-    wsa_Famous,          /*  9 */
-    wsa_Runemaster,      /* 10 */
-    wsa_Charismatic,     /* 11 */
-    wsa_Chaos_Mastery,   /* 12 */
-    wsa_Nature_Mastery,  /* 13 */
-    wsa_Sorcery_Mastery, /* 14 */
-    wsa_Infernal_Power,  /* 15 */
-    wsa_Mana_Focusing,   /* 16 */
-    wsa_Node_Mastery     /* 17 */
+    ToIndex(Retort::Alchemy),         /*  0 */
+    ToIndex(Retort::Warlord),         /*  1 */
+    ToIndex(Retort::Channeler),       /*  2 */
+    ToIndex(Retort::Archmage),        /*  3 */
+    ToIndex(Retort::Artificer),       /*  4 */
+    ToIndex(Retort::Conjurer),        /*  5 */
+    ToIndex(Retort::SageMaster),      /*  6 */
+    ToIndex(Retort::Myrran),          /*  7 */
+    ToIndex(Retort::DivinePower),     /*  8 */
+    ToIndex(Retort::Famous),          /*  9 */
+    ToIndex(Retort::Runemaster),      /* 10 */
+    ToIndex(Retort::Charismatic),     /* 11 */
+    ToIndex(Retort::ChaosMastery),    /* 12 */
+    ToIndex(Retort::NatureMastery),   /* 13 */
+    ToIndex(Retort::SorceryMastery),  /* 14 */
+    ToIndex(Retort::InfernalPower),   /* 15 */
+    ToIndex(Retort::ManaFocusing),    /* 16 */
+    ToIndex(Retort::NodeMastery)      /* 17 */
 };
 
 // MGC  dseg:2E0C 66 66 66 66                                     COL_SaveLoad1 db 4 dup( 66h)            ; DATA XREF: Load_Screen_Draw+Bvr ...
@@ -906,7 +886,7 @@ uint8_t COL_NewG_Ret_Shdw[2] = { 16, 16 };
 starting setting for wsa picklist on screen4 wizard creation
 1 means the wsa is available for selection, 0 means it is not
 */
-int8_t wsa_picklist_start[NUM_WIZARD_SPECIAL_ABILITIES] =
+int8_t wsa_picklist_start[NUM_RETORTS] =
 {
     1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0
 };
@@ -1209,7 +1189,7 @@ IMG_NewG_RgtOverlay = LBX_Reload_Next(newgame_lbx_file__ovr050, 40, _screen_seg)
 SAMB_ptr IMG_NewG_RgtOverlay = 0;
 
 // MGC  dseg:8E6A
-int16_t wsa_picklist_fields[NUM_WIZARD_SPECIAL_ABILITIES];
+int16_t wsa_picklist_fields[NUM_RETORTS];
 
 // MGC  dseg:8E8E 00 00                                           _quit_active_seg dw 0                   ; DATA XREF: Load_Screen+32vw ...
 // MGC  dseg:8E90 00 00                                           _load_active_seg dw 0                   ; DATA XREF: Load_Screen+49vw ...
@@ -3031,7 +3011,7 @@ Module: RACESEL
  *    - ESC returns `ST_UNDEFINED`.
  *    - Arcanus label click selects race immediately.
  *    - Myrran label click selects race only when Myrran retort is active
- *      (`_players[0].alchemy[rtt_Myrran] == 1`); otherwise shows warning
+ *      (`_players[0].alchemy[Retort::Myrran] == 1`); otherwise shows warning
  *      dialog (`Warn0(cnst_Race_Error)`) and resumes draw/help handlers.
  * 4) While waiting for selection, performs manual frame updates
  *    (`Newgame_Screen_6_Draw`, palette apply, page toggle, timing).
@@ -3136,7 +3116,7 @@ int16_t Newgame_Screen_6(void)
         for(itr = NUM_RACES_ARCANUS; itr < NUM_RACES; itr++)
         {
 
-            if(retorts_ptr[rtt_Myrran] == 1)
+            if(retorts_ptr[ToIndex(Retort::Myrran)] == 1)
             {
 
                 if(m_newgame_fields[itr] == input_field_idx)
@@ -3254,7 +3234,7 @@ int16_t Newgame_Screen_6(void)
  *    abilities paragraph (`Draw_Special_Abilities_String()`).
  * 5) Draws Arcanus race labels as always available, with hover highlight.
  * 6) Draws Myrran race labels as available only when Myrran retort is selected
- *    (`_players[0].alchemy[rtt_Myrran]`), otherwise uses unavailable colors.
+ *    (`_players[0].alchemy[Retort::Myrran]`), otherwise uses unavailable colors.
  *
  * @param void This function accepts no parameters.
  *
@@ -3355,7 +3335,7 @@ void Newgame_Screen_6_Draw(void)
     {
         Set_Font_Colors_15(2, shadow_colors);
         Print(221, (148 + (10 * itr_races)), *_race_type_table[myrran_races[itr_races]].name);
-        if(retorts_ptr[rtt_Myrran] == ST_TRUE)
+        if(retorts_ptr[ToIndex(Retort::Myrran)] == ST_TRUE)
         {
             if(m_newgame_fields[(NUM_RACES_ARCANUS + itr_races)] == moused_control)
             {
@@ -3434,7 +3414,7 @@ void Draw_Special_Abilities_String(void)
     retorts_ptr = &_players[HUMAN_PLAYER_IDX].alchemy;
     ability_count = 0;
 
-    for(itr = 0; itr < NUM_WIZARD_SPECIAL_ABILITIES; itr++)
+    for(itr = 0; itr < NUM_RETORTS; itr++)
     {
         if(retorts_ptr[itr] == 1)
         {
@@ -3443,7 +3423,7 @@ void Draw_Special_Abilities_String(void)
     }
     stu_strcpy(string, empty_string__ovr050);
     list_size = 0;
-    for(itr = 0; itr < NUM_WIZARD_SPECIAL_ABILITIES; itr++)
+    for(itr = 0; itr < NUM_RETORTS; itr++)
     {
         if(retorts_ptr[itr] == 1)
         {
@@ -3687,7 +3667,7 @@ int16_t Newgame_Screen_4(void)
     selected_load_game_slot_idx = 0;
     p_wsa_prerequisites = &wsa_prerequisites[0];
 
-    for(itr = 0; itr < NUM_WIZARD_SPECIAL_ABILITIES; itr++)
+    for(itr = 0; itr < NUM_RETORTS; itr++)
     {
         retorts_ptr[itr] = 0;
     }
@@ -3698,7 +3678,7 @@ int16_t Newgame_Screen_4(void)
     m_newgame_fields[3] = Add_Scroll_Field(190, 125, 0, 96, 0, 95, 96, 22, &m_bookshelf_nature, empty_string__ovr050, ST_UNDEFINED);
     m_newgame_fields[4] = Add_Scroll_Field(190, 151, 0, 96, 0, 95, 96, 22, &m_bookshelf_sorcery, empty_string__ovr050, ST_UNDEFINED);
 
-    for(itr = 0; itr < (NUM_WIZARD_SPECIAL_ABILITIES / 3); itr++)
+    for(itr = 0; itr < (NUM_RETORTS / 3); itr++)
     {
         wsa_picklist_fields[( 0 + itr)] = Add_Hidden_Field(164, (5 + (itr * 7)), 202, (10 + (itr * 7)), empty_string__ovr050, ST_UNDEFINED);
         wsa_picklist_fields[( 6 + itr)] = Add_Hidden_Field(203, (5 + (itr * 7)), 252, (10 + (itr * 7)), empty_string__ovr050, ST_UNDEFINED);
@@ -3738,7 +3718,7 @@ int16_t Newgame_Screen_4(void)
         }
         
         ability_count = 0;
-        for(itr = 0; itr < NUM_WIZARD_SPECIAL_ABILITIES; itr++)
+        for(itr = 0; itr < NUM_RETORTS; itr++)
         {
             if(retorts_ptr[itr] == ST_TRUE)
             {
@@ -3851,7 +3831,7 @@ int16_t Newgame_Screen_4(void)
             NEWG_PickError = PICK_ERROR_NONE;
         }
 
-        for(itr = 0; itr < NUM_WIZARD_SPECIAL_ABILITIES; itr++)
+        for(itr = 0; itr < NUM_RETORTS; itr++)
         {
             if(wsa_picklist_fields[itr] == input_field_idx)
             {
@@ -3900,7 +3880,7 @@ int16_t Newgame_Screen_4(void)
                                     }
                                     else
                                     {
-                                        retorts_ptr[wsa_Myrran] = ST_TRUE; // select Myrran
+                                        retorts_ptr[ToIndex(Retort::Myrran)] = ST_TRUE; // select Myrran
                                     }
                                     leave_screen = ST_TRUE;
                                 }
@@ -3997,7 +3977,7 @@ void Newgame_Screen_4_Draw(void)
     uint8_t retort_shadow_colors[COLOR_SET_COUNT] = { 16, 16 };
     int8_t * retorts_ptr = NULL;
     char spellpicks_count_string[20] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-    int8_t picklist[NUM_WIZARD_SPECIAL_ABILITIES] = { 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0 };
+    int8_t picklist[NUM_RETORTS] = { 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0 };
     int16_t itr = 0;  // _SI_
     int16_t itr2 = 0;  // _DI_
 
@@ -4014,7 +3994,7 @@ void Newgame_Screen_4_Draw(void)
     Fill(251, 181, 282, 196, 0);
 
     ability_count = 0;
-    for(itr = 0; itr < NUM_WIZARD_SPECIAL_ABILITIES; itr++)
+    for(itr = 0; itr < NUM_RETORTS; itr++)
     {
         if(retorts_ptr[itr] == ST_TRUE) { ability_count += 1; }
     }
@@ -4026,7 +4006,7 @@ void Newgame_Screen_4_Draw(void)
             retorts_cost_total += (TWO_PICK_ABILITY_COST - 1);
         }
     }
-    if(retorts_ptr[wsa_Myrran] == ST_TRUE)
+    if(retorts_ptr[ToIndex(Retort::Myrran)] == ST_TRUE)
     {
         retorts_cost_total += (MYRRAN_PICK_COST - 1);
     }
@@ -4308,7 +4288,7 @@ void Newgame_Screen_4_Draw(void)
         }
     }
 
-    if(retorts_ptr[wsa_Myrran] != ST_TRUE)
+    if(retorts_ptr[ToIndex(Retort::Myrran)] != ST_TRUE)
     {
         if(spellpicks_count < MYRRAN_PICK_COST)
         {

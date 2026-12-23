@@ -4,6 +4,7 @@
 #define DEFS_SPELL_DEFS_H
 
 #include "OverlandEnchantments.h"
+#include "Retorts.h"
 #include "Spells.h"
 
 // Limits
@@ -84,30 +85,9 @@ enum e_SPELL_LIST_TYPE
 };
 
 // Retorts
-#define NUM_RETORTS                   18
-#define NUM_WIZARD_SPECIAL_ABILITIES  18
+#define NUM_RETORTS  18
 
-enum RETORTS
-{
-    rtt_Alchemy  = 0,
-    rtt_Warlord  = 1,
-    rtt_Chaos_Mastery  = 2,
-    rtt_Nature_Mastery  = 3,
-    rtt_Sorcery_Mastery  = 4,
-    rtt_Infernal_Power  = 5,
-    rtt_Divine_Power  = 6,
-    rtt_Sage_Master  = 7,
-    rtt_Channeller  = 8,
-    rtt_Myrran  = 9,
-    rtt_Archmage  = 10,
-    rtt_Mana_Focusing  = 11,
-    rtt_Node_Mastery  = 12,
-    rtt_Famous  = 13,
-    rtt_Runemaster  = 14,
-    rtt_Conjurer  = 15,
-    rtt_Charismatic  = 16,
-    rtt_Artificer  = 17
-};
+static_assert(ToIndex(Retort::Count) == NUM_RETORTS);
 
 // Overland enchantments
 #define NUM_OVERLAND_ENCHANTMENTS  24

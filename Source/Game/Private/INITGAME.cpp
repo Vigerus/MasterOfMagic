@@ -967,7 +967,7 @@ BeginTopLevelPlayerLoop:
             Consolidate_Spell_Book_Realms(itr2);
         }
         wsa_ptr = &_players[itr2].alchemy;
-        for(itr1 = 0; itr1 < NUM_WIZARD_SPECIAL_ABILITIES; itr1++)
+        for(itr1 = 0; itr1 < NUM_RETORTS; itr1++)
         {
             wsa_ptr[itr1] = 0;
         }
@@ -1004,7 +1004,7 @@ BeginTopLevelPlayerLoop:
                 case 5: { if(_players[itr2].spellranks[sbr_Sorcery] > 1) { _players[itr2].spellranks[sbr_Sorcery] -= 1; } } break;
                 case 6: {
                     wsa_ptr = &_players[itr2].alchemy;
-                    for(itr3 = 0; itr3 < NUM_WIZARD_SPECIAL_ABILITIES; itr3++)
+                    for(itr3 = 0; itr3 < NUM_RETORTS; itr3++)
                     {
                         /* OGBUG  the 'clear the retorts' roll counts 18 slots in itr3 but stores at wsa_ptr[itr1], itr1 being the reduction counter: it clears only retort number itr1, so AI wizards practically never lose their preset's retort */
                         wsa_ptr[itr1] = ST_FALSE;
@@ -1031,26 +1031,26 @@ BeginTopLevelPlayerLoop:
             _players[itr2].spellranks[sbr_Sorcery]
         );
         Book_Count = Picks_Used;
-        for(itr1 = 0; itr1 < NUM_WIZARD_SPECIAL_ABILITIES; itr1++)
+        for(itr1 = 0; itr1 < NUM_RETORTS; itr1++)
         {
             if(wsa_ptr[itr1] == 0)
             {
                 continue;
             }
-            if(itr1 == wsa_Myrran)
+            if(itr1 == ToIndex(Retort::Myrran))
             {
                 Picks_Used += 3;
             }
             else if(
-                (itr1 == wsa_Warlord)
+                (itr1 == ToIndex(Retort::Warlord))
                 ||
-                (itr1 == wsa_Infernal_Power)
+                (itr1 == ToIndex(Retort::InfernalPower))
                 ||
-                (itr1 == wsa_Divine_Power)
+                (itr1 == ToIndex(Retort::DivinePower))
                 ||
-                (itr1 == wsa_Famous)
+                (itr1 == ToIndex(Retort::Famous))
                 ||
-                (itr1 == wsa_Channeller)
+                (itr1 == ToIndex(Retort::Channeler))
             )
             {
                 Picks_Used += 2;
@@ -1171,8 +1171,8 @@ BeginTopLevelPlayerLoop:
                 case 7:
                 case 8:
                 {
-                    Trait_Value = (Random(NUM_WIZARD_SPECIAL_ABILITIES) - 1);
-                    if( (Trait_Value >= wsa_Chaos_Mastery) && (Trait_Value <= wsa_Divine_Power))
+                    Trait_Value = (Random(NUM_RETORTS) - 1);
+                    if( (Trait_Value >= ToIndex(Retort::ChaosMastery)) && (Trait_Value <= ToIndex(Retort::DivinePower)))
                     {
                         for(Realm_Index = 0; Realm_Index <= 4; Realm_Index++)
                         {
@@ -1209,11 +1209,11 @@ BeginTopLevelPlayerLoop:
                             Trait_Value = (2 + Get_Weighted_Choice(&Bookshelf[0], 5));
                             switch(Trait_Value)
                             {
-                                case 2: { Trait_Value = wsa_Nature_Mastery;  } break;
-                                case 3: { Trait_Value = wsa_Sorcery_Mastery; } break;
-                                case 4: { Trait_Value = wsa_Chaos_Mastery;   } break;
-                                case 5: { Trait_Value = wsa_Divine_Power;    } break;
-                                case 6: { Trait_Value = wsa_Infernal_Power;  } break;
+                                case 2: { Trait_Value = ToIndex(Retort::NatureMastery); } break;
+                                case 3: { Trait_Value = ToIndex(Retort::SorceryMastery); } break;
+                                case 4: { Trait_Value = ToIndex(Retort::ChaosMastery); } break;
+                                case 5: { Trait_Value = ToIndex(Retort::DivinePower); } break;
+                                case 6: { Trait_Value = ToIndex(Retort::InfernalPower); } break;
                             }
                             wsa_ptr[Trait_Value] = ST_TRUE;
                         }
@@ -1221,11 +1221,11 @@ BeginTopLevelPlayerLoop:
                     else
                     {
                         if(
-                            (Trait_Value == wsa_Warlord)
+                            (Trait_Value == ToIndex(Retort::Warlord))
                             ||
-                            (Trait_Value == wsa_Channeller)
+                            (Trait_Value == ToIndex(Retort::Channeler))
                             ||
-                            (Trait_Value == wsa_Famous)
+                            (Trait_Value == ToIndex(Retort::Famous))
                         )
                         {
                             if((Picks_Left - 1) > Picks_Used)
@@ -1233,7 +1233,7 @@ BeginTopLevelPlayerLoop:
                                 wsa_ptr[Trait_Value] = ST_TRUE;
                             }
                         }
-                        else if(Trait_Value == wsa_Myrran)
+                        else if(Trait_Value == ToIndex(Retort::Myrran))
                         {
                             if((Picks_Left - 2) > Picks_Used)
                             {
@@ -1263,26 +1263,26 @@ BeginTopLevelPlayerLoop:
                 _players[itr2].spellranks[sbr_Sorcery]
             );
             Book_Count = Picks_Used;
-            for(itr1 = 0; itr1 < NUM_WIZARD_SPECIAL_ABILITIES; itr1++)
+            for(itr1 = 0; itr1 < NUM_RETORTS; itr1++)
             {
                 if(wsa_ptr[itr1] == ST_FALSE)
                 {
                     continue;
                 }
-                if(itr1 == wsa_Myrran)
+                if(itr1 == ToIndex(Retort::Myrran))
                 {
                     Picks_Used += 3;
                 }
                 else if(
-                        (itr1 == wsa_Warlord)
+                        (itr1 == ToIndex(Retort::Warlord))
                         ||
-                        (itr1 == wsa_Infernal_Power)
+                        (itr1 == ToIndex(Retort::InfernalPower))
                         ||
-                        (itr1 == wsa_Divine_Power)
+                        (itr1 == ToIndex(Retort::DivinePower))
                         ||
-                        (itr1 == wsa_Famous)
+                        (itr1 == ToIndex(Retort::Famous))
                         ||
-                        (itr1 == wsa_Channeller)
+                        (itr1 == ToIndex(Retort::Channeler))
                 )
                 {
                     Picks_Used += 2;
@@ -1315,7 +1315,7 @@ BeginTopLevelPlayerLoop:
     /* dead-code for changing Sss'ra */
     /* Patch for specific preset table index if logic fails? */
     /* 9Ah 154d / sizeof(s_WIZARD_PRESET) = 7 */
-    /* {"Sss'ra",  4,  0,  0, 0,  4, wsa_Myrran}, */
+    /* {"Sss'ra",  4,  0,  0, 0,  4, Retort::Myrran}, */
     /* _wizard_presets_table[7].special = ST_UNDEFINED; */
     /* _wizard_presets_table[7].chaos = 7; */
 

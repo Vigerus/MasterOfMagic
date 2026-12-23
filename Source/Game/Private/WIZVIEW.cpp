@@ -249,8 +249,8 @@ void Mirror_Screen(int16_t player_idx, int16_t origin_x1, int16_t origin_y1, int
 // WZD o74p02
 void Mirror_Screen_Draw(void)
 {
-    int16_t retort_helps[NUM_WIZARD_SPECIAL_ABILITIES] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-    int8_t wizard_special_abilities_index[NUM_WIZARD_SPECIAL_ABILITIES] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    int16_t retort_helps[NUM_RETORTS] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    int8_t wizard_special_abilities_index[NUM_RETORTS] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     char space_string[4] = { 0, 0, 0, 0, };
     int16_t line_x_start = 0;
     int16_t string_width = 0;
@@ -442,7 +442,7 @@ void Mirror_Screen_Draw(void)
 
     wizard_special_abilities = &_players[mirror_screen_player_idx].alchemy;
 
-    for(itr = 0; itr < NUM_WIZARD_SPECIAL_ABILITIES; itr++)
+    for(itr = 0; itr < NUM_RETORTS; itr++)
     {
         if(wizard_special_abilities[itr] == ST_TRUE)
         {

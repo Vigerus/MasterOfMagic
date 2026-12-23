@@ -55,7 +55,7 @@ enum e_Newgame_Screens
 #define NUM_TWO_PICK_ABILITIES       5  /* the picklist slots of the abilities that cost 2 picks */
 #define TWO_PICK_ABILITY_COST        2
 #define MYRRAN_PICK_COST             3
-#define MYRRAN_PICKLIST_SLOT         7  /* wsa_picklist_order[7] == wsa_Myrran */
+#define MYRRAN_PICKLIST_SLOT         7  /* wsa_picklist_order[7] == Retort::Myrran */
 #define NUM_NEWGAME_SCREEN_4_HELP_ENTRIES  25
 /* NEWG_PickError: which warning Newgame_Screen_4() shows */
 #define PICK_ERROR_NONE                0
@@ -110,32 +110,8 @@ struct s_WIZARD_PRESET
     /* 0E */  int16_t nature;
     /* 10 */  int16_t death;
     /* 12 */  int16_t chaos;
-    /* 14 */  int16_t special;  // wizard special skill  (AKA retort) ; enum e_WIZARD_SPECIAL_ABILITY
+    /* 14 */  int16_t special;  // wizard special skill  (AKA retort) ; enum Retort
     /* 16 */
-};
-enum e_WIZARD_SPECIAL_ABILITY
-{
-    wsa_NONE             = -1,
-    wsa_Alchemy          =  0,
-    wsa_Warlord          =  1,
-
-    wsa_Chaos_Mastery    =  2,  // >=
-    wsa_Nature_Mastery   =  3,
-    wsa_Sorcery_Mastery  =  4,
-    wsa_Infernal_Power   =  5,
-    wsa_Divine_Power     =  6,  // <=
-
-    wsa_Sage_Master      =  7,
-    wsa_Channeller       =  8,
-    wsa_Myrran           =  9,
-    wsa_Archmage         = 10,
-    wsa_Mana_Focusing    = 11,
-    wsa_Node_Mastery     = 12,
-    wsa_Famous           = 13,
-    wsa_Runemaster       = 14,
-    wsa_Conjurer         = 15,
-    wsa_Charismatic      = 16,
-    wsa_Artificer        = 17
 };
 
 // // sizeof=0x1A
