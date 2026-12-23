@@ -15,7 +15,7 @@ SEEALSO: MoX-CONFIG_MOM.md
 
 #include <stdio.h>
 
-#include "CFG.h"
+#include "ConfigMom.h"
 
 
 

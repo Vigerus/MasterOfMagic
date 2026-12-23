@@ -44,7 +44,7 @@ MoO2
 #include "../../MoX/src/MOX_DEF.h"
 #include "../../MoX/src/MOX_TYPE.h"
 #include "../../MoX/src/random.h"
-#include "../../MoX/src/Video.h"
+#include "../../MoX/src/VideoPages.h"
 #include "../../MoX/src/special.h"
 
 #include "INITGAME.h"

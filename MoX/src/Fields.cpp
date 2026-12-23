@@ -17,7 +17,7 @@
 
 #include "../../STU/src/STU_LOG.h"  /* CALL_TRACE */
 #include "../../STU/src/STU_CLOG.h"  /* input-field catalog: Add_* call-site origins */
-#include "Video.h"
+#include "VideoPages.h"
 #include "Util.h"
 #include "FLIC_Draw.h"
 

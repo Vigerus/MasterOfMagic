@@ -33,7 +33,7 @@
 #include "../../MoX/src/MOX_TYPE.h"
 #include "../../MoX/src/SOUND.h"
 #include "../../MoX/src/Util.h"
-#include "../../MoX/src/Video.h"
+#include "../../MoX/src/VideoPages.h"
 
 #include "CITYCALC.h"
 #include "Spellbook.h"

@@ -16,7 +16,7 @@ MoO2
 #include "Fonts.h"  /* remap_color_palettes */
 #include "MOX_BASE.h"
 #include "MOX_BITS.h"
-#include "Video.h"  /* current_video_page */
+#include "VideoPages.h"  /* current_video_page */
 
 
 

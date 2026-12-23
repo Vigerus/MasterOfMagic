@@ -10,7 +10,7 @@ MoO2
 
 #include "../../ext/stu_compat.h"
 
-#include "DOS.h"
+#include "DosFile.h"
 #include "EXIT.h"
 #include "FLIC_Draw.h"
 #include "Fonts.h"
@@ -20,7 +20,7 @@ MoO2
 
 #include "../../STU/src/STU_LOG.h"  /* CALL_TRACE */
 #include "Mouse.h"
-#include "Video.h"
+#include "VideoPages.h"
 
 #include <stdlib.h>
 #include <stdio.h>

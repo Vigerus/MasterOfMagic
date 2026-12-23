@@ -18,7 +18,7 @@
 #include "MOX_TYPE.h"
 
 #include "../../MoX/src/Help.h"
-#include "Video.h"
+#include "VideoPages.h"
 #include "paragrph.h"
 
 #include <string.h>     /* memcpy() memset(), stu_strcat(), stu_strcpy(), stricmp() */

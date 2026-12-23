@@ -17,7 +17,7 @@
 #include "../../MoX/src/SOUND.h"
 #include "../../MoX/src/Timer.h"
 #include "../../MoX/src/Util.h"
-#include "../../MoX/src/Video.h"
+#include "../../MoX/src/VideoPages.h"
 #include "../../MoX/src/random.h"
 
 #include "CITYCALC.h"

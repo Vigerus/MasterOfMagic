@@ -20,7 +20,7 @@
 #include "MOX_T4.h"  // ~ MOX & MOX2 //MoO2
 #include "MOX_TYPE.h"
 #include "Util.h"
-#include "Video.h"
+#include "VideoPages.h"
 #include "capture.h"
 
 #include "../../platform/include/Platform.h"

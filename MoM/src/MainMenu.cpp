@@ -8,8 +8,8 @@
 
 #include "../../MoX/src/Mouse.h"
 #include "../../MoX/src/Timer.h"
-#include "../../MoX/src/Video.h"
-#include "../../MoX/src/DOS.h"
+#include "../../MoX/src/VideoPages.h"
+#include "../../MoX/src/DosFile.h"
 #include "../../MoX/src/FLIC_Draw.h"
 #include "../../MoX/src/Fields.h"
 #include "../../MoX/src/Fonts.h"

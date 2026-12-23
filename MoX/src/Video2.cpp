@@ -6,7 +6,7 @@
 
 #include "Allocate.h"
 #include "MOX_TYPE.h"
-#include "Video.h"
+#include "VideoPages.h"
 
 #include "Video2.h"
 

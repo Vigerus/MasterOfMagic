@@ -22,7 +22,7 @@
 #include "../../MoX/src/MOX2.h"     /* _cmd_line_seed */
 #include "../../MoX/src/random.h"   /* Set_Random_Seed(), Randomize() */
 #include "../../MoX/src/SOUND.h"
-#include "../../MoX/src/Video.h"
+#include "../../MoX/src/VideoPages.h"
 
 #include "AdvsrScr.h"
 #include "ArmyList.h"

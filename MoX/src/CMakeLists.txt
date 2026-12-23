@@ -5,8 +5,8 @@ set(LIBMOX_SOURCES
     Allocate_Pool.cpp
     angle.cpp
     capture.cpp
-    CFG.cpp
-    DOS.cpp
+    ConfigMom.cpp
+    DosFile.cpp
     EMS/EMS.cpp
     EXIT.cpp
     Fields.cpp
@@ -37,7 +37,7 @@ set(LIBMOX_SOURCES
     TEXTBOX.cpp
     Timer.cpp
     Util.cpp
-    Video.cpp
+    VideoPages.cpp
     Video2.cpp
 )
 

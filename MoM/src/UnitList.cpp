@@ -17,7 +17,7 @@
 #include "../../MoX/src/MOX_DEF.h"
 #include "../../MoX/src/MOX_T4.h"
 #include "../../MoX/src/MOX_TYPE.h"
-#include "../../MoX/src/Video.h"
+#include "../../MoX/src/VideoPages.h"
 #include "../../MoX/src/Timer.h"
 
 #include "Combat.h"

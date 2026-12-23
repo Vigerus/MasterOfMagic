@@ -21,7 +21,7 @@
 #include "../../MoX/src/MOX_T4.h"
 #include "../../MoX/src/Timer.h"  /* CLAUDE: Mark_Time(), Release_Time() for the scroll up / down hotkeys */
 #include "../../MoX/src/Util.h"
-#include "../../MoX/src/Video.h"
+#include "../../MoX/src/VideoPages.h"
 
 #include "MainScr.h"
 #include "MainScr_Maps.h"

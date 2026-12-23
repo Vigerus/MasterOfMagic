@@ -23,7 +23,7 @@
 #include "../../MoX/src/Help.h"
 #include "../../MoX/src/MOX_T4.h"
 #include "../../MoX/src/Timer.h"
-#include "../../MoX/src/Video.h"
+#include "../../MoX/src/VideoPages.h"
 #include "UNITTYPE.h"   // WTFMATE
 
 #include "../../ext/stu_compat.h"

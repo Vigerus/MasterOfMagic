@@ -3,7 +3,7 @@
 #include "MOX_DEF.h"
 #include "MOX_TYPE.h"
 #include "Timer.h"
-#include "Video.h"
+#include "VideoPages.h"
 #include "random.h"  /* g_random_call_count for CALL_TRACE */
 
 #include "../../platform/include/Platform.h"

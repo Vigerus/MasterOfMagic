@@ -39,7 +39,7 @@ Notify
 #include "random.h"  /* Get_Random_Seed(); Set_Random_Seed(); Random() */
 #include "Timer.h"  /* Mark_Time(); Release_Time() */
 #include "Util.h"
-#include "Video.h"
+#include "VideoPages.h"
 
 #include <stdlib.h>
 

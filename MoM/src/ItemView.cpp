@@ -19,7 +19,7 @@
 
 #include "ItemScrn.h"
 #include "../../MoX/src/Timer.h"
-#include "../../MoX/src/Video.h"
+#include "../../MoX/src/VideoPages.h"
 #include "MainScr.h"  /* enchantment_outline_colors */
 #include "UnitView.h"
 

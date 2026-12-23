@@ -4,7 +4,7 @@
 #include "Fonts.h"
 #include "MOX_DEF.h"
 #include "MOX_TYPE.h"
-#include "Video.h"
+#include "VideoPages.h"
 
 #include "../../platform/include/Platform.h"
 

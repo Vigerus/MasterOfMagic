@@ -1,5 +1,5 @@
-#include "../MoX/src/CFG.h"
-#include "../MoX/src/DOS.h"
+#include "../MoX/src/ConfigMom.h"
+#include "../MoX/src/DosFile.h"
 #include "../MoX/src/EMS/EMS.h"
 #include "../MoX/src/EXIT.h"
 #include "../MoX/src/Graphics.h"

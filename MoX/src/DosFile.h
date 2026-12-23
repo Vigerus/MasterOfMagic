@@ -17,8 +17,8 @@ MoO2  Module: dos
 
 */
 
-#ifndef DOS_H
-#define DOS_H
+#ifndef DOS_FILE_H
+#define DOS_FILE_H
 
 #include "MOX_TYPE.h"
 
@@ -97,4 +97,4 @@ int16_t DIR(char * match_string, char * found_file);
 }
 #endif
 
-#endif /* DOS_H */
+#endif /* DOS_FILE_H */

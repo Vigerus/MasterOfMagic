@@ -22,7 +22,7 @@
 #include "../../MoX/src/paragrph.h"
 #include "../../MoX/src/random.h"
 #include "../../MoX/src/SOUND.h"
-#include "../../MoX/src/Video.h"
+#include "../../MoX/src/VideoPages.h"
 
 #include "CITYCALC.h"
 #include "City_ovr55.h"

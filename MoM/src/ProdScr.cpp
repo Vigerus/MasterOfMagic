@@ -20,7 +20,7 @@
 #include "../../MoX/src/MOX_DAT.h"  /* _screen_seg */
 #include "../../MoX/src/MOX_DEF.h"
 #include "../../MoX/src/Timer.h"
-#include "../../MoX/src/Video.h"
+#include "../../MoX/src/VideoPages.h"
 
 #include "CITYCALC.h"
 #include "CityQueue.h"

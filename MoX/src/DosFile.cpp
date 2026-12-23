@@ -26,7 +26,7 @@ MoO2  Module: dos
 
 #include <stdio.h>
 
-#include "DOS.h"
+#include "DosFile.h"
 
 
 

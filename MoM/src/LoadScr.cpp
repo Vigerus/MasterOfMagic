@@ -27,7 +27,7 @@ MoO2  Module: LOADSAVE
 #include "../../STU/src/STU_TST.h"
 #include "../../STU/src/STU_VLD.h"
 
-#include "../../MoX/src/DOS.h"
+#include "../../MoX/src/DosFile.h"
 #include "../../MoX/src/FLIC_Draw.h"
 #include "../../MoX/src/Fields.h"
 #include "../../MoX/src/Fonts.h"

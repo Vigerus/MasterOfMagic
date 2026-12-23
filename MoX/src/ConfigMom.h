@@ -9,8 +9,8 @@ MoO2
     Module: INITGAME
 */
 
-#ifndef CFG_H
-#define CFG_H
+#ifndef CONFIG_MOM_H
+#define CONFIG_MOM_H
 
 #include "MOX_TYPE.h"
 
@@ -92,4 +92,4 @@ void Write_CONFIG_MOM(void);
 }
 #endif
 
-#endif  /* CFG_H */
+#endif  /* CONFIG_MOM_H */

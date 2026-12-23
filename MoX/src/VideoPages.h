@@ -8,8 +8,8 @@
         seg028
 */
 
-#ifndef VIDEO_H
-#define VIDEO_H
+#ifndef VIDEO_PAGES_H
+#define VIDEO_PAGES_H
 
 #include "MOX_TYPE.h"
 
@@ -174,4 +174,4 @@ void Copy_Page4_To_Off(void);
 }
 #endif
 
-#endif  /* VIDEO_H */
+#endif  /* VIDEO_PAGES_H */

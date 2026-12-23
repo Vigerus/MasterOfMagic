@@ -32,7 +32,7 @@
 #include "SOUND.h"
 #include "Timer.h"
 #include "Util.h"
-#include "Video.h"
+#include "VideoPages.h"
 
 #include "MOX_T4.h"
 
