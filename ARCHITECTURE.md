@@ -8,7 +8,7 @@ The target, and the rules on the way there. It is being worked out in rounds of 
 | 2 | Data and contexts | decided |
 | 3 | Rules API: actions, events, random numbers, errors | decided |
 | 4 | UI and drawing | decided |
-| 5 | Combat | partly decided |
+| 5 | Combat | decided |
 | 6 | AI | open |
 | 7 | Network, lobby, hotseat, saves | open |
 | 8 | Modules, code style, rules for each module | open |
@@ -133,3 +133,18 @@ private:
   - the chance to win: run the same battle many times with different seeds and count
   - the AI weighing an attack
   - tests
+
+**One set of combat rules**
+
+- An auto-resolved battle is the tactical battle with an AI on both sides and no UI. The separate quick formula (`Strategic_Combat`) goes away.
+
+**Who plays**
+
+- Before each battle every human in it chooses: fight or auto. This also goes for someone attacked during another player's turn.
+- If at least one of them fights, the battle is played, and the standard battle AI plays for anyone who chose auto.
+- The other players wait until the battle is over.
+
+**Chance to win**
+
+- It is calculated only from what the player can see. The setup is built from the player's view, unknown parts are estimated. The AI has to follow the same rule.
+- One standard battle AI plays both sides, so the number never reveals who the opponent is.
