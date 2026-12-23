@@ -875,25 +875,17 @@ void AI_Stage_Point_For_Unit(int16_t battle_unit_idx, int16_t * cgx, int16_t * c
     }
     /* Calculate the path to the current target unit */
     target_idx = battle_units[battle_unit_idx].target_battle_unit_idx;
-    /*
-        OGBUG: OOB AVRL  If the target_battle_unit_idx is ST_UNDEFINED (-1), the function will attempt to compute a path to an invalid target, which can lead to out-of-bounds access in the cost map and movement path arrays, causing a crash.
-                The root cause is higher up: Auto_Do_Combat_Turn() computes a stage point before AI_Set_Unit_Action_Mode() assigns fresh targets, so the chosen melee unit can still have target_battle_unit_idx == ST_UNDEFINED.
-    */
-    /* CLAUDE */  /* the early return below has no asm counterpart (ovr114 AI_GetCombatRallyPt.asm 142-178 calls Combat_Move_Path_Find() with the target's square unconditionally) */
-    // if(target_idx == ST_UNDEFINED)
-    // {
-    //     *cgx = 0;
-    //     *cgy = 0;
-    //     return;
-    // }
-    // Combat_Move_Path_Find(
-    //     battle_units[battle_unit_idx].cgx,
-    //     battle_units[battle_unit_idx].cgy,
-    //     battle_units[target_idx].cgx,
-    //     battle_units[target_idx].cgy
-    // );
-    /* OGBUG  with no target (-1) the destination is battle_units[-1].cgx / cgy, stale bytes outside the battle unit table; a stand-in square on the grid is used here so the path search stays inside the 21 x 22 maps */
-    /* HACK */  Combat_Move_Path_Find(battle_units[battle_unit_idx].cgx, battle_units[battle_unit_idx].cgy, ((target_idx == ST_UNDEFINED) ? Stack_Garbage_Range(0, (COMBAT_GRID_WIDTH - 1)) : battle_units[target_idx].cgx), ((target_idx == ST_UNDEFINED) ? Stack_Garbage_Range(0, (COMBAT_GRID_HEIGHT - 1)) : battle_units[target_idx].cgy));
+    if(target_idx != ST_UNDEFINED)
+    {
+        Combat_Move_Path_Find(battle_units[battle_unit_idx].cgx, battle_units[battle_unit_idx].cgy, battle_units[target_idx].cgx, battle_units[target_idx].cgy);
+    }
+    if((target_idx == ST_UNDEFINED) || (movement_path_grid_cell_count == 0))
+    {
+        // (0, 0) is no stage point: each unit goes for its own target
+        *cgx = 0;
+        *cgy = 0;
+        return;
+    }
     /* Iterate through path to find the furthest point reachable with current movement points */
     move_points = battle_units[battle_unit_idx].movement_points;
     for(itr = 0; itr < movement_path_grid_cell_count; itr++)
@@ -913,8 +905,6 @@ void AI_Stage_Point_For_Unit(int16_t battle_unit_idx, int16_t * cgx, int16_t * c
         }
     }
     /* Set the stage point to the last valid cell found in the path */
-    /* OGBUG  when Combat_Move_Path_Find() found no path (count 0) the loop ends at 0 and the stage point is _cmbt_mvpth_x[-1] / _cmbt_mvpth_y[-1], the word before each path buffer in the near buffer (the last word of _cmbt_path_data[] / _cmbt_mvpth_x[]), */
-    /* OGBUG  so the movement box Auto_Move_Unit() uses for every unit of this turn comes from those stale words */
     *cgx = _cmbt_mvpth_x[itr - 1];
     *cgy = _cmbt_mvpth_y[itr - 1];
 }
@@ -1042,6 +1032,8 @@ void Auto_Do_Combat_Turn(int16_t player_idx)
     /* Initialize attack parameters */
     AI_Set_All_Action_Modes(player_idx);
     /* Determine Rally Point */
+    rally_x = 0;
+    rally_y = 0;
     if(our_ranged_attack_strength >= their_ranged_attack_strength)
     {
         melee_unit_count = 0;
@@ -1057,18 +1049,12 @@ void Auto_Do_Combat_Turn(int16_t player_idx)
                 }
             }
         }
-        Sort_Battle_Units(melee_unit_list, melee_unit_count);
-        /* Get stage point based on the median speed melee unit's destination */
-        /* OGBUG  with no melee unit (melee_unit_count 0) the index is (0 - 1) / 2 = 0 and the OG passes melee_unit_list[0], which was never written: stack garbage as the battle unit index */
-        // AI_Stage_Point_For_Unit(melee_unit_list[(melee_unit_count - 1) / 2], &rally_x, &rally_y);
-        /* HACK */  /* CLAUDE */  /* stand-in for the unwritten slot (ReMoM's 0 initialiser would make it battle unit 0 every time); drawn from the battle's own units, not the whole 36-slot table: */
-        /* CLAUDE */  /* slots at or past _combat_total_unit_count were never filled - battle_units[] sits in _screen_seg, so they hold stale screen bytes, and a cgx / cgy of ~0x2321 made Combat_Move_Path_Find() write far outside _cmbt_mvpth_c[] (crash in the PREP step) */
-        AI_Stage_Point_For_Unit(((melee_unit_count == 0) ? Stack_Garbage_Range(0, (_combat_total_unit_count - 1)) : melee_unit_list[(melee_unit_count - 1) / 2]), &rally_x, &rally_y);
-    }
-    else
-    {
-        rally_x = 0;
-        rally_y = 0;
+        if(melee_unit_count > 0)
+        {
+            Sort_Battle_Units(melee_unit_list, melee_unit_count);
+            /* Get stage point based on the median speed melee unit's destination */
+            AI_Stage_Point_For_Unit(melee_unit_list[(melee_unit_count - 1) / 2], &rally_x, &rally_y);
+        }
     }
     _ai_disable_hero_melee_safety_check = ST_FALSE;
     /* Pass 1: Process non-hero units (or all units initially) */

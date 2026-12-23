@@ -119,8 +119,6 @@ void Combat_Move_Path_Find(int16_t source_cgx, int16_t source_cgy, int16_t desti
 
     movement_path_grid_cell_count = 0;
 
-/* BEGIN:   CLAUDE */
-    /* a square off the 21 x 22 grid indexes far outside the cost and path arrays below (the OG's near-segment writes wrap; ReMoM's do not) */
     if(
         (source_cgx < 0) || (source_cgx >= COMBAT_GRID_WIDTH) || (source_cgy < 0) || (source_cgy >= COMBAT_GRID_HEIGHT)
         ||
@@ -128,8 +126,8 @@ void Combat_Move_Path_Find(int16_t source_cgx, int16_t source_cgy, int16_t desti
     )
     {
         LOG_ERROR(LOG_CAT_INTEGRITY, "[INTEGRITY] Combat_Move_Path_Find: square off the combat grid: source (%d,%d), destination (%d,%d)", source_cgx, source_cgy, destination_cgx, destination_cgy);
+        return;
     }
-/* END:     CLAUDE */
 
     /* [Skeleton step 2]  1. Bail out early if the destination is an illegal/impassable square */
     if(_cmbt_movepath_cost_map[((destination_cgy * COMBAT_GRID_WIDTH) + destination_cgx)] == INF)
