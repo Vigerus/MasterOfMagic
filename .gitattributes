@@ -1,0 +1,6 @@
+# CRLF in every working copy, LF inside git.
+* text=auto eol=crlf
+
+*.LBX binary
+*.MOM binary
+*.png binary
