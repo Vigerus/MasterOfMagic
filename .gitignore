@@ -142,6 +142,9 @@ stdout.txt
 /generated/
 *.slnx
 CMakeUserPresets.json
+CTestTestfile.cmake
+/Testing/
+/Source/Tests/Tests?1?_*.cmake
 
 # The original game
 /Original/*
