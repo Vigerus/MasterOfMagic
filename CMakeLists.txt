@@ -154,6 +154,10 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     )
 endif()
 
+# Every project can include "Defs/<name>.h".
+include_directories("${CMAKE_SOURCE_DIR}")
+
+add_subdirectory(Defs)
 add_subdirectory(STU)
 add_subdirectory(platform)
 add_subdirectory(MoX)

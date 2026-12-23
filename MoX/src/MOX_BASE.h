@@ -11,13 +11,7 @@
 #define FLIC_GET_WIDTH(_ptr_)                   ( GET_2B_OFS( (_ptr_), FLIC_HDR_POS_WIDTH)                   )
 #define FLIC_GET_HEIGHT(_ptr_)                  ( GET_2B_OFS( (_ptr_), FLIC_HDR_POS_HEIGHT)                  )
 
-/*
-    MoX_DEF
-*/
-
-#define SCREEN_WIDTH    320
-#define SCREEN_HEIGHT   200
-
+#include "Defs/ScreenDefs.h"
 
 #define NUM_SAVE_SLOTS         8
 #define NUM_SAVES              8

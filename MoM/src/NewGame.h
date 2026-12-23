@@ -29,11 +29,6 @@ enum e_Newgame_Screens
 #define AI_PRS_CHAOTIC          3
 #define AI_PRS_LAWFUL           4
 #define AI_PRS_PEACEFUL         5
-#define AI_OBJ_PRAGMATIST       0
-#define AI_OBJ_MILITARIST       1
-#define AI_OBJ_THEURGIST        2
-#define AI_OBJ_PERFECTIONIST    3
-#define AI_OBJ_EXPANSIONIST     4
 
 /* the New Game bookshelf under the wizard portrait (Screens 1-4, 6, 7) */
 #define BOOKSHELF_X                 36
