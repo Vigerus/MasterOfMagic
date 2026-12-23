@@ -1,18 +1,3 @@
-// I AM A CHANGE!!!!
-
-// #ifndef STU_DEBUG
-// #define STU_DEBUG
-// #endif
-
-// #ifndef STU_TRACE
-// #define STU_TRACE
-// #endif
-
-/* CLAUDE */  /* removed — SDL's own headers define HAVE_LIBC correctly */
-/* #ifndef _WINDLL */
-/* #define HAVE_LIBC */
-/* #endif */
-
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -32,8 +17,7 @@
 #include "../STU/src/STU_DBG.h"
 #include "../STU/src/STU_GRAF.h"
 #include "../STU/src/STU_LOG.h"
-#include "Settings_Ini.h"  /* CLAUDE: the Magic.ini in effect (PLAN-ReMoM-Ini.md) */
-#include "../STU/src/STU_TST.h"   /* CLAUDE: g_tst_patch_scenario, for --patch */
+#include "../STU/src/STU_TST.h" 
 #include "../STU/src/STU_WRLD.h"
 
 #include "../MoX/src/capture.h"
@@ -45,7 +29,7 @@
 #include "../MoX/src/Fonts.h"
 #include "../MoX/src/Graphics.h"
 #include "../MoX/src/LBX_Load.h"
-#include "../MoX/src/LOADSAVE.h"  /* CLAUDE: g_load_save_gam_name_override, for --load */
+#include "../MoX/src/LOADSAVE.h"
 #include "../MoX/src/MOX_BASE.h"
 #include "../MoX/src/MOM_DAT.h"
 #include "../MoX/src/MOX_DEF.h"
@@ -53,7 +37,7 @@
 #include "../MoX/src/MOX_T4.h"
 #include "../MoX/src/MOX_TYPE.h"
 #include "../MoX/src/random.h"
-#include "../MoX/src/MOX2.h"  /* CLAUDE: Check_Command_Line_Parameters_() */
+#include "../MoX/src/MOX2.h"
 #include "../MoX/src/SOUND.h"
 #include "../MoX/src/Timer.h"
 
@@ -70,7 +54,7 @@
 #include "../platform/include/Platform_Replay.h"
 #include "../platform/include/Platform_Capture.h"
 #include "../platform/include/Platform_Viewport.h"  /* [Video] scale-mode names, for Magic.ini */
-
+#include "Settings_Ini.h"
 #include "Magic_Init.h"
 #include "Automation_Driver.h"  /* Automation_Driver_Frame() */
 
@@ -79,9 +63,6 @@
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
 #endif
-
-/* <direct.h> replaced by stu_compat.h */
-
 
 int MOM_main(int argc, char** argv);
 void Startup_Platform(void);
