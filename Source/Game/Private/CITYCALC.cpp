@@ -3805,7 +3805,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
 
     }
 
-    if(_players[city_owner_idx].Globals[ToIndex(CityEnchantment::GaiasBlessing)] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] != ST_FALSE)
     {
 
         Pacify += 2;
@@ -3852,7 +3852,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
 
     }
 
-    if(_players[city_owner_idx].Globals[ToIndex(CityEnchantment::StreamOfLife)] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::StreamOfLife)] != ST_FALSE)
     {
 
         rebel_count = 0;
