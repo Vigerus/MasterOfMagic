@@ -962,7 +962,7 @@ void AI_Player_Calculate_Target_Values(int16_t player_idx)
                     ||
                     (_CITIES[itr_cities].race == ToIndex(Race::Dwarf))
                     ||
-                    (_CITIES[itr_cities].race == ToIndex(Race::Any))  /* OGBUG: should be Race::Troll */
+                    (_CITIES[itr_cities].race == ToIndex(Race::Troll))
                 )
                 {
 
@@ -1014,7 +1014,7 @@ void AI_Player_Calculate_Target_Values(int16_t player_idx)
                 ||
                 (_CITIES[itr_cities].race == ToIndex(Race::Dwarf))
                 ||
-                (_CITIES[itr_cities].race == ToIndex(Race::Any))  /* OGBUG: should be Race::Troll */
+                (_CITIES[itr_cities].race == ToIndex(Race::Troll))
             )
             {
 
