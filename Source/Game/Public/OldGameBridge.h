@@ -1,0 +1,56 @@
+// Connects the old code with the new modules while both live side by side.
+//
+// Reading and writing the globals as the data of the new modules, and the old functions behind the new interfaces, so a new module can run
+// on a real world next to old code that is not converted yet. Goes away together with the old code.
+//
+// Player index i is the wizard with ID i + 1, lair slot i the lair with ID i + 1. The neutral player and "none" are an invalid ID.
+
+#ifndef GAME_OLD_GAME_BRIDGE_H
+#define GAME_OLD_GAME_BRIDGE_H
+
+#include <memory>
+#include <vector>
+
+#include "IBattles.h"
+#include "IItems.h"
+#include "ILairs.h"
+#include "IMapPathfinder.h"
+#include "ISpells.h"
+#include "IUnits.h"
+#include "IWizards.h"
+#include "OldGameData.h"
+#include "RandomGenerator.h"
+
+namespace OldGameBridge
+{
+
+FWizardId ToWizardId(int PlayerIndex);
+int ToPlayerIndex(FWizardId Wizard);        // NEUTRAL_PLAYER_IDX for an invalid ID
+
+// _LAIRS. Entries that were never used are garbage there and are read as empty.
+std::vector<FLair> ReadLairs();
+void WriteLairs(const std::vector<FLair> & Lairs);
+FLairSites ReadLairSites();
+
+// _players, without the neutral player. Only what FWizard has is read and written.
+std::vector<FWizard> ReadWizards();
+void WriteWizards(const std::vector<FWizard> & Wizards);
+FPowerInput ReadPowerInput();
+FGoldIncomeInput ReadGoldIncomeInput(FWizardId Wizard);
+FMagicIncomeInput ReadMagicIncomeInput(FWizardId Wizard);
+
+FTerrainMoveCosts ReadTerrainMoveCosts(EPlane Plane);
+
+// The generator of the old code, with the same state.
+std::unique_ptr<IRandom> CreateRandom();
+
+// The old functions behind the new interfaces. They change the globals. What only a person needs (UI) stops with an assert.
+std::unique_ptr<IWizards> CreateWizards();      // without what is calculated in a turn
+std::unique_ptr<IUnits> CreateUnits();
+std::unique_ptr<IItems> CreateItems();
+std::unique_ptr<ISpells> CreateSpells();
+std::unique_ptr<IBattles> CreateBattles();      // only for lairs: the monsters must be the guards of the lair at the position
+
+} // namespace OldGameBridge
+
+#endif // GAME_OLD_GAME_BRIDGE_H

@@ -22,6 +22,10 @@ public:
     // Ends the turn of the human, who does nothing. Questions are answered with Esc.
     static void PlayTurn();
 
+    // Keeps the world, and brings it back, to run the old and the new code on the same one. Also the state of the generator.
+    static void TakeSnapshot();
+    static void RestoreSnapshot();
+
     // The turn, a few numbers per wizard, and a hash of every part of the save. No game data, so it can be kept in git.
     static std::string DescribeWorld();
 

@@ -49,6 +49,7 @@ namespace
 {
 
 bool bIsStarted = false;
+uint32_t SnapshotRandom = 0;
 
 // The parts of a save, in order. See Save_SAVE_GAM().
 struct FSavePart
@@ -230,6 +231,22 @@ void FOldGame::PlayTurn()
     All_Units_In_Towers();
     g_bldg_msg_ctr = 0;
     Update_Units_MvsSts();
+}
+
+
+void FOldGame::TakeSnapshot()
+{
+    Save_SAVE_GAM(ST_UNDEFINED);
+    std::filesystem::copy_file(UserDir() / "SAVETEST.GAM", UserDir() / "SNAPSHOT.GAM", std::filesystem::copy_options::overwrite_existing);
+    SnapshotRandom = Get_Random_Seed();
+}
+
+
+void FOldGame::RestoreSnapshot()
+{
+    g_load_save_gam_name_override = "SNAPSHOT.GAM";
+    Load_SAVE_GAM(ST_UNDEFINED);
+    Set_Random_Seed(SnapshotRandom);
 }
 
 
