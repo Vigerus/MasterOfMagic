@@ -256,7 +256,7 @@ void Clear_Square_Scouted(int16_t wx, int16_t wy, int16_t wp)
  * - Iterates over all world planes.
  * - Clears the plane's transient scouted bitfield with
  *   `Clear_Square_Scouted_Flags()`.
- * - If the human player does not have `OverlandEnchantment::NaturesAwareness`, rebuilds scouting
+ * - If the human player does not have `EOverlandEnchantment::NaturesAwareness`, rebuilds scouting
  *   from visible human-owned units and cities.
  * - For human-owned units on the current plane, or units in towers, derives a
  *   scouting radius from `Sight_Range` and increases it by one when the unit is
@@ -265,7 +265,7 @@ void Clear_Square_Scouted(int16_t wx, int16_t wy, int16_t wp)
  *   derives scouting radius from city state:
  *   - default radius `2`
  *   - `CITY_WALLS` raises it to `3`
- *   - `CityEnchantment::NaturesEye` raises it to `5`
+ *   - `ECityEnchantment::NaturesEye` raises it to `5`
  *   - `ORACLE` sets it to `4`
  * - Applies the computed radius through `Set_Square_Scouted_Flags()`.
  * - Checks non-human, non-neutral cities on the same plane and marks both sides
@@ -285,9 +285,9 @@ void Clear_Square_Scouted(int16_t wx, int16_t wy, int16_t wp)
  * No return value. Updates global scouting state and diplomatic contact flags
  * in place.
  *
- * @note The branch for `OverlandEnchantment::NaturesAwareness` is currently unimplemented, and the
+ * @note The branch for `EOverlandEnchantment::NaturesAwareness` is currently unimplemented, and the
  *       comment in the city logic indicates an existing bug where `ORACLE`
- *       overrides the larger `CityEnchantment::NaturesEye` scouting radius.
+ *       overrides the larger `ECityEnchantment::NaturesEye` scouting radius.
  */
 void Update_Scouted_And_Contacted(void)
 {
@@ -306,7 +306,7 @@ void Update_Scouted_And_Contacted(void)
 
         Clear_Square_Scouted_Flags(itr_wp);  // ¿ MoO2  Clear_Planet_Explored_Flags_() ?
 
-        if(_players[_current_player_idx].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] != ST_FALSE)
+        if(_players[_current_player_idx].Globals[ToIndex(EOverlandEnchantment::NaturesAwareness)] != ST_FALSE)
         {
 
             for(itr_wy = 0; itr_wy < WORLD_HEIGHT; itr_wy++)
@@ -382,16 +382,16 @@ void Update_Scouted_And_Contacted(void)
                 )
                 {
                     scout_level = 2;
-                    if(_CITIES[itr_cities].bldg_status[ToIndex(Building::CityWalls)] != bs_NotBuilt)
+                    if(_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::CityWalls)] != bs_NotBuilt)
                     {
                         scout_level = 3;
                     }
-                    if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::NaturesEye)] != ST_FALSE)
+                    if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::NaturesEye)] != ST_FALSE)
                     {
                         scout_level = 5;
                     }
                     /* OGBUG  Oracle is tested last and stores 4 unconditionally, overwriting Nature's Eye's 5; a city with both scouts radius 4 */
-                    if(_CITIES[itr_cities].bldg_status[ToIndex(Building::Oracle)] != bs_NotBuilt)
+                    if(_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::Oracle)] != bs_NotBuilt)
                     {
                         scout_level = 4;
                     }

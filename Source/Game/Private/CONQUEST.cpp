@@ -1112,9 +1112,9 @@ int16_t Banish_Wizard(int16_t loser_idx, int16_t winner_idx)
     int16_t resign = 0;
     int16_t itr_players = 0;
     stu_strcpy(niu_space, str_SPACE__ovr093);
-    _players[loser_idx].casting_spell_idx = ToIndex(Spell::SpellOfReturn);
-    _players[loser_idx].casting_cost_remaining = Casting_Cost(loser_idx, ToIndex(Spell::SpellOfReturn), 0);
-    _players[loser_idx].casting_cost_original = Casting_Cost(loser_idx, ToIndex(Spell::SpellOfReturn), 0);
+    _players[loser_idx].casting_spell_idx = ToIndex(ESpell::SpellOfReturn);
+    _players[loser_idx].casting_cost_remaining = Casting_Cost(loser_idx, ToIndex(ESpell::SpellOfReturn), 0);
+    _players[loser_idx].casting_cost_original = Casting_Cost(loser_idx, ToIndex(ESpell::SpellOfReturn), 0);
     turns_to_return = _players[loser_idx].casting_cost_remaining / _players[loser_idx].Nominal_Skill;
     if(loser_idx != _current_player_idx)
     {

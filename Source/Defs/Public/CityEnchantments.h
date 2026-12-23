@@ -6,7 +6,7 @@
 #include <cstdint>
 
 // Two bytes, as s_SPELL_DATA.ce_idx
-enum class CityEnchantment : int16_t
+enum class ECityEnchantment : int16_t
 {
     WallOfFire = 0,
     ChaosRift,
@@ -38,7 +38,7 @@ enum class CityEnchantment : int16_t
     Count
 };
 
-constexpr int ToIndex(CityEnchantment enchantment)
+constexpr int ToIndex(ECityEnchantment enchantment)
 {
     return static_cast<int>(enchantment);
 }

@@ -979,7 +979,7 @@ int16_t Map_Square_Is_Targetable(int16_t mx, int16_t my)
     if(
         (SQUARE_UNEXPLORED(_osc_wx, _osc_wy, _osc_wp))
         &&
-        (_osc_spell_idx != ToIndex(Spell::EarthLore))
+        (_osc_spell_idx != ToIndex(ESpell::EarthLore))
     )
     {
         _osc_wx = ST_UNDEFINED;
@@ -1064,7 +1064,7 @@ void Spell_Casting_Screen_Assign_Mouse_Images(void)
                 if(
                     SQUARE_UNEXPLORED(wx, wy, _map_plane)
                     &&
-                    (_osc_spell_idx != ToIndex(Spell::EarthLore))
+                    (_osc_spell_idx != ToIndex(ESpell::EarthLore))
                 )
                 {
                     /* HACK */  _scastscr_mouse_list[mouse_list_count].image_num = crsr_RedCross;

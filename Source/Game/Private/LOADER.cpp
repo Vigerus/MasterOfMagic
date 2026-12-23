@@ -272,7 +272,7 @@ void Units_Upkeeps(void)
 
     for(itr = 0; itr < NUM_UNIT_TYPES; itr++)
     {
-        if(itr >= ToIndex(UnitType::Trireme))
+        if(itr >= ToIndex(EUnitType::Trireme))
         {
             _unit_type_table[itr].Upkeep = ((_unit_type_table[itr].cost + 49) / 50);  // Dasm is doing a ceil(), somehow?
         }
@@ -1276,7 +1276,7 @@ void Reload_Cityscape_Graphics_Cache(void)
 
     // CITYSCAP.LBX,  78  BUILDS2     forester's guild
     bldg_picts_seg[31] = LBX_Reload_Next(cityscap_lbx_file, 78, g_graphics_cache_seg);
-    // 34th element  Building::ForestersGuild     = 31
+    // 34th element  EBuilding::ForestersGuild     = 31
 
     // CITYSCAP.LBX,  73  BUILDS2     builder's hall
     // CITYSCAP.LBX,  74  BUILDS2     mechanician's guil

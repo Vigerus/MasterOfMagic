@@ -574,7 +574,7 @@ void AI_Stacks_Garrison_Sites(int16_t player_idx, int16_t wp, int16_t landmass_i
 
         /* Dwarf/Troll/Draconian units are high value, influencing garrison size logic */
         extra_strong_race = ST_FALSE;
-        if(_CITIES[itr].race == ToIndex(Race::Dwarf) || _CITIES[itr].race == ToIndex(Race::Troll) || _CITIES[itr].race == ToIndex(Race::Draconian))
+        if(_CITIES[itr].race == ToIndex(ERace::Dwarf) || _CITIES[itr].race == ToIndex(ERace::Troll) || _CITIES[itr].race == ToIndex(ERace::Draconian))
         {
             extra_strong_race = ST_TRUE;
         }
@@ -3268,7 +3268,7 @@ void AI_Disband_To_Balance_Budget(int16_t player_idx)
         {
 
             if(
-                (_UNITS[itr_units].type < ToIndex(UnitType::MagicSpirit))
+                (_UNITS[itr_units].type < ToIndex(EUnitType::MagicSpirit))
                 &&
                 (_UNITS[itr_units].owner_idx == player_idx)
             )
@@ -3341,7 +3341,7 @@ void AI_Disband_To_Balance_Budget(int16_t player_idx)
         {
 
             if(
-                (_UNITS[itr_units].type >= ToIndex(UnitType::MagicSpirit))
+                (_UNITS[itr_units].type >= ToIndex(EUnitType::MagicSpirit))
                 &&
                 (_UNITS[itr_units].owner_idx == player_idx)
             )
@@ -3418,7 +3418,7 @@ void AI_Shift_Off_Home_Plane(int16_t player_idx)
     int16_t itr2 = 0;
     for(itr = 0; itr < _num_players; itr++)
     {
-        if(_players[itr].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] != 0)
+        if(_players[itr].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] != 0)
         {
             return;
         }
@@ -3460,7 +3460,7 @@ void AI_Shift_Off_Home_Plane(int16_t player_idx)
                     if(
                         (_CITIES[itr_cities].owner_idx == player_idx)
                         &&
-                        (_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::AstralGate)] != 0)
+                        (_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::AstralGate)] != 0)
                     )
                     {
                         if(
@@ -5030,7 +5030,7 @@ int16_t AI_Find_Tower_To_Settle_Elsewhere(int16_t player_idx, int16_t unit_idx, 
 
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] != 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] != 0)
         {
             return ST_FALSE;
         }
@@ -6279,8 +6279,8 @@ int16_t Make_Monster_List(int16_t budget, int16_t lair_race, int16_t * unit_type
         /* Generate a random unit index from the pool of rampage monsters */
         /* OGBUG: should be Random(44) */
         /* BUG: should be 153 (base index) */
-        /* ¿ is meant to be inclusively between { UnitType::MagicSpirit  = 154, ..., UnitType::Nagas  = 197 } ? */
-        rolled_unit_type = (ToIndex(UnitType::TrollShaman) + Random(47));
+        /* ¿ is meant to be inclusively between { EUnitType::MagicSpirit  = 154, ..., EUnitType::Nagas  = 197 } ? */
+        rolled_unit_type = (ToIndex(EUnitType::TrollShaman) + Random(47));
 
         if(
             (_unit_type_table[rolled_unit_type].race_type == lair_race)
@@ -7315,7 +7315,7 @@ void AI_Choose_War_Landmass(int16_t player_idx)
         if(
             (_players[player_idx].Dipl.Dipl_Status[itr_players] >= DIPL_War)
             ||
-            ((itr_players != player_idx) && (_players[itr_players].casting_spell_idx == ToIndex(Spell::SpellOfMastery)))
+            ((itr_players != player_idx) && (_players[itr_players].casting_spell_idx == ToIndex(ESpell::SpellOfMastery)))
         )
         {
             first_hostile_player_idx = itr_players;

@@ -80,7 +80,7 @@ Module: MAPGEN
 
 #include "MAPGEN.h"       /* Square_Has_Tower_NewGame() */
 #include "NewGame.h"      /* NEWG_Clicked_Race */
-#include "RACETYPE.h"     /* Race::HighMan */
+#include "RACETYPE.h"     /* ERace::HighMan */
 #include "Terrain.h"      /* TS_NONE, TS_IRON, TS_WILDGAME, ... */
 #include "TerrType.h"     /* tt_Ocean1 */
 
@@ -1743,8 +1743,8 @@ static void New_Game_Screen_Mock(void)
 
     bldg_data_table = (struct s_BLDG_DATA *)LBX_Load_Data(builddat_lbx_file, 0, 0, 36, 52);
     assert(bldg_data_table != NULL);
-    assert(bldg_data_table[ToIndex(Building::None)].name != NULL);
-    assert(bldg_data_table[ToIndex(Building::None)].maintenance_cost == 0);
+    assert(bldg_data_table[ToIndex(EBuilding::None)].name != NULL);
+    assert(bldg_data_table[ToIndex(EBuilding::None)].maintenance_cost == 0);
 
     magic_set.LandSize = gol_Large;
     magic_set.MagicPower = gom_Normal;
@@ -1760,7 +1760,7 @@ static void New_Game_Screen_Mock(void)
     _num_players = (magic_set.Opponents + 1);
     _difficulty = magic_set.Difficulty;
 
-    NEWG_Clicked_Race = ToIndex(Race::Orc);
+    NEWG_Clicked_Race = ToIndex(ERace::Orc);
 
 }
 

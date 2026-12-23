@@ -117,20 +117,20 @@ int16_t Get_Spell_For_City_Enchantment(int16_t city_enchantment_idx)
     int16_t spell_idx = 0;  // _SI_
     int16_t itr = 0;  // _CX_
 
-    spell_idx = ToIndex(Spell::None);
+    spell_idx = ToIndex(ESpell::None);
 
     if(
-        (city_enchantment_idx >= ToIndex(CityEnchantment::NatureWard))
+        (city_enchantment_idx >= ToIndex(ECityEnchantment::NatureWard))
         &&
-        (city_enchantment_idx <= ToIndex(CityEnchantment::DeathWard))
+        (city_enchantment_idx <= ToIndex(ECityEnchantment::DeathWard))
     )
     {
 
-        spell_idx = ToIndex(Spell::SpellWard);
+        spell_idx = ToIndex(ESpell::SpellWard);
 
     }
 
-    for(itr = ToIndex(Spell::EarthToMud); ((itr < ToIndex(Spell::Count)) && (spell_idx == ToIndex(Spell::None))); itr++)
+    for(itr = ToIndex(ESpell::EarthToMud); ((itr < ToIndex(ESpell::Count)) && (spell_idx == ToIndex(ESpell::None))); itr++)
     {
 
         if(
@@ -248,38 +248,38 @@ void Cast_Disenchant(int16_t wx, int16_t wy, int16_t wp, int16_t player_idx, int
     // SPECFX.LBX, 052  "DISPELL2"  ""
     dispell2_notify_background_seg = LBX_Reload_Next(specfx_lbx_file__ovr135, 52, _screen_seg);
 
-    spells[ 0] = ToIndex(Spell::Immolation);
-    spells[ 1] = ToIndex(Spell::GuardianWind);
-    spells[ 2] = ToIndex(Spell::Berserk);
-    spells[ 3] = ToIndex(Spell::CloakOfFear);
-    spells[ 4] = ToIndex(Spell::BlackChannels);
-    spells[ 5] = ToIndex(Spell::WraithForm);
-    spells[ 6] = ToIndex(Spell::Regeneration);
-    spells[ 7] = ToIndex(Spell::PathFinding);
-    spells[ 8] = ToIndex(Spell::WaterWalking);
-    spells[ 9] = ToIndex(Spell::ResistElements);
-    spells[10] = ToIndex(Spell::ElementalArmor);
-    spells[11] = ToIndex(Spell::StoneSkin);
-    spells[12] = ToIndex(Spell::IronSkin);
-    spells[13] = ToIndex(Spell::Endurance);
-    spells[14] = ToIndex(Spell::SpellLock);
-    spells[15] = ToIndex(Spell::Invisibility);
-    spells[16] = ToIndex(Spell::WindWalking);
-    spells[17] = ToIndex(Spell::Flight);
-    spells[18] = ToIndex(Spell::ResistMagic);
-    spells[19] = ToIndex(Spell::MagicImmunity);
-    spells[20] = ToIndex(Spell::FlameBlade);
-    spells[21] = ToIndex(Spell::EldritchWeapon);
-    spells[22] = ToIndex(Spell::TrueSight);
-    spells[23] = ToIndex(Spell::HolyWeapon);
-    spells[24] = ToIndex(Spell::Heroism);
-    spells[25] = ToIndex(Spell::Bless);
-    spells[26] = ToIndex(Spell::Lionheart);
-    spells[27] = ToIndex(Spell::GiantStrength);
-    spells[28] = ToIndex(Spell::PlanarTravel);
-    spells[29] = ToIndex(Spell::HolyArmor);
-    spells[30] = ToIndex(Spell::Righteousness);
-    spells[31] = ToIndex(Spell::Invulnerability);
+    spells[ 0] = ToIndex(ESpell::Immolation);
+    spells[ 1] = ToIndex(ESpell::GuardianWind);
+    spells[ 2] = ToIndex(ESpell::Berserk);
+    spells[ 3] = ToIndex(ESpell::CloakOfFear);
+    spells[ 4] = ToIndex(ESpell::BlackChannels);
+    spells[ 5] = ToIndex(ESpell::WraithForm);
+    spells[ 6] = ToIndex(ESpell::Regeneration);
+    spells[ 7] = ToIndex(ESpell::PathFinding);
+    spells[ 8] = ToIndex(ESpell::WaterWalking);
+    spells[ 9] = ToIndex(ESpell::ResistElements);
+    spells[10] = ToIndex(ESpell::ElementalArmor);
+    spells[11] = ToIndex(ESpell::StoneSkin);
+    spells[12] = ToIndex(ESpell::IronSkin);
+    spells[13] = ToIndex(ESpell::Endurance);
+    spells[14] = ToIndex(ESpell::SpellLock);
+    spells[15] = ToIndex(ESpell::Invisibility);
+    spells[16] = ToIndex(ESpell::WindWalking);
+    spells[17] = ToIndex(ESpell::Flight);
+    spells[18] = ToIndex(ESpell::ResistMagic);
+    spells[19] = ToIndex(ESpell::MagicImmunity);
+    spells[20] = ToIndex(ESpell::FlameBlade);
+    spells[21] = ToIndex(ESpell::EldritchWeapon);
+    spells[22] = ToIndex(ESpell::TrueSight);
+    spells[23] = ToIndex(ESpell::HolyWeapon);
+    spells[24] = ToIndex(ESpell::Heroism);
+    spells[25] = ToIndex(ESpell::Bless);
+    spells[26] = ToIndex(ESpell::Lionheart);
+    spells[27] = ToIndex(ESpell::GiantStrength);
+    spells[28] = ToIndex(ESpell::PlanarTravel);
+    spells[29] = ToIndex(ESpell::HolyArmor);
+    spells[30] = ToIndex(ESpell::Righteousness);
+    spells[31] = ToIndex(ESpell::Invulnerability);
 
     for(itr = 0; itr < NUM_NODES; itr++)
     {
@@ -295,7 +295,7 @@ void Cast_Disenchant(int16_t wx, int16_t wy, int16_t wp, int16_t player_idx, int
         )
         {
 
-            threshold = (strength + Calculate_Dispel_Difficulty(spell_data_table[ToIndex(Spell::WarpNode)].casting_cost, ST_UNDEFINED, sbr_Chaos));
+            threshold = (strength + Calculate_Dispel_Difficulty(spell_data_table[ToIndex(ESpell::WarpNode)].casting_cost, ST_UNDEFINED, sbr_Chaos));
 
             threshold = ((strength * 250) / threshold);
 
@@ -402,7 +402,7 @@ void Cast_Disenchant(int16_t wx, int16_t wy, int16_t wp, int16_t player_idx, int
                 if((_UNITS[itr].mutations & (C_STASISINIT | C_STASISLINGER)) != 0)
                 {
 
-                    spell_idx = ToIndex(Spell::Stasis);
+                    spell_idx = ToIndex(ESpell::Stasis);
 
                     threshold = (strength + Calculate_Dispel_Difficulty(spell_data_table[spell_idx].casting_cost, _UNITS[itr].owner_idx, spell_data_table[spell_idx].magic_realm));
 
@@ -666,7 +666,7 @@ void Cast_Spell_Overland(int16_t player_idx)
 
     spell_idx = _players[player_idx].casting_spell_idx;
 
-    if(spell_idx == ToIndex(Spell::None))
+    if(spell_idx == ToIndex(ESpell::None))
     {
         return;
     }
@@ -689,7 +689,7 @@ void Cast_Spell_Overland(int16_t player_idx)
         {
 
             if(
-                (_players[itr_players].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] > 0)
+                (_players[itr_players].Globals[ToIndex(EOverlandEnchantment::SuppressMagic)] > 0)
                 &&
                 (itr_players != player_idx)
             )
@@ -732,7 +732,7 @@ void Cast_Spell_Overland(int16_t player_idx)
             {
 
                 if(
-                    (_players[itr_players].Globals[ToIndex(OverlandEnchantment::Tranquility)] > 0)
+                    (_players[itr_players].Globals[ToIndex(EOverlandEnchantment::Tranquility)] > 0)
                     &&
                     (itr_players != player_idx)
                 )
@@ -778,7 +778,7 @@ void Cast_Spell_Overland(int16_t player_idx)
             {
 
                 if(
-                    (_players[itr_players].Globals[ToIndex(OverlandEnchantment::LifeForce)] > 0)
+                    (_players[itr_players].Globals[ToIndex(EOverlandEnchantment::LifeForce)] > 0)
                     &&
                     (itr_players != player_idx)
                 )
@@ -811,7 +811,7 @@ void Cast_Spell_Overland(int16_t player_idx)
     if(cast_can_continue == ST_TRUE)
     {
         g_active_spell_idx = spell_idx;
-        if(spell_idx == ToIndex(Spell::SpellOfMastery))
+        if(spell_idx == ToIndex(ESpell::SpellOfMastery))
         {
             Spell_Of_Mastery(player_idx);  /* OG-MoM NO_RETURN; HACK  set flag, fall back to Screen_Control() */
             g_ai_recompute_needed = ST_TRUE;  /* ¿ OGBUG: unreachable code ? */
@@ -847,7 +847,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                         )
                     )
                     {
-                        if(spell_idx == ToIndex(Spell::FloatingIsland))
+                        if(spell_idx == ToIndex(ESpell::FloatingIsland))
                         {
                             g_ai_recompute_needed = ST_TRUE;
                             Cast_Floating_Island(player_idx);
@@ -860,7 +860,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                         /* ~ rarity === {"Weak", "Avg", "Powerful", "Mighty"} - "Creature Summons" in MUSIC.LBX */
                         MultiPurpose_Local_Var = ((spell_idx - 1) % NUM_SPELLS_PER_MAGIC_REALM);
                         MultiPurpose_Local_Var = (MultiPurpose_Local_Var / 10);
-                        if(spell_idx != ToIndex(Spell::FloatingIsland))
+                        if(spell_idx != ToIndex(ESpell::FloatingIsland))
                         {
 
                             if(
@@ -872,7 +872,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                     // (_players[player_idx].Dipl.Contacted[HUMAN_PLAYER_IDX] == ST_TRUE)
                                     (_players[HUMAN_PLAYER_IDX].Dipl.Contacted[player_idx] == ST_TRUE)  /* CLAUDE */  /* REBUG */  /* asm: mov bx, [bp+player_idx] / cmp [_players.Dipl.Contacted+bx], e_ST_TRUE */
                                     &&
-                                    (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
+                                    (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > 0)
                                 )
                             )
                             {
@@ -996,7 +996,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
 
                                 if(
-                                    (spell_idx == ToIndex(Spell::StoneSkin))
+                                    (spell_idx == ToIndex(ESpell::StoneSkin))
                                     &&
                                     ((_UNITS[spell_target_idx].enchantments & UE_IRON_SKIN) != 0)
                                 )
@@ -1009,7 +1009,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
 
                                 if(
-                                    (spell_idx == ToIndex(Spell::ResistElements))
+                                    (spell_idx == ToIndex(ESpell::ResistElements))
                                     &&
                                     ((_UNITS[spell_target_idx].enchantments & UE_ELEMENTAL_ARMOR) != 0)
                                 )
@@ -1022,8 +1022,8 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
 
                                 if(
-                                    // (spell_idx == Spell::ResistElements)
-                                    (spell_idx == ToIndex(Spell::ResistMagic))  /* CLAUDE */  /* REBUG */  /* asm: cmp spell_idx, Spell::ResistMagic */
+                                    // (spell_idx == ESpell::ResistElements)
+                                    (spell_idx == ToIndex(ESpell::ResistMagic))  /* CLAUDE */  /* REBUG */  /* asm: cmp spell_idx, ESpell::ResistMagic */
                                     &&
                                     ((_UNITS[spell_target_idx].enchantments & UE_WRAITH_FORM) != 0)
                                 )
@@ -1038,7 +1038,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 if(
                                     (spell_data_table[spell_idx].type == scc_Unit_Enchantment_Normal_Only)
                                     ||
-                                    (spell_idx == ToIndex(Spell::ChaosChannels))
+                                    (spell_idx == ToIndex(ESpell::ChaosChannels))
                                 )
                                 {
                                     /* OGBUG  Unit_Is_Normal() does not reject Chaos Channeled units (CC_ARMOR / CC_FLIGHT / CC_BREATH), so an already Chaos Channeled unit can be targeted again */
@@ -1055,7 +1055,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
 
                                 if(
-                                    (spell_idx == ToIndex(Spell::Immolation))
+                                    (spell_idx == ToIndex(ESpell::Immolation))
                                     &&
                                     ((_unit_type_table[_UNITS[spell_target_idx].type].Attribs_2 & USA_IMMOLATION) != 0)
                                 )
@@ -1068,7 +1068,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
 
                                 if(
-                                    (spell_idx == ToIndex(Spell::CloakOfFear))
+                                    (spell_idx == ToIndex(ESpell::CloakOfFear))
                                     &&
                                     ((_unit_type_table[_UNITS[spell_target_idx].type].Attribs_2 & USA_CAUSEFEAR) != 0)
                                 )
@@ -1081,7 +1081,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
 
                                 if(
-                                    (spell_idx == ToIndex(Spell::TrueSight))
+                                    (spell_idx == ToIndex(ESpell::TrueSight))
                                     &&
                                     ((_unit_type_table[_UNITS[spell_target_idx].type].Attribs_1 & USA_IMMUNITY_ILLUSION) != 0)
                                 )
@@ -1094,7 +1094,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
 
                                 if(
-                                    (spell_idx == ToIndex(Spell::MagicImmunity))
+                                    (spell_idx == ToIndex(ESpell::MagicImmunity))
                                     &&
                                     ((_unit_type_table[_UNITS[spell_target_idx].type].Attribs_1 & USA_IMMUNITY_MAGIC) != 0)
                                 )
@@ -1107,7 +1107,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
 
                                 if(
-                                    (spell_idx == ToIndex(Spell::PlanarTravel))
+                                    (spell_idx == ToIndex(ESpell::PlanarTravel))
                                     &&
                                     ((_unit_type_table[_UNITS[spell_target_idx].type].Abilities & UA_PLANARTRAVEL) != 0)
                                 )
@@ -1120,7 +1120,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
 
                                 if(
-                                    (spell_idx == ToIndex(Spell::Invisibility))
+                                    (spell_idx == ToIndex(ESpell::Invisibility))
                                     &&
                                     ((_unit_type_table[_UNITS[spell_target_idx].type].Abilities & UA_INVISIBILITY) != 0)
                                 )
@@ -1133,7 +1133,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
 
                                 if(
-                                    (spell_idx == ToIndex(Spell::WraithForm))
+                                    (spell_idx == ToIndex(ESpell::WraithForm))
                                     &&
                                     ((_unit_type_table[_UNITS[spell_target_idx].type].Abilities & UA_NONCORPOREAL) != 0)
                                 )
@@ -1146,7 +1146,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
 
                                 if(
-                                    (spell_idx == ToIndex(Spell::WindWalking))
+                                    (spell_idx == ToIndex(ESpell::WindWalking))
                                     &&
                                     ((_unit_type_table[_UNITS[spell_target_idx].type].Abilities & UA_WINDWALKING) != 0)
                                 )
@@ -1159,7 +1159,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
 
                                 if(
-                                    (spell_idx == ToIndex(Spell::Regeneration))
+                                    (spell_idx == ToIndex(ESpell::Regeneration))
                                     &&
                                     ((_unit_type_table[_UNITS[spell_target_idx].type].Abilities & UA_REGENERATION) != 0)
                                 )
@@ -1172,7 +1172,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
 
                                 if(
-                                    (spell_idx == ToIndex(Spell::BlackChannels))
+                                    (spell_idx == ToIndex(ESpell::BlackChannels))
                                     &&
                                     (Unit_Is_Normal(spell_target_idx) == ST_FALSE)
                                     &&
@@ -1213,11 +1213,11 @@ void Cast_Spell_Overland(int16_t player_idx)
                             Full_Draw_Main_Screen();
                         }
                         _UNITS[spell_target_idx].enchantments |= spell_data_table[spell_idx].enchantments;
-                        if(spell_idx == ToIndex(Spell::Heroism))
+                        if(spell_idx == ToIndex(ESpell::Heroism))
                         {
                             _UNITS[spell_target_idx].Level = (int8_t)Calc_Unit_Level(spell_target_idx);
                         }
-                        if(spell_idx == ToIndex(Spell::BlackChannels))
+                        if(spell_idx == ToIndex(ESpell::BlackChannels))
                         {
                             _UNITS[spell_target_idx].mutations |= UM_UNDEAD;
                         }
@@ -1240,7 +1240,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                             if(cast_can_continue == ST_TRUE)
                             {
                                 // if(
-                                //     (spell_idx == Spell::SummoningCircle)
+                                //     (spell_idx == ESpell::SummoningCircle)
                                 //     &&
                                 //     (_CITIES[spell_target_idx].wx == _players[HUMAN_PLAYER_IDX].summon_wx)
                                 //     &&
@@ -1248,8 +1248,8 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 //     &&
                                 //     (_CITIES[spell_target_idx].wp == _players[HUMAN_PLAYER_IDX].summon_wp)
                                 // )
-                                /* CLAUDE */  /* REBUG */  /* asm: cmp spell_idx, Spell::SummoningCircle / jz / jmp loc_BBAED;  ...  loc_BBAEB: jmp short loc_BBB6B  -- the already-has check (loc_BBAED) is the else of spell_idx == Spell::SummoningCircle */
-                                if(spell_idx == ToIndex(Spell::SummoningCircle))
+                                /* CLAUDE */  /* REBUG */  /* asm: cmp spell_idx, ESpell::SummoningCircle / jz / jmp loc_BBAED;  ...  loc_BBAEB: jmp short loc_BBB6B  -- the already-has check (loc_BBAED) is the else of spell_idx == ESpell::SummoningCircle */
+                                if(spell_idx == ToIndex(ESpell::SummoningCircle))
                                 {
                                     if(
                                         (_CITIES[spell_target_idx].wx == _players[HUMAN_PLAYER_IDX].summon_wx)
@@ -1298,14 +1298,14 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 &&
                                 (SQUARE_EXPLORED(_CITIES[spell_target_idx].wx, _CITIES[spell_target_idx].wy, _CITIES[spell_target_idx].wp))
                                 &&
-                                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
+                                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > 0)
                             )
                         )
                         {
                             g_ai_recompute_needed = ST_TRUE;
                             City_Enchantment_Anim_1(spell_target_idx, spell_idx, player_idx);
                         }
-                        if(spell_idx == ToIndex(Spell::SummoningCircle))
+                        if(spell_idx == ToIndex(ESpell::SummoningCircle))
                         {
                             _players[player_idx].summon_wx = _CITIES[spell_target_idx].wx;
                             _players[player_idx].summon_wy = _CITIES[spell_target_idx].wy;
@@ -1327,7 +1327,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 &&
                                 (SQUARE_EXPLORED(_CITIES[spell_target_idx].wx, _CITIES[spell_target_idx].wy, _CITIES[spell_target_idx].wp))
                                 &&
-                                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
+                                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > 0)
                             )
                         )
                         {
@@ -1336,12 +1336,12 @@ void Cast_Spell_Overland(int16_t player_idx)
                         if(
                             (player_idx == HUMAN_PLAYER_IDX)
                             &&
-                            (spell_idx == ToIndex(Spell::NaturesEye))
+                            (spell_idx == ToIndex(ESpell::NaturesEye))
                         )
                         {
                             Set_Square_Explored_Flags_Range(_CITIES[spell_target_idx].wx, _CITIES[spell_target_idx].wy, _CITIES[spell_target_idx].wp, 5);
                         }
-                        if(spell_idx == ToIndex(Spell::Consecration))
+                        if(spell_idx == ToIndex(ESpell::Consecration))
                         {
                             Apply_Consecration(spell_target_idx);
                         }
@@ -1406,7 +1406,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 else
                                 {
                                     if(
-                                        (spell_idx == ToIndex(Spell::EvilPresence))
+                                        (spell_idx == ToIndex(ESpell::EvilPresence))
                                         &&
                                         (_CITIES[spell_target_idx].owner_idx < _num_players)
                                         &&
@@ -1446,7 +1446,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 &&
                                 (SQUARE_EXPLORED(_CITIES[spell_target_idx].wx, _CITIES[spell_target_idx].wy, _CITIES[spell_target_idx].wp))
                                 &&
-                                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
+                                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > 0)
                             )
                         )
                         {
@@ -1468,7 +1468,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 &&
                                 (SQUARE_EXPLORED(_CITIES[spell_target_idx].wx, _CITIES[spell_target_idx].wy, _CITIES[spell_target_idx].wp))
                                 &&
-                                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
+                                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > 0)
                             )
                         )
                         {
@@ -1500,28 +1500,28 @@ void Cast_Spell_Overland(int16_t player_idx)
 
                     ptr_enchantments[enchantments_idx] = (player_idx + 1);
 
-                    if(spell_idx == ToIndex(Spell::TimeStop))
+                    if(spell_idx == ToIndex(ESpell::TimeStop))
                     {
 
                         g_timestop_player_num = (player_idx + 1);
 
                     }
 
-                    if(spell_idx == ToIndex(Spell::NaturesAwareness))
+                    if(spell_idx == ToIndex(ESpell::NaturesAwareness))
                     {
 
                         Cast_Natures_Awareness(player_idx);
 
                     }
 
-                    if(spell_idx == ToIndex(Spell::HolyArms))
+                    if(spell_idx == ToIndex(ESpell::HolyArms))
                     {
 
                         Cast_Holy_Arms(player_idx);
 
                     }
 
-                    if(spell_idx == ToIndex(Spell::Crusade))
+                    if(spell_idx == ToIndex(ESpell::Crusade))
                     {
 
                         for(itr_units = 0; itr_units < _units; itr_units++)
@@ -1538,7 +1538,7 @@ void Cast_Spell_Overland(int16_t player_idx)
 
                     }
 
-                    if(spell_idx == ToIndex(Spell::Awareness))
+                    if(spell_idx == ToIndex(ESpell::Awareness))
                     {
 
                         Cast_Awareness(player_idx);
@@ -1555,149 +1555,149 @@ void Cast_Spell_Overland(int16_t player_idx)
                     g_ai_recompute_needed = ST_TRUE;
                     // switch(spell_idx)
                     // {
-                    //     case Spell::SpellOfReturn:   { cast_can_continue = Cast_Spell_Of_Return(player_idx); } break;
-                    //     case Spell::Corruption:        { cast_can_continue = Cast_Corruption(player_idx);      } break;
-                    //     case Spell::EarthLore:        { cast_can_continue = Cast_Earth_Lore(player_idx); } break;
-                    //     case Spell::ChangeTerrain:    { cast_can_continue = Cast_Change_Terrain(player_idx); } break;
-                    //     case Spell::Stasis:            { cast_can_continue = Cast_Stasis(player_idx); } break;
-                    //     case Spell::NaturesCures:     { cast_can_continue = Cast_Natures_Cures(player_idx); } break;
-                    //     case Spell::MoveFortress:     { cast_can_continue = Cast_Move_Fortress(player_idx); } break;
-                    //     case Spell::Transmute:         { cast_can_continue = Cast_Transmute(player_idx); } break;
-                    //     case Spell::WallOfStone:     { cast_can_continue = Cast_Wall_Of_Stone(player_idx); } break;
-                    //     case Spell::Earthquake:        { cast_can_continue = Cast_Earthquake(player_idx); } break;
-                    //     case Spell::WordOfRecall:    { cast_can_continue = Cast_Word_Of_Recall(player_idx); } break;
-                    //     case Spell::EnchantRoad:      { cast_can_continue = Cast_Enchant_Road(player_idx); } break;
-                    //     case Spell::SpellWard:        { cast_can_continue = Cast_Spell_Ward(player_idx); } break;
-                    //     case Spell::SpellBinding:     { Cast_Spell_Binding(player_idx);  /* OGBUG: no return_value  cast_can_continue = Cast_Spell_Binding(player_idx); */ } break;
-                    //     case Spell::ChaosChannels:    { cast_can_continue = Cast_Chaos_Channels(player_idx); } break;
-                    //     case Spell::WarpNode:         { cast_can_continue = Cast_Warp_Node(player_idx); } break;
-                    //     case Spell::RaiseVolcano:     { cast_can_continue = Cast_Raise_Volcano(player_idx); } break;
-                    //     case Spell::CallTheVoid:     { cast_can_continue = Cast_Call_The_Void(player_idx); } break;
-                    //     case Spell::PlaneShift:       { cast_can_continue = Cast_Plane_Shift(player_idx); } break;
-                    //     case Spell::Resurrection:      { Cast_Resurrection(player_idx);  /* OGBUG: no return value  cast_can_continue = Cast_Resurrection(player_idx); */ } break;
-                    //     case Spell::Incarnation:       { Cast_Incarnation(player_idx);  /* OGBUG: no return value  cast_can_continue = Cast_Incarnation(player_idx); */ } break;
-                    //     case Spell::GreatUnsummoning: { cast_can_continue = Cast_Great_Unsummoning(player_idx); } break;
-                    //     case Spell::DeathWish:        { cast_can_continue = Cast_Death_Wish(player_idx); } break;
-                    //     case Spell::BlackWind:        { cast_can_continue = Cast_Black_Wind(player_idx); } break;
-                    //     case Spell::Lycanthropy:       { cast_can_continue = Cast_Lycantrophy(player_idx); } break;
-                    //     case Spell::SummonHero:       { Cast_Summon_Hero(player_idx, 1);  /* OGBUG: no return value  cast_can_continue = Cast_Summon_Hero(player_idx, 1); */ } break;
-                    //     case Spell::SummonChampion:   { Cast_Summon_Hero(player_idx, 2);  /* OGBUG: no return value  cast_can_continue = Cast_Summon_Hero(player_idx, 2); */ } break;
+                    //     case ESpell::SpellOfReturn:   { cast_can_continue = Cast_Spell_Of_Return(player_idx); } break;
+                    //     case ESpell::Corruption:        { cast_can_continue = Cast_Corruption(player_idx);      } break;
+                    //     case ESpell::EarthLore:        { cast_can_continue = Cast_Earth_Lore(player_idx); } break;
+                    //     case ESpell::ChangeTerrain:    { cast_can_continue = Cast_Change_Terrain(player_idx); } break;
+                    //     case ESpell::Stasis:            { cast_can_continue = Cast_Stasis(player_idx); } break;
+                    //     case ESpell::NaturesCures:     { cast_can_continue = Cast_Natures_Cures(player_idx); } break;
+                    //     case ESpell::MoveFortress:     { cast_can_continue = Cast_Move_Fortress(player_idx); } break;
+                    //     case ESpell::Transmute:         { cast_can_continue = Cast_Transmute(player_idx); } break;
+                    //     case ESpell::WallOfStone:     { cast_can_continue = Cast_Wall_Of_Stone(player_idx); } break;
+                    //     case ESpell::Earthquake:        { cast_can_continue = Cast_Earthquake(player_idx); } break;
+                    //     case ESpell::WordOfRecall:    { cast_can_continue = Cast_Word_Of_Recall(player_idx); } break;
+                    //     case ESpell::EnchantRoad:      { cast_can_continue = Cast_Enchant_Road(player_idx); } break;
+                    //     case ESpell::SpellWard:        { cast_can_continue = Cast_Spell_Ward(player_idx); } break;
+                    //     case ESpell::SpellBinding:     { Cast_Spell_Binding(player_idx);  /* OGBUG: no return_value  cast_can_continue = Cast_Spell_Binding(player_idx); */ } break;
+                    //     case ESpell::ChaosChannels:    { cast_can_continue = Cast_Chaos_Channels(player_idx); } break;
+                    //     case ESpell::WarpNode:         { cast_can_continue = Cast_Warp_Node(player_idx); } break;
+                    //     case ESpell::RaiseVolcano:     { cast_can_continue = Cast_Raise_Volcano(player_idx); } break;
+                    //     case ESpell::CallTheVoid:     { cast_can_continue = Cast_Call_The_Void(player_idx); } break;
+                    //     case ESpell::PlaneShift:       { cast_can_continue = Cast_Plane_Shift(player_idx); } break;
+                    //     case ESpell::Resurrection:      { Cast_Resurrection(player_idx);  /* OGBUG: no return value  cast_can_continue = Cast_Resurrection(player_idx); */ } break;
+                    //     case ESpell::Incarnation:       { Cast_Incarnation(player_idx);  /* OGBUG: no return value  cast_can_continue = Cast_Incarnation(player_idx); */ } break;
+                    //     case ESpell::GreatUnsummoning: { cast_can_continue = Cast_Great_Unsummoning(player_idx); } break;
+                    //     case ESpell::DeathWish:        { cast_can_continue = Cast_Death_Wish(player_idx); } break;
+                    //     case ESpell::BlackWind:        { cast_can_continue = Cast_Black_Wind(player_idx); } break;
+                    //     case ESpell::Lycanthropy:       { cast_can_continue = Cast_Lycantrophy(player_idx); } break;
+                    //     case ESpell::SummonHero:       { Cast_Summon_Hero(player_idx, 1);  /* OGBUG: no return value  cast_can_continue = Cast_Summon_Hero(player_idx, 1); */ } break;
+                    //     case ESpell::SummonChampion:   { Cast_Summon_Hero(player_idx, 2);  /* OGBUG: no return value  cast_can_continue = Cast_Summon_Hero(player_idx, 2); */ } break;
                     //     default: { STU_DEBUG_BREAK(); } break;
                     // }
                     /* CLAUDE */  /* REBUG */  /* asm: jt_sdt_05 is a chain of  cmp spell_idx, spl_X / jnz next / push player_idx / call j_Cast_X / mov [bp+Cast_Successful], ax  -- no switch, no default; Spell of Return drops the return value */
-                    if(spell_idx == ToIndex(Spell::SpellOfReturn))
+                    if(spell_idx == ToIndex(ESpell::SpellOfReturn))
                     {
                         Cast_Spell_Of_Return(player_idx);  /* asm: no mov [bp+Cast_Successful], ax after j_Cast_Spell_Of_Return */
                     }
-                    if(spell_idx == ToIndex(Spell::Corruption))
+                    if(spell_idx == ToIndex(ESpell::Corruption))
                     {
                         cast_can_continue = Cast_Corruption(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::EarthLore))
+                    if(spell_idx == ToIndex(ESpell::EarthLore))
                     {
                         cast_can_continue = Cast_Earth_Lore(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::ChangeTerrain))
+                    if(spell_idx == ToIndex(ESpell::ChangeTerrain))
                     {
                         cast_can_continue = Cast_Change_Terrain(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::Stasis))
+                    if(spell_idx == ToIndex(ESpell::Stasis))
                     {
                         cast_can_continue = Cast_Stasis(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::NaturesCures))
+                    if(spell_idx == ToIndex(ESpell::NaturesCures))
                     {
                         cast_can_continue = Cast_Natures_Cures(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::MoveFortress))
+                    if(spell_idx == ToIndex(ESpell::MoveFortress))
                     {
                         cast_can_continue = Cast_Move_Fortress(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::Transmute))
+                    if(spell_idx == ToIndex(ESpell::Transmute))
                     {
                         cast_can_continue = Cast_Transmute(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::WallOfStone))
+                    if(spell_idx == ToIndex(ESpell::WallOfStone))
                     {
                         cast_can_continue = Cast_Wall_Of_Stone(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::Earthquake))
+                    if(spell_idx == ToIndex(ESpell::Earthquake))
                     {
                         cast_can_continue = Cast_Earthquake(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::WordOfRecall))
+                    if(spell_idx == ToIndex(ESpell::WordOfRecall))
                     {
                         cast_can_continue = Cast_Word_Of_Recall(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::EnchantRoad))
+                    if(spell_idx == ToIndex(ESpell::EnchantRoad))
                     {
                         cast_can_continue = Cast_Enchant_Road(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::SpellWard))
+                    if(spell_idx == ToIndex(ESpell::SpellWard))
                     {
                         cast_can_continue = Cast_Spell_Ward(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::SpellBinding))
+                    if(spell_idx == ToIndex(ESpell::SpellBinding))
                     {
                         /* OGBUG  Cast_Spell_Binding() has no return value (no return-value load before @@Done on any of its exits; ovr130/Cast_Spell_Binding.asm 21, 35, 88), but the OG stores AX after the call (mov [bp+Cast_Successful], ax): Cast_Successful is whatever the callee left in AX */
                         Cast_Spell_Binding(player_idx);
                         /* HACK */  cast_can_continue = Stack_Garbage();  /* CLAUDE */  /* stand-in for the callee's leftover AX; only read by the Nature's Wrath check below, which needs a Chaos or Death spell */
                     }
-                    if(spell_idx == ToIndex(Spell::ChaosChannels))
+                    if(spell_idx == ToIndex(ESpell::ChaosChannels))
                     {
                         cast_can_continue = Cast_Chaos_Channels(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::WarpNode))
+                    if(spell_idx == ToIndex(ESpell::WarpNode))
                     {
                         cast_can_continue = Cast_Warp_Node(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::RaiseVolcano))
+                    if(spell_idx == ToIndex(ESpell::RaiseVolcano))
                     {
                         cast_can_continue = Cast_Raise_Volcano(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::CallTheVoid))
+                    if(spell_idx == ToIndex(ESpell::CallTheVoid))
                     {
                         cast_can_continue = Cast_Call_The_Void(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::PlaneShift))
+                    if(spell_idx == ToIndex(ESpell::PlaneShift))
                     {
                         cast_can_continue = Cast_Plane_Shift(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::Resurrection))
+                    if(spell_idx == ToIndex(ESpell::Resurrection))
                     {
                         /* OGBUG  Cast_Resurrection() returns 0 only on its early exit (xor ax, ax / jmp @@Done); its other paths fall off the end, and the OG stores AX after the call (mov [bp+Cast_Successful], ax): Cast_Successful is whatever the callee left in AX */
                         Cast_Resurrection(player_idx);
                         /* HACK */  cast_can_continue = Stack_Garbage();  /* CLAUDE */  /* stand-in for the callee's leftover AX; only read by the Nature's Wrath check below, which needs a Chaos or Death spell */
                     }
-                    if(spell_idx == ToIndex(Spell::Incarnation))
+                    if(spell_idx == ToIndex(ESpell::Incarnation))
                     {
                         /* OGBUG  Cast_Incarnation() returns 0 only on its early exit (xor ax, ax / jmp @@Done); its other paths fall off the end, and the OG stores AX after the call (mov [bp+Cast_Successful], ax): Cast_Successful is whatever the callee left in AX */
                         Cast_Incarnation(player_idx);
                         /* HACK */  cast_can_continue = Stack_Garbage();  /* CLAUDE */  /* stand-in for the callee's leftover AX; only read by the Nature's Wrath check below, which needs a Chaos or Death spell */
                     }
-                    if(spell_idx == ToIndex(Spell::GreatUnsummoning))
+                    if(spell_idx == ToIndex(ESpell::GreatUnsummoning))
                     {
                         cast_can_continue = Cast_Great_Unsummoning(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::DeathWish))
+                    if(spell_idx == ToIndex(ESpell::DeathWish))
                     {
                         cast_can_continue = Cast_Death_Wish(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::BlackWind))
+                    if(spell_idx == ToIndex(ESpell::BlackWind))
                     {
                         cast_can_continue = Cast_Black_Wind(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::Lycanthropy))
+                    if(spell_idx == ToIndex(ESpell::Lycanthropy))
                     {
                         cast_can_continue = Cast_Lycantrophy(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::SummonHero))
+                    if(spell_idx == ToIndex(ESpell::SummonHero))
                     {
                         /* OGBUG  Cast_Summon_Hero() returns 0 only on its early exit (xor ax, ax / jmp @@Done); its other paths fall off the end, and the OG stores AX after the call (mov [bp+Cast_Successful], ax): Cast_Successful is whatever the callee left in AX */
                         Cast_Summon_Hero(player_idx, 1);
                         /* HACK */  cast_can_continue = Stack_Garbage();  /* CLAUDE */  /* stand-in for the callee's leftover AX; only read by the Nature's Wrath check below, which needs a Chaos or Death spell */
                     }
-                    if(spell_idx == ToIndex(Spell::SummonChampion))
+                    if(spell_idx == ToIndex(ESpell::SummonChampion))
                     {
                         /* OGBUG  Cast_Summon_Hero() returns 0 only on its early exit (xor ax, ax / jmp @@Done); its other paths fall off the end, and the OG stores AX after the call (mov [bp+Cast_Successful], ax): Cast_Successful is whatever the callee left in AX */
                         Cast_Summon_Hero(player_idx, 2);
@@ -1771,7 +1771,7 @@ void Cast_Spell_Overland(int16_t player_idx)
 
                                         _players[player_idx].mana_reserve -= var_1A;
 
-                                        if(_players[spell_target_idx].casting_spell_idx != ToIndex(Spell::SpellOfReturn))
+                                        if(_players[spell_target_idx].casting_spell_idx != ToIndex(ESpell::SpellOfReturn))
                                         {
 
                                             _players[spell_target_idx].casting_spell_idx = 0;
@@ -1782,7 +1782,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                         else
                                         {
 
-                                            _players[spell_target_idx].casting_cost_remaining = Casting_Cost(spell_target_idx, ToIndex(Spell::SpellOfReturn), ST_FALSE);
+                                            _players[spell_target_idx].casting_cost_remaining = Casting_Cost(spell_target_idx, ToIndex(ESpell::SpellOfReturn), ST_FALSE);
 
                                         }
 
@@ -1904,7 +1904,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                             // (SQUARE_EXPLORED(_CITIES[itr_units].wx, _CITIES[itr_units].wy, _CITIES[itr_units].wp) != ST_FALSE)
                                             (SQUARE_EXPLORED(_CITIES[itr_cities].wx, _CITIES[itr_cities].wy, _CITIES[itr_cities].wp) != ST_FALSE)  /* CLAUDE */  /* REBUG */  /* asm: indexes _CITIES by [bp+itr], the city loop counter */
                                             &&
-                                            (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
+                                            (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > 0)
                                         )
                                     )
                                     {
@@ -1947,7 +1947,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                         &&
                                         (magic_set.enemy_spells == ST_TRUE)
                                         &&
-                                        (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
+                                        (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > 0)
                                     )
                                 )
                                 {
@@ -1986,7 +1986,7 @@ void Cast_Spell_Overland(int16_t player_idx)
 
                         }
 
-                        if(spell_idx == ToIndex(Spell::DisenchantTrue))
+                        if(spell_idx == ToIndex(ESpell::DisenchantTrue))
                         {
 
                             _players[player_idx].casting_cost_original *= 3;
@@ -2024,7 +2024,7 @@ void Cast_Spell_Overland(int16_t player_idx)
 
                             }
 
-                            if(spell_idx == ToIndex(Spell::DisjunctionTrue))
+                            if(spell_idx == ToIndex(ESpell::DisjunctionTrue))
                             {
 
                                 _players[player_idx].casting_cost_original *= 3;
@@ -2085,7 +2085,7 @@ void Cast_Spell_Overland(int16_t player_idx)
         {
 
             if(
-                (_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] > 0)
+                (_players[itr_players].Globals[ToIndex(EOverlandEnchantment::NaturesWrath)] > 0)
                 &&
                 (itr_players != player_idx)
             )
@@ -2129,8 +2129,8 @@ void Cast_Spell_Overland(int16_t player_idx)
  *
  * @details
  * The game stores each wizard's active overland enchantments in @c _players[].Globals[], a
- * fixed-size array whose slots are identified by named constants (e.g., @c OverlandEnchantment::EternalNight,
- * @c OverlandEnchantment::SuppressMagic). This function is the reverse lookup: given one of those slot indices it
+ * fixed-size array whose slots are identified by named constants (e.g., @c EOverlandEnchantment::EternalNight,
+ * @c EOverlandEnchantment::SuppressMagic). This function is the reverse lookup: given one of those slot indices it
  * returns the @c spl_* spell index that represents the same enchantment in @c spell_data_table[].
  *
  * The primary caller is the AI disjunction path in @c Cast_Spell_Overland() (case
@@ -2138,7 +2138,7 @@ void Cast_Spell_Overland(int16_t player_idx)
  * the full spell record so it can compute dispel difficulty and perform the Fizzle notification.
  *
  * @param oe_idx  A @c Globals[] slot index (0–23) identifying the target overland enchantment.
- *                Valid values are the named constants OverlandEnchantment::EternalNight through OverlandEnchantment::Awareness.
+ *                Valid values are the named constants EOverlandEnchantment::EternalNight through EOverlandEnchantment::Awareness.
  *
  * @return The @c spl_* spell index corresponding to @p oe_idx, or 0 if @p oe_idx does
  *         not match any recognised slot.
@@ -2154,30 +2154,30 @@ int16_t Overland_Enchantment_Spell_Index(int16_t oe_idx)
 
     switch(oe_idx)
     {
-        case ToIndex(OverlandEnchantment::EternalNight):     return ToIndex(Spell::EternalNight);
-        case ToIndex(OverlandEnchantment::EvilOmens):        return ToIndex(Spell::EvilOmens);
-        case ToIndex(OverlandEnchantment::ZombieMastery):    return ToIndex(Spell::ZombieMastery);
-        case ToIndex(OverlandEnchantment::AuraOfMajesty):   return ToIndex(Spell::AuraOfMajesty);
-        case ToIndex(OverlandEnchantment::WindMastery):      return ToIndex(Spell::WindMastery);
-        case ToIndex(OverlandEnchantment::SuppressMagic):    return ToIndex(Spell::SuppressMagic);
-        case ToIndex(OverlandEnchantment::TimeStop):         return ToIndex(Spell::TimeStop);
-        case ToIndex(OverlandEnchantment::NaturesAwareness): return ToIndex(Spell::NaturesAwareness);
-        case ToIndex(OverlandEnchantment::NaturesWrath):     return ToIndex(Spell::NaturesWrath);
-        case ToIndex(OverlandEnchantment::HerbMastery):      return ToIndex(Spell::HerbMastery);
-        case ToIndex(OverlandEnchantment::ChaosSurge):       return ToIndex(Spell::ChaosSurge);
-        case ToIndex(OverlandEnchantment::DoomMastery):      return ToIndex(Spell::DoomMastery);
-        case ToIndex(OverlandEnchantment::GreatWasting):     return ToIndex(Spell::GreatWasting);
-        case ToIndex(OverlandEnchantment::MeteorStorms):     return ToIndex(Spell::MeteorStorms);
-        case ToIndex(OverlandEnchantment::Armageddon):        return ToIndex(Spell::Armageddon);
-        case ToIndex(OverlandEnchantment::Tranquility):       return ToIndex(Spell::Tranquility);
-        case ToIndex(OverlandEnchantment::LifeForce):        return ToIndex(Spell::LifeForce);
-        case ToIndex(OverlandEnchantment::Crusade):           return ToIndex(Spell::Crusade);
-        case ToIndex(OverlandEnchantment::JustCause):        return ToIndex(Spell::JustCause);
-        case ToIndex(OverlandEnchantment::HolyArms):         return ToIndex(Spell::HolyArms);
-        case ToIndex(OverlandEnchantment::PlanarSeal):       return ToIndex(Spell::PlanarSeal);
-        case ToIndex(OverlandEnchantment::CharmOfLife):     return ToIndex(Spell::CharmOfLife);
-        case ToIndex(OverlandEnchantment::DetectMagic):      return ToIndex(Spell::DetectMagic);
-        case ToIndex(OverlandEnchantment::Awareness):         return ToIndex(Spell::Awareness);
+        case ToIndex(EOverlandEnchantment::EternalNight):     return ToIndex(ESpell::EternalNight);
+        case ToIndex(EOverlandEnchantment::EvilOmens):        return ToIndex(ESpell::EvilOmens);
+        case ToIndex(EOverlandEnchantment::ZombieMastery):    return ToIndex(ESpell::ZombieMastery);
+        case ToIndex(EOverlandEnchantment::AuraOfMajesty):   return ToIndex(ESpell::AuraOfMajesty);
+        case ToIndex(EOverlandEnchantment::WindMastery):      return ToIndex(ESpell::WindMastery);
+        case ToIndex(EOverlandEnchantment::SuppressMagic):    return ToIndex(ESpell::SuppressMagic);
+        case ToIndex(EOverlandEnchantment::TimeStop):         return ToIndex(ESpell::TimeStop);
+        case ToIndex(EOverlandEnchantment::NaturesAwareness): return ToIndex(ESpell::NaturesAwareness);
+        case ToIndex(EOverlandEnchantment::NaturesWrath):     return ToIndex(ESpell::NaturesWrath);
+        case ToIndex(EOverlandEnchantment::HerbMastery):      return ToIndex(ESpell::HerbMastery);
+        case ToIndex(EOverlandEnchantment::ChaosSurge):       return ToIndex(ESpell::ChaosSurge);
+        case ToIndex(EOverlandEnchantment::DoomMastery):      return ToIndex(ESpell::DoomMastery);
+        case ToIndex(EOverlandEnchantment::GreatWasting):     return ToIndex(ESpell::GreatWasting);
+        case ToIndex(EOverlandEnchantment::MeteorStorms):     return ToIndex(ESpell::MeteorStorms);
+        case ToIndex(EOverlandEnchantment::Armageddon):        return ToIndex(ESpell::Armageddon);
+        case ToIndex(EOverlandEnchantment::Tranquility):       return ToIndex(ESpell::Tranquility);
+        case ToIndex(EOverlandEnchantment::LifeForce):        return ToIndex(ESpell::LifeForce);
+        case ToIndex(EOverlandEnchantment::Crusade):           return ToIndex(ESpell::Crusade);
+        case ToIndex(EOverlandEnchantment::JustCause):        return ToIndex(ESpell::JustCause);
+        case ToIndex(EOverlandEnchantment::HolyArms):         return ToIndex(ESpell::HolyArms);
+        case ToIndex(EOverlandEnchantment::PlanarSeal):       return ToIndex(ESpell::PlanarSeal);
+        case ToIndex(EOverlandEnchantment::CharmOfLife):     return ToIndex(ESpell::CharmOfLife);
+        case ToIndex(EOverlandEnchantment::DetectMagic):      return ToIndex(ESpell::DetectMagic);
+        case ToIndex(EOverlandEnchantment::Awareness):         return ToIndex(ESpell::Awareness);
         default:
             /* ¿ OGBUG: If oe_idx > 23, the assembly jumps directly to @@Done, returning the value of DX on entry (uninitialized/undefined). ? */
             return 0;

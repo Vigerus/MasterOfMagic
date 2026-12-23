@@ -1049,7 +1049,7 @@ void Draw_Global_Enchantment_Screen(void)
 
         stu_strcpy(GUI_NearMsgString, aSelectASpellTo);  // "Select a spell to "
 
-        if(g_active_spell_idx != ToIndex(Spell::SpellBinding))
+        if(g_active_spell_idx != ToIndex(ESpell::SpellBinding))
         {
 
             stu_strcat(GUI_NearMsgString, aDisjunct_);  // "disjunct."
@@ -1069,7 +1069,7 @@ void Draw_Global_Enchantment_Screen(void)
         if(_temp_sint_1 == ST_TRUE)
         {
             
-            if(g_active_spell_idx != ToIndex(Spell::SpellBinding))
+            if(g_active_spell_idx != ToIndex(ESpell::SpellBinding))
             {
 
                 stu_strcpy(GUI_NearMsgString, aSpellSuccesful);  // "Spell succesfully dispelled."
@@ -1094,7 +1094,7 @@ void Draw_Global_Enchantment_Screen(void)
         else
         {
 
-            if(g_active_spell_idx != ToIndex(Spell::SpellBinding))
+            if(g_active_spell_idx != ToIndex(ESpell::SpellBinding))
             {
 
                 stu_strcpy(GUI_NearMsgString, aDisjunctionUns);  // "Disjunction unsuccesful"
@@ -1199,7 +1199,7 @@ int16_t Global_Enchantment_Screen(int16_t spell_idx, int16_t player_idx)
     if((ovl_ench_cnt - ovl_ench_list_cnt2[0]) <= 0)
     {
         stu_strcpy(GUI_NearMsgString, aThereAreNoGlob);  // "There are no global spells to "
-        if(spell_idx != ToIndex(Spell::SpellBinding))
+        if(spell_idx != ToIndex(ESpell::SpellBinding))
         {
             stu_strcat(GUI_NearMsgString, aDisjunct_);  // "disjunct."
             Warn0(GUI_NearMsgString);
@@ -1310,10 +1310,10 @@ int16_t Global_Enchantment_Screen(int16_t spell_idx, int16_t player_idx)
     {
 
         // which one did we do?
-        if(spell_idx != ToIndex(Spell::SpellBinding))
+        if(spell_idx != ToIndex(ESpell::SpellBinding))
         {
 
-            // apply the effects of Spell::Disjunction or Spell::DisjunctionTrue
+            // apply the effects of ESpell::Disjunction or ESpell::DisjunctionTrue
 
             // ; is this part of a redraw function? (seravy's bug)
             Global_Enchantment_Disjunct(var_4, player_idx, spell_idx, var_C);
@@ -1322,7 +1322,7 @@ int16_t Global_Enchantment_Screen(int16_t spell_idx, int16_t player_idx)
         else
         {
 
-            // apply the effects of Spell::SpellBinding
+            // apply the effects of ESpell::SpellBinding
 
             // ; is this part of a redraw function? (seravy's bug)
             Global_Enchantment_Bind(var_4, player_idx, spell_idx, var_C);
@@ -1346,7 +1346,7 @@ int16_t Global_Enchantment_Screen(int16_t spell_idx, int16_t player_idx)
 
 // WZD o136p11
 /*
-applies the effects of Spell::SpellBinding
+applies the effects of ESpell::SpellBinding
 */
 void Global_Enchantment_Bind(int16_t field_idx, int16_t player_idx, int16_t target_spell_idx, int16_t target_player_idx)
 {
@@ -1500,7 +1500,7 @@ void Global_Enchantment_Bind(int16_t field_idx, int16_t player_idx, int16_t targ
 
 // WZD o136p12
 /*
-applies the effects of Spell::Disjunction or Spell::DisjunctionTrue
+applies the effects of ESpell::Disjunction or ESpell::DisjunctionTrue
 */
 void Global_Enchantment_Disjunct(int16_t field_idx, int16_t player_idx, int16_t target_spell_idx, int16_t target_player_idx)
 {
@@ -1529,7 +1529,7 @@ void Global_Enchantment_Disjunct(int16_t field_idx, int16_t player_idx, int16_t 
 
     spell_idx = ovl_ench_list_ptr[(target_player_idx - 1)][((field_idx % 3) + ovl_ench_list_fst[(target_player_idx - 1)])];
 
-    if(target_spell_idx == ToIndex(Spell::DisjunctionTrue))
+    if(target_spell_idx == ToIndex(ESpell::DisjunctionTrue))
     {
 
         _players[player_idx].casting_cost_original *= 3;
@@ -1996,7 +1996,7 @@ void Spell_Of_Mastery(int16_t player_idx)
     parade_frame_total = (12 + ((_num_players - 1) * 60));
     for(itr_players = 1; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
+        if(_players[itr_players].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
         {
             parade_frame_total -= 60;
         }
@@ -2007,7 +2007,7 @@ void Spell_Of_Mastery(int16_t player_idx)
     {
         if((((int16_t)(_osc_anim_ctr + 65530)) % 60) == 0)
         {
-            while(_players[++parade_player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn)) {}
+            while(_players[++parade_player_idx].casting_spell_idx == ToIndex(ESpell::SpellOfReturn)) {}
             Open_File_Animation(splmastr_lbx_file__ovr138, _players[parade_player_idx].wizard_id);
             Reset_Animation_Frame(som_twinkle_seg);
         }
@@ -2056,11 +2056,11 @@ void Undead_Animation_Load(int16_t unit_type)
     undead_rm_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr138, 30, _screen_seg);
     // CMBTFX.LBX, 031  "UNDEADFM"  ""
     undead_fm_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr138, 31, _screen_seg);
-    if(unit_type > ToIndex(UnitType::HeroDruid))
+    if(unit_type > ToIndex(EUnitType::HeroDruid))
     {
-        undead_figure_seg = LBX_Reload_Next(monster_lbx_file__ovr138, (unit_type - spell_data_table[ToIndex(Spell::MagicSpirit)].unit_type), _screen_seg);
+        undead_figure_seg = LBX_Reload_Next(monster_lbx_file__ovr138, (unit_type - spell_data_table[ToIndex(ESpell::MagicSpirit)].unit_type), _screen_seg);
     }
-    else if(unit_type == ToIndex(UnitType::HeroDruid))
+    else if(unit_type == ToIndex(EUnitType::HeroDruid))
     {
         // MONSTER.LBX, 046  "MONSTER2" "Sword"
         undead_figure_seg = LBX_Reload_Next(monster_lbx_file__ovr138, 46, _screen_seg);

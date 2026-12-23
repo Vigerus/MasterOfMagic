@@ -1069,13 +1069,13 @@ void Build_Moveable_Stack(int16_t * troop_count, int16_t troops[])
                     {
                         if(
                             (transport_load < transport_capacity) ||
-                            (_UNITS[_unit_stack[itr_stack].unit_idx].type <= ToIndex(UnitType::HeroChosen))  /* Hero Unit */
+                            (_UNITS[_unit_stack[itr_stack].unit_idx].type <= ToIndex(EUnitType::HeroChosen))  /* Hero Unit */
                         )
                         {
                             troops[l_troop_count] = _unit_stack[itr_stack].unit_idx;
                             l_troop_count++;
                             boatriders_idx++;
-                            if( _UNITS[_unit_stack[itr_stack].unit_idx].type > ToIndex(UnitType::HeroChosen))  /* Hero Unit */
+                            if( _UNITS[_unit_stack[itr_stack].unit_idx].type > ToIndex(EUnitType::HeroChosen))  /* Hero Unit */
                             {
                                 transport_load++;
                             }
@@ -1310,7 +1310,7 @@ void Build_RoadBuilder_Stack(int16_t * troop_count, int16_t troops[], int16_t ds
                         troops[l_troop_count] = unit_idx;
                         l_troop_count++;
                         boatrider_idx++;
-                        if(_UNITS[unit_idx].type > ToIndex(UnitType::HeroChosen))
+                        if(_UNITS[unit_idx].type > ToIndex(EUnitType::HeroChosen))
                         {
                             passenger_count++;
                         }
@@ -1680,7 +1680,7 @@ void Army_Do_Meld(int16_t troop_count, int16_t troops[])
         {
             continue;
         }
-        if(_UNITS[unit_idx].type == spell_data_table[ToIndex(Spell::GuardianSpirit)].unit_type)
+        if(_UNITS[unit_idx].type == spell_data_table[ToIndex(ESpell::GuardianSpirit)].unit_type)
         {
             melder_unit_idx = unit_idx;
             node_has_garrison = ST_TRUE;

@@ -234,7 +234,7 @@ void AI_Next_Turn(void)
 
         /* Check if Wizard is active or returning */
         /* MoO2 ~ `s_PLAYER.eliminated == ST_FALSE` */
-        if(_FORTRESSES[player_idx].active != ST_TRUE && _players[player_idx].casting_spell_idx != ToIndex(Spell::SpellOfReturn))
+        if(_FORTRESSES[player_idx].active != ST_TRUE && _players[player_idx].casting_spell_idx != ToIndex(ESpell::SpellOfReturn))
         {
             LOG_DEBUG(LOG_CAT_AIMOVE, "AI_TURN: Player %d (%s) SKIPPED (inactive)", player_idx, _players[player_idx].name);
             continue;
@@ -260,12 +260,12 @@ void AI_Next_Turn(void)
         PERF_CALL(AI_Choose_War_Landmass(player_idx));  /* populates _ai_landmass_war_targets[]; uses the arrays just populated in AI_Landmass_Values_And_Strengths() */
 
         /* Handle Overland Casting Completion */
-        if(_players[player_idx].casting_cost_remaining <= 0 && _players[player_idx].casting_spell_idx != ToIndex(Spell::None))
+        if(_players[player_idx].casting_cost_remaining <= 0 && _players[player_idx].casting_spell_idx != ToIndex(ESpell::None))
         {
             PERF_CALL(Cast_Spell_Overland(player_idx));
             /* EOG_HACK */  magic_master_idx = Get_Winner();
             PERF_CALL(EMMDATAH_Map());
-            _players[player_idx].casting_spell_idx = ToIndex(Spell::None);
+            _players[player_idx].casting_spell_idx = ToIndex(ESpell::None);
             if(g_ai_recompute_needed == ST_TRUE)
             {
                 PERF_CALL(Allocate_AI_Data());
@@ -273,14 +273,14 @@ void AI_Next_Turn(void)
                 PERF_CALL(AI_Player_Calculate_Target_Values(player_idx));
             }
             /* OGBUG: redundant - will be caught by the next block */
-            if(_players[player_idx].casting_spell_idx == ToIndex(Spell::None))
+            if(_players[player_idx].casting_spell_idx == ToIndex(ESpell::None))
             {
                 PERF_CALL(AI_Spell_Select(player_idx));
             }
         }
 
         /* Handle New Spell Selection if wasn't casting or finished casting */
-        if(_players[player_idx].casting_spell_idx == ToIndex(Spell::None))
+        if(_players[player_idx].casting_spell_idx == ToIndex(ESpell::None))
         {
             PERF_CALL(AI_Spell_Select(player_idx));
         }
@@ -343,7 +343,7 @@ void AI_Next_Turn(void)
         }
 
         /* Check if Wizard is active or returning */
-        if(_FORTRESSES[player_idx].active == ST_TRUE || _players[player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
+        if(_FORTRESSES[player_idx].active == ST_TRUE || _players[player_idx].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
         {
             LOG_DEBUG(LOG_CAT_AIMOVE, "AI_TURN: Moving units for Player %d (%s)", player_idx, _players[player_idx].name);
             PERF_CALL(AI_Execute_Orders(player_idx));
@@ -757,14 +757,14 @@ void AI_Update_Magic_Power(int16_t player_idx)
 
         }
 
-        if(_players[player_idx].researching_spell_idx == ToIndex(Spell::SpellOfMastery))
+        if(_players[player_idx].researching_spell_idx == ToIndex(ESpell::SpellOfMastery))
         {
             _players[player_idx].research_ratio = 70;
             _players[player_idx].skill_ratio = 10;
             _players[player_idx].mana_ratio = 20;
         }
 
-        if(_players[player_idx].casting_spell_idx == ToIndex(Spell::SpellOfMastery))
+        if(_players[player_idx].casting_spell_idx == ToIndex(ESpell::SpellOfMastery))
         {
             _players[player_idx].research_ratio = 0;
             _players[player_idx].skill_ratio = 10;
@@ -953,15 +953,15 @@ void AI_Player_Calculate_Target_Values(int16_t player_idx)
                 _ai_all_enemy_city_values[itr_cities] = _CITIES[itr_cities].population;
 
                 if(
-                    (_CITIES[itr_cities].race == ToIndex(Race::Beastman))
+                    (_CITIES[itr_cities].race == ToIndex(ERace::Beastman))
                     ||
-                    (_CITIES[itr_cities].race == ToIndex(Race::DarkElf))
+                    (_CITIES[itr_cities].race == ToIndex(ERace::DarkElf))
                     ||
-                    (_CITIES[itr_cities].race == ToIndex(Race::Draconian))
+                    (_CITIES[itr_cities].race == ToIndex(ERace::Draconian))
                     ||
-                    (_CITIES[itr_cities].race == ToIndex(Race::Dwarf))
+                    (_CITIES[itr_cities].race == ToIndex(ERace::Dwarf))
                     ||
-                    (_CITIES[itr_cities].race == ToIndex(Race::Troll))
+                    (_CITIES[itr_cities].race == ToIndex(ERace::Troll))
                 )
                 {
 
@@ -1005,15 +1005,15 @@ void AI_Player_Calculate_Target_Values(int16_t player_idx)
             _ai_all_own_city_values[itr_cities] = _CITIES[itr_cities].population;
 
             if(
-                (_CITIES[itr_cities].race == ToIndex(Race::Beastman))
+                (_CITIES[itr_cities].race == ToIndex(ERace::Beastman))
                 ||
-                (_CITIES[itr_cities].race == ToIndex(Race::DarkElf))
+                (_CITIES[itr_cities].race == ToIndex(ERace::DarkElf))
                 ||
-                (_CITIES[itr_cities].race == ToIndex(Race::Draconian))
+                (_CITIES[itr_cities].race == ToIndex(ERace::Draconian))
                 ||
-                (_CITIES[itr_cities].race == ToIndex(Race::Dwarf))
+                (_CITIES[itr_cities].race == ToIndex(ERace::Dwarf))
                 ||
-                (_CITIES[itr_cities].race == ToIndex(Race::Troll))
+                (_CITIES[itr_cities].race == ToIndex(ERace::Troll))
             )
             {
 
@@ -1062,7 +1062,7 @@ void AI_Player_Calculate_Target_Values(int16_t player_idx)
         unit_has_watertravel = Unit_Has_WaterTravel(itr_units);
 
         /* OGBUG: ignores Barbarian Spearmen */
-        if(_UNITS[itr_units].type < ToIndex(UnitType::BarbarianSwordsmen))  /* ¿ hero or boat ? */ 
+        if(_UNITS[itr_units].type < ToIndex(EUnitType::BarbarianSwordsmen))  /* ¿ hero or boat ? */ 
         {
 
             unit_is_hero = ST_TRUE;
@@ -1732,7 +1732,7 @@ void AI_Update_Gold_And_Mana_Reserves(int16_t player_idx)
     int32_t desired_gold = 0;
     int32_t resource_total = 0;
     /* OGBUG  every turn the AI is casting Spell of Return, mana_reserve is SET to gold_reserve (Alchemy) or gold_reserve / 2 and gold_reserve is zeroed: whatever mana the wizard held is discarded each turn, leaving only that turn's converted gold */
-    if(_players[player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
+    if(_players[player_idx].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
     {
         if(_players[player_idx].alchemy == 1)
         {
@@ -1926,7 +1926,7 @@ void NPC_Farmers(void)
             unit_count = Map_Square_Unit_Count(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp);
             /* Check for production bonus (Halflings or Granary). */
             /* OGBUG: wrong calculation */
-            if(_CITIES[city_idx].race == ToIndex(Race::Halfling) || _CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built)
+            if(_CITIES[city_idx].race == ToIndex(ERace::Halfling) || _CITIES[city_idx].bldg_status[ToIndex(EBuilding::AnimistsGuild)] == bs_Built)
             {
                 /* Halfling/Granary logic (3 food per farmer) */
                 temp_val = min_farmers + unit_count;

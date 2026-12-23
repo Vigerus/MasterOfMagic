@@ -55,7 +55,7 @@ enum e_Newgame_Screens
 #define NUM_TWO_PICK_ABILITIES       5  /* the picklist slots of the abilities that cost 2 picks */
 #define TWO_PICK_ABILITY_COST        2
 #define MYRRAN_PICK_COST             3
-#define MYRRAN_PICKLIST_SLOT         7  /* wsa_picklist_order[7] == Retort::Myrran */
+#define MYRRAN_PICKLIST_SLOT         7  /* wsa_picklist_order[7] == ERetort::Myrran */
 #define NUM_NEWGAME_SCREEN_4_HELP_ENTRIES  25
 /* NEWG_PickError: which warning Newgame_Screen_4() shows */
 #define PICK_ERROR_NONE                0
@@ -88,10 +88,10 @@ struct S_HERO_TEMPLATE
     /* 02 */  int16_t pick_type;  // {warrior, mage, any/both/either} ; enum e_RANDOM_PICK_TYPES
     /* 04 */  int32_t abilities;
     /* 08 */  int16_t casting_skill;
-    /* 0A */  int16_t spell_1;  // ; enum Spell
-    /* 0C */  int16_t spell_2;  // ; enum Spell
-    /* 0E */  int16_t spell_3;  // ; enum Spell
-    /* 10 */  int16_t spell_4;  // ; enum Spell
+    /* 0A */  int16_t spell_1;  // ; enum ESpell
+    /* 0C */  int16_t spell_2;  // ; enum ESpell
+    /* 0E */  int16_t spell_3;  // ; enum ESpell
+    /* 10 */  int16_t spell_4;  // ; enum ESpell
     /* 12 */
 };
 enum e_RANDOM_PICK_TYPES
@@ -110,7 +110,7 @@ struct s_WIZARD_PRESET
     /* 0E */  int16_t nature;
     /* 10 */  int16_t death;
     /* 12 */  int16_t chaos;
-    /* 14 */  int16_t special;  // wizard special skill  (AKA retort) ; enum Retort
+    /* 14 */  int16_t special;  // wizard special skill  (AKA retort) ; enum ERetort
     /* 16 */
 };
 

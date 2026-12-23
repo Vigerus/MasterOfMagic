@@ -258,7 +258,7 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
         (_auto_combat_flag == ST_FALSE)
     )
     {
-        spell_idx = ToIndex(Spell::None);
+        spell_idx = ToIndex(ESpell::None);
         is_spell_like_ability = ST_FALSE;
         /*
             BEGIN:  Caster is Battle Unit
@@ -267,22 +267,22 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
         {
             if((battle_units[caster_idx].Attribs_2 & USA_DOOMBOLT) != 0)
             {
-                spell_idx = ToIndex(Spell::DoomBolt);
+                spell_idx = ToIndex(ESpell::DoomBolt);
                 is_spell_like_ability = ST_TRUE;
             }
             if((battle_units[caster_idx].Attribs_2 & USA_FIREBALL) != 0)
             {
-                spell_idx = ToIndex(Spell::Fireball);
+                spell_idx = ToIndex(ESpell::Fireball);
                 is_spell_like_ability = ST_TRUE;
             }
             if((battle_units[caster_idx].Attribs_2 & USA_WEB) != 0)
             {
-                spell_idx = ToIndex(Spell::Web);
+                spell_idx = ToIndex(ESpell::Web);
                 is_spell_like_ability = ST_TRUE;
             }
             if((battle_units[caster_idx].Attribs_2 & USA_HEALING) != 0)
             {
-                spell_idx = ToIndex(Spell::Healing);
+                spell_idx = ToIndex(ESpell::Healing);
                 is_spell_like_ability = ST_TRUE;
             }
             // if((battle_units[caster_idx].Attribs_2 & (USA_SUMMON_DEMON_1 | USA_SUMMON_DEMON_2)) != 0)
@@ -307,7 +307,7 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
         */
         // HERE:  caster is player or handled unit abilities
         // spell_idx could be Doom Bolt, Fireball, Web, or Healing
-        if(spell_idx == ToIndex(Spell::None))
+        if(spell_idx == ToIndex(ESpell::None))
         {
             has_castable_spell = Combat_Spellbook_Build(caster_idx);
             if(has_castable_spell == ST_FALSE)
@@ -378,7 +378,7 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
     /*
         BEGIN:  
     */
-    if(spell_idx != ToIndex(Spell::None))
+    if(spell_idx != ToIndex(ESpell::None))
     {
         /*
             BEGIN:  ¿ effective_cost ?
@@ -484,14 +484,14 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
                 // extra_mana_cost = 0;
                 // /* OGBUG: Banish has an effective gain of 1/15 mana, not 5 */
                 // if(
-                    // (spell_idx == Spell::LifeDrain)
+                    // (spell_idx == ESpell::LifeDrain)
                     // ||
-                    // (spell_idx == Spell::Banish)
+                    // (spell_idx == ESpell::Banish)
                 // )
                 // {
                     // extra_mana_cost = ((Random(((available_mana_pool / 5) + 1)) - 1) * 5);
                 // }
-                // else if(spell_idx == Spell::CounterMagic)
+                // else if(spell_idx == ESpell::CounterMagic)
                 // {
                     // extra_mana_cost = ((Random(((available_mana_pool / 5) + 1)) - 1) * 5);
                 // }
@@ -614,14 +614,14 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
                 extra_mana_cost = 0;
                 /* OGBUG: Banish has an effective gain of 1/15 mana, not 5 */
                 if(
-                    (spell_idx == ToIndex(Spell::LifeDrain))
+                    (spell_idx == ToIndex(ESpell::LifeDrain))
                     ||
-                    (spell_idx == ToIndex(Spell::Banish))
+                    (spell_idx == ToIndex(ESpell::Banish))
                 )
                 {
                     extra_mana_cost = ((Random(((available_mana_pool / 5) + 1)) - 1) * 5);
                 }
-                else if(spell_idx == ToIndex(Spell::CounterMagic))
+                else if(spell_idx == ToIndex(ESpell::CounterMagic))
                 {
                     extra_mana_cost = ((Random(((available_mana_pool / 5) + 1)) - 1) * 5);
                 }
@@ -677,7 +677,7 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
             BEGIN:  ¿ Counter Magic ?
         */
         if(
-            (spell_idx != ToIndex(Spell::Web))
+            (spell_idx != ToIndex(ESpell::Web))
             ||
             (is_spell_like_ability != ST_TRUE)
         )
@@ -740,19 +740,19 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
                         // }
                         // else
                         // {
-                        //     if(spell_idx == Spell::DoomBolt)
+                        //     if(spell_idx == ESpell::DoomBolt)
                         //     {
                         //         battle_units[caster_idx].Attribs_2 ^= USA_DOOMBOLT;
                         //     }
-                        //     if(spell_idx == Spell::Web)
+                        //     if(spell_idx == ESpell::Web)
                         //     {
                         //         battle_units[caster_idx].Attribs_2 ^= USA_WEB;
                         //     }
-                        //     if(spell_idx == Spell::Fireball)
+                        //     if(spell_idx == ESpell::Fireball)
                         //     {
                         //         battle_units[caster_idx].Attribs_2 ^= USA_FIREBALL;
                         //     }
-                        //     if(spell_idx == Spell::Healing)
+                        //     if(spell_idx == ESpell::Healing)
                         //     {
                         //         battle_units[caster_idx].Attribs_2 ^= USA_HEALING;
                         //     }
@@ -760,15 +760,15 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
                         /* CLAUDE */  /* REBUG */  /* asm 677-679: cmp Spell_Like_Ability, e_ST_TRUE / jz short loc_8D5B2 / jmp loc_8D63C - the ability branch comes first; asm 681-733 test Doom Bolt, Fireball and Healing only, no Web */
                         if(is_spell_like_ability == ST_TRUE)
                         {
-                            if(spell_idx == ToIndex(Spell::DoomBolt))
+                            if(spell_idx == ToIndex(ESpell::DoomBolt))
                             {
                                 battle_units[caster_idx].Attribs_2 ^= USA_DOOMBOLT;
                             }
-                            if(spell_idx == ToIndex(Spell::Fireball))
+                            if(spell_idx == ToIndex(ESpell::Fireball))
                             {
                                 battle_units[caster_idx].Attribs_2 ^= USA_FIREBALL;
                             }
-                            if(spell_idx == ToIndex(Spell::Healing))
+                            if(spell_idx == ToIndex(ESpell::Healing))
                             {
                                 battle_units[caster_idx].Attribs_2 ^= USA_HEALING;
                             }
@@ -881,19 +881,19 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
                     // }
                     // else
                     // {
-                    //     if(spell_idx == Spell::DoomBolt)
+                    //     if(spell_idx == ESpell::DoomBolt)
                     //     {
                     //         battle_units[caster_idx].Attribs_2 ^= USA_DOOMBOLT;
                     //     }
-                    //     if(spell_idx == Spell::Web)
+                    //     if(spell_idx == ESpell::Web)
                     //     {
                     //         battle_units[caster_idx].Attribs_2 ^= USA_WEB;
                     //     }
-                    //     if(spell_idx == Spell::Fireball)
+                    //     if(spell_idx == ESpell::Fireball)
                     //     {
                     //         battle_units[caster_idx].Attribs_2 ^= USA_FIREBALL;
                     //     }
-                    //     if(spell_idx == Spell::Healing)
+                    //     if(spell_idx == ESpell::Healing)
                     //     {
                     //         battle_units[caster_idx].Attribs_2 ^= USA_HEALING;
                     //     }
@@ -901,15 +901,15 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
                     /* CLAUDE */  /* REBUG */  /* asm 933-935: cmp Spell_Like_Ability, e_ST_TRUE / jz short loc_8D84C / jmp loc_8D8D6 - the ability branch comes first; asm 937-989 test Doom Bolt, Fireball and Healing only, no Web */
                     if(is_spell_like_ability == ST_TRUE)
                     {
-                        if(spell_idx == ToIndex(Spell::DoomBolt))
+                        if(spell_idx == ToIndex(ESpell::DoomBolt))
                         {
                             battle_units[caster_idx].Attribs_2 ^= USA_DOOMBOLT;
                         }
-                        if(spell_idx == ToIndex(Spell::Fireball))
+                        if(spell_idx == ToIndex(ESpell::Fireball))
                         {
                             battle_units[caster_idx].Attribs_2 ^= USA_FIREBALL;
                         }
-                        if(spell_idx == ToIndex(Spell::Healing))
+                        if(spell_idx == ToIndex(ESpell::Healing))
                         {
                             battle_units[caster_idx].Attribs_2 ^= USA_HEALING;
                         }
@@ -950,7 +950,7 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
     */
     // ovr112:0A6D
     // @@Target_And_Effect:
-    if(spell_idx > ToIndex(Spell::None))
+    if(spell_idx > ToIndex(ESpell::None))
     {
         // if(
             // (spell_data_table[spell_idx].type == scc_Battlefield_Spell)
@@ -961,7 +961,7 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
             // ||
             // (spell_data_table[spell_idx].type == scc_City_Enchantment_Positive)
             // ||
-            // (spell_idx == Spell::AnimateDead)
+            // (spell_idx == ESpell::AnimateDead)
         // )
         // {
             // target = 99;
@@ -998,7 +998,7 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
             &&
             (spell_data_table[spell_idx].type != scc_City_Enchantment_Positive)
             &&
-            (spell_idx != ToIndex(Spell::AnimateDead))
+            (spell_idx != ToIndex(ESpell::AnimateDead))
         )
         {
             if(
@@ -1066,19 +1066,19 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
                 // }
                 // else
                 // {
-                    // if(spell_idx == Spell::DoomBolt)
+                    // if(spell_idx == ESpell::DoomBolt)
                     // {
                         // battle_units[caster_idx].Attribs_2 ^= USA_DOOMBOLT;
                     // }
-                    // if(spell_idx == Spell::Web)
+                    // if(spell_idx == ESpell::Web)
                     // {
                         // battle_units[caster_idx].Attribs_2 ^= USA_WEB;
                     // }
-                    // if(spell_idx == Spell::Fireball)
+                    // if(spell_idx == ESpell::Fireball)
                     // {
                         // battle_units[caster_idx].Attribs_2 ^= USA_FIREBALL;
                     // }
-                    // if(spell_idx == Spell::Healing)
+                    // if(spell_idx == ESpell::Healing)
                     // {
                         // battle_units[caster_idx].Attribs_2 ^= USA_HEALING;
                     // }
@@ -1086,19 +1086,19 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
                 /* CLAUDE */  /* REBUG */  /* asm 1195-1197: cmp Spell_Like_Ability, e_ST_TRUE / jz short loc_8DAE6 / jmp loc_8DB9D - the ability branch comes first */
                 if(is_spell_like_ability == ST_TRUE)
                 {
-                    if(spell_idx == ToIndex(Spell::DoomBolt))
+                    if(spell_idx == ToIndex(ESpell::DoomBolt))
                     {
                         battle_units[caster_idx].Attribs_2 ^= USA_DOOMBOLT;
                     }
-                    if(spell_idx == ToIndex(Spell::Web))
+                    if(spell_idx == ToIndex(ESpell::Web))
                     {
                         battle_units[caster_idx].Attribs_2 ^= USA_WEB;
                     }
-                    if(spell_idx == ToIndex(Spell::Fireball))
+                    if(spell_idx == ToIndex(ESpell::Fireball))
                     {
                         battle_units[caster_idx].Attribs_2 ^= USA_FIREBALL;
                     }
-                    if(spell_idx == ToIndex(Spell::Healing))
+                    if(spell_idx == ToIndex(ESpell::Healing))
                     {
                         battle_units[caster_idx].Attribs_2 ^= USA_HEALING;
                     }
@@ -1344,7 +1344,7 @@ int16_t Combat_Spellbook_Screen(int16_t caster_idx, int16_t * selected_spell)
                     (
                         (spell_data_table[abs(spell_idx)].type == scc_City_Enchantment_Positive)
                         ||
-                        (abs(spell_idx) == ToIndex(Spell::WallOfStone))
+                        (abs(spell_idx) == ToIndex(ESpell::WallOfStone))
                     )
                     &&
                     (
@@ -1438,12 +1438,12 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
     {
         return ST_TRUE;
     }
-    if(spell_idx <= ToIndex(Spell::None))
+    if(spell_idx <= ToIndex(ESpell::None))
     {
         return ST_FALSE;
     }
-    /* OGBUG: no legality check for 'Dispel Evil'; "target chaos or death creature"; ~ Spell::StarFires? */
-    if(spell_idx == ToIndex(Spell::MagicVortex))
+    /* OGBUG: no legality check for 'Dispel Evil'; "target chaos or death creature"; ~ ESpell::StarFires? */
+    if(spell_idx == ToIndex(ESpell::MagicVortex))
     {
         if(_vortex_count == 10)
         {
@@ -1453,19 +1453,19 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
         }
     }
     /* OGBUG  Word of Recall is refused only while Spell of Return is being cast, not in a battle at the summoning circle (Recall Hero is refused there), so it can be wasted on a unit that is already where it would be sent */
-    if(spell_idx == ToIndex(Spell::WordOfRecall))
+    if(spell_idx == ToIndex(ESpell::WordOfRecall))
     {
-        if(_players[HUMAN_PLAYER_IDX].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
+        if(_players[HUMAN_PLAYER_IDX].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
         {
             LBX_Load_Data_Static(message_lbx_file__ovr112, 0, (SAMB_ptr)&GUI_NearMsgString[0], 85, 1, 150);  // "Word of Recall and Recall Hero may not be cast while you are banished"
             Warn1(GUI_NearMsgString);
             illegal = ST_TRUE;
         }
     }
-    if(spell_idx == ToIndex(Spell::RecallHero))
+    if(spell_idx == ToIndex(ESpell::RecallHero))
     {
         legal_target_found = ST_FALSE;
-        if(_players[HUMAN_PLAYER_IDX].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
+        if(_players[HUMAN_PLAYER_IDX].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
         {
             LBX_Load_Data_Static(message_lbx_file__ovr112, 0, (SAMB_ptr)&GUI_NearMsgString[0], 85, 1, 150);  // "Word of Recall and Recall Hero may not be cast while you are banished"
             Warn1(GUI_NearMsgString);
@@ -1512,7 +1512,7 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
         }
     }
     /* OGBUG  no status test: a dead, fled or recalled enemy Chaos / Death unit counts, so Star Fires can pass here and then find no target */
-    if(spell_idx == ToIndex(Spell::StarFires))
+    if(spell_idx == ToIndex(ESpell::StarFires))
     {
         legal_target_found = ST_FALSE;
         for(itr = 0; ((itr < _combat_total_unit_count) && (legal_target_found == ST_FALSE)); itr++)
@@ -1521,9 +1521,9 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
                     (battle_units[itr].controller_idx != HUMAN_PLAYER_IDX)
                     &&
                     (
-                        (battle_units[itr].race == ToIndex(Race::Death))
+                        (battle_units[itr].race == ToIndex(ERace::Death))
                         ||
-                        (battle_units[itr].race == ToIndex(Race::Chaos))
+                        (battle_units[itr].race == ToIndex(ERace::Chaos))
                     )
                 )
                 {
@@ -1538,7 +1538,7 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
         }
     }
     /* OGBUG: counts uninvolved, recalled, and fleeing units as valid targets; NOTE: confused units still count towards the owner's stack limit, even though they belong to the enemy for purposes of ending combat */
-    if(spell_idx == ToIndex(Spell::AnimateDead))
+    if(spell_idx == ToIndex(ESpell::AnimateDead))
     {
         legal_target_found = ST_FALSE;
         controlled_unit_count = 0;
@@ -1559,7 +1559,7 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
                     &&
                     (battle_units[itr].status != bus_Gone)  /* destroyed / disintegrated (doom damage?) */
                     &&
-                    (battle_units[itr].race != ToIndex(Race::Death))
+                    (battle_units[itr].race != ToIndex(ERace::Death))
                     &&
                     // ((battle_units[itr].Attribs_1 & USA_IMMUNITY_MAGIC) == 0)
                     // &&
@@ -1596,10 +1596,10 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
         Check if there are any (valid) *dead* units.
             invalid: status <= bus_Active (0)  ¿ ?
             invalid: controller is not Current/Human Player
-            invalid: race >= Race::Arcane  ¿ ?
+            invalid: race >= ERace::Arcane  ¿ ?
     */
     /* OGBUG: counts uninvolved, recalled, and fleeing units as valid targets; NOTE: confused units still count towards the owner's stack limit, even though they belong to the enemy for purposes of ending combat */
-    if(spell_idx == ToIndex(Spell::RaiseDead))
+    if(spell_idx == ToIndex(ESpell::RaiseDead))
     {
         legal_target_found = ST_FALSE;
         controlled_unit_count = 0;
@@ -1620,7 +1620,7 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
                     &&
                     (battle_units[itr].controller_idx == HUMAN_PLAYER_IDX)
                     &&
-                    (battle_units[itr].race < ToIndex(Race::Arcane))
+                    (battle_units[itr].race < ToIndex(ERace::Arcane))
                     &&
                     (battle_units[itr].status != bus_Gone)  /* destroyed / disintegrated (doom damage?) */
                     &&
@@ -1651,13 +1651,13 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
             (spell_data_table[spell_idx].type == scc_Combat_Counter_Magic)
         )
         &&
-        (spell_idx != ToIndex(Spell::HolyWord))
+        (spell_idx != ToIndex(ESpell::HolyWord))
         &&
-        (spell_idx != ToIndex(Spell::DeathSpell))
+        (spell_idx != ToIndex(ESpell::DeathSpell))
         &&
-        (spell_idx != ToIndex(Spell::FlameStrike))
+        (spell_idx != ToIndex(ESpell::FlameStrike))
         &&
-        (spell_idx != ToIndex(Spell::CallChaos))
+        (spell_idx != ToIndex(ESpell::CallChaos))
     )
     {
         if(_combat_attacker_player == HUMAN_PLAYER_IDX)
@@ -1684,7 +1684,7 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
                 if(
                     (battle_units[itr].controller_idx == HUMAN_PLAYER_IDX)
                     &&
-                    (battle_units[itr].race < ToIndex(Race::Arcane))
+                    (battle_units[itr].race < ToIndex(ERace::Arcane))
                 )
                 {
                     legal_target_found = ST_TRUE;
@@ -1706,7 +1706,7 @@ int16_t Do_Legal_Spell_Check(int16_t spell_idx)
                 if(
                     (battle_units[itr].controller_idx != HUMAN_PLAYER_IDX)
                     &&
-                    (battle_units[itr].race < ToIndex(Race::Arcane))
+                    (battle_units[itr].race < ToIndex(ERace::Arcane))
                 )
                 {
                     legal_target_found = ST_TRUE;
@@ -1779,26 +1779,26 @@ int16_t Spell_Resistance_Modifier(int16_t spell_idx)
 {
     int16_t resist_mod = 0;
     resist_mod = 0;
-    if(spell_idx == ToIndex(Spell::Shatter))           { resist_mod =  0; }
-    if(spell_idx == ToIndex(Spell::WarpCreature))     { resist_mod = -1; }
-    if(spell_idx == ToIndex(Spell::Weakness))          { resist_mod = -2; }
-    if(spell_idx == ToIndex(Spell::BlackSleep))       { resist_mod = -2; }
-    if(spell_idx == ToIndex(Spell::Possession))        { resist_mod = -1; }
-    if(spell_idx == ToIndex(Spell::BlackWind))        { resist_mod = -1; }
-    if(spell_idx == ToIndex(Spell::Terror))            { resist_mod =  1; }
-    if(spell_idx == ToIndex(Spell::Wrack))             { resist_mod =  1; }
-    if(spell_idx == ToIndex(Spell::WordOfDeath))     { resist_mod = -5; }
-    if(spell_idx == ToIndex(Spell::DeathSpell))       { resist_mod = -2; }
-    if(spell_idx == ToIndex(Spell::DeathWish))        { resist_mod =  0; }
-    if(spell_idx == ToIndex(Spell::DispelEvil))       { resist_mod = -4; }
-    if(spell_idx == ToIndex(Spell::HolyWord))         { resist_mod = -2; }
-    if(spell_idx == ToIndex(Spell::Petrify))           { resist_mod =  0; }
-    if(spell_idx == ToIndex(Spell::Vertigo))           { resist_mod =  0; }
-    if(spell_idx == ToIndex(Spell::Banish))            { resist_mod = -3; }
-    if(spell_idx == ToIndex(Spell::Confusion))         { resist_mod = -4; }
-    if(spell_idx == ToIndex(Spell::Stasis))            { resist_mod = -5; }
-    if(spell_idx == ToIndex(Spell::CreatureBinding))  { resist_mod = -2; }
-    if(spell_idx == ToIndex(Spell::GreatUnsummoning)) { resist_mod = -3; }
+    if(spell_idx == ToIndex(ESpell::Shatter))           { resist_mod =  0; }
+    if(spell_idx == ToIndex(ESpell::WarpCreature))     { resist_mod = -1; }
+    if(spell_idx == ToIndex(ESpell::Weakness))          { resist_mod = -2; }
+    if(spell_idx == ToIndex(ESpell::BlackSleep))       { resist_mod = -2; }
+    if(spell_idx == ToIndex(ESpell::Possession))        { resist_mod = -1; }
+    if(spell_idx == ToIndex(ESpell::BlackWind))        { resist_mod = -1; }
+    if(spell_idx == ToIndex(ESpell::Terror))            { resist_mod =  1; }
+    if(spell_idx == ToIndex(ESpell::Wrack))             { resist_mod =  1; }
+    if(spell_idx == ToIndex(ESpell::WordOfDeath))     { resist_mod = -5; }
+    if(spell_idx == ToIndex(ESpell::DeathSpell))       { resist_mod = -2; }
+    if(spell_idx == ToIndex(ESpell::DeathWish))        { resist_mod =  0; }
+    if(spell_idx == ToIndex(ESpell::DispelEvil))       { resist_mod = -4; }
+    if(spell_idx == ToIndex(ESpell::HolyWord))         { resist_mod = -2; }
+    if(spell_idx == ToIndex(ESpell::Petrify))           { resist_mod =  0; }
+    if(spell_idx == ToIndex(ESpell::Vertigo))           { resist_mod =  0; }
+    if(spell_idx == ToIndex(ESpell::Banish))            { resist_mod = -3; }
+    if(spell_idx == ToIndex(ESpell::Confusion))         { resist_mod = -4; }
+    if(spell_idx == ToIndex(ESpell::Stasis))            { resist_mod = -5; }
+    if(spell_idx == ToIndex(ESpell::CreatureBinding))  { resist_mod = -2; }
+    if(spell_idx == ToIndex(ESpell::GreatUnsummoning)) { resist_mod = -3; }
     return resist_mod;
 }
 

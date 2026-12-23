@@ -135,7 +135,7 @@ int16_t AI_NodeOpportunity;
 //     for(itr = 0; itr < candidate_count; itr++) {
 //         spell_idx = research_spells[itr];
 //
-//         if(spell_idx == Spell::SpellOfMastery) {
+//         if(spell_idx == ESpell::SpellOfMastery) {
 //             base_cost = _players[player_idx].som_research_cost;
 //         } else {
 //             base_cost = spell_data_table[spell_idx].research_cost;
@@ -214,24 +214,24 @@ int16_t AI_NodeOpportunity;
 //
 //         /* Realm-specific counter-spell prioritization (Consecration, Spell Ward) */
 //         if(_players[player_idx].Prim_Realm == 1 || _players[player_idx].Prim_Realm == sbr_Chaos) { /* Death or Chaos */
-//             if(spell_idx == Spell::Consecration || spell_idx == Spell::SpellWard) {
+//             if(spell_idx == ESpell::Consecration || spell_idx == ESpell::SpellWard) {
 //                 weights_long[itr] /= 2;
 //             }
 //         } else {
-//             if(spell_idx == Spell::SpellWard) { /* Spell Ward */
+//             if(spell_idx == ESpell::SpellWard) { /* Spell Ward */
 //                 weights_long[itr] /= 2;
 //             }
 //         }
 //
 //         /* Utility/Meta-magic prioritization */
-//         if(spell_idx == Spell::DisenchantArea)  weights_long[itr] /= 2;
-//         if(spell_idx == Spell::Disjunction)      weights_long[itr] /= 2;
-//         if(spell_idx == Spell::DisenchantTrue)  weights_long[itr] /= 5;
-//         if(spell_idx == Spell::DisjunctionTrue) weights_long[itr] /= 5;
-//         if(spell_idx == Spell::SummonHero)      weights_long[itr] /= 5;
+//         if(spell_idx == ESpell::DisenchantArea)  weights_long[itr] /= 2;
+//         if(spell_idx == ESpell::Disjunction)      weights_long[itr] /= 2;
+//         if(spell_idx == ESpell::DisenchantTrue)  weights_long[itr] /= 5;
+//         if(spell_idx == ESpell::DisjunctionTrue) weights_long[itr] /= 5;
+//         if(spell_idx == ESpell::SummonHero)      weights_long[itr] /= 5;
 //
 //         /* De-prioritize Summoning Circle */
-//         if(spell_idx == Spell::SummoningCircle) { 
+//         if(spell_idx == ESpell::SummoningCircle) { 
 //             weights_long[itr] <<= 1;
 //         }
 //
@@ -276,7 +276,7 @@ int16_t AI_NodeOpportunity;
 // #ifdef STU_DEBUG
 //     LOG_DEBUG(LOG_CAT_AIMOVE, "[AI_RESEARCH] player[%d] candidates=%d highest_cost=%d research_income=%d", player_idx, candidate_count, highest_cost, research_income);
 //     for(itr = 0; itr < candidate_count; itr++) {
-//         LOG_DEBUG(LOG_CAT_AIMOVE, "[AI_RESEARCH] player[%d]   [%d] spell=%3d cost=%4d adj_cost=%4d weight=%4ld category=%d %s", player_idx, itr, research_spells[itr], (research_spells[itr] == Spell::SpellOfMastery) ? _players[player_idx].som_research_cost : spell_data_table[research_spells[itr]].research_cost, candidate_costs[itr], weights_long[itr], spell_data_table[research_spells[itr]].AI_Group, possessed_categories[spell_data_table[research_spells[itr]].AI_Group] ? "(have)" : "");
+//         LOG_DEBUG(LOG_CAT_AIMOVE, "[AI_RESEARCH] player[%d]   [%d] spell=%3d cost=%4d adj_cost=%4d weight=%4ld category=%d %s", player_idx, itr, research_spells[itr], (research_spells[itr] == ESpell::SpellOfMastery) ? _players[player_idx].som_research_cost : spell_data_table[research_spells[itr]].research_cost, candidate_costs[itr], weights_long[itr], spell_data_table[research_spells[itr]].AI_Group, possessed_categories[spell_data_table[research_spells[itr]].AI_Group] ? "(have)" : "");
 //     }
 //     LOG_DEBUG(LOG_CAT_AIMOVE, "[AI_RESEARCH] player[%d] weights_total=%d", player_idx, weights_long_total);
 // #endif
@@ -345,18 +345,18 @@ int16_t AI_Spell_Research_Select(int16_t player_idx)
         return 0;
     }
 
-    _players[player_idx].researching_spell_idx = ToIndex(Spell::EarthToMud);
+    _players[player_idx].researching_spell_idx = ToIndex(ESpell::EarthToMud);
 
     _players[player_idx].reevaluate_magic_power_countdown = 0;
 
     AI_Update_Magic_Power(player_idx);
 
-    /* OGBUG  research_income comes back including the research bonus of the spell set just above (Spell::EarthToMud: Sage Master, Nature Mastery, Nature books), not of any candidate; the candidate_costs below are also divided by a research bonus, so the (cost / 20) and (cost / 50) vs research_income tests count a research bonus on both sides */
+    /* OGBUG  research_income comes back including the research bonus of the spell set just above (ESpell::EarthToMud: Sage Master, Nature Mastery, Nature books), not of any candidate; the candidate_costs below are also divided by a research bonus, so the (cost / 20) and (cost / 50) vs research_income tests count a research bonus on both sides */
     Player_Magic_Power_Income_Total(&mana_income, &research_income, &skill_income, player_idx);
 
     for(itr = 0; itr < candidate_count; itr++)
     {
-        if(research_spells[itr] == ToIndex(Spell::SpellOfMastery))
+        if(research_spells[itr] == ToIndex(ESpell::SpellOfMastery))
         {
             candidate_costs[itr] = _players[player_idx].som_research_cost;
         }
@@ -530,41 +530,41 @@ to lower the odds; store the highest of the results
                     (_players[HUMAN_PLAYER_IDX].Prim_Realm == sbr_Chaos)
                 )
                 &&
-                (research_spells[itr] == ToIndex(Spell::Consecration))
+                (research_spells[itr] == ToIndex(ESpell::Consecration))
             )
             ||
-            (research_spells[itr] == ToIndex(Spell::SpellWard))
+            (research_spells[itr] == ToIndex(ESpell::SpellWard))
         )
         {
             weights_long[itr] /= 2;
         }
 
-        if(research_spells[itr] == ToIndex(Spell::DisenchantArea))
+        if(research_spells[itr] == ToIndex(ESpell::DisenchantArea))
         {
             weights_long[itr] /= 2;
         }
 
-        if(research_spells[itr] == ToIndex(Spell::Disjunction))
+        if(research_spells[itr] == ToIndex(ESpell::Disjunction))
         {
             weights_long[itr] /= 2;
         }
 
-        if(research_spells[itr] == ToIndex(Spell::DisenchantTrue))
+        if(research_spells[itr] == ToIndex(ESpell::DisenchantTrue))
         {
             weights_long[itr] /= 5;
         }
 
-        if(research_spells[itr] == ToIndex(Spell::DisjunctionTrue))
+        if(research_spells[itr] == ToIndex(ESpell::DisjunctionTrue))
         {
             weights_long[itr] /= 5;
         }
 
-        if(research_spells[itr] == ToIndex(Spell::SummonHero))
+        if(research_spells[itr] == ToIndex(ESpell::SummonHero))
         {
             weights_long[itr] /= 5;
         }
 
-        if(research_spells[itr] == ToIndex(Spell::SummoningCircle))
+        if(research_spells[itr] == ToIndex(ESpell::SummoningCircle))
         {
             weights_long[itr] <<= 1;
         }
@@ -625,7 +625,7 @@ to lower the odds; store the highest of the results
     LOG_DEBUG(LOG_CAT_AIMOVE, "[AI_RESEARCH] player[%d] candidates=%d highest_cost=%d research_income=%d", player_idx, candidate_count, highest_cost, research_income);
     for(itr = 0; itr < candidate_count; itr++)
     {
-        LOG_DEBUG(LOG_CAT_AIMOVE, "[AI_RESEARCH] player[%d]   [%d] spell=%3d cost=%4d adj_cost=%4d weight=%4ld category=%d %s", player_idx, itr, research_spells[itr], (research_spells[itr] == ToIndex(Spell::SpellOfMastery)) ? _players[player_idx].som_research_cost : spell_data_table[research_spells[itr]].research_cost, candidate_costs[itr], weights_long[itr], spell_data_table[research_spells[itr]].AI_Group, possessed_categories[spell_data_table[research_spells[itr]].AI_Group] ? "(have)" : "");
+        LOG_DEBUG(LOG_CAT_AIMOVE, "[AI_RESEARCH] player[%d]   [%d] spell=%3d cost=%4d adj_cost=%4d weight=%4ld category=%d %s", player_idx, itr, research_spells[itr], (research_spells[itr] == ToIndex(ESpell::SpellOfMastery)) ? _players[player_idx].som_research_cost : spell_data_table[research_spells[itr]].research_cost, candidate_costs[itr], weights_long[itr], spell_data_table[research_spells[itr]].AI_Group, possessed_categories[spell_data_table[research_spells[itr]].AI_Group] ? "(have)" : "");
     }
     LOG_DEBUG(LOG_CAT_AIMOVE, "[AI_RESEARCH] player[%d] weights_total=%d", player_idx, weight_long_total);
 #endif
@@ -705,7 +705,7 @@ void AI_Spell_Select(int16_t player_idx)
             spell_idx = AI_Select_Spell_Group_Disjunction(player_idx);
             break;
         case 6:
-            spell_idx = ToIndex(Spell::SummoningCircle);
+            spell_idx = ToIndex(ESpell::SummoningCircle);
             break;
         case 7:
             spell_idx = AI_Select_Spell_Group_Attack(player_idx);
@@ -717,14 +717,14 @@ void AI_Spell_Select(int16_t player_idx)
             spell_idx = AI_Select_Spell_Group_Global(player_idx);
             break;
         case 10:
-            spell_idx = ToIndex(Spell::SpellOfMastery);
+            spell_idx = ToIndex(ESpell::SpellOfMastery);
             break;
         default:
             // spell_idx = 0;
             /* CLAUDE */  /* REBUG */  /* asm: cmp bx, 10 / ja loc_E3AEF - no store: spell_idx (DI) keeps the caller's DI */
             /* OGBUG  a category outside 0..10 leaves spell_idx unassigned; Get_Weighted_Choice(..., 11) returns 0..10, so this is not reached */
             /* HACK */  /* CLAUDE */  /* in-range stand-in for the caller's DI (it indexes spell_data_table below) */
-            spell_idx = Stack_Garbage_Range(0, ToIndex(Spell::SpellOfReturn));
+            spell_idx = Stack_Garbage_Range(0, ToIndex(ESpell::SpellOfReturn));
             break;
     }
 
@@ -915,22 +915,22 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
         modifiers[1] *= 5;
     }
 
-    if(players_spell_list[ToIndex(Spell::DisenchantArea)] == sls_Known || players_spell_list[ToIndex(Spell::DisenchantTrue)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::DisenchantArea)] == sls_Known || players_spell_list[ToIndex(ESpell::DisenchantTrue)] == sls_Known)
     {
         for(itr = 0; itr < _cities; itr++)
         {
             if(_CITIES[itr].owner_idx == player_idx)
             {
-                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::ChaosRift)] != 0) modifiers[4] += 40;
-                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::EvilPresence)] != 0) modifiers[4] += 40;
-                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::CursedLands)] != 0) modifiers[4] += 40;
-                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::Pestilence)] != 0) modifiers[4] += 40;
-                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::Famine)] != 0) modifiers[4] += 40;
+                if(_CITIES[itr].enchantments[ToIndex(ECityEnchantment::ChaosRift)] != 0) modifiers[4] += 40;
+                if(_CITIES[itr].enchantments[ToIndex(ECityEnchantment::EvilPresence)] != 0) modifiers[4] += 40;
+                if(_CITIES[itr].enchantments[ToIndex(ECityEnchantment::CursedLands)] != 0) modifiers[4] += 40;
+                if(_CITIES[itr].enchantments[ToIndex(ECityEnchantment::Pestilence)] != 0) modifiers[4] += 40;
+                if(_CITIES[itr].enchantments[ToIndex(ECityEnchantment::Famine)] != 0) modifiers[4] += 40;
             }
             // else if(_CITIES[itr].owner_idx == 0)
             /* CLAUDE */  /* REBUG */  if(_CITIES[itr].owner_idx == 0)  /* asm loc_E3EB0: both branches fall into cmp [es:bx+s_CITY.owner_idx], 0 / jnz - a separate if, not an else */
             {
-                if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::FlyingFortress)] != 0) modifiers[4] += 300;
+                if(_CITIES[itr].enchantments[ToIndex(ECityEnchantment::FlyingFortress)] != 0) modifiers[4] += 300;
             }
         }
 
@@ -961,7 +961,7 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::Disjunction)] == sls_Known || players_spell_list[ToIndex(Spell::DisjunctionTrue)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::Disjunction)] == sls_Known || players_spell_list[ToIndex(ESpell::DisjunctionTrue)] == sls_Known)
     {
         for(itr = 0; itr < _num_players; itr++)
         {
@@ -970,81 +970,81 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
                 continue;
             }
 
-            if(_players[player_idx].Prim_Realm != sbr_Death && _players[itr].Globals[ToIndex(OverlandEnchantment::EternalNight)] != 0)
+            if(_players[player_idx].Prim_Realm != sbr_Death && _players[itr].Globals[ToIndex(EOverlandEnchantment::EternalNight)] != 0)
             {
                 modifiers[5] += 100;
             }
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != 0)
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] != 0)
             {
                 if(_players[itr].Prim_Realm == sbr_Life || _players[itr].Prim_Realm == sbr_Nature)
                 {
                     modifiers[5] += 300;
                 }
             }
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != 0)
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] != 0)
             {
                 if(_players[itr].Sec_Realm == sbr_Life || _players[itr].Sec_Realm == sbr_Nature)
                 {
                     modifiers[5] += 150;
                 }
             }
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] != 0) modifiers[5] += 100;
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] != 0) modifiers[5] += 25;
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::WindMastery)] != 0) modifiers[5] += 25;
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] != 0) modifiers[5] += 2000;
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] != 0) modifiers[5] += 25;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::ZombieMastery)] != 0) modifiers[5] += 100;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::AuraOfMajesty)] != 0) modifiers[5] += 25;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::WindMastery)] != 0) modifiers[5] += 25;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::SuppressMagic)] != 0) modifiers[5] += 2000;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::AuraOfMajesty)] != 0) modifiers[5] += 25;
             
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] != 0) {
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::NaturesWrath)] != 0) {
                 if(_players[itr].Prim_Realm == sbr_Death || _players[itr].Prim_Realm == sbr_Chaos) {
                     modifiers[5] += 400;
                 }
             }
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] != 0) {
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::NaturesWrath)] != 0) {
                 if(_players[itr].Sec_Realm == sbr_Death || _players[itr].Sec_Realm == sbr_Chaos) {
                     modifiers[5] += 200;
                 }
             }
             
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::HerbMastery)] != 0) modifiers[5] += 50;
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] != 0) {
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::HerbMastery)] != 0) modifiers[5] += 50;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] != 0) {
                 if(_players[itr].Prim_Realm != sbr_Chaos && _players[itr].Sec_Realm != sbr_Chaos) {
                     modifiers[5] += 100;
                 }
             }
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::DoomMastery)] != 0) modifiers[5] += 200;
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::GreatWasting)] != 0) modifiers[5] += 50;
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] != 0) modifiers[5] += 100;
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::Armageddon)] != 0) modifiers[5] += 200;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::DoomMastery)] != 0) modifiers[5] += 200;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::GreatWasting)] != 0) modifiers[5] += 50;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::MeteorStorms)] != 0) modifiers[5] += 100;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::Armageddon)] != 0) modifiers[5] += 200;
             
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::Tranquility)] != 0) {
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::Tranquility)] != 0) {
                 if(_players[itr].Prim_Realm == sbr_Chaos) modifiers[5] += 500;
             }
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::Tranquility)] != 0) {
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::Tranquility)] != 0) {
                 if(_players[itr].Sec_Realm == sbr_Chaos) modifiers[5] += 250;
             }
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::LifeForce)] != 0) {
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::LifeForce)] != 0) {
                 if(_players[itr].Prim_Realm == sbr_Death) modifiers[5] += 500;
             }
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::LifeForce)] != 0) {
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::LifeForce)] != 0) {
                 if(_players[itr].Sec_Realm == sbr_Death) modifiers[5] += 250;
             }
             
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::Crusade)] != 0) modifiers[5] += 100;
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::JustCause)] != 0) modifiers[5] += 10;
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::HolyArms)] != 0) modifiers[5] += 100;
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] != 0)
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::Crusade)] != 0) modifiers[5] += 100;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::JustCause)] != 0) modifiers[5] += 10;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::HolyArms)] != 0) modifiers[5] += 100;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] != 0)
             {
                 if(itr == 0 || Random(5) == 1)
                 {
                     modifiers[5] += 200;
                 }
             }
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] != 0) modifiers[5] += 25;
-            if(_players[itr].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] != 0) modifiers[5] += 200;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] != 0) modifiers[5] += 25;
+            if(_players[itr].Globals[ToIndex(EOverlandEnchantment::CharmOfLife)] != 0) modifiers[5] += 200;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::SpellOfMastery)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::SpellOfMastery)] == sls_Known)
     {
         modifiers[10] = 500;
     }
@@ -1157,9 +1157,9 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::HerbMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::HerbMastery)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::HerbMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::HerbMastery)] == 0) modifiers[9] += 100;
 
-    if(players_spell_list[ToIndex(Spell::NaturesWrath)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] == 0)
+    if(players_spell_list[ToIndex(ESpell::NaturesWrath)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::NaturesWrath)] == 0)
     {
         /* Assembly checks against human player's realms (player 0) */
         if(_players[0].Prim_Realm == sbr_Death || _players[0].Sec_Realm == sbr_Death ||
@@ -1168,47 +1168,47 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::WindMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::WindMastery)] == 0) modifiers[9] += 75;
-    if(players_spell_list[ToIndex(Spell::Awareness)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Awareness)] == 0) modifiers[9] += 500;
-    if(players_spell_list[ToIndex(Spell::AuraOfMajesty)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::WindMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::WindMastery)] == 0) modifiers[9] += 75;
+    if(players_spell_list[ToIndex(ESpell::Awareness)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::Awareness)] == 0) modifiers[9] += 500;
+    if(players_spell_list[ToIndex(ESpell::AuraOfMajesty)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::AuraOfMajesty)] == 0) modifiers[9] += 100;
     /* OGBUG  Suppress Magic's weight goes into category 8 (AI_Select_Spell_Group_Suppression()), which only picks Nature's Wrath / Life Force / Tranquility / Evil Omens: the +100 raises the chance of one of those, never of Suppress Magic */
-    if(players_spell_list[ToIndex(Spell::SuppressMagic)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] == 0) modifiers[8] += 100;
-    if(players_spell_list[ToIndex(Spell::SpellBinding)] == sls_Known) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::GreatWasting)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::GreatWasting)] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::ChaosSurge)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::DoomMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::DoomMastery)] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::MeteorStorms)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::Armageddon)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Armageddon)] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::JustCause)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::JustCause)] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::HolyArms)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::HolyArms)] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::CharmOfLife)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::Crusade)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Crusade)] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::GreatUnsummoning)] == sls_Known) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::DeathWish)] == sls_Known) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::SuppressMagic)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::SuppressMagic)] == 0) modifiers[8] += 100;
+    if(players_spell_list[ToIndex(ESpell::SpellBinding)] == sls_Known) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::GreatWasting)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::GreatWasting)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::ChaosSurge)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::DoomMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::DoomMastery)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::MeteorStorms)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::MeteorStorms)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::Armageddon)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::Armageddon)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::JustCause)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::JustCause)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::HolyArms)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::HolyArms)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::CharmOfLife)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::CharmOfLife)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::Crusade)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::Crusade)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::GreatUnsummoning)] == sls_Known) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::DeathWish)] == sls_Known) modifiers[9] += 100;
 
-    if(players_spell_list[ToIndex(Spell::LifeForce)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::LifeForce)] == 0)
+    if(players_spell_list[ToIndex(ESpell::LifeForce)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::LifeForce)] == 0)
     {
         if(_players[0].Prim_Realm == sbr_Death || _players[0].Sec_Realm == sbr_Death) modifiers[8] += 100;
     }
-    if(players_spell_list[ToIndex(Spell::Tranquility)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Tranquility)] == 0)
+    if(players_spell_list[ToIndex(ESpell::Tranquility)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::Tranquility)] == 0)
     {
         if(_players[0].Prim_Realm == sbr_Chaos || _players[0].Sec_Realm == sbr_Chaos) modifiers[8] += 100;
     }
 
-    if(players_spell_list[ToIndex(Spell::EternalNight)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::EternalNight)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::EternalNight)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::EternalNight)] == 0) modifiers[9] += 100;
 
-    if(players_spell_list[ToIndex(Spell::EvilOmens)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::EvilOmens)] == 0) {
+    if(players_spell_list[ToIndex(ESpell::EvilOmens)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] == 0) {
         if(_players[0].Prim_Realm == sbr_Life || _players[0].Sec_Realm == sbr_Life ||
             _players[0].Prim_Realm == sbr_Nature || _players[0].Sec_Realm == sbr_Nature) {
             modifiers[8] += 100;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::ZombieMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(ESpell::ZombieMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::ZombieMastery)] == 0) modifiers[9] += 100;
 
     if(modifiers[9] > 400) modifiers[9] = 300;
 
-    if(players_spell_list[ToIndex(Spell::PlanarSeal)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] == 0)
+    if(players_spell_list[ToIndex(ESpell::PlanarSeal)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] == 0)
     {
         if(AI_Has_More_Myrror_Cities(player_idx) == 1) modifiers[9] += 50;
     }
@@ -1219,7 +1219,7 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
         modifiers[8] = 0;
     }
 
-    if(players_spell_list[ToIndex(Spell::SummoningCircle)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::SummoningCircle)] == sls_Known)
     {
         if(_ai_reevaluate_summoning_circle_countdown[player_idx] < 0) {
             Own_City_Count = 0;
@@ -1361,7 +1361,7 @@ void AI_Compute_Spells_Info(int16_t player_idx)
  *
  * @param player_idx Index of the AI-controlled player evaluating summoning options.
  *
- * @return The spell index of the selected summoning spell (e.g., Spell::WarBears, Spell::Colossus),
+ * @return The spell index of the selected summoning spell (e.g., ESpell::WarBears, ESpell::Colossus),
  *         or 0 if no summoning spell should be cast.
  *
  * @note The global array `AI_OVL_SplPriorities[]` is used for weight computation and is
@@ -1390,108 +1390,108 @@ int16_t AI_Select_Spell_Group_Summon(int16_t player_idx)
         AI_OVL_SplPriorities[unit_idx] = 0;
     }
 
-    if(players_spell_list[ToIndex(Spell::WarBears)] == sls_Known) {
-        AI_OVL_SplPriorities[1] = spell_data_table[ToIndex(Spell::WarBears)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::WarBears)] == sls_Known) {
+        AI_OVL_SplPriorities[1] = spell_data_table[ToIndex(ESpell::WarBears)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::Sprites)] == sls_Known) {
-        AI_OVL_SplPriorities[2] = spell_data_table[ToIndex(Spell::Sprites)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Sprites)] == sls_Known) {
+        AI_OVL_SplPriorities[2] = spell_data_table[ToIndex(ESpell::Sprites)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::GiantSpiders)] == sls_Known) {
-        AI_OVL_SplPriorities[3] = spell_data_table[ToIndex(Spell::GiantSpiders)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::GiantSpiders)] == sls_Known) {
+        AI_OVL_SplPriorities[3] = spell_data_table[ToIndex(ESpell::GiantSpiders)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::Basilisk)] == sls_Known) {
-        AI_OVL_SplPriorities[4] = spell_data_table[ToIndex(Spell::Basilisk)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Basilisk)] == sls_Known) {
+        AI_OVL_SplPriorities[4] = spell_data_table[ToIndex(ESpell::Basilisk)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::StoneGiant)] == sls_Known) {
-        AI_OVL_SplPriorities[5] = spell_data_table[ToIndex(Spell::StoneGiant)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::StoneGiant)] == sls_Known) {
+        AI_OVL_SplPriorities[5] = spell_data_table[ToIndex(ESpell::StoneGiant)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::Gorgons)] == sls_Known) {
-        AI_OVL_SplPriorities[6] = spell_data_table[ToIndex(Spell::Gorgons)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Gorgons)] == sls_Known) {
+        AI_OVL_SplPriorities[6] = spell_data_table[ToIndex(ESpell::Gorgons)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::Behemoth)] == sls_Known) {
-        AI_OVL_SplPriorities[7] = spell_data_table[ToIndex(Spell::Behemoth)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Behemoth)] == sls_Known) {
+        AI_OVL_SplPriorities[7] = spell_data_table[ToIndex(ESpell::Behemoth)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::Colossus)] == sls_Known) {
-        AI_OVL_SplPriorities[8] = spell_data_table[ToIndex(Spell::Colossus)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Colossus)] == sls_Known) {
+        AI_OVL_SplPriorities[8] = spell_data_table[ToIndex(ESpell::Colossus)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::GreatWyrm)] == sls_Known) {
-        AI_OVL_SplPriorities[9] = spell_data_table[ToIndex(Spell::GreatWyrm)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::GreatWyrm)] == sls_Known) {
+        AI_OVL_SplPriorities[9] = spell_data_table[ToIndex(ESpell::GreatWyrm)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::FloatingIsland)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::FloatingIsland)] == sls_Known) {
         // if(ai_transport_count < 10 && (_turn / WORLD_WIDTH) > ai_transport_count) {
         /* CLAUDE */  /* REBUG */  if(ai_transport_count < 10 && (_turn / 60) > ai_transport_count) {  /* asm loc_E4C16: _turn / 60 (a turn divisor, not the map width) */
-            AI_OVL_SplPriorities[10] = spell_data_table[ToIndex(Spell::FloatingIsland)].casting_cost / 5;
+            AI_OVL_SplPriorities[10] = spell_data_table[ToIndex(ESpell::FloatingIsland)].casting_cost / 5;
         }
     }
-    if(players_spell_list[ToIndex(Spell::StormGiant)] == sls_Known) {
-        AI_OVL_SplPriorities[11] = spell_data_table[ToIndex(Spell::StormGiant)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::StormGiant)] == sls_Known) {
+        AI_OVL_SplPriorities[11] = spell_data_table[ToIndex(ESpell::StormGiant)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::Djinn)] == sls_Known) {
-        AI_OVL_SplPriorities[12] = spell_data_table[ToIndex(Spell::Djinn)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Djinn)] == sls_Known) {
+        AI_OVL_SplPriorities[12] = spell_data_table[ToIndex(ESpell::Djinn)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::SkyDrake)] == sls_Known) {
-        AI_OVL_SplPriorities[13] = spell_data_table[ToIndex(Spell::SkyDrake)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::SkyDrake)] == sls_Known) {
+        AI_OVL_SplPriorities[13] = spell_data_table[ToIndex(ESpell::SkyDrake)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::HellHounds)] == sls_Known) {
-        AI_OVL_SplPriorities[14] = spell_data_table[ToIndex(Spell::HellHounds)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::HellHounds)] == sls_Known) {
+        AI_OVL_SplPriorities[14] = spell_data_table[ToIndex(ESpell::HellHounds)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::Gargoyles)] == sls_Known) {
-        AI_OVL_SplPriorities[15] = spell_data_table[ToIndex(Spell::Gargoyles)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Gargoyles)] == sls_Known) {
+        AI_OVL_SplPriorities[15] = spell_data_table[ToIndex(ESpell::Gargoyles)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::DoomBat)] == sls_Known) {
-        AI_OVL_SplPriorities[16] = spell_data_table[ToIndex(Spell::DoomBat)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::DoomBat)] == sls_Known) {
+        AI_OVL_SplPriorities[16] = spell_data_table[ToIndex(ESpell::DoomBat)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::ChaosSpawn)] == sls_Known) {
-        AI_OVL_SplPriorities[17] = spell_data_table[ToIndex(Spell::ChaosSpawn)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::ChaosSpawn)] == sls_Known) {
+        AI_OVL_SplPriorities[17] = spell_data_table[ToIndex(ESpell::ChaosSpawn)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::FireGiant)] == sls_Known) {
-        AI_OVL_SplPriorities[18] = spell_data_table[ToIndex(Spell::FireGiant)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::FireGiant)] == sls_Known) {
+        AI_OVL_SplPriorities[18] = spell_data_table[ToIndex(ESpell::FireGiant)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::Chimeras)] == sls_Known) {
-        AI_OVL_SplPriorities[19] = spell_data_table[ToIndex(Spell::Chimeras)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Chimeras)] == sls_Known) {
+        AI_OVL_SplPriorities[19] = spell_data_table[ToIndex(ESpell::Chimeras)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::Efreet)] == sls_Known) {
-        AI_OVL_SplPriorities[20] = spell_data_table[ToIndex(Spell::Efreet)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Efreet)] == sls_Known) {
+        AI_OVL_SplPriorities[20] = spell_data_table[ToIndex(ESpell::Efreet)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::Hydra)] == sls_Known) {
-        AI_OVL_SplPriorities[21] = spell_data_table[ToIndex(Spell::Hydra)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Hydra)] == sls_Known) {
+        AI_OVL_SplPriorities[21] = spell_data_table[ToIndex(ESpell::Hydra)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::GreatDrake)] == sls_Known) {
-        AI_OVL_SplPriorities[22] = spell_data_table[ToIndex(Spell::GreatDrake)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::GreatDrake)] == sls_Known) {
+        AI_OVL_SplPriorities[22] = spell_data_table[ToIndex(ESpell::GreatDrake)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::Unicorns)] == sls_Known) {
-        AI_OVL_SplPriorities[23] = spell_data_table[ToIndex(Spell::Unicorns)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Unicorns)] == sls_Known) {
+        AI_OVL_SplPriorities[23] = spell_data_table[ToIndex(ESpell::Unicorns)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::Angel)] == sls_Known) {
-        AI_OVL_SplPriorities[24] = spell_data_table[ToIndex(Spell::Angel)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Angel)] == sls_Known) {
+        AI_OVL_SplPriorities[24] = spell_data_table[ToIndex(ESpell::Angel)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::ArchAngel)] == sls_Known) {
-        AI_OVL_SplPriorities[25] = spell_data_table[ToIndex(Spell::ArchAngel)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::ArchAngel)] == sls_Known) {
+        AI_OVL_SplPriorities[25] = spell_data_table[ToIndex(ESpell::ArchAngel)].casting_cost / 10;
     }
 
     AI_OVL_SplPriorities[26] = 0;
 
-    if(players_spell_list[ToIndex(Spell::Skeletons)] == sls_Known) {
-        AI_OVL_SplPriorities[27] = spell_data_table[ToIndex(Spell::Skeletons)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Skeletons)] == sls_Known) {
+        AI_OVL_SplPriorities[27] = spell_data_table[ToIndex(ESpell::Skeletons)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::Ghouls)] == sls_Known) {
-        AI_OVL_SplPriorities[28] = spell_data_table[ToIndex(Spell::Ghouls)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Ghouls)] == sls_Known) {
+        AI_OVL_SplPriorities[28] = spell_data_table[ToIndex(ESpell::Ghouls)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::NightStalker)] == sls_Known) {
-        AI_OVL_SplPriorities[29] = spell_data_table[ToIndex(Spell::NightStalker)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::NightStalker)] == sls_Known) {
+        AI_OVL_SplPriorities[29] = spell_data_table[ToIndex(ESpell::NightStalker)].casting_cost / 10;
     }
     /* Note: Index 30 is skipped */
-    if(players_spell_list[ToIndex(Spell::Wraiths)] == sls_Known) {
-        AI_OVL_SplPriorities[31] = spell_data_table[ToIndex(Spell::Wraiths)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::Wraiths)] == sls_Known) {
+        AI_OVL_SplPriorities[31] = spell_data_table[ToIndex(ESpell::Wraiths)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::ShadowDemons)] == sls_Known) {
-        AI_OVL_SplPriorities[32] = spell_data_table[ToIndex(Spell::ShadowDemons)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::ShadowDemons)] == sls_Known) {
+        AI_OVL_SplPriorities[32] = spell_data_table[ToIndex(ESpell::ShadowDemons)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::DeathKnights)] == sls_Known) {
-        AI_OVL_SplPriorities[33] = spell_data_table[ToIndex(Spell::DeathKnights)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::DeathKnights)] == sls_Known) {
+        AI_OVL_SplPriorities[33] = spell_data_table[ToIndex(ESpell::DeathKnights)].casting_cost / 10;
     }
-    if(players_spell_list[ToIndex(Spell::DemonLord)] == sls_Known) {
-        AI_OVL_SplPriorities[34] = spell_data_table[ToIndex(Spell::DemonLord)].casting_cost / 10;
+    if(players_spell_list[ToIndex(ESpell::DemonLord)] == sls_Known) {
+        AI_OVL_SplPriorities[34] = spell_data_table[ToIndex(ESpell::DemonLord)].casting_cost / 10;
     }
 
     /* Square weights for non-linear scale choice */
@@ -1531,7 +1531,7 @@ int16_t AI_Select_Spell_Group_Summon(int16_t player_idx)
     AI_OVL_SplPriorities[33] = AI_OVL_SplPriorities[33] * AI_OVL_SplPriorities[33];
     AI_OVL_SplPriorities[34] = AI_OVL_SplPriorities[34] * AI_OVL_SplPriorities[34];
 
-    if(players_spell_list[ToIndex(Spell::Resurrection)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Resurrection)] == sls_Known) {
         if(Player_Hero_Count(player_idx) < NUM_HEROES) {
             if(Player_Dead_Hero_Count(player_idx) > 0) {
                 AI_OVL_SplPriorities[35] = 100;
@@ -1541,7 +1541,7 @@ int16_t AI_Select_Spell_Group_Summon(int16_t player_idx)
 
     AI_OVL_SplPriorities[36] = 0;
     AI_OVL_SplPriorities[37] = 0;
-    if(players_spell_list[ToIndex(Spell::GuardianSpirit)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::GuardianSpirit)] == sls_Known)
     {
         if(AI_NodeOpportunity == ST_TRUE)
         {
@@ -1552,7 +1552,7 @@ int16_t AI_Select_Spell_Group_Summon(int16_t player_idx)
             AI_OVL_SplPriorities[36] = 0;
         }
     }
-    else if(players_spell_list[ToIndex(Spell::MagicSpirit)] == sls_Known)
+    else if(players_spell_list[ToIndex(ESpell::MagicSpirit)] == sls_Known)
     {
         if(AI_NodeOpportunity == ST_TRUE)
         {
@@ -1564,7 +1564,7 @@ int16_t AI_Select_Spell_Group_Summon(int16_t player_idx)
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::EnchantItem)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::EnchantItem)] == sls_Known)
     {
         if(_players[player_idx].artificer != 0)
         {
@@ -1576,7 +1576,7 @@ int16_t AI_Select_Spell_Group_Summon(int16_t player_idx)
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::CreateArtifact)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::CreateArtifact)] == sls_Known)
     {
         if(_players[player_idx].artificer != 0)
         {
@@ -1591,8 +1591,8 @@ int16_t AI_Select_Spell_Group_Summon(int16_t player_idx)
     have_the_chosen = ST_FALSE;
     for(unit_idx = 0; unit_idx < _units; unit_idx++)
     {
-        /* OGBUG  tests for unit type 39 (UnitType::BarbarianSpearmen), not 34 (UnitType::HeroChosen, Torin): have_the_chosen is set when the AI owns any Barbarian Spearmen */
-        if(_UNITS[unit_idx].owner_idx == player_idx && _UNITS[unit_idx].type == ToIndex(UnitType::BarbarianSpearmen))  /* OGBUG: should be The Chosen, Barbarian Spearmen */
+        /* OGBUG  tests for unit type 39 (EUnitType::BarbarianSpearmen), not 34 (EUnitType::HeroChosen, Torin): have_the_chosen is set when the AI owns any Barbarian Spearmen */
+        if(_UNITS[unit_idx].owner_idx == player_idx && _UNITS[unit_idx].type == ToIndex(EUnitType::BarbarianSpearmen))  /* OGBUG: should be The Chosen, Barbarian Spearmen */
         {
             have_the_chosen = ST_TRUE;
         }
@@ -1602,22 +1602,22 @@ int16_t AI_Select_Spell_Group_Summon(int16_t player_idx)
     {
         /* OGBUG  inverted: Incarnation gets weight 500 only when have_the_chosen is set (the AI owns Barbarian Spearmen), and because of the else-if that also keeps Summon Champion and Summon Hero at 0 */
         /* OGBUG: test inverted, should be `have_the_chosen != ST_TRUE` */
-        if(players_spell_list[ToIndex(Spell::Incarnation)] == sls_Known && have_the_chosen == ST_TRUE)
+        if(players_spell_list[ToIndex(ESpell::Incarnation)] == sls_Known && have_the_chosen == ST_TRUE)
         {
             AI_OVL_SplPriorities[40] = 500;
         }
-        else if(players_spell_list[ToIndex(Spell::SummonChampion)] == sls_Known)
+        else if(players_spell_list[ToIndex(ESpell::SummonChampion)] == sls_Known)
         {
             AI_OVL_SplPriorities[41] = 400;
         }
-        else if(players_spell_list[ToIndex(Spell::SummonHero)] == sls_Known)
+        else if(players_spell_list[ToIndex(ESpell::SummonHero)] == sls_Known)
         {
             AI_OVL_SplPriorities[42] = 200;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::Cockatrices)] == sls_Known) {
-        AI_OVL_SplPriorities[43] = spell_data_table[ToIndex(Spell::Cockatrices)].casting_cost / 5;
+    if(players_spell_list[ToIndex(ESpell::Cockatrices)] == sls_Known) {
+        AI_OVL_SplPriorities[43] = spell_data_table[ToIndex(ESpell::Cockatrices)].casting_cost / 5;
     }
 
     /* Apply global spell suppression modifiers */
@@ -1673,49 +1673,49 @@ int16_t AI_Select_Spell_Group_Summon(int16_t player_idx)
 
     switch(choice - 1)
     {
-        case  0: { spell_idx = ToIndex(Spell::WarBears);     } break;
-        case  1: { spell_idx = ToIndex(Spell::Sprites);       } break;
-        case  2: { spell_idx = ToIndex(Spell::GiantSpiders); } break;
-        case  3: { spell_idx = ToIndex(Spell::Basilisk); } break;
-        case  4: { spell_idx = ToIndex(Spell::StoneGiant); } break;
-        case  5: { spell_idx = ToIndex(Spell::Gorgons); } break;
-        case  6: { spell_idx = ToIndex(Spell::Behemoth); } break;
-        case  7: { spell_idx = ToIndex(Spell::Colossus); } break;
-        case  8: { spell_idx = ToIndex(Spell::GreatWyrm); } break;
-        case  9: { spell_idx = ToIndex(Spell::FloatingIsland); } break;
-        case 10: { spell_idx = ToIndex(Spell::StormGiant); } break;
-        case 11: { spell_idx = ToIndex(Spell::Djinn); } break;
-        case 12: { spell_idx = ToIndex(Spell::SkyDrake); } break;
-        case 13: { spell_idx = ToIndex(Spell::HellHounds); } break;
-        case 14: { spell_idx = ToIndex(Spell::Gargoyles); } break;
-        case 15: { spell_idx = ToIndex(Spell::DoomBat); } break;
-        case 16: { spell_idx = ToIndex(Spell::ChaosSpawn); } break;
-        case 17: { spell_idx = ToIndex(Spell::FireGiant); } break;
-        case 18: { spell_idx = ToIndex(Spell::Chimeras); } break;
-        case 19: { spell_idx = ToIndex(Spell::Efreet); } break;
-        case 20: { spell_idx = ToIndex(Spell::Hydra); } break;
-        case 21: { spell_idx = ToIndex(Spell::GreatDrake); } break;
-        case 22: { spell_idx = ToIndex(Spell::Unicorns); } break;
-        case 23: { spell_idx = ToIndex(Spell::Angel); } break;
-        case 24: { spell_idx = ToIndex(Spell::ArchAngel); } break;
-        case 25: { spell_idx = ToIndex(Spell::Skeletons); } break;
-        case 26: { spell_idx = ToIndex(Spell::Skeletons); } break;
-        case 27: { spell_idx = ToIndex(Spell::Ghouls); } break;
-        case 28: { spell_idx = ToIndex(Spell::NightStalker); } break;
+        case  0: { spell_idx = ToIndex(ESpell::WarBears);     } break;
+        case  1: { spell_idx = ToIndex(ESpell::Sprites);       } break;
+        case  2: { spell_idx = ToIndex(ESpell::GiantSpiders); } break;
+        case  3: { spell_idx = ToIndex(ESpell::Basilisk); } break;
+        case  4: { spell_idx = ToIndex(ESpell::StoneGiant); } break;
+        case  5: { spell_idx = ToIndex(ESpell::Gorgons); } break;
+        case  6: { spell_idx = ToIndex(ESpell::Behemoth); } break;
+        case  7: { spell_idx = ToIndex(ESpell::Colossus); } break;
+        case  8: { spell_idx = ToIndex(ESpell::GreatWyrm); } break;
+        case  9: { spell_idx = ToIndex(ESpell::FloatingIsland); } break;
+        case 10: { spell_idx = ToIndex(ESpell::StormGiant); } break;
+        case 11: { spell_idx = ToIndex(ESpell::Djinn); } break;
+        case 12: { spell_idx = ToIndex(ESpell::SkyDrake); } break;
+        case 13: { spell_idx = ToIndex(ESpell::HellHounds); } break;
+        case 14: { spell_idx = ToIndex(ESpell::Gargoyles); } break;
+        case 15: { spell_idx = ToIndex(ESpell::DoomBat); } break;
+        case 16: { spell_idx = ToIndex(ESpell::ChaosSpawn); } break;
+        case 17: { spell_idx = ToIndex(ESpell::FireGiant); } break;
+        case 18: { spell_idx = ToIndex(ESpell::Chimeras); } break;
+        case 19: { spell_idx = ToIndex(ESpell::Efreet); } break;
+        case 20: { spell_idx = ToIndex(ESpell::Hydra); } break;
+        case 21: { spell_idx = ToIndex(ESpell::GreatDrake); } break;
+        case 22: { spell_idx = ToIndex(ESpell::Unicorns); } break;
+        case 23: { spell_idx = ToIndex(ESpell::Angel); } break;
+        case 24: { spell_idx = ToIndex(ESpell::ArchAngel); } break;
+        case 25: { spell_idx = ToIndex(ESpell::Skeletons); } break;
+        case 26: { spell_idx = ToIndex(ESpell::Skeletons); } break;
+        case 27: { spell_idx = ToIndex(ESpell::Ghouls); } break;
+        case 28: { spell_idx = ToIndex(ESpell::NightStalker); } break;
         case 29: { spell_idx = 0; } break;
-        case 30: { spell_idx = ToIndex(Spell::Wraiths); } break;
-        case 31: { spell_idx = ToIndex(Spell::ShadowDemons); } break;
-        case 32: { spell_idx = ToIndex(Spell::DeathKnights); } break;
-        case 33: { spell_idx = ToIndex(Spell::DemonLord); } break;
-        case 34: { spell_idx = ToIndex(Spell::Resurrection); } break;
-        case 35: { spell_idx = ToIndex(Spell::GuardianSpirit); } break;
-        case 36: { spell_idx = ToIndex(Spell::MagicSpirit); } break;
-        case 37: { spell_idx = ToIndex(Spell::EnchantItem); } break;
-        case 38: { spell_idx = ToIndex(Spell::CreateArtifact); } break;
-        case 39: { spell_idx = ToIndex(Spell::Incarnation); } break;
-        case 40: { spell_idx = ToIndex(Spell::SummonChampion); } break;
-        case 41: { spell_idx = ToIndex(Spell::SummonHero); } break;
-        case 42: { spell_idx = ToIndex(Spell::Cockatrices); } break;
+        case 30: { spell_idx = ToIndex(ESpell::Wraiths); } break;
+        case 31: { spell_idx = ToIndex(ESpell::ShadowDemons); } break;
+        case 32: { spell_idx = ToIndex(ESpell::DeathKnights); } break;
+        case 33: { spell_idx = ToIndex(ESpell::DemonLord); } break;
+        case 34: { spell_idx = ToIndex(ESpell::Resurrection); } break;
+        case 35: { spell_idx = ToIndex(ESpell::GuardianSpirit); } break;
+        case 36: { spell_idx = ToIndex(ESpell::MagicSpirit); } break;
+        case 37: { spell_idx = ToIndex(ESpell::EnchantItem); } break;
+        case 38: { spell_idx = ToIndex(ESpell::CreateArtifact); } break;
+        case 39: { spell_idx = ToIndex(ESpell::Incarnation); } break;
+        case 40: { spell_idx = ToIndex(ESpell::SummonChampion); } break;
+        case 41: { spell_idx = ToIndex(ESpell::SummonHero); } break;
+        case 42: { spell_idx = ToIndex(ESpell::Cockatrices); } break;
         default: { spell_idx = 0; } break;
     }
 
@@ -1737,125 +1737,125 @@ int16_t AI_Select_Spell_Group_Unit_Enchantment(int16_t player_idx)
         AI_OVL_SplPriorities[itr] = 0;
     }
 
-    if(players_spell_list[ToIndex(Spell::ResistElements)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::ResistElements)] == sls_Known) {
         AI_OVL_SplPriorities[1] = 5;
     }
-    if(players_spell_list[ToIndex(Spell::StoneSkin)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::StoneSkin)] == sls_Known) {
         AI_OVL_SplPriorities[2] = 15;
     }
-    if(players_spell_list[ToIndex(Spell::ElementalArmor)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::ElementalArmor)] == sls_Known) {
         AI_OVL_SplPriorities[3] = 5;
     }
-    if(players_spell_list[ToIndex(Spell::IronSkin)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::IronSkin)] == sls_Known) {
         AI_OVL_SplPriorities[4] = 30;
     }
-    if(players_spell_list[ToIndex(Spell::Regeneration)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Regeneration)] == sls_Known) {
         AI_OVL_SplPriorities[5] = 10;
     }
-    if(players_spell_list[ToIndex(Spell::ResistMagic)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::ResistMagic)] == sls_Known) {
         AI_OVL_SplPriorities[6] = 5;
     }
-    if(players_spell_list[ToIndex(Spell::Blur)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Blur)] == sls_Known) {
         AI_OVL_SplPriorities[7] = 0;
     }
-    if(players_spell_list[ToIndex(Spell::MagicImmunity)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::MagicImmunity)] == sls_Known) {
         AI_OVL_SplPriorities[9] = 20;
     }
-    if(players_spell_list[ToIndex(Spell::FlameBlade)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::FlameBlade)] == sls_Known) {
         AI_OVL_SplPriorities[10] = 30;
     }
-    if(players_spell_list[ToIndex(Spell::EldritchWeapon)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::EldritchWeapon)] == sls_Known) {
         AI_OVL_SplPriorities[11] = 15;
     }
-    if(players_spell_list[ToIndex(Spell::Immolation)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Immolation)] == sls_Known) {
         AI_OVL_SplPriorities[12] = 10;
     }
-    if(players_spell_list[ToIndex(Spell::HolyWeapon)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::HolyWeapon)] == sls_Known) {
         AI_OVL_SplPriorities[13] = 10;
     }
-    if(players_spell_list[ToIndex(Spell::Bless)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Bless)] == sls_Known) {
         AI_OVL_SplPriorities[14] = 5;
     }
-    if(players_spell_list[ToIndex(Spell::HolyArmor)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::HolyArmor)] == sls_Known) {
         AI_OVL_SplPriorities[15] = 10;
     }
-    if(players_spell_list[ToIndex(Spell::Heroism)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Heroism)] == sls_Known) {
         AI_OVL_SplPriorities[16] = 10;
     }
-    if(players_spell_list[ToIndex(Spell::TrueSight)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::TrueSight)] == sls_Known) {
         AI_OVL_SplPriorities[17] = 5;
     }
-    if(players_spell_list[ToIndex(Spell::Invulnerability)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Invulnerability)] == sls_Known) {
         AI_OVL_SplPriorities[18] = 20;
     }
-    if(players_spell_list[ToIndex(Spell::Lionheart)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Lionheart)] == sls_Known) {
         AI_OVL_SplPriorities[19] = 30;
     }
-    if(players_spell_list[ToIndex(Spell::Righteousness)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Righteousness)] == sls_Known) {
         AI_OVL_SplPriorities[20] = 5;
     }
-    if(players_spell_list[ToIndex(Spell::CloakOfFear)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::CloakOfFear)] == sls_Known) {
         AI_OVL_SplPriorities[21] = 10;
     }
-    if(players_spell_list[ToIndex(Spell::WraithForm)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::WraithForm)] == sls_Known) {
         AI_OVL_SplPriorities[23] = 5;
     }
-    if(players_spell_list[ToIndex(Spell::WaterWalking)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::WaterWalking)] == sls_Known) {
         AI_OVL_SplPriorities[24] = 30;
     }
-    if(players_spell_list[ToIndex(Spell::PathFinding)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::PathFinding)] == sls_Known) {
         AI_OVL_SplPriorities[25] = 5;
     }
-    if(players_spell_list[ToIndex(Spell::Entangle)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Entangle)] == sls_Known) {
         AI_OVL_SplPriorities[26] = 0;
     }
-    if(players_spell_list[ToIndex(Spell::Flight)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Flight)] == sls_Known) {
         AI_OVL_SplPriorities[27] = 25;
     }
-    if(players_spell_list[ToIndex(Spell::WindWalking)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::WindWalking)] == sls_Known) {
         AI_OVL_SplPriorities[28] = 50;
     }
-    if(players_spell_list[ToIndex(Spell::Endurance)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Endurance)] == sls_Known) {
         AI_OVL_SplPriorities[29] = 10;
     }
     /* OGBUG: fails to check all wizards, should iter over _num_players */
-    if(players_spell_list[ToIndex(Spell::PlaneShift)] == sls_Known &&
-        _players[0].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] == 0 &&
-        _players[1].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] == 0 &&
-        _players[2].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] == 0 &&
-        _players[3].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] == 0) {
+    if(players_spell_list[ToIndex(ESpell::PlaneShift)] == sls_Known &&
+        _players[0].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] == 0 &&
+        _players[1].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] == 0 &&
+        _players[2].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] == 0 &&
+        _players[3].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] == 0) {
         AI_OVL_SplPriorities[30] = 20;
     }
-    if(players_spell_list[ToIndex(Spell::PlanarTravel)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::PlanarTravel)] == sls_Known) {
         AI_OVL_SplPriorities[31] = 5;
     }
-    if(players_spell_list[ToIndex(Spell::NaturesCures)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::NaturesCures)] == sls_Known) {
         AI_OVL_SplPriorities[32] = 5;
     }
-    if(players_spell_list[ToIndex(Spell::EnchantRoad)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::EnchantRoad)] == sls_Known) {
         AI_OVL_SplPriorities[33] = 10;
     }
-    if(players_spell_list[ToIndex(Spell::SpellLock)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::SpellLock)] == sls_Known) {
         AI_OVL_SplPriorities[34] = 10;
     }
-    if(players_spell_list[ToIndex(Spell::Invisibility)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Invisibility)] == sls_Known) {
         AI_OVL_SplPriorities[35] = 40;
     }
-    if(players_spell_list[ToIndex(Spell::ChaosChannels)] == sls_Known &&
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::DoomMastery)] == 0) {
+    if(players_spell_list[ToIndex(ESpell::ChaosChannels)] == sls_Known &&
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::DoomMastery)] == 0) {
         AI_OVL_SplPriorities[36] = 25;
     }
-    if(players_spell_list[ToIndex(Spell::Lycanthropy)] == sls_Known &&
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] == 0) {
+    if(players_spell_list[ToIndex(ESpell::Lycanthropy)] == sls_Known &&
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::ZombieMastery)] == 0) {
         AI_OVL_SplPriorities[37] = 25;
     }
-    if(players_spell_list[ToIndex(Spell::BlackChannels)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::BlackChannels)] == sls_Known) {
         AI_OVL_SplPriorities[38] = 25;
     }
-    if(players_spell_list[ToIndex(Spell::GuardianWind)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::GuardianWind)] == sls_Known) {
         AI_OVL_SplPriorities[39] = 10;
     }
-    if(players_spell_list[ToIndex(Spell::GiantStrength)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::GiantStrength)] == sls_Known) {
         AI_OVL_SplPriorities[40] = 10;
     }
 
@@ -1863,20 +1863,20 @@ int16_t AI_Select_Spell_Group_Unit_Enchantment(int16_t player_idx)
         for(itr = 13; itr <= 20; itr++) {
             AI_OVL_SplPriorities[itr] = (AI_OVL_SplPriorities[itr] * 2) / 3;
         }
-        AI_OVL_SplPriorities[29] = (AI_OVL_SplPriorities[29] * 2) / 3; /* Spell::Endurance */
-        AI_OVL_SplPriorities[30] = (AI_OVL_SplPriorities[30] * 2) / 3; /* Spell::PlaneShift */
-        AI_OVL_SplPriorities[31] = (AI_OVL_SplPriorities[31] * 2) / 3; /* Spell::PlanarTravel */
+        AI_OVL_SplPriorities[29] = (AI_OVL_SplPriorities[29] * 2) / 3; /* ESpell::Endurance */
+        AI_OVL_SplPriorities[30] = (AI_OVL_SplPriorities[30] * 2) / 3; /* ESpell::PlaneShift */
+        AI_OVL_SplPriorities[31] = (AI_OVL_SplPriorities[31] * 2) / 3; /* ESpell::PlanarTravel */
     }
 
     if(CRP_SPL_IsNatSuppressed() == ST_TRUE) {
         for(itr = 1; itr <= 5; itr++) {
             AI_OVL_SplPriorities[itr] = (AI_OVL_SplPriorities[itr] * 2) / 3;
         }
-        AI_OVL_SplPriorities[24] = (AI_OVL_SplPriorities[24] * 2) / 3; /* Spell::WaterWalking */
-        AI_OVL_SplPriorities[25] = (AI_OVL_SplPriorities[25] * 2) / 3; /* Spell::PathFinding */
-        AI_OVL_SplPriorities[26] = (AI_OVL_SplPriorities[26] * 2) / 3; /* Spell::Entangle */
-        AI_OVL_SplPriorities[32] = (AI_OVL_SplPriorities[32] * 2) / 3; /* Spell::NaturesCures */
-        AI_OVL_SplPriorities[40] = AI_OVL_SplPriorities[40] / 2;       /* Spell::GiantStrength */
+        AI_OVL_SplPriorities[24] = (AI_OVL_SplPriorities[24] * 2) / 3; /* ESpell::WaterWalking */
+        AI_OVL_SplPriorities[25] = (AI_OVL_SplPriorities[25] * 2) / 3; /* ESpell::PathFinding */
+        AI_OVL_SplPriorities[26] = (AI_OVL_SplPriorities[26] * 2) / 3; /* ESpell::Entangle */
+        AI_OVL_SplPriorities[32] = (AI_OVL_SplPriorities[32] * 2) / 3; /* ESpell::NaturesCures */
+        AI_OVL_SplPriorities[40] = AI_OVL_SplPriorities[40] / 2;       /* ESpell::GiantStrength */
     }
 
     if(SPL_IsDthSuppressed() == ST_TRUE) {
@@ -1889,7 +1889,7 @@ int16_t AI_Select_Spell_Group_Unit_Enchantment(int16_t player_idx)
                 AI_OVL_SplPriorities[itr] = AI_OVL_SplPriorities[itr] / 2;
             }
         }
-        /* index 37 (Spell::Lycanthropy) */
+        /* index 37 (ESpell::Lycanthropy) */
         if(AI_OVL_SplPriorities[37] < 20) {
             AI_OVL_SplPriorities[37] = 0;
         } else if(AI_OVL_SplPriorities[37] < 50) {
@@ -1897,7 +1897,7 @@ int16_t AI_Select_Spell_Group_Unit_Enchantment(int16_t player_idx)
         } else {
             AI_OVL_SplPriorities[37] = AI_OVL_SplPriorities[37] / 2;
         }
-        /* index 38 (Spell::BlackChannels) */
+        /* index 38 (ESpell::BlackChannels) */
         if(AI_OVL_SplPriorities[38] < 20) {
             AI_OVL_SplPriorities[38] = 0;
         } else if(AI_OVL_SplPriorities[38] < 50) {
@@ -1917,7 +1917,7 @@ int16_t AI_Select_Spell_Group_Unit_Enchantment(int16_t player_idx)
                 AI_OVL_SplPriorities[itr] = AI_OVL_SplPriorities[itr] / 2;
             }
         }
-        /* index 36 (Spell::ChaosChannels) */
+        /* index 36 (ESpell::ChaosChannels) */
         if(AI_OVL_SplPriorities[36] < 20) {
             AI_OVL_SplPriorities[36] = 0;
         } else if(AI_OVL_SplPriorities[36] < 50) {
@@ -1932,85 +1932,85 @@ int16_t AI_Select_Spell_Group_Unit_Enchantment(int16_t player_idx)
     switch(choice)
     {
         case 1:
-            return ToIndex(Spell::ResistElements);
+            return ToIndex(ESpell::ResistElements);
         case 2:
-            return ToIndex(Spell::StoneSkin);
+            return ToIndex(ESpell::StoneSkin);
         case 3:
-            return ToIndex(Spell::ElementalArmor);
+            return ToIndex(ESpell::ElementalArmor);
         case 4:
-            return ToIndex(Spell::IronSkin);
+            return ToIndex(ESpell::IronSkin);
         case 5:
-            return ToIndex(Spell::Regeneration);
+            return ToIndex(ESpell::Regeneration);
         case 6:
-            return ToIndex(Spell::ResistMagic);
+            return ToIndex(ESpell::ResistMagic);
         case 7:
             return 0;
         case 8:
             return 0;
         case 9:
-            return ToIndex(Spell::MagicImmunity);
+            return ToIndex(ESpell::MagicImmunity);
         case 10:
-            return ToIndex(Spell::FlameBlade);
+            return ToIndex(ESpell::FlameBlade);
         case 11:
-            return ToIndex(Spell::EldritchWeapon);
+            return ToIndex(ESpell::EldritchWeapon);
         case 12:
-            return ToIndex(Spell::Immolation);
+            return ToIndex(ESpell::Immolation);
         case 13:
-            return ToIndex(Spell::HolyWeapon);
+            return ToIndex(ESpell::HolyWeapon);
         case 14:
-            return ToIndex(Spell::Bless);
+            return ToIndex(ESpell::Bless);
         case 15:
-            return ToIndex(Spell::HolyArmor);
+            return ToIndex(ESpell::HolyArmor);
         case 16:
-            return ToIndex(Spell::Heroism);
+            return ToIndex(ESpell::Heroism);
         case 17:
-            return ToIndex(Spell::TrueSight);
+            return ToIndex(ESpell::TrueSight);
         case 18:
-            return ToIndex(Spell::Invulnerability);
+            return ToIndex(ESpell::Invulnerability);
         case 19:
-            return ToIndex(Spell::Lionheart);
+            return ToIndex(ESpell::Lionheart);
         case 20:
-            return ToIndex(Spell::Righteousness);
+            return ToIndex(ESpell::Righteousness);
         case 21:
-            return ToIndex(Spell::CloakOfFear);
+            return ToIndex(ESpell::CloakOfFear);
         case 22:
             return 0;
         case 23:
-            return ToIndex(Spell::WraithForm);
+            return ToIndex(ESpell::WraithForm);
         case 24:
-            return ToIndex(Spell::WaterWalking);
+            return ToIndex(ESpell::WaterWalking);
         case 25:
-            return ToIndex(Spell::PathFinding);
+            return ToIndex(ESpell::PathFinding);
         case 26:
-            return ToIndex(Spell::Entangle);
+            return ToIndex(ESpell::Entangle);
         case 27:
-            return ToIndex(Spell::Flight);
+            return ToIndex(ESpell::Flight);
         case 28:
-            return ToIndex(Spell::WindWalking);
+            return ToIndex(ESpell::WindWalking);
         case 29:
-            return ToIndex(Spell::Endurance);
+            return ToIndex(ESpell::Endurance);
         case 30:
-            return ToIndex(Spell::PlaneShift);
+            return ToIndex(ESpell::PlaneShift);
         case 31:
-            return ToIndex(Spell::PlanarTravel);
+            return ToIndex(ESpell::PlanarTravel);
         case 32:
-            return ToIndex(Spell::NaturesCures);
+            return ToIndex(ESpell::NaturesCures);
         case 33:
-            return ToIndex(Spell::EnchantRoad);
+            return ToIndex(ESpell::EnchantRoad);
         case 34:
-            return ToIndex(Spell::SpellLock);
+            return ToIndex(ESpell::SpellLock);
         case 35:
-            return ToIndex(Spell::Invisibility);
+            return ToIndex(ESpell::Invisibility);
         case 36:
-            return ToIndex(Spell::ChaosChannels);
+            return ToIndex(ESpell::ChaosChannels);
         case 37:
-            return ToIndex(Spell::Lycanthropy);
+            return ToIndex(ESpell::Lycanthropy);
         case 38:
-            return ToIndex(Spell::BlackChannels);
+            return ToIndex(ESpell::BlackChannels);
         case 39:
-            return ToIndex(Spell::GuardianWind);
+            return ToIndex(ESpell::GuardianWind);
         case 40:
-            return ToIndex(Spell::GiantStrength);
+            return ToIndex(ESpell::GiantStrength);
         default:
             return 0;
     }
@@ -2033,24 +2033,24 @@ int16_t AI_Select_Spell_Group_Suppression(int16_t player_idx)
     }
 
     /* OGBUG  each of the four globals is weighted when it is merely known (sls_Known); the AI's own Globals[] is never tested, so it can pick a global it already has active (AI_Spell_Select() only applies a cost check) */
-    if(players_spell_list[ToIndex(Spell::NaturesWrath)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::NaturesWrath)] == sls_Known)
     {
-        AI_OVL_SplPriorities[1] = spell_data_table[ToIndex(Spell::NaturesWrath)].casting_cost / 10;
+        AI_OVL_SplPriorities[1] = spell_data_table[ToIndex(ESpell::NaturesWrath)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::LifeForce)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::LifeForce)] == sls_Known)
     {
-        AI_OVL_SplPriorities[2] = spell_data_table[ToIndex(Spell::LifeForce)].casting_cost / 10;
+        AI_OVL_SplPriorities[2] = spell_data_table[ToIndex(ESpell::LifeForce)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::Tranquility)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::Tranquility)] == sls_Known)
     {
-        AI_OVL_SplPriorities[3] = spell_data_table[ToIndex(Spell::Tranquility)].casting_cost / 10;
+        AI_OVL_SplPriorities[3] = spell_data_table[ToIndex(ESpell::Tranquility)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::EvilOmens)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::EvilOmens)] == sls_Known)
     {
-        AI_OVL_SplPriorities[4] = spell_data_table[ToIndex(Spell::EvilOmens)].casting_cost / 10;
+        AI_OVL_SplPriorities[4] = spell_data_table[ToIndex(ESpell::EvilOmens)].casting_cost / 10;
     }
 
     if(SPL_IsLifeSupressed() == ST_TRUE)
@@ -2095,13 +2095,13 @@ int16_t AI_Select_Spell_Group_Suppression(int16_t player_idx)
     switch(choice)
     {
         case 1:
-            return ToIndex(Spell::NaturesWrath);
+            return ToIndex(ESpell::NaturesWrath);
         case 2:
-            return ToIndex(Spell::LifeForce);
+            return ToIndex(ESpell::LifeForce);
         case 3:
-            return ToIndex(Spell::Tranquility);
+            return ToIndex(ESpell::Tranquility);
         case 4:
-            return ToIndex(Spell::EvilOmens);
+            return ToIndex(ESpell::EvilOmens);
         default:
             return 0;
     }
@@ -2123,106 +2123,106 @@ int16_t AI_Select_Spell_Group_Global(int16_t player_idx)
         AI_OVL_SplPriorities[itr] = 0;
     }
 
-    if(players_spell_list[ToIndex(Spell::HerbMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::HerbMastery)] == 0)
+    if(players_spell_list[ToIndex(ESpell::HerbMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::HerbMastery)] == 0)
     {
-        AI_OVL_SplPriorities[1] = spell_data_table[ToIndex(Spell::HerbMastery)].casting_cost / 10;
+        AI_OVL_SplPriorities[1] = spell_data_table[ToIndex(ESpell::HerbMastery)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::WindMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::WindMastery)] == 0)
+    if(players_spell_list[ToIndex(ESpell::WindMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::WindMastery)] == 0)
     {
-        AI_OVL_SplPriorities[2] = spell_data_table[ToIndex(Spell::WindMastery)].casting_cost / 10;
+        AI_OVL_SplPriorities[2] = spell_data_table[ToIndex(ESpell::WindMastery)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::AuraOfMajesty)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] == 0)
+    if(players_spell_list[ToIndex(ESpell::AuraOfMajesty)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::AuraOfMajesty)] == 0)
     {
-        AI_OVL_SplPriorities[3] = spell_data_table[ToIndex(Spell::AuraOfMajesty)].casting_cost / 10;
+        AI_OVL_SplPriorities[3] = spell_data_table[ToIndex(ESpell::AuraOfMajesty)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::GreatUnsummoning)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::GreatUnsummoning)] == sls_Known)
     {
-        AI_OVL_SplPriorities[4] = spell_data_table[ToIndex(Spell::GreatUnsummoning)].casting_cost / 10;
+        AI_OVL_SplPriorities[4] = spell_data_table[ToIndex(ESpell::GreatUnsummoning)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::SuppressMagic)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] == 0)
+    if(players_spell_list[ToIndex(ESpell::SuppressMagic)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::SuppressMagic)] == 0)
     {
-        AI_OVL_SplPriorities[5] = spell_data_table[ToIndex(Spell::SuppressMagic)].casting_cost / 10;
+        AI_OVL_SplPriorities[5] = spell_data_table[ToIndex(ESpell::SuppressMagic)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::SpellBinding)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::SpellBinding)] == sls_Known)
     {
-        AI_OVL_SplPriorities[6] = spell_data_table[ToIndex(Spell::SpellBinding)].casting_cost / 10;
+        AI_OVL_SplPriorities[6] = spell_data_table[ToIndex(ESpell::SpellBinding)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::GreatWasting)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::GreatWasting)] == 0)
+    if(players_spell_list[ToIndex(ESpell::GreatWasting)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::GreatWasting)] == 0)
     {
-        AI_OVL_SplPriorities[7] = spell_data_table[ToIndex(Spell::GreatWasting)].casting_cost / 10;
+        AI_OVL_SplPriorities[7] = spell_data_table[ToIndex(ESpell::GreatWasting)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::ChaosSurge)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] == 0)
+    if(players_spell_list[ToIndex(ESpell::ChaosSurge)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] == 0)
     {
-        AI_OVL_SplPriorities[8] = spell_data_table[ToIndex(Spell::ChaosSurge)].casting_cost / 10;
+        AI_OVL_SplPriorities[8] = spell_data_table[ToIndex(ESpell::ChaosSurge)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::DoomMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::DoomMastery)] == 0)
+    if(players_spell_list[ToIndex(ESpell::DoomMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::DoomMastery)] == 0)
     {
-        AI_OVL_SplPriorities[9] = spell_data_table[ToIndex(Spell::DoomMastery)].casting_cost / 10;
+        AI_OVL_SplPriorities[9] = spell_data_table[ToIndex(ESpell::DoomMastery)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::MeteorStorms)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] == 0)
+    if(players_spell_list[ToIndex(ESpell::MeteorStorms)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::MeteorStorms)] == 0)
     {
-        AI_OVL_SplPriorities[10] = spell_data_table[ToIndex(Spell::MeteorStorms)].casting_cost / 10;
+        AI_OVL_SplPriorities[10] = spell_data_table[ToIndex(ESpell::MeteorStorms)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::Armageddon)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Armageddon)] == 0)
+    if(players_spell_list[ToIndex(ESpell::Armageddon)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::Armageddon)] == 0)
     {
-        AI_OVL_SplPriorities[11] = spell_data_table[ToIndex(Spell::Armageddon)].casting_cost / 10;
+        AI_OVL_SplPriorities[11] = spell_data_table[ToIndex(ESpell::Armageddon)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::JustCause)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::JustCause)] == 0)
+    if(players_spell_list[ToIndex(ESpell::JustCause)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::JustCause)] == 0)
     {
-        AI_OVL_SplPriorities[12] = spell_data_table[ToIndex(Spell::JustCause)].casting_cost / 10;
+        AI_OVL_SplPriorities[12] = spell_data_table[ToIndex(ESpell::JustCause)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::PlanarSeal)] == sls_Known &&
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] == 0 &&
+    if(players_spell_list[ToIndex(ESpell::PlanarSeal)] == sls_Known &&
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] == 0 &&
         AI_Has_More_Myrror_Cities(player_idx) != 0)
     {
-        AI_OVL_SplPriorities[13] = spell_data_table[ToIndex(Spell::PlanarSeal)].casting_cost / 20;
+        AI_OVL_SplPriorities[13] = spell_data_table[ToIndex(ESpell::PlanarSeal)].casting_cost / 20;
     }
 
-    if(players_spell_list[ToIndex(Spell::HolyArms)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::HolyArms)] == 0)
+    if(players_spell_list[ToIndex(ESpell::HolyArms)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::HolyArms)] == 0)
     {
-        AI_OVL_SplPriorities[14] = spell_data_table[ToIndex(Spell::HolyArms)].casting_cost / 10;
+        AI_OVL_SplPriorities[14] = spell_data_table[ToIndex(ESpell::HolyArms)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::CharmOfLife)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] == 0)
+    if(players_spell_list[ToIndex(ESpell::CharmOfLife)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::CharmOfLife)] == 0)
     {
-        AI_OVL_SplPriorities[15] = spell_data_table[ToIndex(Spell::CharmOfLife)].casting_cost / 10;
+        AI_OVL_SplPriorities[15] = spell_data_table[ToIndex(ESpell::CharmOfLife)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::Crusade)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Crusade)] == 0)
+    if(players_spell_list[ToIndex(ESpell::Crusade)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::Crusade)] == 0)
     {
-        AI_OVL_SplPriorities[16] = spell_data_table[ToIndex(Spell::Crusade)].casting_cost / 10;
+        AI_OVL_SplPriorities[16] = spell_data_table[ToIndex(ESpell::Crusade)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::EternalNight)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::EternalNight)] == 0)
+    if(players_spell_list[ToIndex(ESpell::EternalNight)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::EternalNight)] == 0)
     {
-        AI_OVL_SplPriorities[17] = spell_data_table[ToIndex(Spell::EternalNight)].casting_cost / 10;
+        AI_OVL_SplPriorities[17] = spell_data_table[ToIndex(ESpell::EternalNight)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::DeathWish)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::DeathWish)] == sls_Known)
     {
-        AI_OVL_SplPriorities[18] = spell_data_table[ToIndex(Spell::DeathWish)].casting_cost / 10;
+        AI_OVL_SplPriorities[18] = spell_data_table[ToIndex(ESpell::DeathWish)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::ZombieMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] == 0)
+    if(players_spell_list[ToIndex(ESpell::ZombieMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::ZombieMastery)] == 0)
     {
-        AI_OVL_SplPriorities[19] = spell_data_table[ToIndex(Spell::ZombieMastery)].casting_cost / 10;
+        AI_OVL_SplPriorities[19] = spell_data_table[ToIndex(ESpell::ZombieMastery)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::Awareness)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Awareness)] == 0)
+    if(players_spell_list[ToIndex(ESpell::Awareness)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::Awareness)] == 0)
     {
-        AI_OVL_SplPriorities[20] = spell_data_table[ToIndex(Spell::Awareness)].casting_cost / 10;
+        AI_OVL_SplPriorities[20] = spell_data_table[ToIndex(ESpell::Awareness)].casting_cost / 10;
     }
 
     if(SPL_IsLifeSupressed() == 1)
@@ -2284,47 +2284,47 @@ int16_t AI_Select_Spell_Group_Global(int16_t player_idx)
     switch(choice)
     {
         case 1:
-            return ToIndex(Spell::HerbMastery);
+            return ToIndex(ESpell::HerbMastery);
         case 2:
-            return ToIndex(Spell::WindMastery);
+            return ToIndex(ESpell::WindMastery);
         case 3:
-            return ToIndex(Spell::AuraOfMajesty);
+            return ToIndex(ESpell::AuraOfMajesty);
         case 4:
-            return ToIndex(Spell::GreatUnsummoning);
+            return ToIndex(ESpell::GreatUnsummoning);
         case 5:
-            return ToIndex(Spell::SuppressMagic);
+            return ToIndex(ESpell::SuppressMagic);
         case 6:
-            return ToIndex(Spell::SpellBinding);
+            return ToIndex(ESpell::SpellBinding);
         case 7:
-            return ToIndex(Spell::GreatWasting);
+            return ToIndex(ESpell::GreatWasting);
         case 8:
-            return ToIndex(Spell::ChaosSurge);
+            return ToIndex(ESpell::ChaosSurge);
         case 9:
-            return ToIndex(Spell::DoomMastery);
+            return ToIndex(ESpell::DoomMastery);
         case 10:
-            return ToIndex(Spell::MeteorStorms);
+            return ToIndex(ESpell::MeteorStorms);
         case 11:
-            return ToIndex(Spell::Armageddon);
+            return ToIndex(ESpell::Armageddon);
         case 12:
-            return ToIndex(Spell::JustCause);
+            return ToIndex(ESpell::JustCause);
         case 13:
-            return ToIndex(Spell::PlanarSeal);
+            return ToIndex(ESpell::PlanarSeal);
         case 14:
-            return ToIndex(Spell::HolyArms);
+            return ToIndex(ESpell::HolyArms);
         case 15:
-            return ToIndex(Spell::CharmOfLife);
+            return ToIndex(ESpell::CharmOfLife);
         case 16:
-            return ToIndex(Spell::Crusade);
+            return ToIndex(ESpell::Crusade);
         case 17:
-            return ToIndex(Spell::EternalNight);
+            return ToIndex(ESpell::EternalNight);
         case 18:
-            return ToIndex(Spell::DeathWish);
+            return ToIndex(ESpell::DeathWish);
         case 19:
-            return ToIndex(Spell::ZombieMastery);
+            return ToIndex(ESpell::ZombieMastery);
         case 20:
-            return ToIndex(Spell::Awareness);
+            return ToIndex(ESpell::Awareness);
         default:
-            return ToIndex(Spell::None);
+            return ToIndex(ESpell::None);
     }
 
 }
@@ -2357,7 +2357,7 @@ int16_t AI_Select_Spell_Group_Global(int16_t player_idx)
  * Priority weights are derived from spell casting costs via division (lower divisor
  * = higher weight). City-targeting spells are nullified if the player has no
  * targetable cities. Special conditions apply: Time Stop requires sufficient mana
- * reserve (3000+), and Raise Volcano is blocked if OverlandEnchantment::Armageddon global is active.
+ * reserve (3000+), and Raise Volcano is blocked if EOverlandEnchantment::Armageddon global is active.
  *
  * Realm suppression modifiers reduce weights:
  *   - Nature suppression: Ice Storm and Earthquake (2/3 reduction)
@@ -2370,8 +2370,8 @@ int16_t AI_Select_Spell_Group_Global(int16_t player_idx)
  *
  * @param player_idx Index of the AI-controlled player evaluating attack options.
  *
- * @return int16_t Spell index of the selected attack spell (e.g., Spell::IceStorm,
- *                  Spell::Earthquake, Spell::TimeStop), or Spell::None if no attack
+ * @return int16_t Spell index of the selected attack spell (e.g., ESpell::IceStorm,
+ *                  ESpell::Earthquake, ESpell::TimeStop), or ESpell::None if no attack
  *                  spell is available or all priorities are zero.
  *
  * @note The global array `AI_OVL_SplPriorities[]` is reinitialized on each call
@@ -2382,8 +2382,8 @@ int16_t AI_Select_Spell_Group_Global(int16_t player_idx)
  *       Call The Void, and Warp Node.
  * @note Time Stop is only available if mana_reserve >= 3000; without sufficient
  *       mana, its priority remains 0.
- * @note Raise Volcano is only available if _players[player_idx].Globals[OverlandEnchantment::Armageddon] == 0;
- *       if OverlandEnchantment::Armageddon is active, Raise Volcano's priority remains 0.
+ * @note Raise Volcano is only available if _players[player_idx].Globals[EOverlandEnchantment::Armageddon] == 0;
+ *       if EOverlandEnchantment::Armageddon is active, Raise Volcano's priority remains 0.
  * @note Death suppression (tiered reduction) applies only to spells with priority >= 1;
  *       spells with priority < 20 are zeroed, 20-49 are divided by 3, >= 50 divided by 2.
  * @note Chaos suppression uses the same tiered reduction pattern as Death suppression
@@ -2406,127 +2406,127 @@ int16_t AI_Select_Spell_Group_Attack(int16_t player_idx)
     }
 
     /* 1. Ice Storm */
-    if(players_spell_list[ToIndex(Spell::IceStorm)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::IceStorm)] == sls_Known)
     {
-        AI_OVL_SplPriorities[1] = spell_data_table[ToIndex(Spell::IceStorm)].casting_cost / 10;
+        AI_OVL_SplPriorities[1] = spell_data_table[ToIndex(ESpell::IceStorm)].casting_cost / 10;
     }
 
     /* 2. Earthquake */
-    if(players_spell_list[ToIndex(Spell::Earthquake)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::Earthquake)] == sls_Known)
     {
-        AI_OVL_SplPriorities[2] = spell_data_table[ToIndex(Spell::Earthquake)].casting_cost / 10;
+        AI_OVL_SplPriorities[2] = spell_data_table[ToIndex(ESpell::Earthquake)].casting_cost / 10;
     }
 
     /* 3. Spell Blast */
-    if(players_spell_list[ToIndex(Spell::SpellBlast)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::SpellBlast)] == sls_Known)
     {
-        AI_OVL_SplPriorities[3] = spell_data_table[ToIndex(Spell::SpellBlast)].casting_cost / 2;
+        AI_OVL_SplPriorities[3] = spell_data_table[ToIndex(ESpell::SpellBlast)].casting_cost / 2;
     }
 
     /* 4. Stasis */
-    if(players_spell_list[ToIndex(Spell::Stasis)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::Stasis)] == sls_Known)
     {
-        AI_OVL_SplPriorities[4] = spell_data_table[ToIndex(Spell::Stasis)].casting_cost / 5;
+        AI_OVL_SplPriorities[4] = spell_data_table[ToIndex(ESpell::Stasis)].casting_cost / 5;
     }
 
     /* 5. Time Stop */
-    /* OGBUG  Time Stop is weighted whenever it is known and mana_reserve >= 3000, without testing the AI's own Globals[OverlandEnchantment::TimeStop]: the AI can pick Time Stop while its own Time Stop is running (the only own-global test in this picker is Raise Volcano's Armageddon) */
-    if(players_spell_list[ToIndex(Spell::TimeStop)] == sls_Known)
+    /* OGBUG  Time Stop is weighted whenever it is known and mana_reserve >= 3000, without testing the AI's own Globals[EOverlandEnchantment::TimeStop]: the AI can pick Time Stop while its own Time Stop is running (the only own-global test in this picker is Raise Volcano's Armageddon) */
+    if(players_spell_list[ToIndex(ESpell::TimeStop)] == sls_Known)
     {
         /* CLAUDE */  // if(_players[player_idx].mana_reserve >= 3000)
         /* CLAUDE */  /* REBUG */  // mana_reserve is uint16_t in ReMoM; the asm (ovr156/AI_OVL_PickCurse.asm 69-70 'cmp [_players.mana_reserve+bx], 3000 / jl') compares it signed
         if(_players[player_idx].mana_reserve >= 3000)
         {
 
-            AI_OVL_SplPriorities[5] = spell_data_table[ToIndex(Spell::TimeStop)].casting_cost / 10;
+            AI_OVL_SplPriorities[5] = spell_data_table[ToIndex(ESpell::TimeStop)].casting_cost / 10;
         }
     }
 
     /* 6. Corruption */
-    if(players_spell_list[ToIndex(Spell::Corruption)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::Corruption)] == sls_Known)
     {
-        AI_OVL_SplPriorities[6] = spell_data_table[ToIndex(Spell::Corruption)].casting_cost / 5;
+        AI_OVL_SplPriorities[6] = spell_data_table[ToIndex(ESpell::Corruption)].casting_cost / 5;
     }
 
     /* 7. Fire Storm */
-    if(players_spell_list[ToIndex(Spell::FireStorm)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::FireStorm)] == sls_Known)
     {
-        AI_OVL_SplPriorities[7] = spell_data_table[ToIndex(Spell::FireStorm)].casting_cost / 10;
+        AI_OVL_SplPriorities[7] = spell_data_table[ToIndex(ESpell::FireStorm)].casting_cost / 10;
     }
 
     /* 8. Raise Volcano */
-    if(players_spell_list[ToIndex(Spell::RaiseVolcano)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::RaiseVolcano)] == sls_Known)
     {
-        if(_players[player_idx].Globals[ToIndex(OverlandEnchantment::Armageddon)] == 0)
+        if(_players[player_idx].Globals[ToIndex(EOverlandEnchantment::Armageddon)] == 0)
         {
-            AI_OVL_SplPriorities[8] = spell_data_table[ToIndex(Spell::RaiseVolcano)].casting_cost / 10;
+            AI_OVL_SplPriorities[8] = spell_data_table[ToIndex(ESpell::RaiseVolcano)].casting_cost / 10;
         }
     }
 
     /* 10. Chaos Rift */
-    if(players_spell_list[ToIndex(Spell::ChaosRift)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::ChaosRift)] == sls_Known)
     {
-        AI_OVL_SplPriorities[10] = spell_data_table[ToIndex(Spell::ChaosRift)].casting_cost / 3;
+        AI_OVL_SplPriorities[10] = spell_data_table[ToIndex(ESpell::ChaosRift)].casting_cost / 3;
     }
 
     /* 11. Call The Void */
-    if(players_spell_list[ToIndex(Spell::CallTheVoid)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::CallTheVoid)] == sls_Known)
     {
-        AI_OVL_SplPriorities[11] = spell_data_table[ToIndex(Spell::CallTheVoid)].casting_cost / 2;
+        AI_OVL_SplPriorities[11] = spell_data_table[ToIndex(ESpell::CallTheVoid)].casting_cost / 2;
     }
 
     /* 12. Famine */
-    if(players_spell_list[ToIndex(Spell::Famine)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::Famine)] == sls_Known)
     {
-        AI_OVL_SplPriorities[12] = spell_data_table[ToIndex(Spell::Famine)].casting_cost / 5;
+        AI_OVL_SplPriorities[12] = spell_data_table[ToIndex(ESpell::Famine)].casting_cost / 5;
     }
 
     /* 13. Warp Node */
-    if(players_spell_list[ToIndex(Spell::WarpNode)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::WarpNode)] == sls_Known)
     {
-        AI_OVL_SplPriorities[13] = spell_data_table[ToIndex(Spell::WarpNode)].casting_cost / 3;
+        AI_OVL_SplPriorities[13] = spell_data_table[ToIndex(ESpell::WarpNode)].casting_cost / 3;
     }
 
     /* 14. Black Wind */
-    if(players_spell_list[ToIndex(Spell::BlackWind)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::BlackWind)] == sls_Known)
     {
-        AI_OVL_SplPriorities[14] = spell_data_table[ToIndex(Spell::BlackWind)].casting_cost / 10;
+        AI_OVL_SplPriorities[14] = spell_data_table[ToIndex(ESpell::BlackWind)].casting_cost / 10;
     }
 
     /* 15. Drain Power */
-    if(players_spell_list[ToIndex(Spell::DrainPower)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::DrainPower)] == sls_Known)
     {
-        AI_OVL_SplPriorities[15] = spell_data_table[ToIndex(Spell::DrainPower)].casting_cost / 5;
+        AI_OVL_SplPriorities[15] = spell_data_table[ToIndex(ESpell::DrainPower)].casting_cost / 5;
     }
 
     /* 16. Evil Presence */
-    if(players_spell_list[ToIndex(Spell::EvilPresence)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::EvilPresence)] == sls_Known)
     {
-        AI_OVL_SplPriorities[16] = spell_data_table[ToIndex(Spell::EvilPresence)].casting_cost / 5;
+        AI_OVL_SplPriorities[16] = spell_data_table[ToIndex(ESpell::EvilPresence)].casting_cost / 5;
     }
 
     /* 17. Subversion */
-    if(players_spell_list[ToIndex(Spell::Subversion)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::Subversion)] == sls_Known)
     {
-        AI_OVL_SplPriorities[17] = spell_data_table[ToIndex(Spell::Subversion)].casting_cost / 10;
+        AI_OVL_SplPriorities[17] = spell_data_table[ToIndex(ESpell::Subversion)].casting_cost / 10;
     }
 
     /* 18. Pestilence */
-    if(players_spell_list[ToIndex(Spell::Pestilence)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::Pestilence)] == sls_Known)
     {
-        AI_OVL_SplPriorities[18] = spell_data_table[ToIndex(Spell::Pestilence)].casting_cost / 2;
+        AI_OVL_SplPriorities[18] = spell_data_table[ToIndex(ESpell::Pestilence)].casting_cost / 2;
     }
 
     /* 19. Cursed Lands */
-    if(players_spell_list[ToIndex(Spell::CursedLands)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::CursedLands)] == sls_Known)
     {
-        AI_OVL_SplPriorities[19] = spell_data_table[ToIndex(Spell::CursedLands)].casting_cost / 5;
+        AI_OVL_SplPriorities[19] = spell_data_table[ToIndex(ESpell::CursedLands)].casting_cost / 5;
     }
 
     /* 20. Cruel Unminding */
-    if(players_spell_list[ToIndex(Spell::CruelUnminding)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::CruelUnminding)] == sls_Known)
     {
-        AI_OVL_SplPriorities[20] = spell_data_table[ToIndex(Spell::CruelUnminding)].casting_cost / 5;
+        AI_OVL_SplPriorities[20] = spell_data_table[ToIndex(ESpell::CruelUnminding)].casting_cost / 5;
     }
 
     /* Validate if player is capable of targeting cities */
@@ -2597,26 +2597,26 @@ int16_t AI_Select_Spell_Group_Attack(int16_t player_idx)
     /* Map selection back to spell identifier */
     switch(choice)
     {
-        case 1:  return ToIndex(Spell::IceStorm);
-        case 2:  return ToIndex(Spell::Earthquake);
-        case 3:  return ToIndex(Spell::SpellBlast);
-        case 4:  return ToIndex(Spell::Stasis);
-        case 5:  return ToIndex(Spell::TimeStop);
-        case 6:  return ToIndex(Spell::Corruption);
-        case 7:  return ToIndex(Spell::FireStorm);
-        case 8:  return ToIndex(Spell::RaiseVolcano);
-        case 10: return ToIndex(Spell::ChaosRift);
-        case 11: return ToIndex(Spell::CallTheVoid);
-        case 12: return ToIndex(Spell::Famine);
-        case 13: return ToIndex(Spell::WarpNode);
-        case 14: return ToIndex(Spell::BlackWind);
-        case 15: return ToIndex(Spell::DrainPower);
-        case 16: return ToIndex(Spell::EvilPresence);
-        case 17: return ToIndex(Spell::Subversion);
-        case 18: return ToIndex(Spell::Pestilence);
-        case 19: return ToIndex(Spell::CursedLands);
-        case 20: return ToIndex(Spell::CruelUnminding);
-        default: return ToIndex(Spell::None);
+        case 1:  return ToIndex(ESpell::IceStorm);
+        case 2:  return ToIndex(ESpell::Earthquake);
+        case 3:  return ToIndex(ESpell::SpellBlast);
+        case 4:  return ToIndex(ESpell::Stasis);
+        case 5:  return ToIndex(ESpell::TimeStop);
+        case 6:  return ToIndex(ESpell::Corruption);
+        case 7:  return ToIndex(ESpell::FireStorm);
+        case 8:  return ToIndex(ESpell::RaiseVolcano);
+        case 10: return ToIndex(ESpell::ChaosRift);
+        case 11: return ToIndex(ESpell::CallTheVoid);
+        case 12: return ToIndex(ESpell::Famine);
+        case 13: return ToIndex(ESpell::WarpNode);
+        case 14: return ToIndex(ESpell::BlackWind);
+        case 15: return ToIndex(ESpell::DrainPower);
+        case 16: return ToIndex(ESpell::EvilPresence);
+        case 17: return ToIndex(ESpell::Subversion);
+        case 18: return ToIndex(ESpell::Pestilence);
+        case 19: return ToIndex(ESpell::CursedLands);
+        case 20: return ToIndex(ESpell::CruelUnminding);
+        default: return ToIndex(ESpell::None);
     }
 
 }
@@ -2691,116 +2691,116 @@ int16_t AI_Select_Spell_Group_City_Enchantment(int16_t player_idx)
         AI_OVL_SplPriorities[itr] = 0;
     }
 
-    if(players_spell_list[ToIndex(Spell::WallOfStone)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::WallOfStone)] == sls_Known) {
         if(AITP_Wall_Of_Stone(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[1] = _turn / 6;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::Transmute)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Transmute)] == sls_Known) {
         if(AITP_Transmute(player_idx, &target_wx, &target_wy, &target_wp) == 1) {
             AI_OVL_SplPriorities[2] = 200;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::ChangeTerrain)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::ChangeTerrain)] == sls_Known) {
         if(AITP_Change_Terrain(player_idx, &target_wx, &target_wy, &target_wp) == 1) {
             AI_OVL_SplPriorities[3] = 50;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::MoveFortress)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::MoveFortress)] == sls_Known) {
         /* OGBUG  no test of the fortress record's active flag here or in AITP_Move_Fortress(): a banished wizard (no fortress) still gets Move Fortress weight _turn / 15 whenever AITP_Move_Fortress() returns a city */
         if(AITP_Move_Fortress(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[5] = _turn / 15;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::EarthGate)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::EarthGate)] == sls_Known) {
         if(AITP_Earth_Gate(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[6] = _turn / 15;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::GaiasBlessing)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::GaiasBlessing)] == sls_Known) {
         if(AITP_Gaias_Blessing(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[7] = 300;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::FlyingFortress)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::FlyingFortress)] == sls_Known) {
         if(AITP_Flying_Fortress(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[8] = 100;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::WallOfFire)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::WallOfFire)] == sls_Known) {
         if(AITP_Wall_Of_Fire(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[9] = _turn / 20;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::HeavenlyLight)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::HeavenlyLight)] == sls_Known) {
         if(AITP_Heavenly_Light(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[10] = _turn / 25;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::StreamOfLife)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::StreamOfLife)] == sls_Known) {
         if(AITP_Stream_Of_Life(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[11] = _turn / 10;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::Inspirations)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Inspirations)] == sls_Known) {
         if(AITP_Inspirations(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[12] = 300;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::Prosperity)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Prosperity)] == sls_Known) {
         if(AITP_Prosperity(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[13] = 300;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::AstralGate)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::AstralGate)] == sls_Known) {
         if(AITP_Astral_Gate(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[14] = 0;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::DarkRituals)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::DarkRituals)] == sls_Known) {
         if(AITP_Dark_Rituals(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[15] = 100;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::CloudOfShadow)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::CloudOfShadow)] == sls_Known) {
         if(AITP_Cloud_Of_Shadow(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[16] = _turn / 20;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::SpellWard)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::SpellWard)] == sls_Known) {
         if(AITP_Spell_Ward(player_idx, &target_city_idx, &Target_Realm) == 1) {
             AI_OVL_SplPriorities[17] = 100;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::Consecration)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::Consecration)] == sls_Known) {
         if(AITP_Consecration(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[18] = 100;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::WallOfDarkness)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::WallOfDarkness)] == sls_Known) {
         if(AITP_Wall_Of_Darkness(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[19] = _turn / 20;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::AltarOfBattle)] == sls_Known) {
+    if(players_spell_list[ToIndex(ESpell::AltarOfBattle)] == sls_Known) {
         if(AITP_Altar_Of_Battle(player_idx, &target_city_idx) == 1) {
             AI_OVL_SplPriorities[20] = 50;
         }
@@ -2830,7 +2830,7 @@ int16_t AI_Select_Spell_Group_City_Enchantment(int16_t player_idx)
                 AI_OVL_SplPriorities[itr] = AI_OVL_SplPriorities[itr] / 2;
             }
         }
-        /* index 19 (Spell::WallOfDarkness) */
+        /* index 19 (ESpell::WallOfDarkness) */
         if(AI_OVL_SplPriorities[19] < 20) {
             AI_OVL_SplPriorities[19] = 0;
         } else if(AI_OVL_SplPriorities[19] < 50) {
@@ -2841,7 +2841,7 @@ int16_t AI_Select_Spell_Group_City_Enchantment(int16_t player_idx)
     }
 
     if(SPL_IsChsSuppressed() == ST_TRUE) {
-        /* index 9 (Spell::WallOfFire) */
+        /* index 9 (ESpell::WallOfFire) */
         if(AI_OVL_SplPriorities[9] < 20) {
             AI_OVL_SplPriorities[9] = 0;
         } else if(AI_OVL_SplPriorities[9] < 50) {
@@ -2856,43 +2856,43 @@ int16_t AI_Select_Spell_Group_City_Enchantment(int16_t player_idx)
     switch(choice)
     {
         case 1:
-            return ToIndex(Spell::WallOfStone);
+            return ToIndex(ESpell::WallOfStone);
         case 2:
-            return ToIndex(Spell::Transmute);
+            return ToIndex(ESpell::Transmute);
         case 3:
-            return ToIndex(Spell::ChangeTerrain);
+            return ToIndex(ESpell::ChangeTerrain);
         case 5:
-            return ToIndex(Spell::MoveFortress);
+            return ToIndex(ESpell::MoveFortress);
         case 6:
-            return ToIndex(Spell::EarthGate);
+            return ToIndex(ESpell::EarthGate);
         case 7:
-            return ToIndex(Spell::GaiasBlessing);
+            return ToIndex(ESpell::GaiasBlessing);
         case 8:
-            return ToIndex(Spell::FlyingFortress);
+            return ToIndex(ESpell::FlyingFortress);
         case 9:
-            return ToIndex(Spell::WallOfFire);
+            return ToIndex(ESpell::WallOfFire);
         case 10:
-            return ToIndex(Spell::HeavenlyLight);
+            return ToIndex(ESpell::HeavenlyLight);
         case 11:
-            return ToIndex(Spell::StreamOfLife);
+            return ToIndex(ESpell::StreamOfLife);
         case 12:
-            return ToIndex(Spell::Inspirations);
+            return ToIndex(ESpell::Inspirations);
         case 13:
-            return ToIndex(Spell::Prosperity);
+            return ToIndex(ESpell::Prosperity);
         case 14:
-            return ToIndex(Spell::AstralGate);
+            return ToIndex(ESpell::AstralGate);
         case 15:
-            return ToIndex(Spell::DarkRituals);
+            return ToIndex(ESpell::DarkRituals);
         case 16:
-            return ToIndex(Spell::CloudOfShadow);
+            return ToIndex(ESpell::CloudOfShadow);
         case 17:
-            return ToIndex(Spell::SpellWard);
+            return ToIndex(ESpell::SpellWard);
         case 18:
-            return ToIndex(Spell::Consecration);
+            return ToIndex(ESpell::Consecration);
         case 19:
-            return ToIndex(Spell::WallOfDarkness);
+            return ToIndex(ESpell::WallOfDarkness);
         case 20:
-            return ToIndex(Spell::AltarOfBattle);
+            return ToIndex(ESpell::AltarOfBattle);
         default:
             return 0;
     }
@@ -2906,7 +2906,7 @@ int16_t SPL_IsLifeSupressed(void)
     int16_t itr_players = 0;
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != ST_FALSE)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] != ST_FALSE)
         {
             return ST_TRUE;
         }
@@ -2920,7 +2920,7 @@ int16_t SPL_IsChsSuppressed(void)
     int16_t itr_players = 0;
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] != ST_FALSE)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::NaturesWrath)] != ST_FALSE)
         {
             return ST_TRUE;
         }
@@ -2935,11 +2935,11 @@ int16_t SPL_IsDthSuppressed(void)
     int16_t itr_players = 0;
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::LifeForce)] != ST_FALSE)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::LifeForce)] != ST_FALSE)
         {
             return ST_TRUE;
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] != ST_FALSE)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::NaturesWrath)] != ST_FALSE)
         {
             return ST_TRUE;
         }
@@ -2954,7 +2954,7 @@ int16_t CRP_SPL_IsNatSuppressed(void)
     int16_t itr_players = 0;
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != ST_FALSE)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] != ST_FALSE)
         {
             return ST_TRUE;
         }
@@ -2977,13 +2977,13 @@ int16_t CRP_SPL_IsNatSuppressed(void)
  *
  * The function does not apply weighted prioritization; it simply checks each
  * spell in priority order and returns the first one the player has learned.
- * If neither disenchantment spell is known, the function returns Spell::None.
+ * If neither disenchantment spell is known, the function returns ESpell::None.
  *
  * @param player_idx Index of the AI-controlled player evaluating disenchantment
  *                   spell availability.
  *
  * @return int16_t Spell index of the selected disenchantment spell
- *                  (Spell::DisenchantTrue or Spell::DisenchantArea), or Spell::None
+ *                  (ESpell::DisenchantTrue or ESpell::DisenchantArea), or ESpell::None
  *                  if no disenchantment spell is available.
  *
  * @note The player's spell list is treated as 1-based indexed by shifting the
@@ -2999,17 +2999,17 @@ int16_t AI_Select_Spell_Group_Disenchant(int16_t player_idx)
 
     players_spell_list = (uint8_t *)&_players[player_idx].spells_list[0] - 1;
 
-    if(players_spell_list[ToIndex(Spell::DisenchantTrue)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::DisenchantTrue)] == sls_Known)
     {
-        return ToIndex(Spell::DisenchantTrue);
+        return ToIndex(ESpell::DisenchantTrue);
     }
 
-    if(players_spell_list[ToIndex(Spell::DisenchantArea)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::DisenchantArea)] == sls_Known)
     {
-        return ToIndex(Spell::DisenchantArea);
+        return ToIndex(ESpell::DisenchantArea);
     }
 
-    return ToIndex(Spell::None);
+    return ToIndex(ESpell::None);
 
 }
 
@@ -3027,13 +3027,13 @@ int16_t AI_Select_Spell_Group_Disenchant(int16_t player_idx)
  *
  * The function does not apply weighted prioritization; it simply checks each
  * spell in priority order and returns the first one the player has learned.
- * If neither disjunction spell is known, the function returns Spell::None.
+ * If neither disjunction spell is known, the function returns ESpell::None.
  *
  * @param player_idx Index of the AI-controlled player evaluating disjunction
  *                   spell availability.
  *
  * @return int16_t Spell index of the selected disjunction spell
- *                  (Spell::DisjunctionTrue or Spell::Disjunction), or Spell::None
+ *                  (ESpell::DisjunctionTrue or ESpell::Disjunction), or ESpell::None
  *                  if no disjunction spell is available.
  *
  * @note The player's spell list is treated as 1-based indexed by shifting the
@@ -3050,17 +3050,17 @@ int16_t AI_Select_Spell_Group_Disjunction(int16_t player_idx)
     /* Treat spell list as 1-based index by shifting pointer */
     players_spell_list = (uint8_t *)&_players[player_idx].spells_list[0] - 1;
 
-    if(players_spell_list[ToIndex(Spell::DisjunctionTrue)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::DisjunctionTrue)] == sls_Known)
     {
-        return ToIndex(Spell::DisjunctionTrue);
+        return ToIndex(ESpell::DisjunctionTrue);
     }
 
-    if(players_spell_list[ToIndex(Spell::Disjunction)] == sls_Known)
+    if(players_spell_list[ToIndex(ESpell::Disjunction)] == sls_Known)
     {
-        return ToIndex(Spell::Disjunction);
+        return ToIndex(ESpell::Disjunction);
     }
 
-    return ToIndex(Spell::None);
+    return ToIndex(ESpell::None);
 }
 
 
@@ -3076,7 +3076,7 @@ int16_t AI_Select_Spell_Group_Disjunction(int16_t player_idx)
  * 1. Iterates through all cities on the map
  * 2. Filters for cities owned by @p player_idx
  * 3. Further filters for cities with no walls already built
- *    (i.e., @c _CITIES[].bldg_status[Building::CityWalls] == bs_NotBuilt)
+ *    (i.e., @c _CITIES[].bldg_status[EBuilding::CityWalls] == bs_NotBuilt)
  * 4. Scores each candidate using the city's value from @c _ai_all_own_city_values[]
  * 5. Selects the city with the highest value and stores its index in @p city_idx
  *
@@ -3115,7 +3115,7 @@ int16_t AITP_Wall_Of_Stone(int16_t player_idx, int16_t * city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].bldg_status[ToIndex(Building::CityWalls)] == bs_NotBuilt)
+            if(_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::CityWalls)] == bs_NotBuilt)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -3531,7 +3531,7 @@ int16_t AITP_Move_Fortress(int16_t player_idx, int16_t * targeted_city_idx)
  * 1. Locates the player's fortress city by matching coordinates between @c _FORTRESSES[]
  *    and @c _CITIES[] (comparing wx, wy, and wp fields)
  * 2. Checks if the fortress city has the Flying Fortress enchantment active
- *    (i.e., @c _CITIES[fortress_city_idx].enchantments[CityEnchantment::FlyingFortress] != ST_FALSE)
+ *    (i.e., @c _CITIES[fortress_city_idx].enchantments[ECityEnchantment::FlyingFortress] != ST_FALSE)
  * 3. If the enchantment is present, returns the fortress city index as the valid target
  * 4. If the enchantment is absent, returns FALSE (no valid target)
  *
@@ -3544,7 +3544,7 @@ int16_t AITP_Move_Fortress(int16_t player_idx, int16_t * targeted_city_idx)
  *                           Only written when the function returns ST_TRUE (enchantment present).
  *
  * @return ST_TRUE if the player's fortress city is located and currently has the
- *         Flying Fortress enchantment active (enchantments[CityEnchantment::FlyingFortress] != ST_FALSE),
+ *         Flying Fortress enchantment active (enchantments[ECityEnchantment::FlyingFortress] != ST_FALSE),
  *         and @p targeted_city_idx was populated; ST_FALSE if the fortress does not have
  *         the enchantment or if no fortress is found.
  *
@@ -3579,7 +3579,7 @@ int16_t AITP_Flying_Fortress(int16_t player_idx, int16_t * targeted_city_idx)
 
     /* OGBUG  fortress_city_idx is never initialised in the asm: with no city on the fortress square, this reads stack garbage */
     /* OGBUG  inverted: targets the fortress only if it ALREADY has Flying Fortress, so the AI never casts it fresh */
-    if(_CITIES[fortress_city_idx].enchantments[ToIndex(CityEnchantment::FlyingFortress)] == ST_FALSE)
+    if(_CITIES[fortress_city_idx].enchantments[ToIndex(ECityEnchantment::FlyingFortress)] == ST_FALSE)
     {
         target_city_idx = ST_UNDEFINED;
     }
@@ -3615,7 +3615,7 @@ int16_t AITP_Flying_Fortress(int16_t player_idx, int16_t * targeted_city_idx)
  * 1. Iterates through all cities on the map
  * 2. Filters for cities owned by @p player_idx
  * 3. Further filters for cities without the Earth Gate enchantment already active
- *    (i.e., @c _CITIES[].enchantments[CityEnchantment::EarthGate] == ST_FALSE)
+ *    (i.e., @c _CITIES[].enchantments[ECityEnchantment::EarthGate] == ST_FALSE)
  * 4. Scores each candidate using the city's value from @c _ai_all_own_city_values[]
  * 5. Selects the city with the highest value and stores its index in @p targeted_city_idx
  *
@@ -3638,7 +3638,7 @@ int16_t AITP_Flying_Fortress(int16_t player_idx, int16_t * targeted_city_idx)
  * @note The city value is sourced from @c _ai_all_own_city_values[], which should be
  *       pre-computed or updated before calling this function. If this array is stale,
  *       targeting may be suboptimal.
- * @note A city with @c enchantments[CityEnchantment::EarthGate] == ST_FALSE is the only valid target
+ * @note A city with @c enchantments[ECityEnchantment::EarthGate] == ST_FALSE is the only valid target
  *       for this spell; cities that already have the Earth Gate enchantment are skipped.
  * @note Only player-owned cities are considered; neutral or enemy cities are excluded.
  *
@@ -3657,7 +3657,7 @@ int16_t AITP_Earth_Gate(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::EarthGate)] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::EarthGate)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -3696,7 +3696,7 @@ int16_t AITP_Earth_Gate(int16_t player_idx, int16_t * targeted_city_idx)
  * 1. Iterates through all cities on the map
  * 2. Filters for cities owned by @p player_idx
  * 3. Further filters for cities without the Gaia's Blessing enchantment already active
- *    (i.e., @c _CITIES[].enchantments[CityEnchantment::GaiasBlessing] == ST_FALSE)
+ *    (i.e., @c _CITIES[].enchantments[ECityEnchantment::GaiasBlessing] == ST_FALSE)
  * 4. Scores each candidate using the city's value from @c _ai_all_own_city_values[]
  * 5. Selects the city with the highest value and stores its index in @p targeted_city_idx
  *
@@ -3719,7 +3719,7 @@ int16_t AITP_Earth_Gate(int16_t player_idx, int16_t * targeted_city_idx)
  * @note The city value is sourced from @c _ai_all_own_city_values[], which should be
  *       pre-computed or updated before calling this function. If this array is stale,
  *       targeting may be suboptimal.
- * @note A city with @c enchantments[CityEnchantment::GaiasBlessing] == ST_FALSE is the only valid target
+ * @note A city with @c enchantments[ECityEnchantment::GaiasBlessing] == ST_FALSE is the only valid target
  *       for this spell; cities that already have the Gaia's Blessing enchantment are skipped.
  * @note Only player-owned cities are considered; neutral or enemy cities are excluded.
  *
@@ -3738,7 +3738,7 @@ int16_t AITP_Gaias_Blessing(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::GaiasBlessing)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -3776,7 +3776,7 @@ int16_t AITP_Gaias_Blessing(int16_t player_idx, int16_t * targeted_city_idx)
  * 1. Iterates through all cities on the map
  * 2. Filters for cities owned by @p player_idx
  * 3. Further filters for cities without the Wall of Fire enchantment already active
- *    (i.e., @c _CITIES[].enchantments[CityEnchantment::WallOfFire] == ST_FALSE)
+ *    (i.e., @c _CITIES[].enchantments[ECityEnchantment::WallOfFire] == ST_FALSE)
  * 4. Scores each candidate using the city's value from @c _ai_all_own_city_values[]
  * 5. Selects the city with the highest value and stores its index in @p targeted_city_idx
  *
@@ -3799,7 +3799,7 @@ int16_t AITP_Gaias_Blessing(int16_t player_idx, int16_t * targeted_city_idx)
  * @note The city value is sourced from @c _ai_all_own_city_values[], which should be
  *       pre-computed or updated before calling this function. If this array is stale,
  *       targeting may be suboptimal.
- * @note A city with @c enchantments[CityEnchantment::WallOfFire] == ST_FALSE is the only valid target
+ * @note A city with @c enchantments[ECityEnchantment::WallOfFire] == ST_FALSE is the only valid target
  *       for this spell; cities that already have the Wall of Fire enchantment are skipped.
  * @note Only player-owned cities are considered; neutral or enemy cities are excluded.
  *
@@ -3818,7 +3818,7 @@ int16_t AITP_Wall_Of_Fire(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::WallOfFire)] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::WallOfFire)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -3856,7 +3856,7 @@ int16_t AITP_Wall_Of_Darkness(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::WallOfDarkness)] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::WallOfDarkness)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -3896,7 +3896,7 @@ int16_t AITP_Wall_Of_Darkness(int16_t player_idx, int16_t * targeted_city_idx)
  * 1. Iterates through all cities on the map
  * 2. Filters for cities owned by @p player_idx
  * 3. Further filters for cities without the Heavenly Light enchantment already active
- *    (i.e., @c _CITIES[].enchantments[CityEnchantment::HeavenlyLight] == ST_FALSE)
+ *    (i.e., @c _CITIES[].enchantments[ECityEnchantment::HeavenlyLight] == ST_FALSE)
  * 4. Scores each candidate using the city's value from @c _ai_all_own_city_values[]
  * 5. Selects the city with the highest value and stores its index in @p targeted_city_idx
  *
@@ -3919,7 +3919,7 @@ int16_t AITP_Wall_Of_Darkness(int16_t player_idx, int16_t * targeted_city_idx)
  * @note The city value is sourced from @c _ai_all_own_city_values[], which should be
  *       pre-computed or updated before calling this function. If this array is stale,
  *       targeting may be suboptimal.
- * @note A city with @c enchantments[CityEnchantment::HeavenlyLight] == ST_FALSE is the only valid target
+ * @note A city with @c enchantments[ECityEnchantment::HeavenlyLight] == ST_FALSE is the only valid target
  *       for this spell; cities that already have the Heavenly Light enchantment are skipped.
  * @note Only player-owned cities are considered; neutral or enemy cities are excluded.
  *
@@ -3938,7 +3938,7 @@ int16_t AITP_Heavenly_Light(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::HeavenlyLight)] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::HeavenlyLight)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -3975,7 +3975,7 @@ int16_t AITP_Altar_Of_Battle(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::AltarOfBattle)] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::AltarOfBattle)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -4014,7 +4014,7 @@ int16_t AITP_Altar_Of_Battle(int16_t player_idx, int16_t * targeted_city_idx)
  * 1. Iterates through all cities on the map
  * 2. Filters for cities owned by @p player_idx
  * 3. Further filters for cities without the Stream of Life enchantment already active
- *    (i.e., @c _CITIES[].enchantments[CityEnchantment::StreamOfLife] == ST_FALSE)
+ *    (i.e., @c _CITIES[].enchantments[ECityEnchantment::StreamOfLife] == ST_FALSE)
  * 4. Scores each candidate using the city's value from @c _ai_all_own_city_values[]
  * 5. Selects the city with the highest value and stores its index in @p targeted_city_idx
  *
@@ -4037,7 +4037,7 @@ int16_t AITP_Altar_Of_Battle(int16_t player_idx, int16_t * targeted_city_idx)
  * @note The city value is sourced from @c _ai_all_own_city_values[], which should be
  *       pre-computed or updated before calling this function. If this array is stale,
  *       targeting may be suboptimal.
- * @note A city with @c enchantments[CityEnchantment::StreamOfLife] == ST_FALSE is the only valid target
+ * @note A city with @c enchantments[ECityEnchantment::StreamOfLife] == ST_FALSE is the only valid target
  *       for this spell; cities that already have the Stream of Life enchantment are skipped.
  * @note Only player-owned cities are considered; neutral or enemy cities are excluded.
  *
@@ -4056,7 +4056,7 @@ int16_t AITP_Stream_Of_Life(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::StreamOfLife)] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::StreamOfLife)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -4094,7 +4094,7 @@ int16_t AITP_Inspirations(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Inspirations)] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::Inspirations)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -4131,7 +4131,7 @@ int16_t AITP_Prosperity(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Prosperity)] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::Prosperity)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -4168,7 +4168,7 @@ int16_t AITP_Astral_Gate(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::AstralGate)] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::AstralGate)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -4205,12 +4205,12 @@ int16_t AITP_Dark_Rituals(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cites].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cites].enchantments[ToIndex(CityEnchantment::DarkRituals)] == ST_FALSE)
+            if(_CITIES[itr_cites].enchantments[ToIndex(ECityEnchantment::DarkRituals)] == ST_FALSE)
             {
                 if(
-                    _CITIES[itr_cites].bldg_status[ToIndex(Building::Temple)] == bs_Built
+                    _CITIES[itr_cites].bldg_status[ToIndex(EBuilding::Temple)] == bs_Built
                     ||
-                    _CITIES[itr_cites].bldg_status[ToIndex(Building::Temple)] == bs_Replaced
+                    _CITIES[itr_cites].bldg_status[ToIndex(EBuilding::Temple)] == bs_Replaced
                 )
                 {
                     if(_ai_all_own_city_values[itr_cites] > highest_value)
@@ -4249,7 +4249,7 @@ int16_t AITP_Cloud_Of_Shadow(int16_t player_idx, int16_t * targeted_city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::CloudOfShadow)] == ST_FALSE)
+            if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::CloudOfShadow)] == ST_FALSE)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -4294,61 +4294,61 @@ int16_t AITP_Spell_Ward(int16_t player_idx, int16_t * targeted_city_idx, int16_t
         {
             if(_ai_all_own_city_values[itr_cities] > highest_value)
             {
-                if(human_player_primary_realm == sbr_Nature && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::NatureWard)] == ST_FALSE)
+                if(human_player_primary_realm == sbr_Nature && _CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::NatureWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Nature;
                 }
-                else if(human_player_primary_realm == sbr_Chaos && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::ChaosWard)] == ST_FALSE)
+                else if(human_player_primary_realm == sbr_Chaos && _CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::ChaosWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Chaos;
                 }
-                else if(human_player_primary_realm == sbr_Sorcery && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::SorceryWard)] == ST_FALSE)
+                else if(human_player_primary_realm == sbr_Sorcery && _CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::SorceryWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Sorcery;
                 }
-                else if(human_player_primary_realm == sbr_Death && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::DeathWard)] == ST_FALSE)
+                else if(human_player_primary_realm == sbr_Death && _CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::DeathWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Death;
                 }
-                else if(human_player_primary_realm == sbr_Life && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::LifeWard)] == ST_FALSE)
+                else if(human_player_primary_realm == sbr_Life && _CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::LifeWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Life;
                 }
-                else if(human_player_secondary_realm == sbr_Nature && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::NatureWard)] == ST_FALSE)
+                else if(human_player_secondary_realm == sbr_Nature && _CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::NatureWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Nature;
                 }
-                else if(human_player_secondary_realm == sbr_Chaos && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::ChaosWard)] == ST_FALSE)
+                else if(human_player_secondary_realm == sbr_Chaos && _CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::ChaosWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Chaos;
                 }
-                else if(human_player_secondary_realm == sbr_Sorcery && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::SorceryWard)] == ST_FALSE)
+                else if(human_player_secondary_realm == sbr_Sorcery && _CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::SorceryWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Sorcery;
                 }
-                else if(human_player_secondary_realm == sbr_Death && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::DeathWard)] == ST_FALSE)
+                else if(human_player_secondary_realm == sbr_Death && _CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::DeathWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
                     Target_Realm = sbr_Death;
                 }
-                else if(human_player_secondary_realm == sbr_Life && _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::LifeWard)] == ST_FALSE)
+                else if(human_player_secondary_realm == sbr_Life && _CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::LifeWard)] == ST_FALSE)
                 {
                     best_city_idx = itr_cities;
                     highest_value = _ai_all_own_city_values[itr_cities];
@@ -4405,7 +4405,7 @@ int16_t AITP_Consecration(int16_t player_idx, int16_t * targeted_city_idx)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
-                    if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Consecration)] == ST_FALSE)
+                    if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::Consecration)] == ST_FALSE)
                     {
                         best_city_idx = itr_cities;
                         highest_value = _ai_all_own_city_values[itr_cities];
@@ -4443,7 +4443,7 @@ void DBG_Disp_PSTR_Known_Spells(int16_t player_idx)
 
     itr = 0;
 
-    for(spell_idx = 0; spell_idx < ToIndex(Spell::CreateArtifact); spell_idx++)
+    for(spell_idx = 0; spell_idx < ToIndex(ESpell::CreateArtifact); spell_idx++)
     {
 
         if(players_spell_list[spell_idx] == sls_Known)
@@ -4487,7 +4487,7 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
 
     /* OGBUG  the AI's spell pickers choose these globals on 'known' alone (AI_Select_Spell_Group_Suppression(): Nature's Wrath / Life Force / Tranquility / Evil Omens, no test of the caster's realms), but the tests below cancel the AI's own Eternal Night unless Death is a main realm, Evil Omens when Life / Nature is, Chaos Surge unless Chaos is, Tranquility when Chaos is, Life Force when Death is: e.g. a Life / Chaos wizard can spend a whole cast on Tranquility and lose it on the next pass */
     if(
-        (_players[player_idx].Globals[ToIndex(OverlandEnchantment::EternalNight)] != 0)
+        (_players[player_idx].Globals[ToIndex(EOverlandEnchantment::EternalNight)] != 0)
         &&
         (_players[player_idx].Prim_Realm != sbr_Death)
         &&
@@ -4495,12 +4495,12 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
     )
     {
 
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::EternalNight)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::EternalNight)] = 0;
 
     }
 
     if(
-        (_players[player_idx].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != 0)
+        (_players[player_idx].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] != 0)
         &&
         (
             (_players[player_idx].Prim_Realm == sbr_Life)
@@ -4514,12 +4514,12 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
     )
     {
 
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::EvilOmens)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] = 0;
 
     }
 
     if(
-        (_players[player_idx].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] != 0)
+        (_players[player_idx].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] != 0)
         &&
         (_players[player_idx].Prim_Realm != sbr_Chaos)
         &&
@@ -4527,12 +4527,12 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
     )
     {
 
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] = 0;
 
     }
 
     if(
-        (_players[player_idx].Globals[ToIndex(OverlandEnchantment::Tranquility)] != 0)
+        (_players[player_idx].Globals[ToIndex(EOverlandEnchantment::Tranquility)] != 0)
         &&
         (
             (_players[player_idx].Prim_Realm == sbr_Chaos)
@@ -4542,12 +4542,12 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
     )
     {
 
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::Tranquility)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::Tranquility)] = 0;
 
     }
 
     if(
-        (_players[player_idx].Globals[ToIndex(OverlandEnchantment::LifeForce)] != 0)
+        (_players[player_idx].Globals[ToIndex(EOverlandEnchantment::LifeForce)] != 0)
         &&
         (
             (_players[player_idx].Prim_Realm == sbr_Death)
@@ -4557,7 +4557,7 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
     )
     {
 
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::LifeForce)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::LifeForce)] = 0;
 
     }
 
@@ -4565,31 +4565,31 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
     if(_players[player_idx].mana_reserve == 0)
     {
 
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::EternalNight)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::EvilOmens)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::WindMastery)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::EternalNight)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::ZombieMastery)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::AuraOfMajesty)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::WindMastery)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::SuppressMagic)] = 0;
         /* OGBUG  clears the AI's Time Stop global but not g_timestop_player_num: Next_Turn_Calc() (which called AI_Next_Turn()) still runs this turn as a Time Stop turn, skipping income, upkeep and diplomacy, and only then clears g_timestop_player_num because 0 - 200 < 0 */
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::TimeStop)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::HerbMastery)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::DoomMastery)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::GreatWasting)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::Armageddon)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::Tranquility)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::LifeForce)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::Crusade)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::JustCause)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::HolyArms)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::DetectMagic)] = 0;
-        _players[player_idx].Globals[ToIndex(OverlandEnchantment::Awareness)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::TimeStop)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::NaturesAwareness)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::NaturesWrath)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::HerbMastery)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::DoomMastery)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::GreatWasting)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::MeteorStorms)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::Armageddon)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::Tranquility)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::LifeForce)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::Crusade)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::JustCause)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::HolyArms)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::CharmOfLife)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] = 0;
+        _players[player_idx].Globals[ToIndex(EOverlandEnchantment::Awareness)] = 0;
     }
 
 }
@@ -4612,36 +4612,36 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
         sw1_spell_idx = spell_idx;
         switch(sw1_spell_idx)
         {
-            case ToIndex(Spell::WallOfDarkness): { return AITP_Wall_Of_Darkness(player_idx, city_idx); } break;
-            case ToIndex(Spell::WallOfStone):    { return AITP_Wall_Of_Stone(player_idx, city_idx);    } break;
-            case ToIndex(Spell::MoveFortress):    { return AITP_Move_Fortress(player_idx, city_idx);    } break;
-            case ToIndex(Spell::EarthGate):       { return AITP_Earth_Gate(player_idx, city_idx);       } break;
-            case ToIndex(Spell::FlyingFortress):  { return AITP_Flying_Fortress(player_idx, city_idx);  } break;
-            case ToIndex(Spell::WallOfFire):     { return AITP_Wall_Of_Fire(player_idx, city_idx);     } break;
-            case ToIndex(Spell::AltarOfBattle):  { return AITP_Altar_Of_Battle(player_idx, city_idx);  } break;
-            case ToIndex(Spell::HeavenlyLight):   { return AITP_Heavenly_Light(player_idx, city_idx);   } break;
-            case ToIndex(Spell::Inspirations):     { return AITP_Inspirations(player_idx, city_idx);     } break;
-            case ToIndex(Spell::StreamOfLife):   { return AITP_Stream_Of_Life(player_idx, city_idx);   } break;
-            case ToIndex(Spell::AstralGate):      { return AITP_Astral_Gate(player_idx, city_idx);      } break;
-            case ToIndex(Spell::Prosperity):       { return AITP_Prosperity(player_idx, city_idx);       } break;
-            case ToIndex(Spell::Consecration):     { return AITP_Consecration(player_idx, city_idx);     } break;
-            case ToIndex(Spell::CloudOfShadow):  { return AITP_Cloud_Of_Shadow(player_idx, city_idx);  } break;
-            case ToIndex(Spell::SummoningCircle): { return AITP_Summoning_Circle(player_idx, city_idx); } break;
-            case ToIndex(Spell::DarkRituals):     { return AITP_Dark_Rituals(player_idx, city_idx);     } break;
-            case ToIndex(Spell::GaiasBlessing):   { return AITP_Gaias_Blessing(player_idx, city_idx);   } break;
+            case ToIndex(ESpell::WallOfDarkness): { return AITP_Wall_Of_Darkness(player_idx, city_idx); } break;
+            case ToIndex(ESpell::WallOfStone):    { return AITP_Wall_Of_Stone(player_idx, city_idx);    } break;
+            case ToIndex(ESpell::MoveFortress):    { return AITP_Move_Fortress(player_idx, city_idx);    } break;
+            case ToIndex(ESpell::EarthGate):       { return AITP_Earth_Gate(player_idx, city_idx);       } break;
+            case ToIndex(ESpell::FlyingFortress):  { return AITP_Flying_Fortress(player_idx, city_idx);  } break;
+            case ToIndex(ESpell::WallOfFire):     { return AITP_Wall_Of_Fire(player_idx, city_idx);     } break;
+            case ToIndex(ESpell::AltarOfBattle):  { return AITP_Altar_Of_Battle(player_idx, city_idx);  } break;
+            case ToIndex(ESpell::HeavenlyLight):   { return AITP_Heavenly_Light(player_idx, city_idx);   } break;
+            case ToIndex(ESpell::Inspirations):     { return AITP_Inspirations(player_idx, city_idx);     } break;
+            case ToIndex(ESpell::StreamOfLife):   { return AITP_Stream_Of_Life(player_idx, city_idx);   } break;
+            case ToIndex(ESpell::AstralGate):      { return AITP_Astral_Gate(player_idx, city_idx);      } break;
+            case ToIndex(ESpell::Prosperity):       { return AITP_Prosperity(player_idx, city_idx);       } break;
+            case ToIndex(ESpell::Consecration):     { return AITP_Consecration(player_idx, city_idx);     } break;
+            case ToIndex(ESpell::CloudOfShadow):  { return AITP_Cloud_Of_Shadow(player_idx, city_idx);  } break;
+            case ToIndex(ESpell::SummoningCircle): { return AITP_Summoning_Circle(player_idx, city_idx); } break;
+            case ToIndex(ESpell::DarkRituals):     { return AITP_Dark_Rituals(player_idx, city_idx);     } break;
+            case ToIndex(ESpell::GaiasBlessing):   { return AITP_Gaias_Blessing(player_idx, city_idx);   } break;
             default: { Cast_Spell_Target_Error(spell_idx); } break;
         }
     }
     else if(spell_target_type == stt_Enemy_City)
     {
 
-        /* OGBUG  Earthquake (a Nature spell) is grouped with Chaos Rift / Call the Void, so a city is skipped for it when it has CityEnchantment::ChaosWard, and CityEnchantment::NatureWard is never tested */
+        /* OGBUG  Earthquake (a Nature spell) is grouped with Chaos Rift / Call the Void, so a city is skipped for it when it has ECityEnchantment::ChaosWard, and ECityEnchantment::NatureWard is never tested */
         if(
-            (spell_idx == ToIndex(Spell::Earthquake))
+            (spell_idx == ToIndex(ESpell::Earthquake))
             ||
-            (spell_idx == ToIndex(Spell::ChaosRift))  /* ¿ BUGBUG  Chaos Rift is also dispelled by Consecration ? */  /* CLAUDE */  /* no: every city with CityEnchantment::Consecration is skipped for all of these spells (asm loc_E7E24) */
+            (spell_idx == ToIndex(ESpell::ChaosRift))  /* ¿ BUGBUG  Chaos Rift is also dispelled by Consecration ? */  /* CLAUDE */  /* no: every city with ECityEnchantment::Consecration is skipped for all of these spells (asm loc_E7E24) */
             ||
-            (spell_idx == ToIndex(Spell::CallTheVoid))
+            (spell_idx == ToIndex(ESpell::CallTheVoid))
         )
         {
 
@@ -4649,13 +4649,13 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
 
         }
         else if(
-            (spell_idx == ToIndex(Spell::EvilPresence))
+            (spell_idx == ToIndex(ESpell::EvilPresence))
             ||
-            (spell_idx == ToIndex(Spell::CursedLands))
+            (spell_idx == ToIndex(ESpell::CursedLands))
             ||
-            (spell_idx == ToIndex(Spell::Pestilence))
+            (spell_idx == ToIndex(ESpell::Pestilence))
             ||
-            (spell_idx == ToIndex(Spell::Famine))
+            (spell_idx == ToIndex(ESpell::Famine))
         )
         {
 
@@ -4684,7 +4684,7 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
                 &&
                 (_CITIES[itr_cities].owner_idx != NEUTRAL_PLAYER_IDX)
                 &&
-                (_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Consecration)] == 0)
+                (_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::Consecration)] == 0)
             )
             {
 
@@ -4692,13 +4692,13 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
                     (
                         (consecration == ST_FALSE)
                         &&
-                        (_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::ChaosWard)] == 0)
+                        (_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::ChaosWard)] == 0)
                     )
                     ||
                     (
                         (consecration == ST_TRUE)
                         &&
-                        (_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::DeathWard)] == 0)
+                        (_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::DeathWard)] == 0)
                     )
                 )
                 {
@@ -4706,7 +4706,7 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
                     /* OGBUG  inverted: Evil Presence is only aimed at cities whose owner HAS Death spellbooks, the one realm Evil Presence has no effect on, so the AI casts it only where it is useless */
                     if(
                         (
-                            (spell_idx != ToIndex(Spell::EvilPresence))
+                            (spell_idx != ToIndex(ESpell::EvilPresence))
                             ||
                             (_players[_CITIES[itr_cities].owner_idx].spellranks[sbr_Death] != 0)
                         )
@@ -4723,51 +4723,51 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
                         switch(sw2_spell_idx)
                         {
 
-                            case ToIndex(Spell::Earthquake):
+                            case ToIndex(ESpell::Earthquake):
                             {
                                 // EMPTY
                             } break;
 
-                            case ToIndex(Spell::CallTheVoid):
+                            case ToIndex(ESpell::CallTheVoid):
                             {
                                 // EMPTY
                             } break;
 
-                            case ToIndex(Spell::ChaosRift):
+                            case ToIndex(ESpell::ChaosRift):
                             {
-                                if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::ChaosRift)] != 0)
+                                if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::ChaosRift)] != 0)
                                 {
                                     duped = ST_TRUE;
                                 }
                             } break;
 
-                            case ToIndex(Spell::EvilPresence):
+                            case ToIndex(ESpell::EvilPresence):
                             {
-                                if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::EvilPresence)] != 0)
+                                if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::EvilPresence)] != 0)
                                 {
                                     duped = ST_TRUE;
                                 }
                             } break;
 
-                            case ToIndex(Spell::Famine):
+                            case ToIndex(ESpell::Famine):
                             {
-                                if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Famine)] != 0)
+                                if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::Famine)] != 0)
                                 {
                                     duped = ST_TRUE;
                                 }
                             } break;
 
-                            case ToIndex(Spell::CursedLands):
+                            case ToIndex(ESpell::CursedLands):
                             {
-                                if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::CursedLands)] != 0)
+                                if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::CursedLands)] != 0)
                                 {
                                     duped = ST_TRUE;
                                 }
                             } break;
 
-                            case ToIndex(Spell::Pestilence):
+                            case ToIndex(ESpell::Pestilence):
                             {
-                                if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Pestilence)] != 0)
+                                if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::Pestilence)] != 0)
                                 {
                                     duped = ST_TRUE;
                                 }
@@ -4868,40 +4868,40 @@ int16_t AITP_Unit_Enchantment(int16_t spell_target_type, int16_t * unit_idx, int
 
     switch(spell_idx)
     {
-        case ToIndex(Spell::ResistElements):   { return_value = Select_Unit_For_Enchantment(player_idx, UE_RESIST_ELEMENTS, unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::GiantStrength):    { return_value = Select_Unit_For_Enchantment(player_idx, UE_GIANT_STRENGTH,  unit_idx, 1, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::StoneSkin):        { return_value = Select_Unit_For_Enchantment(player_idx, UE_STONE_SKIN,      unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::WaterWalking):     { return_value = Select_Unit_For_Enchantment(player_idx, UE_WATER_WALKING,   unit_idx, 0, 0, 0, 1, 0); } break;
-        case ToIndex(Spell::PathFinding):      { return_value = Select_Unit_For_Enchantment(player_idx, UE_PATH_FINDING,    unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::ElementalArmor):   { return_value = Select_Unit_For_Enchantment(player_idx, UE_ELEMENTAL_ARMOR, unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::IronSkin):         { return_value = Select_Unit_For_Enchantment(player_idx, UE_IRON_SKIN,       unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::Regeneration):      { return_value = Select_Unit_For_Enchantment(player_idx, UE_REGENERATION,    unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::ResistMagic):      { return_value = Select_Unit_For_Enchantment(player_idx, UE_RESIST_MAGIC,    unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::GuardianWind):     { return_value = Select_Unit_For_Enchantment(player_idx, UE_GUARDIAN_WIND,   unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::Blur):              { return_value = 0; } break;
-        case ToIndex(Spell::SpellLock):        { return_value = Select_Unit_For_Enchantment(player_idx, UE_SPELL_LOCK,      unit_idx, 0, 1, 0, 0, 0); } break;
-        case ToIndex(Spell::Flight):            { return_value = Select_Unit_For_Enchantment(player_idx, UE_FLIGHT,          unit_idx, 0, 0, 0, 1, 0); } break;
-        case ToIndex(Spell::Invisibility):      { return_value = Select_Unit_For_Enchantment(player_idx, UE_INVISIBILITY,    unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::WindWalking):      { return_value = Select_Unit_For_Enchantment(player_idx, UE_WIND_WALKING,    unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::MagicImmunity):    { return_value = Select_Unit_For_Enchantment(player_idx, UE_MAGIC_IMMUNITY,  unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::EldritchWeapon):   { return_value = Select_Unit_For_Enchantment(player_idx, UE_ELDRITCH_WEAPON, unit_idx, 1, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::ChaosChannels):    { return_value = Select_Unit_For_Enchantment(player_idx, 0,                  unit_idx, 1, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::FlameBlade):       { return_value = Select_Unit_For_Enchantment(player_idx, UE_FLAME_BLADE,     unit_idx, 1, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::Immolation):        { return_value = Select_Unit_For_Enchantment(player_idx, UE_IMMOLATION,      unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::Bless):             { return_value = Select_Unit_For_Enchantment(player_idx, UE_BLESS,           unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::Endurance):         { return_value = Select_Unit_For_Enchantment(player_idx, UE_ENDURANCE,       unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::HolyWeapon):       { return_value = Select_Unit_For_Enchantment(player_idx, UE_HOLY_WEAPON,     unit_idx, 1, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::HolyArmor):        { return_value = Select_Unit_For_Enchantment(player_idx, UE_HOLY_ARMOR,      unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::Heroism):           { return_value = Select_Unit_For_Enchantment(player_idx, UE_HEROISM,         unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::TrueSight):        { return_value = Select_Unit_For_Enchantment(player_idx, UE_TRUE_SIGHT,      unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::PlanarTravel):     { return_value = Select_Unit_For_Enchantment(player_idx, UE_PLANAR_TRAVEL,   unit_idx, 0, 0, 0, 1, 0); } break;
-        case ToIndex(Spell::Lionheart):         { return_value = Select_Unit_For_Enchantment(player_idx, UE_LION_HEART,      unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::Invulnerability):   { return_value = Select_Unit_For_Enchantment(player_idx, UE_INVULNERABILITY, unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::Righteousness):     { return_value = Select_Unit_For_Enchantment(player_idx, UE_RIGHTEOUSNESS,   unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::CloakOfFear):     { return_value = Select_Unit_For_Enchantment(player_idx, UE_CLOAK_OF_FEAR,   unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::Lycanthropy):       { return_value = Select_Unit_For_Enchantment(player_idx, 0,                  unit_idx, 1, 0, 1, 0, 0); } break;
-        case ToIndex(Spell::BlackChannels):    { return_value = Select_Unit_For_Enchantment(player_idx, UE_BLACK_CHANNELS,  unit_idx, 0, 0, 0, 0, 0); } break;
-        case ToIndex(Spell::WraithForm):       { return_value = Select_Unit_For_Enchantment(player_idx, UE_WRAITH_FORM,     unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::ResistElements):   { return_value = Select_Unit_For_Enchantment(player_idx, UE_RESIST_ELEMENTS, unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::GiantStrength):    { return_value = Select_Unit_For_Enchantment(player_idx, UE_GIANT_STRENGTH,  unit_idx, 1, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::StoneSkin):        { return_value = Select_Unit_For_Enchantment(player_idx, UE_STONE_SKIN,      unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::WaterWalking):     { return_value = Select_Unit_For_Enchantment(player_idx, UE_WATER_WALKING,   unit_idx, 0, 0, 0, 1, 0); } break;
+        case ToIndex(ESpell::PathFinding):      { return_value = Select_Unit_For_Enchantment(player_idx, UE_PATH_FINDING,    unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::ElementalArmor):   { return_value = Select_Unit_For_Enchantment(player_idx, UE_ELEMENTAL_ARMOR, unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::IronSkin):         { return_value = Select_Unit_For_Enchantment(player_idx, UE_IRON_SKIN,       unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::Regeneration):      { return_value = Select_Unit_For_Enchantment(player_idx, UE_REGENERATION,    unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::ResistMagic):      { return_value = Select_Unit_For_Enchantment(player_idx, UE_RESIST_MAGIC,    unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::GuardianWind):     { return_value = Select_Unit_For_Enchantment(player_idx, UE_GUARDIAN_WIND,   unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::Blur):              { return_value = 0; } break;
+        case ToIndex(ESpell::SpellLock):        { return_value = Select_Unit_For_Enchantment(player_idx, UE_SPELL_LOCK,      unit_idx, 0, 1, 0, 0, 0); } break;
+        case ToIndex(ESpell::Flight):            { return_value = Select_Unit_For_Enchantment(player_idx, UE_FLIGHT,          unit_idx, 0, 0, 0, 1, 0); } break;
+        case ToIndex(ESpell::Invisibility):      { return_value = Select_Unit_For_Enchantment(player_idx, UE_INVISIBILITY,    unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::WindWalking):      { return_value = Select_Unit_For_Enchantment(player_idx, UE_WIND_WALKING,    unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::MagicImmunity):    { return_value = Select_Unit_For_Enchantment(player_idx, UE_MAGIC_IMMUNITY,  unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::EldritchWeapon):   { return_value = Select_Unit_For_Enchantment(player_idx, UE_ELDRITCH_WEAPON, unit_idx, 1, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::ChaosChannels):    { return_value = Select_Unit_For_Enchantment(player_idx, 0,                  unit_idx, 1, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::FlameBlade):       { return_value = Select_Unit_For_Enchantment(player_idx, UE_FLAME_BLADE,     unit_idx, 1, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::Immolation):        { return_value = Select_Unit_For_Enchantment(player_idx, UE_IMMOLATION,      unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::Bless):             { return_value = Select_Unit_For_Enchantment(player_idx, UE_BLESS,           unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::Endurance):         { return_value = Select_Unit_For_Enchantment(player_idx, UE_ENDURANCE,       unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::HolyWeapon):       { return_value = Select_Unit_For_Enchantment(player_idx, UE_HOLY_WEAPON,     unit_idx, 1, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::HolyArmor):        { return_value = Select_Unit_For_Enchantment(player_idx, UE_HOLY_ARMOR,      unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::Heroism):           { return_value = Select_Unit_For_Enchantment(player_idx, UE_HEROISM,         unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::TrueSight):        { return_value = Select_Unit_For_Enchantment(player_idx, UE_TRUE_SIGHT,      unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::PlanarTravel):     { return_value = Select_Unit_For_Enchantment(player_idx, UE_PLANAR_TRAVEL,   unit_idx, 0, 0, 0, 1, 0); } break;
+        case ToIndex(ESpell::Lionheart):         { return_value = Select_Unit_For_Enchantment(player_idx, UE_LION_HEART,      unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::Invulnerability):   { return_value = Select_Unit_For_Enchantment(player_idx, UE_INVULNERABILITY, unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::Righteousness):     { return_value = Select_Unit_For_Enchantment(player_idx, UE_RIGHTEOUSNESS,   unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::CloakOfFear):     { return_value = Select_Unit_For_Enchantment(player_idx, UE_CLOAK_OF_FEAR,   unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::Lycanthropy):       { return_value = Select_Unit_For_Enchantment(player_idx, 0,                  unit_idx, 1, 0, 1, 0, 0); } break;
+        case ToIndex(ESpell::BlackChannels):    { return_value = Select_Unit_For_Enchantment(player_idx, UE_BLACK_CHANNELS,  unit_idx, 0, 0, 0, 0, 0); } break;
+        case ToIndex(ESpell::WraithForm):       { return_value = Select_Unit_For_Enchantment(player_idx, UE_WRAITH_FORM,     unit_idx, 0, 0, 0, 0, 0); } break;
         default:                    { Cast_Spell_Target_Error(spell_idx); return_value = ST_FALSE; }
     }
 
@@ -4990,14 +4990,14 @@ int16_t Select_Unit_For_Enchantment(int16_t player_idx, int32_t unit_enchantment
             continue;
         }
         /* exclude Fantastic Units */
-        /* Spell::GiantStrength, Spell::EldritchWeapon, Spell::ChaosChannels, Spell::FlameBlade, Spell::HolyWeapon, Spell::Lycanthropy */
-        if(flag1 != ST_FALSE && _UNITS[itr_units].type >= ToIndex(UnitType::MagicSpirit))
+        /* ESpell::GiantStrength, ESpell::EldritchWeapon, ESpell::ChaosChannels, ESpell::FlameBlade, ESpell::HolyWeapon, ESpell::Lycanthropy */
+        if(flag1 != ST_FALSE && _UNITS[itr_units].type >= ToIndex(EUnitType::MagicSpirit))
         {
             continue;
         }
         /* exclude non-Fantastic Units*/
-        /* Spell::SpellLock */
-        if(flag2 != ST_FALSE && _UNITS[itr_units].type < ToIndex(UnitType::MagicSpirit))
+        /* ESpell::SpellLock */
+        if(flag2 != ST_FALSE && _UNITS[itr_units].type < ToIndex(EUnitType::MagicSpirit))
         {
             continue;
         }
@@ -5018,7 +5018,7 @@ int16_t Select_Unit_For_Enchantment(int16_t player_idx, int32_t unit_enchantment
         {
             continue;
         }
-        if(flag3 != ST_FALSE && _UNITS[itr_units].type <= ToIndex(UnitType::BarbarianSwordsmen))  /* OGBUG: should be UnitType::Warship, UnitType::BarbarianSwordsmen */
+        if(flag3 != ST_FALSE && _UNITS[itr_units].type <= ToIndex(EUnitType::BarbarianSwordsmen))  /* OGBUG: should be EUnitType::Warship, EUnitType::BarbarianSwordsmen */
         {
             continue;
         }
@@ -5030,7 +5030,7 @@ int16_t Select_Unit_For_Enchantment(int16_t player_idx, int32_t unit_enchantment
             continue;
         }
         /* Phase ?: Movement Enchantments */
-        if(flag4 != ST_TRUE && _UNITS[itr_units].type == ToIndex(UnitType::FloatingIsland))
+        if(flag4 != ST_TRUE && _UNITS[itr_units].type == ToIndex(EUnitType::FloatingIsland))
         {
             continue;
         }
@@ -5081,7 +5081,7 @@ int16_t AITP_Node(int16_t * targeted_node_idx, int16_t spell_idx)
     int16_t best_node_idx = 0;
     int16_t node_idx = 0;
 
-    if(spell_idx != ToIndex(Spell::WarpNode) || _cp_hostile_opponent_count == 0)
+    if(spell_idx != ToIndex(ESpell::WarpNode) || _cp_hostile_opponent_count == 0)
     {
         return ST_FALSE;
     }
@@ -5134,23 +5134,23 @@ int16_t AITP_Node(int16_t * targeted_node_idx, int16_t spell_idx)
  * Scores every active overland enchantment held by every opponent wizard and returns the player index and
  * global-enchantment slot index of the single highest-scoring candidate. Scoring logic differs by spell:
  *
- * **Spell::SpellBinding** — scores all opponents' globals with fixed threat weights, with two realm-sensitive
+ * **ESpell::SpellBinding** — scores all opponents' globals with fixed threat weights, with two realm-sensitive
  * adjustments:
- *   - OverlandEnchantment::EternalNight: score 30 if the caster is Death realm (i.e., it helps them), else 100.
- *   - OverlandEnchantment::ChaosSurge: score 30 if the caster is Chaos realm, else 100.
+ *   - EOverlandEnchantment::EternalNight: score 30 if the caster is Death realm (i.e., it helps them), else 100.
+ *   - EOverlandEnchantment::ChaosSurge: score 30 if the caster is Chaos realm, else 100.
  *
- * **Spell::Disjunction / Spell::DisjunctionTrue** — scores with higher, realm-reactive weights:
- *   - OverlandEnchantment::EternalNight: 200 if caster is Life realm, else 50.
- *   - OverlandEnchantment::EvilOmens: 200 if caster is Life or Nature realm, else 0 (irrelevant to remove).
- *   - OverlandEnchantment::NaturesWrath: 200 if caster is Death or Chaos realm, else 0.
- *   - OverlandEnchantment::HerbMastery: 0 if caster is Death realm, else 50.
- *   - OverlandEnchantment::ChaosSurge: 0 if caster is Chaos realm, else 100.
- *   - OverlandEnchantment::Tranquility: 200 if caster is Chaos realm, else 0.
- *   - OverlandEnchantment::LifeForce: 200 if caster is Chaos realm, else 0.
- *   - OverlandEnchantment::SuppressMagic: always 250 (highest fixed weight).
+ * **ESpell::Disjunction / ESpell::DisjunctionTrue** — scores with higher, realm-reactive weights:
+ *   - EOverlandEnchantment::EternalNight: 200 if caster is Life realm, else 50.
+ *   - EOverlandEnchantment::EvilOmens: 200 if caster is Life or Nature realm, else 0 (irrelevant to remove).
+ *   - EOverlandEnchantment::NaturesWrath: 200 if caster is Death or Chaos realm, else 0.
+ *   - EOverlandEnchantment::HerbMastery: 0 if caster is Death realm, else 50.
+ *   - EOverlandEnchantment::ChaosSurge: 0 if caster is Chaos realm, else 100.
+ *   - EOverlandEnchantment::Tranquility: 200 if caster is Chaos realm, else 0.
+ *   - EOverlandEnchantment::LifeForce: 200 if caster is Chaos realm, else 0.
+ *   - EOverlandEnchantment::SuppressMagic: always 250 (highest fixed weight).
  *
- * Both branches share a common set of non-realm-sensitive scores (e.g., OverlandEnchantment::ZombieMastery = 50,
- * OverlandEnchantment::DoomMastery = 50, OverlandEnchantment::CharmOfLife = 60, OverlandEnchantment::Armageddon = 40, OverlandEnchantment::MeteorStorms = 30).
+ * Both branches share a common set of non-realm-sensitive scores (e.g., EOverlandEnchantment::ZombieMastery = 50,
+ * EOverlandEnchantment::DoomMastery = 50, EOverlandEnchantment::CharmOfLife = 60, EOverlandEnchantment::Armageddon = 40, EOverlandEnchantment::MeteorStorms = 30).
  *
  * After scoring, the function finds the single (opponent, global) pair with the maximum score and writes
  * the results to the output pointers. If no opponent has any scoreable global active, the outputs are
@@ -5160,10 +5160,10 @@ int16_t AITP_Node(int16_t * targeted_node_idx, int16_t spell_idx)
  *
  * @param[out] targeted_player_idx  Receives the index of the opponent whose overland enchantment was chosen.
  *                                  Set to ST_UNDEFINED on entry; written only when a valid target is found.
- * @param[out] targeted_spell_idx   Receives the Globals[] slot index (e.g., OverlandEnchantment::SuppressMagic, OverlandEnchantment::EternalNight)
+ * @param[out] targeted_spell_idx   Receives the Globals[] slot index (e.g., EOverlandEnchantment::SuppressMagic, EOverlandEnchantment::EternalNight)
  *                                  of the chosen enchantment. Set to ST_UNDEFINED on entry.
- * @param[in]  spell_idx            The spell being resolved: Spell::SpellBinding, Spell::Disjunction, or
- *                                  Spell::DisjunctionTrue. Any other value triggers Cast_Spell_Target_Error().
+ * @param[in]  spell_idx            The spell being resolved: ESpell::SpellBinding, ESpell::Disjunction, or
+ *                                  ESpell::DisjunctionTrue. Any other value triggers Cast_Spell_Target_Error().
  * @param[in]  player_idx           Index of the AI player casting the spell. Used for realm-based score
  *                                  adjustments and to skip self when iterating opponents.
  *
@@ -5208,7 +5208,7 @@ int16_t AITP_Disjunction(int16_t * targeted_player_idx, int16_t * targeted_spell
 
     /* CLAUDE */  itr_players = 0;
 
-    if(spell_idx == ToIndex(Spell::SpellBinding))
+    if(spell_idx == ToIndex(ESpell::SpellBinding))
     {
         for(itr = 0; itr < _num_players; itr++)
         {
@@ -5219,163 +5219,163 @@ int16_t AITP_Disjunction(int16_t * targeted_player_idx, int16_t * targeted_spell
 
             itr_players = itr;
 
-            /* OverlandEnchantment::EternalNight */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EternalNight)] != 0)
+            /* EOverlandEnchantment::EternalNight */
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::EternalNight)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Death || _players[player_idx].Sec_Realm == sbr_Death)
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EternalNight)] = 30;
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::EternalNight)] = 30;
                 }
                 else
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EternalNight)] = 100;
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::EternalNight)] = 100;
                 }
             }
 
-            /* OverlandEnchantment::EvilOmens */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != 0)
+            /* EOverlandEnchantment::EvilOmens */
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EvilOmens)] = 10;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::EvilOmens)] = 10;
             }
 
             /* Zombie Mastery */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::ZombieMastery)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::ZombieMastery)] = 50;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::ZombieMastery)] = 50;
             }
 
             /* Aura of Majesty */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::AuraOfMajesty)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::AuraOfMajesty)] = 20;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::AuraOfMajesty)] = 20;
             }
 
             /* Wind Mastery */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::WindMastery)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::WindMastery)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::WindMastery)] = 15;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::WindMastery)] = 15;
             }
 
             /* Suppress Magic */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::SuppressMagic)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::SuppressMagic)] = 100;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::SuppressMagic)] = 100;
             }
 
             /* Time Stop */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::TimeStop)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::TimeStop)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::TimeStop)] = 10;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::TimeStop)] = 10;
             }
 
             /* Nature's Awareness */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::NaturesAwareness)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::NaturesAwareness)] = 10;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::NaturesAwareness)] = 10;
             }
 
             /* Nature's Wrath */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::NaturesWrath)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::NaturesWrath)] = 20;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::NaturesWrath)] = 20;
             }
 
             /* Herb Mastery */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::HerbMastery)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::HerbMastery)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::HerbMastery)] = 20;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::HerbMastery)] = 20;
             }
 
             /* Chaos Surge */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Chaos || _players[player_idx].Sec_Realm == sbr_Chaos)
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::ChaosSurge)] = 30;
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::ChaosSurge)] = 30;
                 }
                 else
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::ChaosSurge)] = 100;
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::ChaosSurge)] = 100;
                 }
             }
 
             /* Doom Mastery */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::DoomMastery)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::DoomMastery)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::DoomMastery)] = 50;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::DoomMastery)] = 50;
             }
 
             /* Great Wasting */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::GreatWasting)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::GreatWasting)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::GreatWasting)] = 20;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::GreatWasting)] = 20;
             }
 
             /* Meteor Storm */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::MeteorStorms)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::MeteorStorms)] = 30;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::MeteorStorms)] = 30;
             }
 
             /* Armageddon */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Armageddon)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::Armageddon)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Armageddon)] = 40;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::Armageddon)] = 40;
             }
 
             /* Tranquility */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Tranquility)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::Tranquility)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Tranquility)] = 30;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::Tranquility)] = 30;
             }
 
             /* Life Force */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::LifeForce)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::LifeForce)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::LifeForce)] = 30;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::LifeForce)] = 30;
             }
 
             /* Crusade */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Crusade)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::Crusade)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Crusade)] = 20;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::Crusade)] = 20;
             }
 
             /* Just Cause */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::JustCause)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::JustCause)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::JustCause)] = 15;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::JustCause)] = 15;
             }
 
             /* Holy Arms */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::HolyArms)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::HolyArms)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::HolyArms)] = 30;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::HolyArms)] = 30;
             }
 
             /* Planar Seal */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::PlanarSeal)] = 10;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::PlanarSeal)] = 10;
             }
 
             /* Charm of Life */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::CharmOfLife)] != 0)
             {
-                // target_spell_scores[itr_players][OverlandEnchantment::CharmOfLife] = WORLD_WIDTH;
-                /* CLAUDE */  /* REBUG */  target_spell_scores[itr_players][ToIndex(OverlandEnchantment::CharmOfLife)] = 60;  /* a score, not the map width */
+                // target_spell_scores[itr_players][EOverlandEnchantment::CharmOfLife] = WORLD_WIDTH;
+                /* CLAUDE */  /* REBUG */  target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::CharmOfLife)] = 60;  /* a score, not the map width */
             }
 
             /* Detect Magic */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::DetectMagic)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::DetectMagic)] = 1;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::DetectMagic)] = 1;
             }
 
             /* Awareness */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Awareness)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::Awareness)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Awareness)] = 1;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::Awareness)] = 1;
             }
         }
 
@@ -5408,7 +5408,7 @@ int16_t AITP_Disjunction(int16_t * targeted_player_idx, int16_t * targeted_spell
             return ST_TRUE;
         }
     }
-    else if(spell_idx == ToIndex(Spell::Disjunction) || spell_idx == ToIndex(Spell::DisjunctionTrue))
+    else if(spell_idx == ToIndex(ESpell::Disjunction) || spell_idx == ToIndex(ESpell::DisjunctionTrue))
     {
         for(itr = 0; itr < _num_players; itr++)
         {
@@ -5419,200 +5419,200 @@ int16_t AITP_Disjunction(int16_t * targeted_player_idx, int16_t * targeted_spell
 
             itr_players = itr;
 
-            /* OverlandEnchantment::EternalNight */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EternalNight)] != 0)
+            /* EOverlandEnchantment::EternalNight */
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::EternalNight)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Life || _players[player_idx].Sec_Realm == sbr_Life)
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EternalNight)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::EternalNight)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
                 }
                 else
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EternalNight)] = 50;
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::EternalNight)] = 50;
                 }
             }
 
-            /* OverlandEnchantment::EvilOmens */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != 0)
+            /* EOverlandEnchantment::EvilOmens */
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Life || _players[player_idx].Sec_Realm == sbr_Life ||
                     _players[player_idx].Prim_Realm == sbr_Nature || _players[player_idx].Sec_Realm == sbr_Nature)
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EvilOmens)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::EvilOmens)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
                 }
                 else
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EvilOmens)] = 0;
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::EvilOmens)] = 0;
                 }
             }
 
             /* Zombie Mastery */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::ZombieMastery)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::ZombieMastery)] = 50;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::ZombieMastery)] = 50;
             }
 
             /* Aura of Majesty */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::AuraOfMajesty)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::AuraOfMajesty)] = 20;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::AuraOfMajesty)] = 20;
             }
 
             /* Wind Mastery */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::WindMastery)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::WindMastery)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::WindMastery)] = 15;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::WindMastery)] = 15;
             }
 
             /* Suppress Magic */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::SuppressMagic)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::SuppressMagic)] = (int8_t)250;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::SuppressMagic)] = (int8_t)250;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
             }
 
             /* Time Stop */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::TimeStop)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::TimeStop)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::TimeStop)] = 10;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::TimeStop)] = 10;
             }
 
             /* Nature's Awareness */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::NaturesAwareness)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::NaturesAwareness)] = 10;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::NaturesAwareness)] = 10;
             }
 
             /* Nature's Wrath */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::NaturesWrath)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Death || _players[player_idx].Sec_Realm == sbr_Death ||
                     _players[player_idx].Prim_Realm == sbr_Chaos || _players[player_idx].Sec_Realm == sbr_Chaos)
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::NaturesWrath)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::NaturesWrath)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
                 }
                 else
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::NaturesWrath)] = 0;
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::NaturesWrath)] = 0;
                 }
             }
 
             /* Herb Mastery */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::HerbMastery)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::HerbMastery)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Death)
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::HerbMastery)] = 0;
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::HerbMastery)] = 0;
                 }
                 else
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::HerbMastery)] = 50;
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::HerbMastery)] = 50;
                 }
             }
 
             /* Chaos Surge */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Chaos || _players[player_idx].Sec_Realm == sbr_Chaos)
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::ChaosSurge)] = 0;
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::ChaosSurge)] = 0;
                 }
                 else
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::ChaosSurge)] = 100;
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::ChaosSurge)] = 100;
                 }
             }
 
             /* Doom Mastery */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::DoomMastery)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::DoomMastery)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::DoomMastery)] = 50;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::DoomMastery)] = 50;
             }
 
             /* Great Wasting */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::GreatWasting)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::GreatWasting)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::GreatWasting)] = 20;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::GreatWasting)] = 20;
             }
 
             /* Meteor Storm */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::MeteorStorms)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::MeteorStorms)] = 30;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::MeteorStorms)] = 30;
             }
 
             /* Armageddon */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Armageddon)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::Armageddon)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Armageddon)] = 40;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::Armageddon)] = 40;
             }
 
             /* Tranquility */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Tranquility)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::Tranquility)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Chaos || _players[player_idx].Sec_Realm == sbr_Chaos)
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Tranquility)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::Tranquility)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
                 }
                 else
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Tranquility)] = 0;
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::Tranquility)] = 0;
                 }
             }
 
             /* Life Force */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::LifeForce)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::LifeForce)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Chaos || _players[player_idx].Sec_Realm == sbr_Chaos)
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::LifeForce)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::LifeForce)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
                 }
                 else
                 {
-                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::LifeForce)] = 0;
+                    target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::LifeForce)] = 0;
                 }
             }
 
             /* Crusade */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Crusade)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::Crusade)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Crusade)] = 20;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::Crusade)] = 20;
             }
 
             /* Just Cause */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::JustCause)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::JustCause)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::JustCause)] = 15;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::JustCause)] = 15;
             }
 
             /* Holy Arms */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::HolyArms)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::HolyArms)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::HolyArms)] = 30;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::HolyArms)] = 30;
             }
 
             /* Planar Seal */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::PlanarSeal)] = 10;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::PlanarSeal)] = 10;
             }
 
             /* Charm of Life */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::CharmOfLife)] != 0)
             {
-                // target_spell_scores[itr_players][OverlandEnchantment::CharmOfLife] = WORLD_WIDTH;
-                /* CLAUDE */  /* REBUG */  target_spell_scores[itr_players][ToIndex(OverlandEnchantment::CharmOfLife)] = 60;  /* a score, not the map width */
+                // target_spell_scores[itr_players][EOverlandEnchantment::CharmOfLife] = WORLD_WIDTH;
+                /* CLAUDE */  /* REBUG */  target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::CharmOfLife)] = 60;  /* a score, not the map width */
             }
 
             /* Detect Magic */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::DetectMagic)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::DetectMagic)] = 1;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::DetectMagic)] = 1;
             }
 
             /* Awareness */
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Awareness)] != 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::Awareness)] != 0)
             {
-                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Awareness)] = 1;
+                target_spell_scores[itr_players][ToIndex(EOverlandEnchantment::Awareness)] = 1;
             }
         }
 
@@ -5663,44 +5663,44 @@ int16_t Get_Map_Square_Target_For_Spell(int16_t spell_target_type, int16_t * wx,
 
     switch(spell_idx)
     {
-        case ToIndex(Spell::Transmute):
+        case ToIndex(ESpell::Transmute):
         {
             return_value = AITP_Transmute(player_idx, wx, wy, wp);
         } break;
-        case ToIndex(Spell::ChangeTerrain):
+        case ToIndex(ESpell::ChangeTerrain):
         {
             return_value = AITP_Change_Terrain(player_idx, wx, wy, wp);
         } break;
-        case ToIndex(Spell::IceStorm):
-        case ToIndex(Spell::FireStorm):
-        case ToIndex(Spell::BlackWind):
-        case ToIndex(Spell::Stasis):
+        case ToIndex(ESpell::IceStorm):
+        case ToIndex(ESpell::FireStorm):
+        case ToIndex(ESpell::BlackWind):
+        case ToIndex(ESpell::Stasis):
         {
             return_value = AITP_Attack_Stack(player_idx, wx, wy, wp);
         } break;
-        case ToIndex(Spell::FloatingIsland):
+        case ToIndex(ESpell::FloatingIsland):
         {
             return_value = AITP_Floating_Island(player_idx, wx, wy, wp);
         } break;
-        case ToIndex(Spell::EnchantRoad):
+        case ToIndex(ESpell::EnchantRoad):
         {
             return_value = AITP_Enchant_Road(player_idx, wx, wy, wp);
         } break;
-        case ToIndex(Spell::DisenchantTrue):
-        case ToIndex(Spell::DisenchantArea):
+        case ToIndex(ESpell::DisenchantTrue):
+        case ToIndex(ESpell::DisenchantArea):
         {
             return_value = AITP_Disenchant(player_idx, wx, wy, wp);
         } break;
-        case ToIndex(Spell::Corruption):
-        case ToIndex(Spell::RaiseVolcano):
+        case ToIndex(ESpell::Corruption):
+        case ToIndex(ESpell::RaiseVolcano):
         {
             return_value = AITP_Attack_Terrain(player_idx, wx, wy, wp, spell_idx);
         } break;
-        case ToIndex(Spell::PlaneShift):
+        case ToIndex(ESpell::PlaneShift):
         {
             return_value = AITP_Plane_Shift(player_idx, wx, wy, wp);
         } break;
-        case ToIndex(Spell::NaturesCures):
+        case ToIndex(ESpell::NaturesCures):
         {
             return_value = AITP_Natures_Cures(player_idx, wx, wy, wp);
         } break;
@@ -5761,11 +5761,11 @@ int16_t AITP_Attack_Stack(int16_t player_idx, int16_t * targeted_wx, int16_t * t
                     if(_CITIES[itr_cities].wp == enemy_stack_wp)
                     {
                         scouting_radious = 2;
-                        if(_CITIES[itr_cities].bldg_status[ToIndex(Building::CityWalls)] == bs_Built)
+                        if(_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::CityWalls)] == bs_Built)
                         {
                             scouting_radious = 3;
                         }
-                        if(_CITIES[itr_cities].bldg_status[ToIndex(Building::Oracle)] == bs_Built)
+                        if(_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::Oracle)] == bs_Built)
                         {
                             scouting_radious = 5;
                         }
@@ -6027,7 +6027,7 @@ int16_t AITP_Disenchant(int16_t player_idx, int16_t * targeted_wx, int16_t * tar
     {
         if(_CITIES[itr].owner_idx == HUMAN_PLAYER_IDX)
         {
-            if(_CITIES[itr].enchantments[ToIndex(CityEnchantment::FlyingFortress)] != 0)
+            if(_CITIES[itr].enchantments[ToIndex(ECityEnchantment::FlyingFortress)] != 0)
             {
                 if(Random(2) == 1)
                 {
@@ -6073,13 +6073,13 @@ int16_t AITP_Disenchant(int16_t player_idx, int16_t * targeted_wx, int16_t * tar
         if(_CITIES[itr].owner_idx == player_idx)
         {
             if(
-                _CITIES[itr].enchantments[ToIndex(CityEnchantment::CursedLands)] != 0
+                _CITIES[itr].enchantments[ToIndex(ECityEnchantment::CursedLands)] != 0
                 ||
-                _CITIES[itr].enchantments[ToIndex(CityEnchantment::Famine)] != 0
+                _CITIES[itr].enchantments[ToIndex(ECityEnchantment::Famine)] != 0
                 ||
-                _CITIES[itr].enchantments[ToIndex(CityEnchantment::ChaosRift)] != 0
+                _CITIES[itr].enchantments[ToIndex(ECityEnchantment::ChaosRift)] != 0
                 ||
-                _CITIES[itr].enchantments[ToIndex(CityEnchantment::EvilPresence)] != 0
+                _CITIES[itr].enchantments[ToIndex(ECityEnchantment::EvilPresence)] != 0
             )
             {
                 if(_ai_all_own_city_values[itr] > highest_cost)
@@ -6242,13 +6242,13 @@ int16_t AITP_Attack_Terrain(int16_t player_idx, int16_t * targeted_wx, int16_t *
                 continue;
             }
 
-            /* OGBUG: this condition can only apply to Spell::Corruption, should come after that condition */
+            /* OGBUG: this condition can only apply to ESpell::Corruption, should come after that condition */
             if(Square_Has_Corruption(city_area_wx, city_area_wy, city_wp) != ST_FALSE)
             {
                 continue;
             }
 
-            if(spell_idx != ToIndex(Spell::Corruption))
+            if(spell_idx != ToIndex(ESpell::Corruption))
             {
                 if(Square_Is_Mountain(city_area_wx, city_area_wy, city_wp) != ST_FALSE)
                 {
@@ -6305,7 +6305,7 @@ Square_Is_Land(), Square_Is_Volcano(), Square_Has_Corruption()
     Square_Is_Hills(), Square_Is_Mountain(), Square_Is_Node()
 vs.
 Square_Is_Land(), Square_Is_Volcano(), Square_Has_Corruption()
-if(spell_idx != Spell::Corruption)
+if(spell_idx != ESpell::Corruption)
     Square_Is_Mountain(), Square_Is_Hills(), Square_Is_River(), Square_Is_Node()
 
 */
@@ -6588,10 +6588,10 @@ int16_t AITP_Attack_Wizard(int16_t * targeted_player_idx, int16_t spell_idx, int
         return ST_FALSE;
     }
 
-    if(spell_idx == ToIndex(Spell::DrainPower) ||
-        spell_idx == ToIndex(Spell::Subversion) ||
-        spell_idx == ToIndex(Spell::CruelUnminding) ||
-        spell_idx == ToIndex(Spell::SpellBlast))
+    if(spell_idx == ToIndex(ESpell::DrainPower) ||
+        spell_idx == ToIndex(ESpell::Subversion) ||
+        spell_idx == ToIndex(ESpell::CruelUnminding) ||
+        spell_idx == ToIndex(ESpell::SpellBlast))
     {
         if(Random(2) == 1)
         {
@@ -6603,7 +6603,7 @@ int16_t AITP_Attack_Wizard(int16_t * targeted_player_idx, int16_t spell_idx, int
         }
 
         /* OGBUG  the Spell Blast condition (target is casting, and the mana it has put into that spell <= the AI's mana_reserve - 50) is applied to Drain Power, Subversion and Cruel Unminding too, so those are cancelled unless a Spell Blast would also be valid */
-        if(_players[*targeted_player_idx].casting_spell_idx == ToIndex(Spell::None))
+        if(_players[*targeted_player_idx].casting_spell_idx == ToIndex(ESpell::None))
         {
             return ST_FALSE;
         }

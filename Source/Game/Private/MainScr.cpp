@@ -41,7 +41,7 @@
 
 #include "COMBINIT.h"
 #include "Outpost.h"
-#include "RACETYPE.h"  /* Race::Nature .. Race::Death */
+#include "RACETYPE.h"  /* ERace::Nature .. ERace::Death */
 #include "TerrType.h"
 #include "Terrain.h"
 #include "UNITTYPE.h"
@@ -1356,7 +1356,7 @@ g_clog_fields_trace = 1;
         if(input_field_idx == _spells_button)
         {
             Play_Left_Click();
-            if(_players[_current_player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
+            if(_players[_current_player_idx].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
             {
                 // turns_til_return = (_players[HUMAN_PLAYER_IDX].casting_cost_remaining / _players[HUMAN_PLAYER_IDX].Nominal_Skill);
                 /* CLAUDE */  /* REBUG */  /* asm: mov ax, [_human_player_idx] / ... [_players.casting_cost_remaining+bx] ... idiv [_players.Nominal_Skill+bx] */
@@ -3737,9 +3737,9 @@ int16_t EarthGateTeleport(int16_t wx, int16_t wy, int16_t wp)
         &&
         (_CITIES[src_city_idx].owner_idx == _CITIES[dst_city_idx].owner_idx)
         &&
-        (_CITIES[src_city_idx].enchantments[ToIndex(CityEnchantment::EarthGate)] == ST_TRUE)
+        (_CITIES[src_city_idx].enchantments[ToIndex(ECityEnchantment::EarthGate)] == ST_TRUE)
         &&
-        (_CITIES[dst_city_idx].enchantments[ToIndex(CityEnchantment::EarthGate)] == ST_TRUE)
+        (_CITIES[dst_city_idx].enchantments[ToIndex(ECityEnchantment::EarthGate)] == ST_TRUE)
     )
     {
         for(itr = 0; itr < _unit_stack_count; itr++)
@@ -4703,7 +4703,7 @@ int16_t Active_Stack_On_Astral_Gate(void)
     if(
         (city_idx != ST_UNDEFINED)
         &&
-        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::AstralGate)] == ST_TRUE)
+        (_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::AstralGate)] == ST_TRUE)
     )
     {
         astral_gate = ST_TRUE;
@@ -4916,7 +4916,7 @@ int16_t Check_Planar_Seal(void)
 
     for(itr_players = 0; ((itr_players < _num_players) && (planar_seal == ST_FALSE)); itr_players++)
     {
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] > 0)
         {
             planar_seal = ST_TRUE;
         }
@@ -6751,7 +6751,7 @@ void Update_MovePathMap(int8_t * ptr_movepath_cost_map_moves2, int16_t boatrider
                 for(itr_troops = 0; itr_troops < checked_troop_count; itr_troops++)
                 {
                     if(
-                        (_UNITS[checked_troops[itr_troops]].type <= ToIndex(UnitType::HeroChosen)) ||
+                        (_UNITS[checked_troops[itr_troops]].type <= ToIndex(EUnitType::HeroChosen)) ||
                         (Unit_Has_AirTravel_Item(checked_troops[itr_troops]) == ST_TRUE) ||
                         (Unit_Has_WaterTravel_Item(checked_troops[itr_troops]) == ST_TRUE) ||
                         (Unit_Has_Swimming(checked_troops[itr_troops]) == ST_TRUE) ||
@@ -6803,7 +6803,7 @@ void Update_MovePathMap(int8_t * ptr_movepath_cost_map_moves2, int16_t boatrider
                     for(itr_troops = 0; itr_troops < checked_troop_count; itr_troops++)
                     {
                         if(
-                            (_UNITS[checked_troops[itr_troops]].type <= ToIndex(UnitType::HeroChosen)) ||
+                            (_UNITS[checked_troops[itr_troops]].type <= ToIndex(EUnitType::HeroChosen)) ||
                             (Unit_Has_AirTravel_Item(checked_troops[itr_troops]) == ST_TRUE) ||
                             (Unit_Has_WaterTravel_Item(checked_troops[itr_troops]) == ST_TRUE) ||
                             (Unit_Has_Swimming(checked_troops[itr_troops]) == ST_TRUE) ||
@@ -7222,7 +7222,7 @@ void Eval_Move_Path(int16_t player_idx, int8_t mvpth_x[], int8_t mvpth_y[], int1
                 for(itr_troops = 0; itr_troops < dst_troop_count; itr_troops++)
                 {
                     if(
-                        (_UNITS[dst_troops[itr_troops]].type <= ToIndex(UnitType::HeroChosen)) ||
+                        (_UNITS[dst_troops[itr_troops]].type <= ToIndex(EUnitType::HeroChosen)) ||
                         (Unit_Has_AirTravel_Item(dst_troops[itr_troops]) == ST_TRUE) ||
                         (Unit_Has_WaterTravel_Item(dst_troops[itr_troops]) == ST_TRUE) ||
                         (Unit_Has_Swimming(dst_troops[itr_troops]) == ST_TRUE) ||
@@ -7236,7 +7236,7 @@ void Eval_Move_Path(int16_t player_idx, int8_t mvpth_x[], int8_t mvpth_y[], int1
                 for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
                 {
                     if(
-                        (_UNITS[troops[itr_troops]].type <= ToIndex(UnitType::HeroChosen)) ||
+                        (_UNITS[troops[itr_troops]].type <= ToIndex(EUnitType::HeroChosen)) ||
                         (Unit_Has_AirTravel_Item(troops[itr_troops]) == ST_TRUE) ||
                         (Unit_Has_WaterTravel_Item(troops[itr_troops]) == ST_TRUE) ||
                         (Unit_Has_Swimming(troops[itr_troops]) == ST_TRUE) ||
@@ -7454,7 +7454,7 @@ int16_t Stack_Blocked_By_Spell_Ward(int16_t city_idx, int16_t * troop_count, int
 // drake178: CTY_CheckSpellWard()
 /*
 does a Spell Ward on city_idx stop any of troops[] (troop_count entries; ST_UNDEFINED entries are skipped)?
-    a unit of the warded realm (race_type Race::Nature .. Race::Death) is stopped;
+    a unit of the warded realm (race_type ERace::Nature .. ERace::Death) is stopped;
     the Chaos Ward also stops Chaos Channels units (CC_ARMOR / CC_FLIGHT / CC_BREATH), the Death Ward also stops undead (UM_UNDEAD)
 sets spell_ward_stack_realms[sbr_*] for each ward that stopped something (read by OVL_SpellWardError())
 returns ST_TRUE if any unit is stopped
@@ -7481,7 +7481,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
 
     cant_enter = ST_FALSE;
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::NatureWard)] > ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::NatureWard)] > ST_FALSE)
     {
 
         for(itr = 0; itr < local_troop_count; itr++)
@@ -7490,7 +7490,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
             if(
                 (l_troops[itr] != ST_UNDEFINED)
                 &&
-                (_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(Race::Nature))
+                (_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(ERace::Nature))
             )
             {
 
@@ -7504,7 +7504,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
 
     }
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::SorceryWard)] > ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::SorceryWard)] > ST_FALSE)
     {
 
         for(itr = 0; itr < local_troop_count; itr++)
@@ -7513,7 +7513,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
             if(
                 (l_troops[itr] != ST_UNDEFINED)
                 &&
-                (_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(Race::Sorcery))
+                (_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(ERace::Sorcery))
             )
             {
 
@@ -7527,7 +7527,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
 
     }
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::ChaosWard)] > ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::ChaosWard)] > ST_FALSE)
     {
 
         for(itr = 0; itr < local_troop_count; itr++)
@@ -7536,7 +7536,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
             if(l_troops[itr] != ST_UNDEFINED)
             {
 
-                if(_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(Race::Chaos))
+                if(_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(ERace::Chaos))
                 {
 
                     /* OGBUG  the Chaos and Death wards write ST_UNDEFINED into the caller's troops[] (asm: mov [word ptr bx+_DI_l_troops], e_ST_UNDEFINED): the moving stack's own list loses the unit, so the callers after this work on _UNITS[-1], the unit's GOTO is never cleared, and the move is retried every click - the Spell Ward lock-up */
@@ -7569,7 +7569,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
 
     }
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::LifeWard)] > ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::LifeWard)] > ST_FALSE)
     {
 
         for(itr = 0; itr < local_troop_count; itr++)
@@ -7578,7 +7578,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
             if(
                 (l_troops[itr] != ST_UNDEFINED)
                 &&
-                (_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(Race::Life))
+                (_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(ERace::Life))
             )
             {
 
@@ -7592,7 +7592,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
 
     }
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DeathWard)] > ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::DeathWard)] > ST_FALSE)
     {
 
         for(itr = 0; itr < local_troop_count; itr++)
@@ -7601,7 +7601,7 @@ int16_t City_Spell_Ward_Check(int16_t city_idx, int16_t * troop_count, int16_t t
             if(l_troops[itr] != ST_UNDEFINED)
             {
 
-                if(_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(Race::Death))
+                if(_unit_type_table[_UNITS[l_troops[itr]].type].race_type == ToIndex(ERace::Death))
                 {
 
                     /* OGBUG  as the Chaos Ward above: the unit is blanked out of the caller's troops[] */

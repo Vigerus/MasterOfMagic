@@ -538,7 +538,7 @@ struct s_WIZARD
     /* 0018 */ uint16_t Personality;            /* enum e_AI_PERSONALITY */
     /* 001A */ uint16_t Objective;              /* enum e_AI_OBJECTIVE */
     /* 001C */ uint8_t Unknown_01Ch[6];         /* ¿  ? */
-    /* 0022 */ uint16_t som_research_cost;                 /* in Init_Summoning_Circle_And_Spell_Of_Mastery(), sets to spell_data_table[Spell::SpellOfMastery].research_cost;  DEDU  What is this? ¿ 'Spell of Mastery' Research Cost ? ¿ Is it dynamic / why is it not just in the spell data table or a formula/function ? */
+    /* 0022 */ uint16_t som_research_cost;                 /* in Init_Summoning_Circle_And_Spell_Of_Mastery(), sets to spell_data_table[ESpell::SpellOfMastery].research_cost;  DEDU  What is this? ¿ 'Spell of Mastery' Research Cost ? ¿ Is it dynamic / why is it not just in the spell data table or a formula/function ? */
     /* 0024 */ uint16_t fame;
     /* 0026 */ int16_t Power_Base;              /* 2-byte, signed */
     /* 0028 */ uint16_t volcanoes;              /* count of volcanoes created by the Wizard  (NOTE: stored as a 3-bit member in the _map_square_flags bitfield) */
@@ -2181,7 +2181,7 @@ extern struct s_BATTLE_UNIT * battle_units;
 // ; 3 LBX_Alloc_Next paragraphs, sandbox segment; the first 30 (1Eh) bytes are zeroed when allocated
 // extern struct s_COMBAT_ENCHANTMENTS * combat_enchantments;      // alloc in
 /*
-NOTE: Spell::CounterMagic uses count, rather than {F,T}
+NOTE: ESpell::CounterMagic uses count, rather than {F,T}
 indexed by spell_data_table[].ce_idx
 ~ combat_enchantments[ce_idx][side]
 combat_enchantment_index = spell_data_table[spell_idx].ce_idx;

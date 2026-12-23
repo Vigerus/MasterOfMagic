@@ -366,10 +366,10 @@ void Next_Turn_Proc(void)
                 _city_idx = MSG_Building_Complete[itr_msg].city_idx;
                 orig_map_plane = _map_plane;
                 _map_plane = _CITIES[_city_idx].wp;
-                if(MSG_Building_Complete[itr_msg].bldg_type_idx >= ToIndex(Building::None))
+                if(MSG_Building_Complete[itr_msg].bldg_type_idx >= ToIndex(EBuilding::None))
                 {
 
-                    LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Next_Turn_Proc(): if(MSG_Building_Complete[itr_msg].bldg_type_idx >= Building::None)", __FILE__, __LINE__);
+                    LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Next_Turn_Proc(): if(MSG_Building_Complete[itr_msg].bldg_type_idx >= EBuilding::None)", __FILE__, __LINE__);
 
                     city_built_bldg_idx = MSG_Building_Complete[itr_msg].bldg_type_idx;
                     Center_Map(&_map_x, &_map_y, _CITIES[_city_idx].wx, _CITIES[_city_idx].wy, _map_plane);
@@ -384,16 +384,16 @@ void Next_Turn_Proc(void)
                         continue;
                     }
                 }
-                else  /* (MSG_Building_Complete[itr_msg].bldg_type_idx < Building::None) */
+                else  /* (MSG_Building_Complete[itr_msg].bldg_type_idx < EBuilding::None) */
                 {
-                    if(_CITIES[_city_idx].construction == ToIndex(Building::Auto))
+                    if(_CITIES[_city_idx].construction == ToIndex(EBuilding::Auto))
                     {
-                        _CITIES[_city_idx].construction = ToIndex(Building::Housing);
+                        _CITIES[_city_idx].construction = ToIndex(EBuilding::Housing);
                     }
                     else
                     {
 
-                        LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Next_Turn_Proc(): (MSG_Building_Complete[itr_msg].bldg_type_idx < Building::None)", __FILE__, __LINE__);
+                        LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Next_Turn_Proc(): (MSG_Building_Complete[itr_msg].bldg_type_idx < EBuilding::None)", __FILE__, __LINE__);
 
                         stu_strcpy(GUI_NearMsgString, "The ");
                         stu_strcat(GUI_NearMsgString, _city_size_names[_CITIES[_city_idx].size]);
@@ -453,7 +453,7 @@ void Next_Turn_Proc(void)
     if(
         (_players[_current_player_idx].casting_cost_remaining <= 0)
         &&
-        (_players[_current_player_idx].casting_spell_idx > ToIndex(Spell::None)))
+        (_players[_current_player_idx].casting_spell_idx > ToIndex(ESpell::None)))
     {
 
         Cast_Spell_Overland(_current_player_idx);
@@ -624,7 +624,7 @@ void All_AI_Players_Contacted(void)
         /* Mark self as contacted. (Why?)*/
         _players[itr_players].Dipl.Contacted[itr_players] = ST_TRUE;
 
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] != ST_FALSE)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::NaturesAwareness)] != ST_FALSE)
         {
 
             for(itr_units = 0; itr_units < _units; itr_units++)
@@ -710,7 +710,7 @@ void Next_Turn_Calc(void)
 /* CLAUDE */ PERF_CALL(Initialize_Reports());
 
     /* CLAUDE */  /* REBUG */  // branch order 1:1 with ovr119/Next_Turn_Calc.asm 29-31 ('cmp g_timestop_player_num, 0 / jz loc_9EC56 / jmp loc_9ED9A'): the normal turn is the then-block, the Time Stop turn (asm 147-178) the else-block
-//    /* OGBUG  tests g_timestop_player_num, not the caster's Globals[OverlandEnchantment::TimeStop]: an AI whose mana_reserve was 0 had all its globals, Time Stop included, cleared by AI_Sanity_Check_Overland_Enchantments() inside AI_Next_Turn() above, yet this turn still runs as a Time Stop turn */
+//    /* OGBUG  tests g_timestop_player_num, not the caster's Globals[EOverlandEnchantment::TimeStop]: an AI whose mana_reserve was 0 had all its globals, Time Stop included, cleared by AI_Sanity_Check_Overland_Enchantments() inside AI_Next_Turn() above, yet this turn still runs as a Time Stop turn */
 //    if(g_timestop_player_num != 0)
 //    {
 //
@@ -721,7 +721,7 @@ void Next_Turn_Calc(void)
 //
 //            _players[PLAYER_IDX(g_timestop_player_num)].mana_reserve = 0;
 //
-//            _players[PLAYER_IDX(g_timestop_player_num)].Globals[OverlandEnchantment::TimeStop] = 0;
+//            _players[PLAYER_IDX(g_timestop_player_num)].Globals[EOverlandEnchantment::TimeStop] = 0;
 //
 //            if(PLAYER_IDX(g_timestop_player_num) == HUMAN_PLAYER_IDX)
 //            {
@@ -737,7 +737,7 @@ void Next_Turn_Calc(void)
 //    }
 //    else
 //    {
-    /* OGBUG  tests g_timestop_player_num, not the caster's Globals[OverlandEnchantment::TimeStop]: an AI whose mana_reserve was 0 had all its globals, Time Stop included, cleared by AI_Sanity_Check_Overland_Enchantments() inside AI_Next_Turn() above, yet this turn still runs as a Time Stop turn */
+    /* OGBUG  tests g_timestop_player_num, not the caster's Globals[EOverlandEnchantment::TimeStop]: an AI whose mana_reserve was 0 had all its globals, Time Stop included, cleared by AI_Sanity_Check_Overland_Enchantments() inside AI_Next_Turn() above, yet this turn still runs as a Time Stop turn */
     if(g_timestop_player_num == 0)
     {
 
@@ -810,14 +810,14 @@ void Next_Turn_Calc(void)
                 if(_CITIES[itr_cities].owner_idx == HUMAN_PLAYER_IDX)
                 {
                     auto_build_flag = ST_FALSE;
-                    if(_CITIES[itr_cities].construction == ToIndex(Building::Auto))
+                    if(_CITIES[itr_cities].construction == ToIndex(EBuilding::Auto))
                     {
                         auto_build_flag = ST_TRUE;
                     }
                     if(
-                        (_CITIES[itr_cities].construction == ToIndex(Building::Housing))
+                        (_CITIES[itr_cities].construction == ToIndex(EBuilding::Housing))
                         ||
-                        (_CITIES[itr_cities].construction == ToIndex(Building::TradeGoods))
+                        (_CITIES[itr_cities].construction == ToIndex(EBuilding::TradeGoods))
                     )
                     {
                         if(Random(4) == 1)
@@ -903,7 +903,7 @@ void Next_Turn_Calc(void)
 
             _players[PLAYER_IDX(g_timestop_player_num)].mana_reserve = 0;
 
-            _players[PLAYER_IDX(g_timestop_player_num)].Globals[ToIndex(OverlandEnchantment::TimeStop)] = 0;
+            _players[PLAYER_IDX(g_timestop_player_num)].Globals[ToIndex(EOverlandEnchantment::TimeStop)] = 0;
 
             if(PLAYER_IDX(g_timestop_player_num) == HUMAN_PLAYER_IDX)
             {
@@ -1160,22 +1160,22 @@ int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy
     else  /* ((R_Param >= 0) && R_Param < 2000) */
     {
         if(
-            (_CITIES[R_Param].bldg_status[ToIndex(Building::FightersGuild)] == bs_Built) ||
-            (_CITIES[R_Param].bldg_status[ToIndex(Building::FightersGuild)] == bs_Replaced)
+            (_CITIES[R_Param].bldg_status[ToIndex(EBuilding::FightersGuild)] == bs_Built) ||
+            (_CITIES[R_Param].bldg_status[ToIndex(EBuilding::FightersGuild)] == bs_Replaced)
         )
         {
             _UNITS[_units].XP = TBL_Experience[UL_REGULAR];
         }
 
         if(
-            (_CITIES[R_Param].bldg_status[ToIndex(Building::WarCollege)] == bs_Built) ||
-            (_CITIES[R_Param].bldg_status[ToIndex(Building::WarCollege)] == bs_Replaced)
+            (_CITIES[R_Param].bldg_status[ToIndex(EBuilding::WarCollege)] == bs_Built) ||
+            (_CITIES[R_Param].bldg_status[ToIndex(EBuilding::WarCollege)] == bs_Replaced)
         )
         {
             _UNITS[_units].XP = TBL_Experience[UL_VETERAN];
         }
 
-        if(_CITIES[R_Param].enchantments[ToIndex(CityEnchantment::AltarOfBattle)] > 0)
+        if(_CITIES[R_Param].enchantments[ToIndex(ECityEnchantment::AltarOfBattle)] > 0)
         {
             _UNITS[_units].XP = TBL_Experience[UL_ELITE];
         }
@@ -1223,7 +1223,7 @@ int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy
             _UNITS[_units].mutations = wq_Magic;                        
         }
         if(
-            (_players[owner_idx].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] > 0)
+            (_players[owner_idx].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] > 0)
             &&
             ((_unit_type_table[unit_type].Abilities & UA_FANTASTIC) == 0)
         )
@@ -1329,7 +1329,7 @@ int16_t Casting_Cost(int16_t player_idx, int16_t spell_idx, int16_t combat_flag)
         /* OGBUG  scans every player, the caster included: any wizard's Evil Omens (even the caster's own) makes this caster's Nature / Life spells cost x 3 / 2 */
         for(itr_players = 0; itr_players < _num_players; itr_players++)
         {
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EvilOmens)] > 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] > 0)
             {
                 Evil_Omens_Up = ST_TRUE;
             }
@@ -1691,7 +1691,7 @@ int16_t Unit_Moves2(int16_t unit_idx)
         wind_mastery = 0;
         for(itr_players = 0; itr_players < _num_players; itr_players++)
         {
-            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::WindMastery)] > 0)
+            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::WindMastery)] > 0)
             {
                 if(_UNITS[unit_idx].owner_idx == itr_players)
                 {
@@ -1786,9 +1786,9 @@ void Cheat_Power(void)
         }
     }
 
-    _players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] = ST_TRUE;
+    _players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] = ST_TRUE;
 
-    _players[HUMAN_PLAYER_IDX].researching_spell_idx = ToIndex(Spell::None);
+    _players[HUMAN_PLAYER_IDX].researching_spell_idx = ToIndex(ESpell::None);
 
 }
 
@@ -1957,7 +1957,7 @@ _TrlSpearmen
         }
     }
 
-    _unit_type_table[ToIndex(UnitType::HeroDwarf)].Sound = 102;
+    _unit_type_table[ToIndex(EUnitType::HeroDwarf)].Sound = 102;
     _unit_type_table[(0x24 / sizeof(struct s_UNIT_TYPE))].Sound = 102;
     _unit_type_table[(0x48 / sizeof(struct s_UNIT_TYPE))].Sound = 103;
     _unit_type_table[(0x6C / sizeof(struct s_UNIT_TYPE))].Sound = 102;
@@ -2155,7 +2155,7 @@ _TrlSpearmen
     _unit_type_table[(0x1B6C / sizeof(struct s_UNIT_TYPE))].Sound = 182;
     _unit_type_table[(0x1B90 / sizeof(struct s_UNIT_TYPE))].Sound = 112;
 
-    _unit_type_table[ToIndex(UnitType::Nagas)].Sound = 146;
+    _unit_type_table[ToIndex(EUnitType::Nagas)].Sound = 146;
 
 
     LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: END: Patch_Units_Upkeep_And_Sound()", __FILE__, __LINE__);
@@ -2279,7 +2279,7 @@ void Initialize_Reports(void)
  *      (warning message for human, autobuild/trade-goods fallback).
  *    - Reset accumulated production on completion attempt.
  * 3. If constructing a building:
- *    - Handle pseudo-products (values below @c Building::Barracks) for AI cities.
+ *    - Handle pseudo-products (values below @c EBuilding::Barracks) for AI cities.
  *    - Add production (neutral cities accumulate at half rate).
  *    - On completion, update building status, replacement relationships,
  *      building count, reports, and follow-up construction choice.
@@ -2338,14 +2338,14 @@ void City_Apply_Production(int16_t city_idx)
     //                 (grand_vizier == ST_TRUE)
     //             )
     //             {
-    //                 _CITIES[city_idx].construction = Building::Auto;
+    //                 _CITIES[city_idx].construction = EBuilding::Auto;
     //             }
     //         }
     //         else
     //         {
     //             if(_CITIES[city_idx].owner_idx != HUMAN_PLAYER_IDX)
     //             {
-    //                 _CITIES[city_idx].construction = Building::Auto;
+    //                 _CITIES[city_idx].construction = EBuilding::Auto;
     //             }
     //             else
     //             {
@@ -2360,11 +2360,11 @@ void City_Apply_Production(int16_t city_idx)
     //                     (grand_vizier == ST_TRUE)
     //                 )
     //                 {
-    //                     _CITIES[city_idx].construction = Building::Auto;
+    //                     _CITIES[city_idx].construction = EBuilding::Auto;
     //                 }
     //                 else
     //                 {
-    //                     _CITIES[city_idx].construction = Building::TradeGoods;
+    //                     _CITIES[city_idx].construction = EBuilding::TradeGoods;
     //                 }
     //             }
     //         }
@@ -2373,11 +2373,11 @@ void City_Apply_Production(int16_t city_idx)
     // }
     // else  /* *Product* is 'Building' */
     // {
-    //     if(_CITIES[city_idx].construction < Building::Barracks)  /* ~== not a *real* building */
+    //     if(_CITIES[city_idx].construction < EBuilding::Barracks)  /* ~== not a *real* building */
     //     {
     //         if(_CITIES[city_idx].owner_idx != HUMAN_PLAYER_IDX)
     //         {
-    //             _CITIES[city_idx].construction = Building::Auto;
+    //             _CITIES[city_idx].construction = EBuilding::Auto;
     //         }
     //     }
     //     else
@@ -2408,7 +2408,7 @@ void City_Apply_Production(int16_t city_idx)
     //                 }
     //             }
     //             if(
-    //                 (_CITIES[city_idx].construction == Building::Oracle)
+    //                 (_CITIES[city_idx].construction == EBuilding::Oracle)
     //                 &&
     //                 (_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX)
     //             )
@@ -2419,7 +2419,7 @@ void City_Apply_Production(int16_t city_idx)
     //             _CITIES[city_idx].Prod_Accu = 0;
     //             if(_CITIES[city_idx].owner_idx != HUMAN_PLAYER_IDX)
     //             {
-    //                 _CITIES[city_idx].construction = Building::Auto;
+    //                 _CITIES[city_idx].construction = EBuilding::Auto;
     //             }
     //             else
     //             {
@@ -2431,11 +2431,11 @@ void City_Apply_Production(int16_t city_idx)
     //                 }
     //                 if(grand_vizier == ST_TRUE)
     //                 {
-    //                     _CITIES[city_idx].construction = Building::Auto;
+    //                     _CITIES[city_idx].construction = EBuilding::Auto;
     //                 }
     //                 else
     //                 {
-    //                     _CITIES[city_idx].construction = Building::Housing;
+    //                     _CITIES[city_idx].construction = EBuilding::Housing;
     //                 }
     //             }
     //         }
@@ -2447,7 +2447,7 @@ void City_Apply_Production(int16_t city_idx)
     //     &&
     //     (grand_vizier == ST_TRUE)
     //     &&
-    //     (_CITIES[city_idx].construction == Building::Auto)
+    //     (_CITIES[city_idx].construction == EBuilding::Auto)
     // )
     // {
     //     Player_Colony_Autobuild_HP(city_idx);
@@ -2469,11 +2469,11 @@ void City_Apply_Production(int16_t city_idx)
 
     if(_CITIES[city_idx].construction < 100)  /* *Product* is 'Building' */
     {
-        if(_CITIES[city_idx].construction < ToIndex(Building::Barracks))  /* ~== not a *real* building */
+        if(_CITIES[city_idx].construction < ToIndex(EBuilding::Barracks))  /* ~== not a *real* building */
         {
             if(_CITIES[city_idx].owner_idx != HUMAN_PLAYER_IDX)
             {
-                _CITIES[city_idx].construction = ToIndex(Building::Auto);
+                _CITIES[city_idx].construction = ToIndex(EBuilding::Auto);
             }
         }
         else
@@ -2503,7 +2503,7 @@ void City_Apply_Production(int16_t city_idx)
                     }
                 }
                 if(
-                    (_CITIES[city_idx].construction == ToIndex(Building::Oracle))
+                    (_CITIES[city_idx].construction == ToIndex(EBuilding::Oracle))
                     &&
                     (_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX)
                 )
@@ -2522,14 +2522,14 @@ void City_Apply_Production(int16_t city_idx)
                         MSG_Building_Complete[g_bldg_msg_ctr].bldg_type_idx = finished_bldg_idx;
                         g_bldg_msg_ctr++;
                     }
-                    if((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < ToIndex(Building::Barracks)))
+                    if((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < ToIndex(EBuilding::Barracks)))
                     {
-                        _CITIES[city_idx].construction = ToIndex(Building::Auto);
+                        _CITIES[city_idx].construction = ToIndex(EBuilding::Auto);
                     }
                 }
                 else
                 {
-                    _CITIES[city_idx].construction = ToIndex(Building::Auto);
+                    _CITIES[city_idx].construction = ToIndex(EBuilding::Auto);
                 }
             }
         }
@@ -2551,10 +2551,10 @@ void City_Apply_Production(int16_t city_idx)
                 if(
                     (_CITIES[city_idx].owner_idx != HUMAN_PLAYER_IDX)
                     ||
-                    ((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < ToIndex(Building::Barracks)))
+                    ((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < ToIndex(EBuilding::Barracks)))
                 )
                 {
-                    _CITIES[city_idx].construction = ToIndex(Building::Auto);
+                    _CITIES[city_idx].construction = ToIndex(EBuilding::Auto);
                 }
             }
             else
@@ -2567,14 +2567,14 @@ void City_Apply_Production(int16_t city_idx)
                     stu_strcat(GUI_NearMsgString, cnst_TooManyUnits);  // ". You must disband some units if you wish to build or summon any more."
                     Warn0(GUI_NearMsgString);
                     City_Queue_Skip(city_idx);
-                    if((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < ToIndex(Building::Barracks)))
+                    if((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < ToIndex(EBuilding::Barracks)))
                     {
-                        _CITIES[city_idx].construction = ToIndex(Building::Auto);
+                        _CITIES[city_idx].construction = ToIndex(EBuilding::Auto);
                     }
                 }
                 else
                 {
-                    _CITIES[city_idx].construction = ToIndex(Building::Auto);
+                    _CITIES[city_idx].construction = ToIndex(EBuilding::Auto);
                 }
             }
             _CITIES[city_idx].Prod_Accu = 0;  /* "surplus production units will be lost" */
@@ -2586,7 +2586,7 @@ void City_Apply_Production(int16_t city_idx)
         &&
         (grand_vizier == ST_TRUE)
         &&
-        (_CITIES[city_idx].construction == ToIndex(Building::Auto))
+        (_CITIES[city_idx].construction == ToIndex(EBuilding::Auto))
     )
     {
         Player_Colony_Autobuild_HP(city_idx);
@@ -2699,7 +2699,7 @@ void Players_Apply_Magic_Power(void)
 
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].casting_spell_idx != ToIndex(Spell::SpellOfReturn))
+        if(_players[itr_players].casting_spell_idx != ToIndex(ESpell::SpellOfReturn))
         {
             Player_Magic_Power_Income_Total(&mana_income, &research_income, &skill_income, itr_players);
         }
@@ -2878,7 +2878,7 @@ void WIZ_MatchFoodUpkeep(int16_t player_idx, int16_t food_excess, int16_t food_u
             &&
             ((_unit_type_table[_UNITS[itr_units].type].Abilities & UA_FANTASTIC) == 0)
             &&
-            (_UNITS[itr_units].type > ToIndex(UnitType::HeroChosen))
+            (_UNITS[itr_units].type > ToIndex(EUnitType::HeroChosen))
             &&
             (_unit_type_table[_UNITS[itr_units].type].Transport == 0)
         )
@@ -2893,7 +2893,7 @@ void WIZ_MatchFoodUpkeep(int16_t player_idx, int16_t food_excess, int16_t food_u
                     if(
                         ((_unit_type_table[_UNITS[itr_units].type].Abilities & UA_FANTASTIC) == 0)
                         && 
-                        (_UNITS[itr_units].type > ToIndex(UnitType::HeroChosen))
+                        (_UNITS[itr_units].type > ToIndex(EUnitType::HeroChosen))
                     )
                     {
                         food_upkeep--;
@@ -2948,7 +2948,7 @@ int16_t WIZ_MatchGoldUpkeep(int16_t player_idx, int16_t gold_upkeep)
         if(
             (_UNITS[itr_units].owner_idx == player_idx) &&
             ((_unit_type_table[_UNITS[itr_units].type].Abilities & UA_FANTASTIC) == 0) &&
-            (_UNITS[itr_units].type > ToIndex(UnitType::HeroChosen)) &&
+            (_UNITS[itr_units].type > ToIndex(EUnitType::HeroChosen)) &&
             (_unit_type_table[_UNITS[itr_units].type].Transport == 0)
         )
         {
@@ -3647,7 +3647,7 @@ void Apply_City_Changes(void)
             }
 
             // decrease population
-            if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Pestilence)] > 0)
+            if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::Pestilence)] > 0)
             {
 
                 if(_CITIES[itr_cities].population > Random(10))
@@ -3688,7 +3688,7 @@ void Apply_City_Changes(void)
         }
 
 
-        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Consecration)] > 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::Consecration)] > 0)
         {
             Apply_Consecration(itr_cities);
             /* CLAUDE: GD 624_Apply_Consecration -- _UNITS after Apply_Consecration (line 3152).
@@ -3696,22 +3696,22 @@ void Apply_City_Changes(void)
             STU_GD_ONCE("624_Apply_Consecration_Return_U", STU_GD_Dump_Units("624_Apply_Consecration_Return_U"));  /* CLAUDE */
         }
 
-        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::StreamOfLife)] > 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::StreamOfLife)] > 0)
         {
             Apply_Stream_Of_Life(itr_cities);
         }
 
-        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::ChaosRift)] > 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::ChaosRift)] > 0)
         {
             Apply_Chaos_Rift(itr_cities);
         }
 
-        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] > 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::GaiasBlessing)] > 0)
         {
             Apply_Gaias_Blessing(itr_cities);
         }
         
-        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Nightshade)] > 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::Nightshade)] > 0)
         {
             Apply_Nightshade_Dispel(itr_cities);
         }
@@ -3818,7 +3818,7 @@ void All_Players_Apply_Spell_Casting(void)
                 if(
                     (itr_players == HUMAN_PLAYER_IDX)
                     ||
-                    (_players[itr_players].casting_spell_idx != ToIndex(Spell::SpellOfReturn))
+                    (_players[itr_players].casting_spell_idx != ToIndex(ESpell::SpellOfReturn))
                 )
                 {
 
@@ -3832,7 +3832,7 @@ void All_Players_Apply_Spell_Casting(void)
                     /*
                         (itr_players != HUMAN_PLAYER_IDX)
                         &&
-                        (_players[itr_players].casting_spell_idx == Spell::SpellOfReturn)
+                        (_players[itr_players].casting_spell_idx == ESpell::SpellOfReturn)
                     */
 
                     _players[itr_players].casting_cost_remaining -= _players[itr_players].Nominal_Skill;
@@ -3918,7 +3918,7 @@ void All_Players_Apply_Spell_Casting(void)
  * merchant item offers, mercenary offers, and hero-for-hire offers.
  *
  * High-level sequence per player:
- * 1. Skip players currently casting @c Spell::SpellOfReturn or with inactive fortress.
+ * 1. Skip players currently casting @c ESpell::SpellOfReturn or with inactive fortress.
  * 2. Item offer branch (human player path):
  *    - Compute chance from fame/famous status.
  *    - Optionally force via debug trigger.
@@ -3979,7 +3979,7 @@ void Determine_Offer(void)
     }
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
+        if(_players[itr_players].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
         {
             continue;
         }
@@ -4200,17 +4200,17 @@ void Players_Check_Spell_Research(void)
         if(
             (_players[itr_players].research_cost_remaining == 0)
             &&
-            (_players[itr_players].researching_spell_idx > ToIndex(Spell::None))
+            (_players[itr_players].researching_spell_idx > ToIndex(ESpell::None))
         )
         {
             Player_Gets_Spell(itr_players, _players[itr_players].researching_spell_idx, 1);  // learned from research
             did_learn_spell_anim = ST_TRUE;
         }
         if(
-            (_players[itr_players].researching_spell_idx < ToIndex(Spell::None))
+            (_players[itr_players].researching_spell_idx < ToIndex(ESpell::None))
             ||
             (
-                (_players[itr_players].researching_spell_idx == ToIndex(Spell::None))
+                (_players[itr_players].researching_spell_idx == ToIndex(ESpell::None))
                 &&
                 (_turn < 2)
             )
@@ -4231,7 +4231,7 @@ void Players_Check_Spell_Research(void)
             {
                 AI_Spell_Research_Select(itr_players);
             }
-            if(_players[itr_players].researching_spell_idx == ToIndex(Spell::SpellOfMastery))
+            if(_players[itr_players].researching_spell_idx == ToIndex(ESpell::SpellOfMastery))
             {
                 _players[itr_players].research_cost_remaining = _players[itr_players].som_research_cost;
             }
@@ -4263,7 +4263,7 @@ void Players_Check_Spell_Research(void)
  *    - Removes the spell from @c research_spells.
  *    - Rebuilds available research options.
  *    - Zeros @c research_cost_remaining.
- *    - Sets @c researching_spell_idx to @c Spell::None if no choices remain,
+ *    - Sets @c researching_spell_idx to @c ESpell::None if no choices remain,
  *      otherwise stores the negated spell id as the legacy "needs new pick"
  *      marker.
  * 4. If the spell was not the active research target:
@@ -4327,7 +4327,7 @@ void Player_Gets_Spell(int16_t player_idx, int16_t spell_idx, int16_t New_Resear
         _players[player_idx].research_cost_remaining = 0;
         if(spells_cnt == 0)
         {
-            _players[player_idx].researching_spell_idx = ToIndex(Spell::None);
+            _players[player_idx].researching_spell_idx = ToIndex(ESpell::None);
         }
         else
         {
@@ -4343,7 +4343,7 @@ void Player_Gets_Spell(int16_t player_idx, int16_t spell_idx, int16_t New_Resear
             if(_players[player_idx].research_spells[itr] == spell_idx)
             {
                 Clear_Structure(itr, (uint8_t *)&_players[player_idx].research_spells[0], sizeof(_players[player_idx].research_spells[0]), NUM_RESEARCH_SPELLS);
-                _players[player_idx].research_spells[(NUM_RESEARCH_SPELLS - 1)] = ToIndex(Spell::None);
+                _players[player_idx].research_spells[(NUM_RESEARCH_SPELLS - 1)] = ToIndex(ESpell::None);
                 Player_Research_Spells(player_idx);
             }
         }
@@ -4368,7 +4368,7 @@ void Player_Gets_Spell(int16_t player_idx, int16_t spell_idx, int16_t New_Resear
     )
     {
         AI_Spell_Research_Select(player_idx);
-        if(_players[player_idx].researching_spell_idx == ToIndex(Spell::SpellOfMastery))
+        if(_players[player_idx].researching_spell_idx == ToIndex(ESpell::SpellOfMastery))
         {
             _players[player_idx].research_cost_remaining = _players[player_idx].som_research_cost;
         }
@@ -4551,7 +4551,7 @@ void Heal_All_Units(void)
         {
             unit_heal_rate_divisors[troops[itr_troops]] = 10;
         }
-        if(_CITIES[itr_cities].bldg_status[ToIndex(Building::AnimistsGuild)] > bs_Replaced)
+        if(_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::AnimistsGuild)] > bs_Replaced)
         {
             for (itr_troops = 0; itr_troops < troop_count; itr_troops++)
             {
@@ -4569,7 +4569,7 @@ void Heal_All_Units(void)
             }
         }
         if(
-            (_unit_type_table[_UNITS[itr_units].type].race_type != ToIndex(Race::Death))
+            (_unit_type_table[_UNITS[itr_units].type].race_type != ToIndex(ERace::Death))
             &&
             ((_UNITS[itr_units].mutations & UM_UNDEAD) == 0)
         )
@@ -4614,7 +4614,7 @@ void Heal_All_Units(void)
             for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
             {
                 if(
-                    (_unit_type_table[_UNITS[troops[itr_troops]].type].race_type != ToIndex(Race::Death))
+                    (_unit_type_table[_UNITS[troops[itr_troops]].type].race_type != ToIndex(ERace::Death))
                     &&
                     ((_UNITS[troops[itr_troops]].mutations & UM_UNDEAD) == 0)
                     &&
@@ -4644,12 +4644,12 @@ void Heal_All_Units(void)
  *   each active global enchantment flag in @c _players[itr_players].Globals.
  * - Executing side-effect handlers for specific globals before relation
  *   adjustment:
- *   - @c OverlandEnchantment::GreatWasting -> @c Apply_Great_Wasting()
- *   - @c OverlandEnchantment::MeteorStorms -> @c Apply_Meteor_Storm()
- *   - @c OverlandEnchantment::Armageddon -> @c Apply_Armageddon()
+ *   - @c EOverlandEnchantment::GreatWasting -> @c Apply_Great_Wasting()
+ *   - @c EOverlandEnchantment::MeteorStorms -> @c Apply_Meteor_Storm()
+ *   - @c EOverlandEnchantment::Armageddon -> @c Apply_Armageddon()
  *
  * Relation-change calls use per-enchantment divisors matching legacy behavior
- * (commonly @c 10, with @c Spell::SpellOfMastery using @c 2).
+ * (commonly @c 10, with @c ESpell::SpellOfMastery using @c 2).
  *
  * @return This function returns no value.
  *
@@ -4667,98 +4667,98 @@ void Diplomacy_Growth_For_Enchantments(void)
     int16_t itr_players = 0;
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].casting_spell_idx == ToIndex(Spell::None))
+        if(_players[itr_players].casting_spell_idx == ToIndex(ESpell::None))
         {
             _players[itr_players].casting_cost_original = 0;
         }
-        if(_players[itr_players].casting_spell_idx == ToIndex(Spell::SpellOfMastery))
+        if(_players[itr_players].casting_spell_idx == ToIndex(ESpell::SpellOfMastery))
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::SpellOfMastery), 2);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::SpellOfMastery), 2);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EternalNight)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::EternalNight)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::EternalNight), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::EternalNight), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EvilOmens)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::EvilOmens), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::EvilOmens), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::ZombieMastery)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::ZombieMastery), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::ZombieMastery), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::AuraOfMajesty)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::AuraOfMajesty), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::AuraOfMajesty), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::WindMastery)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::WindMastery)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::WindMastery), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::WindMastery), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::SuppressMagic)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::SuppressMagic), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::SuppressMagic), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::TimeStop)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::TimeStop)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::TimeStop), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::TimeStop), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::NaturesAwareness)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::NaturesAwareness), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::NaturesAwareness), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::NaturesWrath)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::NaturesWrath), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::NaturesWrath), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::HerbMastery)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::HerbMastery)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::HerbMastery), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::HerbMastery), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::ChaosSurge), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::ChaosSurge), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::DoomMastery)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::DoomMastery)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::DoomMastery), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::DoomMastery), 10);
         }
 
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::GreatWasting)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::GreatWasting)] > 0)
         {
             Apply_Great_Wasting(itr_players);
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::GreatWasting), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::GreatWasting), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::MeteorStorms)] > 0)
         {
             Apply_Meteor_Storm(itr_players);
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::MeteorStorms), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::MeteorStorms), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Armageddon)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::Armageddon)] > 0)
         {
             Apply_Armageddon(itr_players);
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::Armageddon), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::Armageddon), 10);
         }
 
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Tranquility)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::Tranquility)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::Tranquility), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::Tranquility), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::LifeForce)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::LifeForce)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::LifeForce), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::LifeForce), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Crusade)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::Crusade)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::Crusade), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::Crusade), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::JustCause)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::JustCause)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::JustCause), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::JustCause), 10);
         }
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::HolyArms)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::HolyArms)] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::HolyArms), 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::HolyArms), 10);
         }
     }
 }
@@ -4817,9 +4817,9 @@ void Do_All_Units_XP_Check(void)
         // Herb Mastery:  Nature. Global Enchantment;  Casting Cost: 1000 mana;  Upkeep: 10 mana/turn. Very Rare.
         // Completely heals all of a wizard’s damaged units every game turn.
         if(
-            (_players[_UNITS[itr_units].owner_idx].Globals[ToIndex(OverlandEnchantment::HerbMastery)] > 0)
+            (_players[_UNITS[itr_units].owner_idx].Globals[ToIndex(EOverlandEnchantment::HerbMastery)] > 0)
             &&
-            (_unit_type_table[_UNITS[itr_units].type].race_type != ToIndex(Race::Death))
+            (_unit_type_table[_UNITS[itr_units].type].race_type != ToIndex(ERace::Death))
             &&
             ((_UNITS[itr_units].mutations & UM_UNDEAD) == 0)
         )
@@ -5147,7 +5147,7 @@ void AI_Kill_Lame_Units(void)
                 &&
                 (_unit_type_table[unit_type].Transport == 0)
                 &&
-                (unit_type > ToIndex(UnitType::Trireme))  /* ¿ BUGBUG  `>=` || UnitType::HeroChosen (34) || 'Last Hero Unit Index' ? */
+                (unit_type > ToIndex(EUnitType::Trireme))  /* ¿ BUGBUG  `>=` || EUnitType::HeroChosen (34) || 'Last Hero Unit Index' ? */
                 &&
                 (_unit_type_table[unit_type].cost < (_players[unit_owner].average_unit_cost / 2))
                 &&

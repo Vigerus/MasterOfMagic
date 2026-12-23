@@ -111,7 +111,7 @@ char backgrnd__ovr129[] = "BACKGRND";
 
 // WZD o129p01
 /*
-191  Spell::CruelUnminding
+191  ESpell::CruelUnminding
 Cruel Unminding:
 Death. Instant. Casting Cost: 150 mana. Very Rare.
 Permanently destroys one to 10% of a target wizard’s total spell casting skill points!
@@ -398,7 +398,7 @@ void Apply_Black_Wind(int16_t wx, int16_t wy, int16_t wp, int16_t spell_idx)
 
     save_mod = 0;
 
-    if(spell_idx == ToIndex(Spell::BlackWind))
+    if(spell_idx == ToIndex(ESpell::BlackWind))
     {
 
         save_mod = -1;
@@ -528,14 +528,14 @@ int16_t Cast_Call_The_Void(int16_t player_idx)
     else
     {
 
-        return_value = AITP_City_Enchantment(stt_Enemy_City, &city_idx, ToIndex(Spell::CallTheVoid), player_idx);
+        return_value = AITP_City_Enchantment(stt_Enemy_City, &city_idx, ToIndex(ESpell::CallTheVoid), player_idx);
 
     }
 
     if(return_value == ST_TRUE)
     {
 
-        return_value = Apply_Automatic_Spell_Counters(ToIndex(Spell::CallTheVoid), city_idx, player_idx, ST_TRUE);
+        return_value = Apply_Automatic_Spell_Counters(ToIndex(ESpell::CallTheVoid), city_idx, player_idx, ST_TRUE);
 
     }
 
@@ -553,9 +553,9 @@ int16_t Cast_Call_The_Void(int16_t player_idx)
 
             g_ai_recompute_needed = ST_TRUE;
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::CallTheVoid));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::CallTheVoid));
 
-            Spell_Animation_Load_Graphics(ToIndex(Spell::CallTheVoid));
+            Spell_Animation_Load_Graphics(ToIndex(ESpell::CallTheVoid));
 
             Spell_Animation_Screen(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp);
 
@@ -567,7 +567,7 @@ int16_t Cast_Call_The_Void(int16_t player_idx)
 
         Full_Draw_Main_Screen();
 
-        Change_Relations_For_Bad_City_Spell(player_idx, ToIndex(Spell::CallTheVoid), city_idx);
+        Change_Relations_For_Bad_City_Spell(player_idx, ToIndex(ESpell::CallTheVoid), city_idx);
 
     }
 
@@ -667,7 +667,7 @@ int16_t Apply_Call_The_Void(int16_t city_idx)
     if(troop_count > 0)
     {
 
-        Cast_Attack_Spell_On_Enemy_Stack(troops[0], ToIndex(Spell::CallTheVoid));
+        Cast_Attack_Spell_On_Enemy_Stack(troops[0], ToIndex(ESpell::CallTheVoid));
 
     }
 
@@ -778,7 +778,7 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
     success = ST_TRUE;
 
     if(
-        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Consecration)] > 0)
+        (_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Consecration)] > 0)
         &&
         (
             (spell_data_table[spell_idx].magic_realm == sbr_Death)
@@ -795,7 +795,7 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
     }
 
     if(
-        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DeathWard)] > 0)
+        (_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::DeathWard)] > 0)
         &&
         (spell_data_table[spell_idx].magic_realm == sbr_Death)
     )
@@ -808,7 +808,7 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
     }
 
     if(
-        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::LifeWard)] > 0)
+        (_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::LifeWard)] > 0)
         &&
         (spell_data_table[spell_idx].magic_realm == sbr_Life)
     )
@@ -821,7 +821,7 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
     }
 
     if(
-        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::NatureWard)] > 0)
+        (_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::NatureWard)] > 0)
         &&
         (spell_data_table[spell_idx].magic_realm == sbr_Nature)
     )
@@ -834,7 +834,7 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
     }
 
     if(
-        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::ChaosWard)] > 0)
+        (_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::ChaosWard)] > 0)
         &&
         (spell_data_table[spell_idx].magic_realm == sbr_Chaos)
     )
@@ -847,7 +847,7 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
     }
 
     if(
-        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::SorceryWard)] > 0)
+        (_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::SorceryWard)] > 0)
         &&
         (spell_data_table[spell_idx].magic_realm == sbr_Sorcery)
     )
@@ -859,10 +859,10 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
         success = ST_FALSE;
     }
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Nightshade)] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Nightshade)] > 0)
     {
-        chance = (Calculate_Dispel_Difficulty(_players[player_idx].casting_cost_original, player_idx, spell_data_table[spell_idx].magic_realm) + (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Nightshade)] * 100));
-        chance = ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Nightshade)] * 25000) / chance);
+        chance = (Calculate_Dispel_Difficulty(_players[player_idx].casting_cost_original, player_idx, spell_data_table[spell_idx].magic_realm) + (_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Nightshade)] * 100));
+        chance = ((_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Nightshade)] * 25000) / chance);
         if(Random(250) <= chance)
         {
             if(show_message != ST_FALSE)
@@ -978,7 +978,7 @@ int16_t Cast_Chaos_Channels(int16_t player_idx)
     if(player_idx != HUMAN_PLAYER_IDX)
     {
 
-        return_value = AITP_Unit_Enchantment(0, &unit_idx, ToIndex(Spell::ChaosChannels), player_idx);
+        return_value = AITP_Unit_Enchantment(0, &unit_idx, ToIndex(ESpell::ChaosChannels), player_idx);
 
     }
     else
@@ -1034,9 +1034,9 @@ int16_t Cast_Chaos_Channels(int16_t player_idx)
 
             g_ai_recompute_needed = ST_TRUE;
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::ChaosChannels));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::ChaosChannels));
 
-            Spell_Animation_Load_Graphics(ToIndex(Spell::ChaosChannels));
+            Spell_Animation_Load_Graphics(ToIndex(ESpell::ChaosChannels));
 
             Spell_Animation_Screen(_UNITS[unit_idx].wx, _UNITS[unit_idx].wy, _UNITS[unit_idx].wp);
 
@@ -1068,7 +1068,7 @@ int16_t Cast_Warp_Node(int16_t player_idx)
     if(player_idx != HUMAN_PLAYER_IDX)
     {
 
-        return_value = AITP_Node(&scsv1, ToIndex(Spell::WarpNode));
+        return_value = AITP_Node(&scsv1, ToIndex(ESpell::WarpNode));
 
     }
     else
@@ -1138,11 +1138,11 @@ int16_t Cast_Warp_Node(int16_t player_idx)
             (
                 (magic_set.enemy_spells == ST_TRUE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > ST_FALSE)
                 &&
                 (SQUARE_EXPLORED(_NODES[scsv1].wx, _NODES[scsv1].wy, _NODES[scsv1].wp) != ST_FALSE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)])
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)])
             )
         )
         {
@@ -1153,9 +1153,9 @@ int16_t Cast_Warp_Node(int16_t player_idx)
 
             Mark_Block(_screen_seg);
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::WarpNode));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::WarpNode));
 
-            Spell_Animation_Load_Graphics(ToIndex(Spell::WarpNode));
+            Spell_Animation_Load_Graphics(ToIndex(ESpell::WarpNode));
 
             Spell_Animation_Screen(_NODES[scsv1].wx, _NODES[scsv1].wy, _NODES[scsv1].wp);
 
@@ -1195,7 +1195,7 @@ int16_t Cast_Stasis(int16_t player_idx)
     if(player_idx != HUMAN_PLAYER_IDX)
     {
 
-        return_value = Get_Map_Square_Target_For_Spell(stt_Enemy_Group, &scsv1, &scsv2, &scsv3, ToIndex(Spell::Stasis), player_idx);
+        return_value = Get_Map_Square_Target_For_Spell(stt_Enemy_Group, &scsv1, &scsv2, &scsv3, ToIndex(ESpell::Stasis), player_idx);
 
     }
     else
@@ -1276,7 +1276,7 @@ int16_t Cast_Stasis(int16_t player_idx)
             )
             {
 
-                return_value = Apply_Automatic_Spell_Counters(ToIndex(Spell::Stasis), itr, player_idx, ST_TRUE);
+                return_value = Apply_Automatic_Spell_Counters(ToIndex(ESpell::Stasis), itr, player_idx, ST_TRUE);
 
             }
 
@@ -1339,9 +1339,9 @@ int16_t Cast_Stasis(int16_t player_idx)
         )
         {
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::Stasis));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::Stasis));
 
-            Spell_Animation_Load_Graphics(ToIndex(Spell::Stasis));
+            Spell_Animation_Load_Graphics(ToIndex(ESpell::Stasis));
 
             Spell_Animation_Screen(scsv1, scsv2, scsv3);
 
@@ -1380,7 +1380,7 @@ int16_t Cast_Natures_Cures(int16_t player_idx)
     else
     {
 
-        return_value = Get_Map_Square_Target_For_Spell(stt_Friendly_Group, &scsv1, &scsv2, &scsv3, ToIndex(Spell::NaturesCures), player_idx);
+        return_value = Get_Map_Square_Target_For_Spell(stt_Friendly_Group, &scsv1, &scsv2, &scsv3, ToIndex(ESpell::NaturesCures), player_idx);
 
     }
 
@@ -1406,9 +1406,9 @@ int16_t Cast_Natures_Cures(int16_t player_idx)
 
             Mark_Block(_screen_seg);
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::NaturesCures));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::NaturesCures));
 
-            Spell_Animation_Load_Graphics(ToIndex(Spell::NaturesCures));
+            Spell_Animation_Load_Graphics(ToIndex(ESpell::NaturesCures));
 
             Spell_Animation_Screen(scsv1, scsv2, scsv3);
 
@@ -1431,7 +1431,7 @@ int16_t Cast_Natures_Cures(int16_t player_idx)
             {
 
                 if(
-                    (_unit_type_table[_UNITS[unit_idx].type].race_type != ToIndex(Race::Death))
+                    (_unit_type_table[_UNITS[unit_idx].type].race_type != ToIndex(ERace::Death))
                     &&
                     ((_UNITS[unit_idx].mutations & UM_UNDEAD) == 0)
                 )
@@ -1469,7 +1469,7 @@ int16_t Cast_Move_Fortress(int16_t player_idx)
     if(player_idx != HUMAN_PLAYER_IDX)
     {
 
-        return_value = AITP_City_Enchantment(stt_Friendly_City, &city_idx, ToIndex(Spell::MoveFortress), player_idx);
+        return_value = AITP_City_Enchantment(stt_Friendly_City, &city_idx, ToIndex(ESpell::MoveFortress), player_idx);
 
     }
     else
@@ -1527,14 +1527,14 @@ int16_t Cast_Move_Fortress(int16_t player_idx)
                 &&
                 (SQUARE_EXPLORED(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) != ST_FALSE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > ST_FALSE)
             )
         )
         {
 
             g_ai_recompute_needed = ST_TRUE;
 
-            City_Enchantment_Anim_1(city_idx, ToIndex(Spell::MoveFortress), player_idx);
+            City_Enchantment_Anim_1(city_idx, ToIndex(ESpell::MoveFortress), player_idx);
 
         }
 
@@ -1571,12 +1571,12 @@ int16_t Cast_Move_Fortress(int16_t player_idx)
                 &&
                 (SQUARE_EXPLORED(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) != ST_FALSE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > ST_FALSE)
             )
         )
         {
 
-            City_Enchantment_Anim_2(city_idx, ToIndex(Spell::MoveFortress), player_idx);
+            City_Enchantment_Anim_2(city_idx, ToIndex(ESpell::MoveFortress), player_idx);
 
             Release_Block(_screen_seg);
 
@@ -1612,7 +1612,7 @@ int16_t Cast_Earthquake(int16_t player_idx)
     else
     {
 
-        return_value = AITP_City_Enchantment(stt_Enemy_City, &city_idx, ToIndex(Spell::Earthquake), player_idx);
+        return_value = AITP_City_Enchantment(stt_Enemy_City, &city_idx, ToIndex(ESpell::Earthquake), player_idx);
 
     }
 
@@ -1629,7 +1629,7 @@ int16_t Cast_Earthquake(int16_t player_idx)
                 &&
                 (SQUARE_EXPLORED(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) != ST_FALSE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] != ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] != ST_FALSE)
             )
         )
         {
@@ -1640,7 +1640,7 @@ int16_t Cast_Earthquake(int16_t player_idx)
 
             Mark_Block(_screen_seg);
 
-            City_Enchantment_Anim_1(city_idx, ToIndex(Spell::Earthquake), player_idx);
+            City_Enchantment_Anim_1(city_idx, ToIndex(ESpell::Earthquake), player_idx);
 
         }
 
@@ -1652,7 +1652,7 @@ int16_t Cast_Earthquake(int16_t player_idx)
 
         _CITIES[city_idx].population = (int8_t)city_population1;
 
-        Change_Relations_For_Bad_City_Spell(player_idx, ToIndex(Spell::Earthquake), city_idx);
+        Change_Relations_For_Bad_City_Spell(player_idx, ToIndex(ESpell::Earthquake), city_idx);
             
         if(
             (player_idx == HUMAN_PLAYER_IDX)
@@ -1664,12 +1664,12 @@ int16_t Cast_Earthquake(int16_t player_idx)
                 &&
                 (SQUARE_EXPLORED(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) != ST_FALSE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] != ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] != ST_FALSE)
             )
         )
         {
 
-            City_Enchantment_Anim_2(city_idx, ToIndex(Spell::Earthquake), player_idx);
+            City_Enchantment_Anim_2(city_idx, ToIndex(ESpell::Earthquake), player_idx);
 
             Release_Block(_screen_seg);
 

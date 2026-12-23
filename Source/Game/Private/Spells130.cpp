@@ -170,7 +170,7 @@ int16_t Cast_Death_Wish(int16_t player_idx)
     int16_t itr = 0;  // _SI_
     int16_t itr_troops = 0;  // _DI_
 
-    WIZ_GlobalSpellAnim(player_idx, ToIndex(Spell::DeathWish));
+    WIZ_GlobalSpellAnim(player_idx, ToIndex(ESpell::DeathWish));
 
     unit_is_target = Near_Allocate_First(_units);
 
@@ -184,7 +184,7 @@ int16_t Cast_Death_Wish(int16_t player_idx)
     for(itr = 0; itr < _cities; itr++)
     {
 
-        spell_reaches_city = Apply_Automatic_Spell_Counters(ToIndex(Spell::DeathWish), itr, player_idx, ST_FALSE);
+        spell_reaches_city = Apply_Automatic_Spell_Counters(ToIndex(ESpell::DeathWish), itr, player_idx, ST_FALSE);
 
         if(spell_reaches_city == ST_FALSE)
         {
@@ -254,7 +254,7 @@ int16_t Cast_Death_Wish(int16_t player_idx)
 
                 }
 
-                /* OGBUG  empties the slot with 0, a real item index, not ST_UNDEFINED: for The Chosen (UnitType::HeroChosen), Kill_Unit() takes its dismissed branch, which calls Remove_Item() on every slot > -1 - so item #0 is freed (cost 0) while someone may still carry it */
+                /* OGBUG  empties the slot with 0, a real item index, not ST_UNDEFINED: for The Chosen (EUnitType::HeroChosen), Kill_Unit() takes its dismissed branch, which calls Remove_Item() on every slot > -1 - so item #0 is freed (cost 0) while someone may still carry it */
                 _players[owner_idx].Heroes[_UNITS[itr].Hero_Slot].Items[itr_troops] = 0;
 
             }
@@ -298,7 +298,7 @@ int16_t Cast_Great_Unsummoning(int16_t player_idx)
     int16_t itr = 0;  // _SI_
     int16_t itr_troops = 0;  // _DI_
 
-    WIZ_GlobalSpellAnim(player_idx, ToIndex(Spell::GreatUnsummoning));
+    WIZ_GlobalSpellAnim(player_idx, ToIndex(ESpell::GreatUnsummoning));
 
     unit_is_target = Near_Allocate_First(_units);
 
@@ -312,7 +312,7 @@ int16_t Cast_Great_Unsummoning(int16_t player_idx)
     for(itr = 0; itr < _cities; itr++)
     {
 
-        spell_reaches_city = Apply_Automatic_Spell_Counters(ToIndex(Spell::GreatUnsummoning), itr, player_idx, ST_FALSE);
+        spell_reaches_city = Apply_Automatic_Spell_Counters(ToIndex(ESpell::GreatUnsummoning), itr, player_idx, ST_FALSE);
 
         if(spell_reaches_city == ST_FALSE)
         {
@@ -441,7 +441,7 @@ int16_t Cast_Black_Wind(int16_t player_idx)
     else
     {
 
-        return_value = Get_Map_Square_Target_For_Spell(stt_Enemy_Group, &scsv1, &scsv2, &scsv3, ToIndex(Spell::BlackWind), player_idx);
+        return_value = Get_Map_Square_Target_For_Spell(stt_Enemy_Group, &scsv1, &scsv2, &scsv3, ToIndex(ESpell::BlackWind), player_idx);
 
     }
 
@@ -467,13 +467,13 @@ int16_t Cast_Black_Wind(int16_t player_idx)
                 )
                 {
 
-                    return_value = Apply_Automatic_Spell_Counters(ToIndex(Spell::BlackWind), itr, player_idx, ST_TRUE);
+                    return_value = Apply_Automatic_Spell_Counters(ToIndex(ESpell::BlackWind), itr, player_idx, ST_TRUE);
 
                 }
                 else
                 {
 
-                    return_value = Apply_Automatic_Spell_Counters(ToIndex(Spell::BlackWind), itr, player_idx, ST_FALSE);
+                    return_value = Apply_Automatic_Spell_Counters(ToIndex(ESpell::BlackWind), itr, player_idx, ST_FALSE);
 
                 }
 
@@ -502,9 +502,9 @@ int16_t Cast_Black_Wind(int16_t player_idx)
 
             Mark_Block(_screen_seg);
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::BlackWind));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::BlackWind));
 
-            Spell_Animation_Load_Graphics(ToIndex(Spell::BlackWind));
+            Spell_Animation_Load_Graphics(ToIndex(ESpell::BlackWind));
 
             Spell_Animation_Screen(scsv1, scsv2, scsv3);
 
@@ -514,10 +514,10 @@ int16_t Cast_Black_Wind(int16_t player_idx)
 
         }
 
-        Apply_Black_Wind(scsv1, scsv2, scsv3, ToIndex(Spell::BlackWind));
+        Apply_Black_Wind(scsv1, scsv2, scsv3, ToIndex(ESpell::BlackWind));
 
         // BUGBUG  scsv1 is wx here, not unit_idx ...c&p error
-        // BUGBUG  should pass Spell::BlackWind, not scsv1 (which is wx) ...c&p error
+        // BUGBUG  should pass ESpell::BlackWind, not scsv1 (which is wx) ...c&p error
         /* OGBUG  both paths: scsv1 is the wx by now, so the relation hit goes to the owner of unit #wx */
         Change_Relations(-3, player_idx, _UNITS[scsv1].owner_idx, 8, 0, scsv1);
 
@@ -530,7 +530,7 @@ int16_t Cast_Black_Wind(int16_t player_idx)
 
 // WZD o130p05
 /*
-171  Spell::DrainPower
+171  ESpell::DrainPower
 Drain Power:
 Death. Instant. Casting Cost: 50 mana. Uncommon.
 Drains from 50 to 150 points of magic power from a target wizard’s mana reserve.
@@ -599,7 +599,7 @@ int16_t Cast_Earth_Lore(int16_t player_idx)
             // SPECFX.LBX, 045  "FULGRN2"   "Earth lore"
             Open_File_Animation(specfx_lbx_file__ovr130, 45);
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::EarthLore));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::EarthLore));
 
             if(SND_SpellCast != (SAMB_ptr)ST_UNDEFINED)
             {
@@ -691,13 +691,13 @@ void Cast_Spell_Binding(int16_t player_idx)
     if(player_idx == HUMAN_PLAYER_IDX)
     {
 
-        Global_Enchantment_Screen(ToIndex(Spell::SpellBinding), player_idx);
+        Global_Enchantment_Screen(ToIndex(ESpell::SpellBinding), player_idx);
 
     }
     else
     {
 
-        var_A = AITP_Disjunction(&target_player_idx, &spell_idx, ToIndex(Spell::SpellBinding), player_idx);
+        var_A = AITP_Disjunction(&target_player_idx, &spell_idx, ToIndex(ESpell::SpellBinding), player_idx);
 
         if(var_A == 1)
         {
@@ -761,7 +761,7 @@ int16_t Cast_Change_Terrain(int16_t player_idx)
     if(player_idx != HUMAN_PLAYER_IDX)
     {
 
-        return_value = Get_Map_Square_Target_For_Spell(stt_Map_Square, &scsv1, &scsv2, &scsv3, ToIndex(Spell::ChangeTerrain), player_idx);
+        return_value = Get_Map_Square_Target_For_Spell(stt_Map_Square, &scsv1, &scsv2, &scsv3, ToIndex(ESpell::ChangeTerrain), player_idx);
 
     }
     else
@@ -854,9 +854,9 @@ int16_t Cast_Change_Terrain(int16_t player_idx)
 
             Mark_Block(_screen_seg);
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::ChangeTerrain));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::ChangeTerrain));
 
-            Spell_Animation_Load_Graphics(ToIndex(Spell::ChangeTerrain));
+            Spell_Animation_Load_Graphics(ToIndex(ESpell::ChangeTerrain));
 
             // full draw twice - same off & on
             for(itr = 0; itr < 2; itr++)
@@ -1052,7 +1052,7 @@ int16_t Cast_Raise_Volcano(int16_t player_idx)
     if(player_idx != HUMAN_PLAYER_IDX)
     {
 
-        return_value = Get_Map_Square_Target_For_Spell(stt_Map_Square, &scsv1, &scsv2, &scsv3, ToIndex(Spell::RaiseVolcano), player_idx);
+        return_value = Get_Map_Square_Target_For_Spell(stt_Map_Square, &scsv1, &scsv2, &scsv3, ToIndex(ESpell::RaiseVolcano), player_idx);
 
     }
     else
@@ -1181,7 +1181,7 @@ int16_t Cast_Raise_Volcano(int16_t player_idx)
             )
             {
 
-                return_value = Apply_Automatic_Spell_Counters(ToIndex(Spell::RaiseVolcano), city_idx, player_idx, ((_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX) || (player_idx == HUMAN_PLAYER_IDX)));
+                return_value = Apply_Automatic_Spell_Counters(ToIndex(ESpell::RaiseVolcano), city_idx, player_idx, ((_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX) || (player_idx == HUMAN_PLAYER_IDX)));
 
                 if(return_value == ST_TRUE)
                 {
@@ -1238,9 +1238,9 @@ int16_t Cast_Raise_Volcano(int16_t player_idx)
 
             Allocate_Reduced_Map();
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::RaiseVolcano));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::RaiseVolcano));
 
-            Spell_Animation_Load_Graphics(ToIndex(Spell::RaiseVolcano));
+            Spell_Animation_Load_Graphics(ToIndex(ESpell::RaiseVolcano));
 
             Spell_Animation_Screen(scsv1, scsv2, scsv3);
 
@@ -1257,12 +1257,12 @@ int16_t Cast_Raise_Volcano(int16_t player_idx)
         if(ctr > 0)
         {
 
-            Change_Relations_For_Bad_City_Spell(player_idx, ToIndex(Spell::RaiseVolcano), list[0]);
+            Change_Relations_For_Bad_City_Spell(player_idx, ToIndex(ESpell::RaiseVolcano), list[0]);
 
             if(ctr > 1)
             {
 
-                Change_Relations_For_Bad_City_Spell(player_idx, ToIndex(Spell::RaiseVolcano), list[1]);
+                Change_Relations_For_Bad_City_Spell(player_idx, ToIndex(ESpell::RaiseVolcano), list[1]);
 
             }
 
@@ -1314,7 +1314,7 @@ int16_t Cast_Transmute(int16_t player_idx)
     if(player_idx != HUMAN_PLAYER_IDX)
     {
 
-        return_value = Get_Map_Square_Target_For_Spell(stt_Map_Square, &scsv1, &scsv2, &scsv3, ToIndex(Spell::Transmute), player_idx);
+        return_value = Get_Map_Square_Target_For_Spell(stt_Map_Square, &scsv1, &scsv2, &scsv3, ToIndex(ESpell::Transmute), player_idx);
 
     }
     else
@@ -1382,7 +1382,7 @@ int16_t Cast_Transmute(int16_t player_idx)
                 (
                     (magic_set.enemy_spells == ST_TRUE)
                     &&
-                    (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > ST_FALSE)
+                    (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > ST_FALSE)
                     &&
                     (SQUARE_EXPLORED(scsv1, scsv2, scsv3) != ST_FALSE)
                 )
@@ -1392,9 +1392,9 @@ int16_t Cast_Transmute(int16_t player_idx)
         )
         {
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::ChangeTerrain));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::ChangeTerrain));
 
-            Spell_Animation_Load_Graphics(ToIndex(Spell::ChangeTerrain));
+            Spell_Animation_Load_Graphics(ToIndex(ESpell::ChangeTerrain));
 
             Spell_Animation_Screen(scsv1, scsv2, scsv3);
 
@@ -1523,7 +1523,7 @@ int16_t Cast_Corruption(int16_t player_idx)
     if(player_idx != HUMAN_PLAYER_IDX)
     {
 
-        return_value = Get_Map_Square_Target_For_Spell(stt_Map_Square, &scsv1, &scsv2, &scsv3, ToIndex(Spell::Corruption), player_idx);
+        return_value = Get_Map_Square_Target_For_Spell(stt_Map_Square, &scsv1, &scsv2, &scsv3, ToIndex(ESpell::Corruption), player_idx);
 
     }
     else
@@ -1631,7 +1631,7 @@ int16_t Cast_Corruption(int16_t player_idx)
         )
         {
 
-            return_value = Apply_Automatic_Spell_Counters(ToIndex(Spell::Corruption), itr, player_idx, ((_CITIES[itr].owner_idx == HUMAN_PLAYER_IDX) || (player_idx == HUMAN_PLAYER_IDX)));
+            return_value = Apply_Automatic_Spell_Counters(ToIndex(ESpell::Corruption), itr, player_idx, ((_CITIES[itr].owner_idx == HUMAN_PLAYER_IDX) || (player_idx == HUMAN_PLAYER_IDX)));
 
         }
 
@@ -1648,16 +1648,16 @@ int16_t Cast_Corruption(int16_t player_idx)
             (
                 (magic_set.enemy_spells == ST_TRUE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > ST_FALSE)
                 &&
                 (SQUARE_EXPLORED(scsv1, scsv2, scsv3) != ST_FALSE)
             )
         )
         {
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::Corruption));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::Corruption));
 
-            Spell_Animation_Load_Graphics(ToIndex(Spell::Corruption));
+            Spell_Animation_Load_Graphics(ToIndex(ESpell::Corruption));
 
             // full draw twice - same off & on
             for(itr = 0; itr < 2; itr++)
@@ -1730,12 +1730,12 @@ int16_t Cast_Corruption(int16_t player_idx)
         if(ctr > 0)
         {
 
-            Change_Relations_For_Bad_City_Spell(player_idx, ToIndex(Spell::Corruption), list[0]);
+            Change_Relations_For_Bad_City_Spell(player_idx, ToIndex(ESpell::Corruption), list[0]);
 
             if(ctr > 1)
             {
 
-                Change_Relations_For_Bad_City_Spell(player_idx, ToIndex(Spell::Corruption), list[1]);
+                Change_Relations_For_Bad_City_Spell(player_idx, ToIndex(ESpell::Corruption), list[1]);
 
             }
 
@@ -1784,8 +1784,8 @@ int16_t Cast_Word_Of_Recall(int16_t player_idx)
     else
     {
 
-        /* OGBUG  Spell::WordOfRecall is not in AITP_Unit_Enchantment()'s spell table, so it calls Cast_Spell_Target_Error() and returns ST_FALSE: an AI Word of Recall never finds a target (the dedicated picker, AITP_Word_Of_Recall(), has no caller) */
-        return_value = AITP_Unit_Enchantment(stt_Friendly_Unit, &scsv1, ToIndex(Spell::WordOfRecall), player_idx);
+        /* OGBUG  ESpell::WordOfRecall is not in AITP_Unit_Enchantment()'s spell table, so it calls Cast_Spell_Target_Error() and returns ST_FALSE: an AI Word of Recall never finds a target (the dedicated picker, AITP_Word_Of_Recall(), has no caller) */
+        return_value = AITP_Unit_Enchantment(stt_Friendly_Unit, &scsv1, ToIndex(ESpell::WordOfRecall), player_idx);
 
     }
 
@@ -1799,9 +1799,9 @@ int16_t Cast_Word_Of_Recall(int16_t player_idx)
         )
         {
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::WordOfRecall));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::WordOfRecall));
 
-            Spell_Animation_Load_Graphics(ToIndex(Spell::WordOfRecall));
+            Spell_Animation_Load_Graphics(ToIndex(ESpell::WordOfRecall));
 
             Spell_Animation_Screen(_UNITS[scsv1].wx, _UNITS[scsv1].wy, _UNITS[scsv1].wp);
 
@@ -1869,7 +1869,7 @@ int16_t Cast_Enchant_Road(int16_t player_idx)
     else
     {
         
-        return_value = Get_Map_Square_Target_For_Spell(stt_Map_Square, &scsv1, &scsv2, &scsv3, ToIndex(Spell::EnchantRoad), player_idx);
+        return_value = Get_Map_Square_Target_For_Spell(stt_Map_Square, &scsv1, &scsv2, &scsv3, ToIndex(ESpell::EnchantRoad), player_idx);
 
     }
 
@@ -1895,7 +1895,7 @@ int16_t Cast_Enchant_Road(int16_t player_idx)
 
             Release_Time(3);
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::EnchantRoad));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::EnchantRoad));
 
             Update_Remap_Color_Range(1, 4);
 
@@ -2051,15 +2051,15 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
             {
 
                 if(
-                    ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::NatureWard)]) > ST_FALSE)
+                    ((_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::NatureWard)]) > ST_FALSE)
                     &&
-                    ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::SorceryWard)]) > ST_FALSE)
+                    ((_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::SorceryWard)]) > ST_FALSE)
                     &&
-                    ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::ChaosWard)]) > ST_FALSE)
+                    ((_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::ChaosWard)]) > ST_FALSE)
                     &&
-                    ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::LifeWard)]) > ST_FALSE)
+                    ((_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::LifeWard)]) > ST_FALSE)
                     &&
-                    ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DeathWard)]) > ST_FALSE)
+                    ((_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::DeathWard)]) > ST_FALSE)
                 )
                 {
 
@@ -2082,7 +2082,7 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
 
                     ctr = 0;
 
-                    if((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::NatureWard)]) == ST_FALSE)
+                    if((_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::NatureWard)]) == ST_FALSE)
                     {
 
                         ward_list[ctr] = strings[0];
@@ -2093,7 +2093,7 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
 
                     }
 
-                    if((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::SorceryWard)]) == ST_FALSE)
+                    if((_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::SorceryWard)]) == ST_FALSE)
                     {
 
                         ward_list[ctr] = strings[1];
@@ -2104,7 +2104,7 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
 
                     }
 
-                    if((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::ChaosWard)]) == ST_FALSE)
+                    if((_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::ChaosWard)]) == ST_FALSE)
                     {
 
                         ward_list[ctr] = strings[2];
@@ -2115,7 +2115,7 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
 
                     }
 
-                    if((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::LifeWard)]) == ST_FALSE)
+                    if((_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::LifeWard)]) == ST_FALSE)
                     {
 
                         ward_list[ctr] = strings[3];
@@ -2126,7 +2126,7 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
 
                     }
 
-                    if((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DeathWard)]) == ST_FALSE)
+                    if((_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::DeathWard)]) == ST_FALSE)
                     {
 
                         ward_list[ctr] = strings[4];
@@ -2171,12 +2171,12 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
                 &&
                 (SQUARE_EXPLORED(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) != ST_FALSE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] != ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] != ST_FALSE)
             )
         )
         {
 
-            City_Enchantment_Anim_1(city_idx, ToIndex(Spell::SpellWard), player_idx);
+            City_Enchantment_Anim_1(city_idx, ToIndex(ESpell::SpellWard), player_idx);
 
         }
 
@@ -2194,12 +2194,12 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
                 &&
                 (SQUARE_EXPLORED(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) != ST_FALSE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] != ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] != ST_FALSE)
             )
         )
         {
 
-            City_Enchantment_Anim_2(city_idx, ToIndex(Spell::Earthquake), player_idx);
+            City_Enchantment_Anim_2(city_idx, ToIndex(ESpell::Earthquake), player_idx);
 
             Release_Block(_screen_seg);
 
@@ -2256,13 +2256,13 @@ void Apply_Consecration(int16_t city_idx)
     int16_t itr_wy = 0;
     int16_t itr_wx = 0;  // _DI_
 
-    _CITIES[city_idx].enchantments[ToIndex(CityEnchantment::ChaosRift)] = 0;
-    _CITIES[city_idx].enchantments[ToIndex(CityEnchantment::EvilPresence)] = 0;
-    _CITIES[city_idx].enchantments[ToIndex(CityEnchantment::CursedLands)] = 0;
-    _CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] = 0;
-    _CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Pestilence)] = 0;
-    // _CITIES[city_idx].enchantments[CityEnchantment::ChaosRift] = 0;
-    /* CLAUDE */  /* REBUG */  /* asm: five stores only (CityEnchantment::ChaosRift, CityEnchantment::EvilPresence, CityEnchantment::CursedLands, CityEnchantment::Famine, CityEnchantment::Pestilence; asm 15-44) - no second CityEnchantment::ChaosRift clear */
+    _CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::ChaosRift)] = 0;
+    _CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::EvilPresence)] = 0;
+    _CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::CursedLands)] = 0;
+    _CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Famine)] = 0;
+    _CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Pestilence)] = 0;
+    // _CITIES[city_idx].enchantments[ECityEnchantment::ChaosRift] = 0;
+    /* CLAUDE */  /* REBUG */  /* asm: five stores only (ECityEnchantment::ChaosRift, ECityEnchantment::EvilPresence, ECityEnchantment::CursedLands, ECityEnchantment::Famine, ECityEnchantment::Pestilence; asm 15-44) - no second ECityEnchantment::ChaosRift clear */
 
     city_wp = _CITIES[city_idx].wp;
 

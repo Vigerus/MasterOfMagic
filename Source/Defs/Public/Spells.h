@@ -6,7 +6,7 @@
 #include <cstdint>
 
 // Two bytes, as s_WIZARD.casting_spell_idx
-enum class Spell : int16_t
+enum class ESpell : int16_t
 {
     None = 0,
 
@@ -239,7 +239,7 @@ enum class Spell : int16_t
     Count
 };
 
-constexpr int ToIndex(Spell spell)
+constexpr int ToIndex(ESpell spell)
 {
     return static_cast<int>(spell);
 }

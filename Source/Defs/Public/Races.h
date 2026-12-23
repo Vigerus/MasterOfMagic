@@ -6,7 +6,7 @@
 #include <cstdint>
 
 // One byte, as s_CITY.race
-enum class Race : int8_t
+enum class ERace : int8_t
 {
     // Playable
     Barbarian = 0,
@@ -39,7 +39,7 @@ enum class Race : int8_t
 };
 
 // For table lookups, and for code that still keeps the race in an integer
-constexpr int ToIndex(Race race)
+constexpr int ToIndex(ERace race)
 {
     return static_cast<int>(race);
 }

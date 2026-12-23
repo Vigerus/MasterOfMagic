@@ -384,7 +384,7 @@ void Init_Summoning_Circle_And_Spell_Of_Mastery(void)
         _players[itr_players].summon_wx = _FORTRESSES[itr_players].wx;
         _players[itr_players].summon_wy = _FORTRESSES[itr_players].wy;
         
-        _players[itr_players].som_research_cost = spell_data_table[ToIndex(Spell::SpellOfMastery)].research_cost;
+        _players[itr_players].som_research_cost = spell_data_table[ToIndex(ESpell::SpellOfMastery)].research_cost;
 
         // if(
         //     (_players[itr_players].spellranks[0] == 11)
@@ -528,28 +528,28 @@ void Init_Magic_Personalities_Objectives(void)
             /* CLAUDE */  /* spells_list[] is indexed by (spell_idx - 1): asm spells_list+8 / +30h / +53h / +80h / +0A5h are Sprites, Nagas, Hell Hounds, Guardian Spirit, Ghouls (the same bytes as before; the old names were one spell low) */
             case sbr_Nature:
             {
-                // _players[itr_players].spells_list[Spell::WaterWalking] = sls_Known;
-                _players[itr_players].spells_list[(ToIndex(Spell::Sprites) - 1)] = sls_Known;
+                // _players[itr_players].spells_list[ESpell::WaterWalking] = sls_Known;
+                _players[itr_players].spells_list[(ToIndex(ESpell::Sprites) - 1)] = sls_Known;
             } break;
             case sbr_Sorcery:
             {
-                // _players[itr_players].spells_list[Spell::CounterMagic] = sls_Known;
-                _players[itr_players].spells_list[(ToIndex(Spell::Nagas) - 1)] = sls_Known;
+                // _players[itr_players].spells_list[ESpell::CounterMagic] = sls_Known;
+                _players[itr_players].spells_list[(ToIndex(ESpell::Nagas) - 1)] = sls_Known;
             } break;
             case sbr_Chaos:
             {
-                // _players[itr_players].spells_list[Spell::FireBolt] = sls_Known;
-                _players[itr_players].spells_list[(ToIndex(Spell::HellHounds) - 1)] = sls_Known;
+                // _players[itr_players].spells_list[ESpell::FireBolt] = sls_Known;
+                _players[itr_players].spells_list[(ToIndex(ESpell::HellHounds) - 1)] = sls_Known;
             } break;
             case sbr_Life:
             {
-                // _players[itr_players].spells_list[Spell::TrueLight] = sls_Known;
-                _players[itr_players].spells_list[(ToIndex(Spell::GuardianSpirit) - 1)] = sls_Known;
+                // _players[itr_players].spells_list[ESpell::TrueLight] = sls_Known;
+                _players[itr_players].spells_list[(ToIndex(ESpell::GuardianSpirit) - 1)] = sls_Known;
             } break;
             case sbr_Death:
             {
-                // _players[itr_players].spells_list[Spell::BlackSleep] = sls_Known;
-                _players[itr_players].spells_list[(ToIndex(Spell::Ghouls) - 1)] = sls_Known;
+                // _players[itr_players].spells_list[ESpell::BlackSleep] = sls_Known;
+                _players[itr_players].spells_list[(ToIndex(ESpell::Ghouls) - 1)] = sls_Known;
             } break;
         }
 
@@ -559,37 +559,37 @@ void Init_Magic_Personalities_Objectives(void)
             {
                 case sbr_Nature:
                 {
-                    if(_players[itr_players].spells_list[(ToIndex(Spell::Basilisk) - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(ESpell::Basilisk) - 1)] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[(ToIndex(Spell::Basilisk) - 1)] = sls_Knowable;
+                        _players[itr_players].spells_list[(ToIndex(ESpell::Basilisk) - 1)] = sls_Knowable;
                     }
                 } break;
                 case sbr_Sorcery:
                 {
-                    if(_players[itr_players].spells_list[(ToIndex(Spell::PhantomBeast) - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(ESpell::PhantomBeast) - 1)] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[(ToIndex(Spell::PhantomBeast) - 1)] = sls_Knowable;
+                        _players[itr_players].spells_list[(ToIndex(ESpell::PhantomBeast) - 1)] = sls_Knowable;
                     }
                 } break;
                 case sbr_Chaos:
                 {
-                    if(_players[itr_players].spells_list[(ToIndex(Spell::Chimeras) - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(ESpell::Chimeras) - 1)] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[(ToIndex(Spell::Chimeras) - 1)] = sls_Knowable;
+                        _players[itr_players].spells_list[(ToIndex(ESpell::Chimeras) - 1)] = sls_Knowable;
                     }
                 } break;
                 case sbr_Life:
                 {
-                    if(_players[itr_players].spells_list[(ToIndex(Spell::Unicorns) - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(ESpell::Unicorns) - 1)] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[(ToIndex(Spell::Unicorns) - 1)] = sls_Knowable;
+                        _players[itr_players].spells_list[(ToIndex(ESpell::Unicorns) - 1)] = sls_Knowable;
                     }
                 } break;
                 case sbr_Death:
                 {
-                    if(_players[itr_players].spells_list[(ToIndex(Spell::ShadowDemons) - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(ESpell::ShadowDemons) - 1)] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[(ToIndex(Spell::ShadowDemons) - 1)] = sls_Knowable;
+                        _players[itr_players].spells_list[(ToIndex(ESpell::ShadowDemons) - 1)] = sls_Knowable;
                     }
                 } break;
             }
@@ -808,7 +808,7 @@ void Init_CP_Strategy(void)
  * @return void
  *
  * @note Mutates the global `_players[]` table in place.
- * @note Every player starts with `Spell::SpellOfMastery` marked with state `3`
+ * @note Every player starts with `ESpell::SpellOfMastery` marked with state `3`
  *       and all hero slots initialized to `ST_UNDEFINED`.
  *
  * @see Player_Nominal_Skill
@@ -847,37 +847,37 @@ void Init_Players(void)
             _players[itr_players].spell_casting_skill += 1;
             _players[itr_players].Nominal_Skill = Player_Base_Casting_Skill(itr_players);
         }
-        _players[itr_players].researching_spell_idx = ToIndex(Spell::None);
+        _players[itr_players].researching_spell_idx = ToIndex(ESpell::None);
         _players[itr_players].mana_reserve = 0;
         _players[itr_players].research_cost_remaining = 0;
         _players[itr_players].skill_ratio = 33;
         _players[itr_players].mana_ratio = 33;
         _players[itr_players].research_ratio = 34;
-        _players[itr_players].spells_list[(ToIndex(Spell::SpellOfMastery) - 1)] = sls_Researchable;
-        _players[itr_players].casting_spell_idx = ToIndex(Spell::None);
+        _players[itr_players].spells_list[(ToIndex(ESpell::SpellOfMastery) - 1)] = sls_Researchable;
+        _players[itr_players].casting_spell_idx = ToIndex(ESpell::None);
         _players[itr_players].casting_cost_remaining = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::EternalNight)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::EvilOmens)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::WindMastery)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::TimeStop)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::HerbMastery)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::DoomMastery)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::GreatWasting)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::Armageddon)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::Tranquility)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::LifeForce)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::Crusade)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::JustCause)] = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::HolyArms)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::EternalNight)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::ZombieMastery)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::AuraOfMajesty)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::WindMastery)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::SuppressMagic)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::TimeStop)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::NaturesAwareness)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::NaturesWrath)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::HerbMastery)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::DoomMastery)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::GreatWasting)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::MeteorStorms)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::Armageddon)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::Tranquility)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::LifeForce)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::Crusade)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::JustCause)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::HolyArms)] = 0;
         _players[itr_players].volcanoes = 0;
-        _players[itr_players].Globals[ToIndex(OverlandEnchantment::DetectMagic)] = 0;
+        _players[itr_players].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] = 0;
         _players[itr_players].tax_rate = 2;
         _players[itr_players].Vault_Items[0] = ST_UNDEFINED;
         _players[itr_players].Vault_Items[1] = ST_UNDEFINED;
@@ -903,14 +903,14 @@ static void Give_Extra_Retort(int16_t player_idx)
     {
         bool allowed = (retorts[retort] == ST_FALSE);
 
-        switch(static_cast<Retort>(retort))
+        switch(static_cast<ERetort>(retort))
         {
-            case Retort::Myrran:         { allowed = false; } break;
-            case Retort::NatureMastery:  { allowed &= (books[sbr_Nature] > 0); } break;
-            case Retort::SorceryMastery: { allowed &= (books[sbr_Sorcery] > 0); } break;
-            case Retort::ChaosMastery:   { allowed &= (books[sbr_Chaos] > 0); } break;
-            case Retort::DivinePower:    { allowed &= (books[sbr_Life] > 0); } break;
-            case Retort::InfernalPower:  { allowed &= (books[sbr_Death] > 0); } break;
+            case ERetort::Myrran:         { allowed = false; } break;
+            case ERetort::NatureMastery:  { allowed &= (books[sbr_Nature] > 0); } break;
+            case ERetort::SorceryMastery: { allowed &= (books[sbr_Sorcery] > 0); } break;
+            case ERetort::ChaosMastery:   { allowed &= (books[sbr_Chaos] > 0); } break;
+            case ERetort::DivinePower:    { allowed &= (books[sbr_Life] > 0); } break;
+            case ERetort::InfernalPower:  { allowed &= (books[sbr_Death] > 0); } break;
             default: break;
         }
 
@@ -1067,20 +1067,20 @@ BeginTopLevelPlayerLoop:
             {
                 continue;
             }
-            if(itr1 == ToIndex(Retort::Myrran))
+            if(itr1 == ToIndex(ERetort::Myrran))
             {
                 Picks_Used += 3;
             }
             else if(
-                (itr1 == ToIndex(Retort::Warlord))
+                (itr1 == ToIndex(ERetort::Warlord))
                 ||
-                (itr1 == ToIndex(Retort::InfernalPower))
+                (itr1 == ToIndex(ERetort::InfernalPower))
                 ||
-                (itr1 == ToIndex(Retort::DivinePower))
+                (itr1 == ToIndex(ERetort::DivinePower))
                 ||
-                (itr1 == ToIndex(Retort::Famous))
+                (itr1 == ToIndex(ERetort::Famous))
                 ||
-                (itr1 == ToIndex(Retort::Channeler))
+                (itr1 == ToIndex(ERetort::Channeler))
             )
             {
                 Picks_Used += 2;
@@ -1202,7 +1202,7 @@ BeginTopLevelPlayerLoop:
                 case 8:
                 {
                     Trait_Value = (Random(NUM_RETORTS) - 1);
-                    if( (Trait_Value >= ToIndex(Retort::ChaosMastery)) && (Trait_Value <= ToIndex(Retort::DivinePower)))
+                    if( (Trait_Value >= ToIndex(ERetort::ChaosMastery)) && (Trait_Value <= ToIndex(ERetort::DivinePower)))
                     {
                         for(Realm_Index = 0; Realm_Index <= 4; Realm_Index++)
                         {
@@ -1239,11 +1239,11 @@ BeginTopLevelPlayerLoop:
                             Trait_Value = (2 + Get_Weighted_Choice(&Bookshelf[0], 5));
                             switch(Trait_Value)
                             {
-                                case 2: { Trait_Value = ToIndex(Retort::NatureMastery); } break;
-                                case 3: { Trait_Value = ToIndex(Retort::SorceryMastery); } break;
-                                case 4: { Trait_Value = ToIndex(Retort::ChaosMastery); } break;
-                                case 5: { Trait_Value = ToIndex(Retort::DivinePower); } break;
-                                case 6: { Trait_Value = ToIndex(Retort::InfernalPower); } break;
+                                case 2: { Trait_Value = ToIndex(ERetort::NatureMastery); } break;
+                                case 3: { Trait_Value = ToIndex(ERetort::SorceryMastery); } break;
+                                case 4: { Trait_Value = ToIndex(ERetort::ChaosMastery); } break;
+                                case 5: { Trait_Value = ToIndex(ERetort::DivinePower); } break;
+                                case 6: { Trait_Value = ToIndex(ERetort::InfernalPower); } break;
                             }
                             wsa_ptr[Trait_Value] = ST_TRUE;
                         }
@@ -1251,11 +1251,11 @@ BeginTopLevelPlayerLoop:
                     else
                     {
                         if(
-                            (Trait_Value == ToIndex(Retort::Warlord))
+                            (Trait_Value == ToIndex(ERetort::Warlord))
                             ||
-                            (Trait_Value == ToIndex(Retort::Channeler))
+                            (Trait_Value == ToIndex(ERetort::Channeler))
                             ||
-                            (Trait_Value == ToIndex(Retort::Famous))
+                            (Trait_Value == ToIndex(ERetort::Famous))
                         )
                         {
                             if((Picks_Left - 1) > Picks_Used)
@@ -1263,7 +1263,7 @@ BeginTopLevelPlayerLoop:
                                 wsa_ptr[Trait_Value] = ST_TRUE;
                             }
                         }
-                        else if(Trait_Value == ToIndex(Retort::Myrran))
+                        else if(Trait_Value == ToIndex(ERetort::Myrran))
                         {
                             if((Picks_Left - 2) > Picks_Used)
                             {
@@ -1299,20 +1299,20 @@ BeginTopLevelPlayerLoop:
                 {
                     continue;
                 }
-                if(itr1 == ToIndex(Retort::Myrran))
+                if(itr1 == ToIndex(ERetort::Myrran))
                 {
                     Picks_Used += 3;
                 }
                 else if(
-                        (itr1 == ToIndex(Retort::Warlord))
+                        (itr1 == ToIndex(ERetort::Warlord))
                         ||
-                        (itr1 == ToIndex(Retort::InfernalPower))
+                        (itr1 == ToIndex(ERetort::InfernalPower))
                         ||
-                        (itr1 == ToIndex(Retort::DivinePower))
+                        (itr1 == ToIndex(ERetort::DivinePower))
                         ||
-                        (itr1 == ToIndex(Retort::Famous))
+                        (itr1 == ToIndex(ERetort::Famous))
                         ||
-                        (itr1 == ToIndex(Retort::Channeler))
+                        (itr1 == ToIndex(ERetort::Channeler))
                 )
                 {
                     Picks_Used += 2;
@@ -1351,7 +1351,7 @@ BeginTopLevelPlayerLoop:
     /* dead-code for changing Sss'ra */
     /* Patch for specific preset table index if logic fails? */
     /* 9Ah 154d / sizeof(s_WIZARD_PRESET) = 7 */
-    /* {"Sss'ra",  4,  0,  0, 0,  4, Retort::Myrran}, */
+    /* {"Sss'ra",  4,  0,  0, 0,  4, ERetort::Myrran}, */
     /* _wizard_presets_table[7].special = ST_UNDEFINED; */
     /* _wizard_presets_table[7].chaos = 7; */
 
@@ -1475,7 +1475,7 @@ void Init_Computer_Players_Spell_Library(void)
 
             if(sbr == sbr_Arcane)
             {
-                _players[itr].spells_list[((sbr * 40) +  0)] = sls_Knowable;  // Spell::DemonLord
+                _players[itr].spells_list[((sbr * 40) +  0)] = sls_Knowable;  // ESpell::DemonLord
                 _players[itr].spells_list[((sbr * 40) +  1)] = sls_Knowable;
                 _players[itr].spells_list[((sbr * 40) +  2)] = sls_Knowable;
                 _players[itr].spells_list[((sbr * 40) +  3)] = sls_Knowable;
@@ -1487,8 +1487,8 @@ void Init_Computer_Players_Spell_Library(void)
                 _players[itr].spells_list[((sbr * 40) +  9)] = sls_Knowable;
                 _players[itr].spells_list[((sbr * 40) + 10)] = sls_Knowable;
                 _players[itr].spells_list[((sbr * 40) + 11)] = sls_Knowable;
-                // WTF. Why not 0x0C?  ¿ Spell::SummonChampion ?  _players[itr].spells_list[((sbr * 40) + 12)] = 1;
-                _players[itr].spells_list[((sbr * 40) + 13)] = sls_Known;  // Spell::SpellOfMastery
+                // WTF. Why not 0x0C?  ¿ ESpell::SummonChampion ?  _players[itr].spells_list[((sbr * 40) + 12)] = 1;
+                _players[itr].spells_list[((sbr * 40) + 13)] = sls_Known;  // ESpell::SpellOfMastery
                 continue;
             }
 
@@ -1840,11 +1840,11 @@ END: Knowable - Very Rare
 
         }
 
-        _players[itr].spells_list[(ToIndex(Spell::MagicSpirit) - 1)] = sls_Known;
+        _players[itr].spells_list[(ToIndex(ESpell::MagicSpirit) - 1)] = sls_Known;
         if(_players[itr].artificer != 0)
         {
-            _players[itr].spells_list[(ToIndex(Spell::EnchantItem) - 1)] = sls_Known;
-            _players[itr].spells_list[(ToIndex(Spell::CreateArtifact) - 1)] = sls_Known;
+            _players[itr].spells_list[(ToIndex(ESpell::EnchantItem) - 1)] = sls_Known;
+            _players[itr].spells_list[(ToIndex(ESpell::CreateArtifact) - 1)] = sls_Known;
         }
 
     }
@@ -2003,7 +2003,7 @@ void Init_Heroes(void)
                         if(((abilities & HSA_ARCANE_POWER2) == 0) && (mage_picks > 0))
                         {
                             /* OGBUG: the Knight has no caster picks, this should be $1E (the Elven Archer) */
-                            if(itr_hero_types != ToIndex(UnitType::HeroKnight))  /* ¿ should UnitType::HeroElvenArcher  = 30 ? */
+                            if(itr_hero_types != ToIndex(EUnitType::HeroKnight))  /* ¿ should EUnitType::HeroElvenArcher  = 30 ? */
                             {
                                 /* OGBUG: excludes the Warlock and the Chaos Warrior, this should be $1E (Ranged_Lightning) */
                                 if(
@@ -2036,7 +2036,7 @@ void Init_Heroes(void)
                     } break;
                     case 9:  /* Noble */
                     {
-                        if(((abilities & HSA_NOBLE) == 0) && (itr_hero_types != ToIndex(UnitType::HeroChosen))) { abilities |= HSA_NOBLE; warrior_picks--; mage_picks--; }
+                        if(((abilities & HSA_NOBLE) == 0) && (itr_hero_types != ToIndex(EUnitType::HeroChosen))) { abilities |= HSA_NOBLE; warrior_picks--; mage_picks--; }
                     } break;
                     case 10:  /* Charm */
                     {

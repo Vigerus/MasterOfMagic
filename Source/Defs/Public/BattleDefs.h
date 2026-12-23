@@ -13,9 +13,9 @@
 enum e_COMBAT_NODE_TYPE
 {
     cnt_UNDEFINED = -1,
-    cnt_Sorcery   =  0,  /* <-> Race::Sorcery */
-    cnt_Nature    =  1,  /* <-> Race::Nature */
-    cnt_Chaos     =  2   /* <-> Race::Chaos */
+    cnt_Sorcery   =  0,  /* <-> ERace::Sorcery */
+    cnt_Nature    =  1,  /* <-> ERace::Nature */
+    cnt_Chaos     =  2   /* <-> ERace::Chaos */
 };
 
 // Attack attributes

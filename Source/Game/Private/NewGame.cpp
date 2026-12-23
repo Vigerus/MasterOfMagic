@@ -258,39 +258,39 @@ struct S_HERO_TEMPLATE _hero_premade_table[NUM_HERO_TYPES] = {
     /* count, type, abilities,               skill    1,  2,  3,  4 */
     /*  */  {      0,   0, HSA_CONSTITUTION,              0, 0, 0, 0, 0 },
     /*  */  {      0,   0, HSA_MIGHT,                     0, 0, 0, 0, 0 },
-    /*  */  {      0,   1, HSA_SAGE,                      2, ToIndex(Spell::DispelMagicTrue), ToIndex(Spell::CounterMagic), 0, 0 },
+    /*  */  {      0,   1, HSA_SAGE,                      2, ToIndex(ESpell::DispelMagicTrue), ToIndex(ESpell::CounterMagic), 0, 0 },
     /*  */  {      0,   0, HSA_NOBLE,                     0, 0, 0, 0, 0 },
-    /*  */  {      0,   0, 0,                             1, ToIndex(Spell::ResistElements), 0, 0, 0 },
-    /*  */  {      0,   0, (HSA_LEADERSHIP | HSA_FEMALE), 1, ToIndex(Spell::Confusion), ToIndex(Spell::Vertigo), 0, 0 },
+    /*  */  {      0,   0, 0,                             1, ToIndex(ESpell::ResistElements), 0, 0, 0 },
+    /*  */  {      0,   0, (HSA_LEADERSHIP | HSA_FEMALE), 1, ToIndex(ESpell::Confusion), ToIndex(ESpell::Vertigo), 0, 0 },
     /*  */  {      1,   0, 0,                             0, 0, 0, 0, 0 },
-    /*  */  {      1,   1, 0x40000000, 2, ToIndex(Spell::Healing), 0, 0, 0 },
+    /*  */  {      1,   1, 0x40000000, 2, ToIndex(ESpell::Healing), 0, 0, 0 },
     /*  */  {      1,   0, 0x40000040, 0, 0, 0, 0, 0 },
     /*  */  {      0,   0, (int32_t)0xD0000000, 0, 0, 0, 0, 0 },
-    /*  */  {      0,   0, 0, 2, ToIndex(Spell::IceBolt), ToIndex(Spell::Petrify), ToIndex(Spell::Web), 0 },
+    /*  */  {      0,   0, 0, 2, ToIndex(ESpell::IceBolt), ToIndex(ESpell::Petrify), ToIndex(ESpell::Web), 0 },
     /*  */  {      1,   0, 0x4000000, 0, 0, 0, 0, 0 },
-    /*  */  {      1,   2, 0, 1, ToIndex(Spell::EldritchWeapon), ToIndex(Spell::Shatter), ToIndex(Spell::FlameBlade), 0 },
-    /*  */  {      1,   1, 0x40000, 3, ToIndex(Spell::FireBolt), ToIndex(Spell::Fireball), ToIndex(Spell::FireElemental), ToIndex(Spell::FlameStrike) },
+    /*  */  {      1,   2, 0, 1, ToIndex(ESpell::EldritchWeapon), ToIndex(ESpell::Shatter), ToIndex(ESpell::FlameBlade), 0 },
+    /*  */  {      1,   1, 0x40000, 3, ToIndex(ESpell::FireBolt), ToIndex(ESpell::Fireball), ToIndex(ESpell::FireElemental), ToIndex(ESpell::FlameStrike) },
     /*  */  {      1,   0, 0x40, 0, 0, 0, 0, 0 },
-    /*  */  {      1,   1, 0, 2, ToIndex(Spell::WordOfRecall), ToIndex(Spell::GuardianWind), 0, 0 },
-    /*  */  {      0,   0, 0x8000, 1, ToIndex(Spell::ResistElements), ToIndex(Spell::StoneSkin), 0, 0 },
+    /*  */  {      1,   1, 0, 2, ToIndex(ESpell::WordOfRecall), ToIndex(ESpell::GuardianWind), 0, 0 },
+    /*  */  {      0,   0, 0x8000, 1, ToIndex(ESpell::ResistElements), ToIndex(ESpell::StoneSkin), 0, 0 },
     /*  */  {      2,   0, 0x8000, 0, 0, 0, 0, 0 },
-    /*  */  {      2,   1, 0x50000000, 3, ToIndex(Spell::Darkness), ToIndex(Spell::ManaLeak), ToIndex(Spell::BlackPrayer), ToIndex(Spell::Possession) },
+    /*  */  {      2,   1, 0x50000000, 3, ToIndex(ESpell::Darkness), ToIndex(ESpell::ManaLeak), ToIndex(ESpell::BlackPrayer), ToIndex(ESpell::Possession) },
     /*  */  {      2,   2, 0, 1, 0, 0, 0, 0 },
     /*  */  {      2,   0, 0x40, 0, 0, 0, 0, 0 },
     /*  */  {      1,   0, 0x11, 0, 0, 0, 0, 0 },
     /*  */  {      1,   0, 0x50008040, 0, 0, 0, 0, 0 },
-    /*  */  {      1,   1, 0, 5, ToIndex(Spell::LightningBolt), ToIndex(Spell::WarpLightning), ToIndex(Spell::DoomBolt), 0 },
+    /*  */  {      1,   1, 0, 5, ToIndex(ESpell::LightningBolt), ToIndex(ESpell::WarpLightning), ToIndex(ESpell::DoomBolt), 0 },
     /*  */  {      5,   2, 0, 1, 0, 0, 0, 0 },
-    /*  */  {      2,   1, 0x40000000, 3, ToIndex(Spell::PsionicBlast), ToIndex(Spell::Vertigo), ToIndex(Spell::MindStorm), 0 },
+    /*  */  {      2,   1, 0x40000000, 3, ToIndex(ESpell::PsionicBlast), ToIndex(ESpell::Vertigo), ToIndex(ESpell::MindStorm), 0 },
     /* Deathstryke Swordsman */  {      1,   0, 0x9209, 0, 0, 0, 0, 0 },
-    /* Elana Priestess */        {      0,   0, 0x72040000, 4, ToIndex(Spell::DispelEvil), ToIndex(Spell::Healing), ToIndex(Spell::Prayer), ToIndex(Spell::HolyWord) },
+    /* Elana Priestess */        {      0,   0, 0x72040000, 4, ToIndex(ESpell::DispelEvil), ToIndex(ESpell::Healing), ToIndex(ESpell::Prayer), ToIndex(ESpell::HolyWord) },
     /* Roland Paladin */         {      1,   0, 0x1010008, 0, 0, 0, 0, 0 },
     /* Mortu Black Night */      {      1,   0, 0x9048, 0, 0, 0, 0, 0 },
-    /* Alorra Elven Archer */    {      3,   2, 0x40000040, 1, ToIndex(Spell::ResistMagic), ToIndex(Spell::Flight), 0, 0 },
+    /* Alorra Elven Archer */    {      3,   2, 0x40000040, 1, ToIndex(ESpell::ResistMagic), ToIndex(ESpell::Flight), 0, 0 },
     /* Sir Harold Knight */      {      1,   0, 0x20001012, 0, 0, 0, 0, 0 },
-    /* Ravashack Necromancer */  {      2,   1, 0x40000, 4, ToIndex(Spell::Weakness), ToIndex(Spell::BlackSleep), ToIndex(Spell::AnimateDead), ToIndex(Spell::Wrack) },
+    /* Ravashack Necromancer */  {      2,   1, 0x40000, 4, ToIndex(ESpell::Weakness), ToIndex(ESpell::BlackSleep), ToIndex(ESpell::AnimateDead), ToIndex(ESpell::Wrack) },
     /* Warrax Chaos Warrior */   {      3,   2, 0x41000, 3, 0, 0, 0, 0 },
-    /* Torin The Chosen */       {      2,   2, 0x1011002, 5, ToIndex(Spell::TrueLight), ToIndex(Spell::Healing), ToIndex(Spell::HolyArmor), ToIndex(Spell::Lionheart) }
+    /* Torin The Chosen */       {      2,   2, 0x1011002, 5, ToIndex(ESpell::TrueLight), ToIndex(ESpell::Healing), ToIndex(ESpell::HolyArmor), ToIndex(ESpell::Lionheart) }
 };
 
 // dseg:35D0 00 00 00 00 00 10 00 00 00 00 00 00 00 00 00 00+_hero_premade_table s_HERO_TEMPLATE <0, 0, 1000h, 0, 0, 0, 0, 0>
@@ -470,21 +470,21 @@ uint8_t wziards_name_colors[8] = { 31, 30, 29, 28, 27, 26, 25, 24 };
 
 // MGC  dseg:2AD0
 struct s_WIZARD_PRESET _wizard_presets_table[15] = {
-    {"Merlin",  5,  0,  5, 0,  0, ToIndex(Retort::SageMaster) },
-    {"Raven",   0,  6,  5, 0,  0, ToIndex(Retort::None)},
-    {"Sharee",  0,  0,  0, 5,  5, ToIndex(Retort::Conjurer)},
-    {"Lo Pan",  0,  5,  0, 0,  5, ToIndex(Retort::Channeler)},
-    {"Jafar",   0, 10,  0, 0,  0, ToIndex(Retort::Alchemy)},
-    {"Oberic",  0,  0,  5, 0,  5, ToIndex(Retort::ManaFocusing)},
-    {"Rjak",    0,  0,  0, 9,  0, ToIndex(Retort::InfernalPower)},
-    {"Sss'ra",  4,  0,  0, 0,  4, ToIndex(Retort::Myrran)},
-    {"Tauron",  0,  0,  0, 0, 10, ToIndex(Retort::ChaosMastery)},
-    {"Freya",   0,  0, 10, 0,  0, ToIndex(Retort::NatureMastery)},
-    {"Horus",   5,  5,  0, 0,  0, ToIndex(Retort::Archmage)},
-    {"Ariel",  10,  0,  0, 0,  0, ToIndex(Retort::Charismatic)},
-    {"Tlaloc",  0,  0,  4, 5,  0, ToIndex(Retort::Warlord)},
-    {"Kali",    0,  5,  0, 5,  0, ToIndex(Retort::Artificer)},
-    {"Custom",  0,  0,  0, 0,  0, ToIndex(Retort::None)}
+    {"Merlin",  5,  0,  5, 0,  0, ToIndex(ERetort::SageMaster) },
+    {"Raven",   0,  6,  5, 0,  0, ToIndex(ERetort::None)},
+    {"Sharee",  0,  0,  0, 5,  5, ToIndex(ERetort::Conjurer)},
+    {"Lo Pan",  0,  5,  0, 0,  5, ToIndex(ERetort::Channeler)},
+    {"Jafar",   0, 10,  0, 0,  0, ToIndex(ERetort::Alchemy)},
+    {"Oberic",  0,  0,  5, 0,  5, ToIndex(ERetort::ManaFocusing)},
+    {"Rjak",    0,  0,  0, 9,  0, ToIndex(ERetort::InfernalPower)},
+    {"Sss'ra",  4,  0,  0, 0,  4, ToIndex(ERetort::Myrran)},
+    {"Tauron",  0,  0,  0, 0, 10, ToIndex(ERetort::ChaosMastery)},
+    {"Freya",   0,  0, 10, 0,  0, ToIndex(ERetort::NatureMastery)},
+    {"Horus",   5,  5,  0, 0,  0, ToIndex(ERetort::Archmage)},
+    {"Ariel",  10,  0,  0, 0,  0, ToIndex(ERetort::Charismatic)},
+    {"Tlaloc",  0,  0,  4, 5,  0, ToIndex(ERetort::Warlord)},
+    {"Kali",    0,  5,  0, 5,  0, ToIndex(ERetort::Artificer)},
+    {"Custom",  0,  0,  0, 0,  0, ToIndex(ERetort::None)}
 };
 
 // MGC  dseg:2C1A 02 00 03 00 04 00 05 00 06 00 07 00 08 00 09 00+RP_Book_Table dw 2, 3, 4, 5, 6, 7, 8, 9, 0Ah, 0Bh ; repurposed in the worldgen customizer
@@ -499,38 +499,38 @@ int16_t m_select_count_rare[10] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 };
 // // Statically define a variable named 'player_spells'
 // struct Default_Spells player_spells = {
 //     {1, 2, 3, 4, 5, 6, 7, 8, 9, 10},        // Common spells initialization
-//     {Spell::Basilisk, Spell::ElementalArmor},    // Uncommon spells initialization
-//     Spell::PsionicBlast                       // Rare spell initialization
+//     {ESpell::Basilisk, ESpell::ElementalArmor},    // Uncommon spells initialization
+//     ESpell::PsionicBlast                       // Rare spell initialization
 // };
 // // MGC  dseg:2C6A
 // struct Default_Spells TBL_Def_Spl_Nature = {
-//     { Spell::WarBears, Spell::StoneSkin, Spell::Sprites, Spell::WaterWalking, Spell::GiantStrength, Spell::Web, Spell::EarthToMud, Spell::WallOfStone, Spell::ResistElements, Spell::EarthLore }, 
-//     { Spell::Cockatrices, Spell::ChangeTerrain },
-//     Spell::Gorgons
+//     { ESpell::WarBears, ESpell::StoneSkin, ESpell::Sprites, ESpell::WaterWalking, ESpell::GiantStrength, ESpell::Web, ESpell::EarthToMud, ESpell::WallOfStone, ESpell::ResistElements, ESpell::EarthLore }, 
+//     { ESpell::Cockatrices, ESpell::ChangeTerrain },
+//     ESpell::Gorgons
 // };
 // // MGC  dseg:2C84
 // struct Default_Spells TBL_Def_Spl_Sorcery = {
-//     { Spell::Nagas, Spell::PsionicBlast, Spell::PhantomWarriors, Spell::FloatingIsland, Spell::Confusion, Spell::CounterMagic, Spell::WordOfRecall, Spell::DispelMagicTrue, Spell::ResistMagic, Spell::GuardianWind },
-//     { Spell::Flight, Spell::PhantomBeast },
-//     Spell::StormGiant
+//     { ESpell::Nagas, ESpell::PsionicBlast, ESpell::PhantomWarriors, ESpell::FloatingIsland, ESpell::Confusion, ESpell::CounterMagic, ESpell::WordOfRecall, ESpell::DispelMagicTrue, ESpell::ResistMagic, ESpell::GuardianWind },
+//     { ESpell::Flight, ESpell::PhantomBeast },
+//     ESpell::StormGiant
 // };
 // // MGC  dseg:2C9E
 // struct Default_Spells TBL_Def_Spl_Chaos = {
-//     { Spell::FireBolt, Spell::FireElemental, Spell::EldritchWeapon, Spell::HellHounds, Spell::Corruption, Spell::WarpCreature, Spell::Shatter, Spell::WallOfFire, Spell::Disrupt, Spell::WarpWood },
-//     { Spell::LightningBolt, Spell::DoomBat },
-//     Spell::Efreet
+//     { ESpell::FireBolt, ESpell::FireElemental, ESpell::EldritchWeapon, ESpell::HellHounds, ESpell::Corruption, ESpell::WarpCreature, ESpell::Shatter, ESpell::WallOfFire, ESpell::Disrupt, ESpell::WarpWood },
+//     { ESpell::LightningBolt, ESpell::DoomBat },
+//     ESpell::Efreet
 // };
 // // MGC  dseg:2CB8
 // struct Default_Spells TBL_Def_Spl_Life = {
-//     { Spell::Heroism, Spell::GuardianSpirit, Spell::HolyArmor, Spell::JustCause, Spell::Healing, Spell::HolyWeapon, Spell::StarFires, Spell::Endurance, Spell::TrueLight, Spell::Bless },
-//     { Spell::Resurrection, Spell::Unicorns },
-//     Spell::Angel
+//     { ESpell::Heroism, ESpell::GuardianSpirit, ESpell::HolyArmor, ESpell::JustCause, ESpell::Healing, ESpell::HolyWeapon, ESpell::StarFires, ESpell::Endurance, ESpell::TrueLight, ESpell::Bless },
+//     { ESpell::Resurrection, ESpell::Unicorns },
+//     ESpell::Angel
 // };
 // // MGC  dseg:2CD2
 // struct Default_Spells TBL_Def_Spl_Death = {
-// { Spell::LifeDrain, Spell::Ghouls, Spell::Weakness, Spell::DarkRituals, Spell::BlackSleep, Spell::Darkness, Spell::Terror, Spell::Skeletons, Spell::ManaLeak, Spell::CloakOfFear},
-// { Spell::BlackPrayer, Spell::BlackChannels },
-// Spell::Wraiths
+// { ESpell::LifeDrain, ESpell::Ghouls, ESpell::Weakness, ESpell::DarkRituals, ESpell::BlackSleep, ESpell::Darkness, ESpell::Terror, ESpell::Skeletons, ESpell::ManaLeak, ESpell::CloakOfFear},
+// { ESpell::BlackPrayer, ESpell::BlackChannels },
+// ESpell::Wraiths
 // };
 
 // /*
@@ -543,33 +543,33 @@ int16_t m_select_count_rare[10] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 };
 // */
 // // MGC  dseg:2C6A
 // int16_t _default_spells_nature[13] = {
-//     Spell::WarBears, Spell::StoneSkin, Spell::Sprites, Spell::WaterWalking, Spell::GiantStrength, Spell::Web, Spell::EarthToMud, Spell::WallOfStone, Spell::ResistElements, Spell::EarthLore,
-//     Spell::Cockatrices, Spell::ChangeTerrain,
-//     Spell::Gorgons
+//     ESpell::WarBears, ESpell::StoneSkin, ESpell::Sprites, ESpell::WaterWalking, ESpell::GiantStrength, ESpell::Web, ESpell::EarthToMud, ESpell::WallOfStone, ESpell::ResistElements, ESpell::EarthLore,
+//     ESpell::Cockatrices, ESpell::ChangeTerrain,
+//     ESpell::Gorgons
 // };
 // // MGC  dseg:2C84
 // int16_t _default_spells_sorcery[13] = {
-//     Spell::Nagas, Spell::PsionicBlast, Spell::PhantomWarriors, Spell::FloatingIsland, Spell::Confusion, Spell::CounterMagic, Spell::WordOfRecall, Spell::DispelMagicTrue, Spell::ResistMagic, Spell::GuardianWind,
-//     Spell::Flight, Spell::PhantomBeast,
-//     Spell::StormGiant
+//     ESpell::Nagas, ESpell::PsionicBlast, ESpell::PhantomWarriors, ESpell::FloatingIsland, ESpell::Confusion, ESpell::CounterMagic, ESpell::WordOfRecall, ESpell::DispelMagicTrue, ESpell::ResistMagic, ESpell::GuardianWind,
+//     ESpell::Flight, ESpell::PhantomBeast,
+//     ESpell::StormGiant
 // };
 // // MGC  dseg:2C9E
 // int16_t _default_spells_chaos[13] = {
-//     Spell::FireBolt, Spell::FireElemental, Spell::EldritchWeapon, Spell::HellHounds, Spell::Corruption, Spell::WarpCreature, Spell::Shatter, Spell::WallOfFire, Spell::Disrupt, Spell::WarpWood,
-//     Spell::LightningBolt, Spell::DoomBat,
-//     Spell::Efreet
+//     ESpell::FireBolt, ESpell::FireElemental, ESpell::EldritchWeapon, ESpell::HellHounds, ESpell::Corruption, ESpell::WarpCreature, ESpell::Shatter, ESpell::WallOfFire, ESpell::Disrupt, ESpell::WarpWood,
+//     ESpell::LightningBolt, ESpell::DoomBat,
+//     ESpell::Efreet
 // };
 // // MGC  dseg:2CB8
 // int16_t _default_spells_life[13] = {
-//     Spell::Heroism, Spell::GuardianSpirit, Spell::HolyArmor, Spell::JustCause, Spell::Healing, Spell::HolyWeapon, Spell::StarFires, Spell::Endurance, Spell::TrueLight, Spell::Bless,
-//     Spell::Resurrection, Spell::Unicorns,
-//     Spell::Angel
+//     ESpell::Heroism, ESpell::GuardianSpirit, ESpell::HolyArmor, ESpell::JustCause, ESpell::Healing, ESpell::HolyWeapon, ESpell::StarFires, ESpell::Endurance, ESpell::TrueLight, ESpell::Bless,
+//     ESpell::Resurrection, ESpell::Unicorns,
+//     ESpell::Angel
 // };
 // // MGC  dseg:2CD2
 // int16_t _default_spells_death[13] = {
-//     Spell::LifeDrain, Spell::Ghouls, Spell::Weakness, Spell::DarkRituals, Spell::BlackSleep, Spell::Darkness, Spell::Terror, Spell::Skeletons, Spell::ManaLeak, Spell::CloakOfFear,
-//     Spell::BlackPrayer, Spell::BlackChannels,
-//     Spell::Wraiths
+//     ESpell::LifeDrain, ESpell::Ghouls, ESpell::Weakness, ESpell::DarkRituals, ESpell::BlackSleep, ESpell::Darkness, ESpell::Terror, ESpell::Skeletons, ESpell::ManaLeak, ESpell::CloakOfFear,
+//     ESpell::BlackPrayer, ESpell::BlackChannels,
+//     ESpell::Wraiths
 // };
 // /*
 //     END:  take 2 - defaults spells and wizard profiles
@@ -582,29 +582,29 @@ int16_t m_select_count_rare[10] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 };
 // MGC  dseg:2C6A
 struct s_DEFAULT_SPELLS _default_spells[5] = {
     {
-        ToIndex(Spell::WarBears), ToIndex(Spell::StoneSkin), ToIndex(Spell::Sprites), ToIndex(Spell::WaterWalking), ToIndex(Spell::GiantStrength), ToIndex(Spell::Web), ToIndex(Spell::EarthToMud), ToIndex(Spell::WallOfStone), ToIndex(Spell::ResistElements), ToIndex(Spell::EarthLore),
-        ToIndex(Spell::Cockatrices), ToIndex(Spell::ChangeTerrain),
-        ToIndex(Spell::Gorgons)
+        ToIndex(ESpell::WarBears), ToIndex(ESpell::StoneSkin), ToIndex(ESpell::Sprites), ToIndex(ESpell::WaterWalking), ToIndex(ESpell::GiantStrength), ToIndex(ESpell::Web), ToIndex(ESpell::EarthToMud), ToIndex(ESpell::WallOfStone), ToIndex(ESpell::ResistElements), ToIndex(ESpell::EarthLore),
+        ToIndex(ESpell::Cockatrices), ToIndex(ESpell::ChangeTerrain),
+        ToIndex(ESpell::Gorgons)
     },
     {
-        ToIndex(Spell::Nagas), ToIndex(Spell::PsionicBlast), ToIndex(Spell::PhantomWarriors), ToIndex(Spell::FloatingIsland), ToIndex(Spell::Confusion), ToIndex(Spell::CounterMagic), ToIndex(Spell::WordOfRecall), ToIndex(Spell::DispelMagicTrue), ToIndex(Spell::ResistMagic), ToIndex(Spell::GuardianWind),
-        ToIndex(Spell::Flight), ToIndex(Spell::PhantomBeast),
-        ToIndex(Spell::StormGiant)
+        ToIndex(ESpell::Nagas), ToIndex(ESpell::PsionicBlast), ToIndex(ESpell::PhantomWarriors), ToIndex(ESpell::FloatingIsland), ToIndex(ESpell::Confusion), ToIndex(ESpell::CounterMagic), ToIndex(ESpell::WordOfRecall), ToIndex(ESpell::DispelMagicTrue), ToIndex(ESpell::ResistMagic), ToIndex(ESpell::GuardianWind),
+        ToIndex(ESpell::Flight), ToIndex(ESpell::PhantomBeast),
+        ToIndex(ESpell::StormGiant)
     },
     {
-        ToIndex(Spell::FireBolt), ToIndex(Spell::FireElemental), ToIndex(Spell::EldritchWeapon), ToIndex(Spell::HellHounds), ToIndex(Spell::Corruption), ToIndex(Spell::WarpCreature), ToIndex(Spell::Shatter), ToIndex(Spell::WallOfFire), ToIndex(Spell::Disrupt), ToIndex(Spell::WarpWood),
-        ToIndex(Spell::LightningBolt), ToIndex(Spell::DoomBat),
-        ToIndex(Spell::Efreet)
+        ToIndex(ESpell::FireBolt), ToIndex(ESpell::FireElemental), ToIndex(ESpell::EldritchWeapon), ToIndex(ESpell::HellHounds), ToIndex(ESpell::Corruption), ToIndex(ESpell::WarpCreature), ToIndex(ESpell::Shatter), ToIndex(ESpell::WallOfFire), ToIndex(ESpell::Disrupt), ToIndex(ESpell::WarpWood),
+        ToIndex(ESpell::LightningBolt), ToIndex(ESpell::DoomBat),
+        ToIndex(ESpell::Efreet)
     },
     {
-        ToIndex(Spell::Heroism), ToIndex(Spell::GuardianSpirit), ToIndex(Spell::HolyArmor), ToIndex(Spell::JustCause), ToIndex(Spell::Healing), ToIndex(Spell::HolyWeapon), ToIndex(Spell::StarFires), ToIndex(Spell::Endurance), ToIndex(Spell::TrueLight), ToIndex(Spell::Bless),
-        ToIndex(Spell::Resurrection), ToIndex(Spell::Unicorns),
-        ToIndex(Spell::Angel)
+        ToIndex(ESpell::Heroism), ToIndex(ESpell::GuardianSpirit), ToIndex(ESpell::HolyArmor), ToIndex(ESpell::JustCause), ToIndex(ESpell::Healing), ToIndex(ESpell::HolyWeapon), ToIndex(ESpell::StarFires), ToIndex(ESpell::Endurance), ToIndex(ESpell::TrueLight), ToIndex(ESpell::Bless),
+        ToIndex(ESpell::Resurrection), ToIndex(ESpell::Unicorns),
+        ToIndex(ESpell::Angel)
     },
     {
-        ToIndex(Spell::LifeDrain), ToIndex(Spell::Ghouls), ToIndex(Spell::Weakness), ToIndex(Spell::DarkRituals), ToIndex(Spell::BlackSleep), ToIndex(Spell::Darkness), ToIndex(Spell::Terror), ToIndex(Spell::Skeletons), ToIndex(Spell::ManaLeak), ToIndex(Spell::CloakOfFear),
-        ToIndex(Spell::BlackPrayer), ToIndex(Spell::BlackChannels),
-        ToIndex(Spell::Wraiths)
+        ToIndex(ESpell::LifeDrain), ToIndex(ESpell::Ghouls), ToIndex(ESpell::Weakness), ToIndex(ESpell::DarkRituals), ToIndex(ESpell::BlackSleep), ToIndex(ESpell::Darkness), ToIndex(ESpell::Terror), ToIndex(ESpell::Skeletons), ToIndex(ESpell::ManaLeak), ToIndex(ESpell::CloakOfFear),
+        ToIndex(ESpell::BlackPrayer), ToIndex(ESpell::BlackChannels),
+        ToIndex(ESpell::Wraiths)
     }
 };
 
@@ -627,12 +627,12 @@ struct s_DEFAULT_SPELLS _default_spells[5] = {
 // struct s_WIZARD_SPECIAL_ABILITIES_REQUIREMENTS wsa_prerequisites[18];
 /*
 column 1            column 2            column 3
-Retort::Alchemy     Retort::SageMaster   Retort::ChaosMastery
-Retort::Warlord     Retort::Myrran       Retort::NatureMastery
-Retort::Channeler   Retort::DivinePower  Retort::SorceryMastery
-Retort::Archmage    Retort::Famous       Retort::InfernalPower
-Retort::Artificer   Retort::Runemaster   Retort::ManaFocusing
-Retort::Conjurer    Retort::Charismatic  Retort::NodeMastery
+ERetort::Alchemy     ERetort::SageMaster   ERetort::ChaosMastery
+ERetort::Warlord     ERetort::Myrran       ERetort::NatureMastery
+ERetort::Channeler   ERetort::DivinePower  ERetort::SorceryMastery
+ERetort::Archmage    ERetort::Famous       ERetort::InfernalPower
+ERetort::Artificer   ERetort::Runemaster   ERetort::ManaFocusing
+ERetort::Conjurer    ERetort::Charismatic  ERetort::NodeMastery
 */
 /*
 0:
@@ -673,24 +673,24 @@ int16_t wsa_prerequisites[NUM_RETORTS][7] =
 // MGC  dseg:2DE8
 int16_t wsa_picklist_order[NUM_RETORTS] =
 {
-    ToIndex(Retort::Alchemy),         /*  0 */
-    ToIndex(Retort::Warlord),         /*  1 */
-    ToIndex(Retort::Channeler),       /*  2 */
-    ToIndex(Retort::Archmage),        /*  3 */
-    ToIndex(Retort::Artificer),       /*  4 */
-    ToIndex(Retort::Conjurer),        /*  5 */
-    ToIndex(Retort::SageMaster),      /*  6 */
-    ToIndex(Retort::Myrran),          /*  7 */
-    ToIndex(Retort::DivinePower),     /*  8 */
-    ToIndex(Retort::Famous),          /*  9 */
-    ToIndex(Retort::Runemaster),      /* 10 */
-    ToIndex(Retort::Charismatic),     /* 11 */
-    ToIndex(Retort::ChaosMastery),    /* 12 */
-    ToIndex(Retort::NatureMastery),   /* 13 */
-    ToIndex(Retort::SorceryMastery),  /* 14 */
-    ToIndex(Retort::InfernalPower),   /* 15 */
-    ToIndex(Retort::ManaFocusing),    /* 16 */
-    ToIndex(Retort::NodeMastery)      /* 17 */
+    ToIndex(ERetort::Alchemy),         /*  0 */
+    ToIndex(ERetort::Warlord),         /*  1 */
+    ToIndex(ERetort::Channeler),       /*  2 */
+    ToIndex(ERetort::Archmage),        /*  3 */
+    ToIndex(ERetort::Artificer),       /*  4 */
+    ToIndex(ERetort::Conjurer),        /*  5 */
+    ToIndex(ERetort::SageMaster),      /*  6 */
+    ToIndex(ERetort::Myrran),          /*  7 */
+    ToIndex(ERetort::DivinePower),     /*  8 */
+    ToIndex(ERetort::Famous),          /*  9 */
+    ToIndex(ERetort::Runemaster),      /* 10 */
+    ToIndex(ERetort::Charismatic),     /* 11 */
+    ToIndex(ERetort::ChaosMastery),    /* 12 */
+    ToIndex(ERetort::NatureMastery),   /* 13 */
+    ToIndex(ERetort::SorceryMastery),  /* 14 */
+    ToIndex(ERetort::InfernalPower),   /* 15 */
+    ToIndex(ERetort::ManaFocusing),    /* 16 */
+    ToIndex(ERetort::NodeMastery)      /* 17 */
 };
 
 // MGC  dseg:2E0C 66 66 66 66                                     COL_SaveLoad1 db 4 dup( 66h)            ; DATA XREF: Load_Screen_Draw+Bvr ...
@@ -798,10 +798,10 @@ uint8_t RP_COL_NEWG_5Font[5] = { 187, 187, 187, 187, 187 };
 // MGC  dseg:2ED7 00                                              align 2                                 ; 2ed6 is still free
 
 // MGC  dseg:2ED8
-int16_t TBL_Arcanian_Races[9] = { ToIndex(Race::Barbarian), ToIndex(Race::Gnoll), ToIndex(Race::Halfling), ToIndex(Race::HighElf), ToIndex(Race::HighMan), ToIndex(Race::Klackon), ToIndex(Race::Lizardman), ToIndex(Race::Nomad), ToIndex(Race::Orc) };
+int16_t TBL_Arcanian_Races[9] = { ToIndex(ERace::Barbarian), ToIndex(ERace::Gnoll), ToIndex(ERace::Halfling), ToIndex(ERace::HighElf), ToIndex(ERace::HighMan), ToIndex(ERace::Klackon), ToIndex(ERace::Lizardman), ToIndex(ERace::Nomad), ToIndex(ERace::Orc) };
 
 // MGC  dseg:2EEA
-int16_t TBL_Myrran_Races[5] = { ToIndex(Race::Beastman), ToIndex(Race::DarkElf), ToIndex(Race::Draconian), ToIndex(Race::Dwarf), ToIndex(Race::Troll) };
+int16_t TBL_Myrran_Races[5] = { ToIndex(ERace::Beastman), ToIndex(ERace::DarkElf), ToIndex(ERace::Draconian), ToIndex(ERace::Dwarf), ToIndex(ERace::Troll) };
 
 // MGC  dseg:2EF4
 uint8_t RP_COL_NEWG_Font4[8] = { 187, 187, 187, 187, 187, 187, 187, 187 };
@@ -814,10 +814,10 @@ uint8_t COL_Available[2] = { 25, 50 };
 uint8_t COL_NEWG_RacesShadow[2] = { 2, 2 };
 
 // MGC  dseg:2F02
-int16_t RP_TBL_Arcanian_Races_2[9] = { ToIndex(Race::Barbarian), ToIndex(Race::Gnoll), ToIndex(Race::Halfling), ToIndex(Race::HighElf), ToIndex(Race::HighMan), ToIndex(Race::Klackon), ToIndex(Race::Lizardman), ToIndex(Race::Nomad), ToIndex(Race::Orc) };
+int16_t RP_TBL_Arcanian_Races_2[9] = { ToIndex(ERace::Barbarian), ToIndex(ERace::Gnoll), ToIndex(ERace::Halfling), ToIndex(ERace::HighElf), ToIndex(ERace::HighMan), ToIndex(ERace::Klackon), ToIndex(ERace::Lizardman), ToIndex(ERace::Nomad), ToIndex(ERace::Orc) };
 
 // MGC  dseg:2F14
-int16_t RP_TBL_Myrran_Races_2[5] = { ToIndex(Race::Beastman), ToIndex(Race::DarkElf), ToIndex(Race::Draconian), ToIndex(Race::Dwarf), ToIndex(Race::Troll) };
+int16_t RP_TBL_Myrran_Races_2[5] = { ToIndex(ERace::Beastman), ToIndex(ERace::DarkElf), ToIndex(ERace::Draconian), ToIndex(ERace::Dwarf), ToIndex(ERace::Troll) };
 
 // MGC  dseg:2F1E
 uint8_t RP_COL_NEWG_5Shadow2[5] = { 31, 31, 31, 31, 31 };
@@ -3011,7 +3011,7 @@ Module: RACESEL
  *    - ESC returns `ST_UNDEFINED`.
  *    - Arcanus label click selects race immediately.
  *    - Myrran label click selects race only when Myrran retort is active
- *      (`_players[0].alchemy[Retort::Myrran] == 1`); otherwise shows warning
+ *      (`_players[0].alchemy[ERetort::Myrran] == 1`); otherwise shows warning
  *      dialog (`Warn0(cnst_Race_Error)`) and resumes draw/help handlers.
  * 4) While waiting for selection, performs manual frame updates
  *    (`Newgame_Screen_6_Draw`, palette apply, page toggle, timing).
@@ -3037,8 +3037,8 @@ int16_t Newgame_Screen_6(void)
     int16_t first_draw_done = 0;
     int16_t leave_screen = 0;
     int16_t input_field_idx = 0;
-    int16_t arcanus_races[NUM_RACES_ARCANUS] = { ToIndex(Race::Barbarian), ToIndex(Race::Gnoll), ToIndex(Race::Halfling), ToIndex(Race::HighElf), ToIndex(Race::HighMan), ToIndex(Race::Klackon), ToIndex(Race::Lizardman), ToIndex(Race::Nomad), ToIndex(Race::Orc) };
-    int16_t myrran_races[NUM_RACES_MYRROR] = { ToIndex(Race::Beastman), ToIndex(Race::DarkElf), ToIndex(Race::Draconian), ToIndex(Race::Dwarf), ToIndex(Race::Troll) };
+    int16_t arcanus_races[NUM_RACES_ARCANUS] = { ToIndex(ERace::Barbarian), ToIndex(ERace::Gnoll), ToIndex(ERace::Halfling), ToIndex(ERace::HighElf), ToIndex(ERace::HighMan), ToIndex(ERace::Klackon), ToIndex(ERace::Lizardman), ToIndex(ERace::Nomad), ToIndex(ERace::Orc) };
+    int16_t myrran_races[NUM_RACES_MYRROR] = { ToIndex(ERace::Beastman), ToIndex(ERace::DarkElf), ToIndex(ERace::Draconian), ToIndex(ERace::Dwarf), ToIndex(ERace::Troll) };
     uint8_t niu_font_colors[8] = { 187, 187, 187, 187, 187, 187, 187, 187 };  /* OGBUG  dead store: initialised and never read */
     uint8_t highlight_colors[COLOR_SET_COUNT] = { 20, 176 };
     uint8_t normal_colors[COLOR_SET_COUNT] = { 25, 50 };
@@ -3116,7 +3116,7 @@ int16_t Newgame_Screen_6(void)
         for(itr = NUM_RACES_ARCANUS; itr < NUM_RACES; itr++)
         {
 
-            if(retorts_ptr[ToIndex(Retort::Myrran)] == 1)
+            if(retorts_ptr[ToIndex(ERetort::Myrran)] == 1)
             {
 
                 if(m_newgame_fields[itr] == input_field_idx)
@@ -3234,7 +3234,7 @@ int16_t Newgame_Screen_6(void)
  *    abilities paragraph (`Draw_Special_Abilities_String()`).
  * 5) Draws Arcanus race labels as always available, with hover highlight.
  * 6) Draws Myrran race labels as available only when Myrran retort is selected
- *    (`_players[0].alchemy[Retort::Myrran]`), otherwise uses unavailable colors.
+ *    (`_players[0].alchemy[ERetort::Myrran]`), otherwise uses unavailable colors.
  *
  * @param void This function accepts no parameters.
  *
@@ -3251,8 +3251,8 @@ void Newgame_Screen_6_Draw(void)
 {
     int16_t bookshelf_x = 0;
     int16_t moused_control = 0;
-    int16_t arcanus_races[NUM_RACES_ARCANUS] = { ToIndex(Race::Barbarian), ToIndex(Race::Gnoll), ToIndex(Race::Halfling), ToIndex(Race::HighElf), ToIndex(Race::HighMan), ToIndex(Race::Klackon), ToIndex(Race::Lizardman), ToIndex(Race::Nomad), ToIndex(Race::Orc) };
-    int16_t myrran_races[NUM_RACES_MYRROR] = { ToIndex(Race::Beastman), ToIndex(Race::DarkElf), ToIndex(Race::Draconian), ToIndex(Race::Dwarf), ToIndex(Race::Troll) };
+    int16_t arcanus_races[NUM_RACES_ARCANUS] = { ToIndex(ERace::Barbarian), ToIndex(ERace::Gnoll), ToIndex(ERace::Halfling), ToIndex(ERace::HighElf), ToIndex(ERace::HighMan), ToIndex(ERace::Klackon), ToIndex(ERace::Lizardman), ToIndex(ERace::Nomad), ToIndex(ERace::Orc) };
+    int16_t myrran_races[NUM_RACES_MYRROR] = { ToIndex(ERace::Beastman), ToIndex(ERace::DarkElf), ToIndex(ERace::Draconian), ToIndex(ERace::Dwarf), ToIndex(ERace::Troll) };
     uint8_t name_shadow_colors[COLOR_SET_COUNT] = { 31, 31, 31, 31, 31 };
     uint8_t name_colors[COLOR_SET_COUNT] = { 187, 187, 187, 187, 187 };
     uint8_t race_title_colors[COLOR_SET_COUNT] = { 180, 180, 180, 180, 180 };
@@ -3335,7 +3335,7 @@ void Newgame_Screen_6_Draw(void)
     {
         Set_Font_Colors_15(2, shadow_colors);
         Print(221, (148 + (10 * itr_races)), *_race_type_table[myrran_races[itr_races]].name);
-        if(retorts_ptr[ToIndex(Retort::Myrran)] == ST_TRUE)
+        if(retorts_ptr[ToIndex(ERetort::Myrran)] == ST_TRUE)
         {
             if(m_newgame_fields[(NUM_RACES_ARCANUS + itr_races)] == moused_control)
             {
@@ -3880,7 +3880,7 @@ int16_t Newgame_Screen_4(void)
                                     }
                                     else
                                     {
-                                        retorts_ptr[ToIndex(Retort::Myrran)] = ST_TRUE; // select Myrran
+                                        retorts_ptr[ToIndex(ERetort::Myrran)] = ST_TRUE; // select Myrran
                                     }
                                     leave_screen = ST_TRUE;
                                 }
@@ -4006,7 +4006,7 @@ void Newgame_Screen_4_Draw(void)
             retorts_cost_total += (TWO_PICK_ABILITY_COST - 1);
         }
     }
-    if(retorts_ptr[ToIndex(Retort::Myrran)] == ST_TRUE)
+    if(retorts_ptr[ToIndex(ERetort::Myrran)] == ST_TRUE)
     {
         retorts_cost_total += (MYRRAN_PICK_COST - 1);
     }
@@ -4288,7 +4288,7 @@ void Newgame_Screen_4_Draw(void)
         }
     }
 
-    if(retorts_ptr[ToIndex(Retort::Myrran)] != ST_TRUE)
+    if(retorts_ptr[ToIndex(ERetort::Myrran)] != ST_TRUE)
     {
         if(spellpicks_count < MYRRAN_PICK_COST)
         {
@@ -4698,7 +4698,7 @@ int16_t Newgame_Screen_5(void)
                                             {
                                                 if(click_processed == ST_FALSE)
                                                 {
-                                                    p_start_spells[itr_picks] = ToIndex(Spell::None);
+                                                    p_start_spells[itr_picks] = ToIndex(ESpell::None);
                                                     click_processed = ST_TRUE;
                                                 }
                                             }
@@ -4709,7 +4709,7 @@ int16_t Newgame_Screen_5(void)
                                             {
                                                 if(
                                                     (
-                                                        (p_start_spells[itr_picks] == ToIndex(Spell::None))
+                                                        (p_start_spells[itr_picks] == ToIndex(ESpell::None))
                                                         &&
                                                         (click_processed == ST_FALSE)
                                                     )
@@ -4750,7 +4750,7 @@ int16_t Newgame_Screen_5(void)
                                             {
                                                 if(click_processed == ST_FALSE)
                                                 {
-                                                    p_start_spells[(START_SPELLS_UNCOMMON + itr_picks)] = ToIndex(Spell::None);
+                                                    p_start_spells[(START_SPELLS_UNCOMMON + itr_picks)] = ToIndex(ESpell::None);
                                                     click_processed = ST_TRUE;
                                                 }
                                             }
@@ -4761,7 +4761,7 @@ int16_t Newgame_Screen_5(void)
                                             {
                                                 if(
                                                     (
-                                                        (p_start_spells[(START_SPELLS_UNCOMMON + itr_picks)] == ToIndex(Spell::None))
+                                                        (p_start_spells[(START_SPELLS_UNCOMMON + itr_picks)] == ToIndex(ESpell::None))
                                                         &&
                                                         (click_processed == ST_FALSE)
                                                     )
@@ -4805,7 +4805,7 @@ int16_t Newgame_Screen_5(void)
                                             {
                                                 if(click_processed == ST_FALSE)
                                                 {
-                                                    p_start_spells[(START_SPELLS_RARE + itr_picks)] = ToIndex(Spell::None);
+                                                    p_start_spells[(START_SPELLS_RARE + itr_picks)] = ToIndex(ESpell::None);
                                                     click_processed = ST_TRUE;
                                                 }
                                             }
@@ -4816,7 +4816,7 @@ int16_t Newgame_Screen_5(void)
                                             {
                                                 if(
                                                     (
-                                                        (p_start_spells[(START_SPELLS_RARE + itr_picks)] == ToIndex(Spell::None))
+                                                        (p_start_spells[(START_SPELLS_RARE + itr_picks)] == ToIndex(ESpell::None))
                                                         &&
                                                         (click_processed == ST_FALSE)
                                                     )
@@ -5265,13 +5265,13 @@ void Newgame_Screen_5_Draw_Spells(void)
         */
         if(m_select_count_common[spellrank_idx] < NUM_START_SPELLS_COMMON)
         {
-            p_start_spells[m_select_count_common[spellrank_idx]] = ToIndex(Spell::None);
+            p_start_spells[m_select_count_common[spellrank_idx]] = ToIndex(ESpell::None);
         }
         // ; copy the common spell selection to the display array, marking empty slots as -1s instead of 0s
         for(itr = 0; itr < NUM_START_SPELLS_COMMON; itr++)
         {
             selected_spells[itr] = p_start_spells[itr];
-            if(selected_spells[itr] == ToIndex(Spell::None))
+            if(selected_spells[itr] == ToIndex(ESpell::None))
             {
                 selected_spells[itr] = ST_UNDEFINED;
             }
@@ -5334,13 +5334,13 @@ void Newgame_Screen_5_Draw_Spells(void)
         */
         if(m_select_count_uncommon[spellrank_idx] < NUM_START_SPELLS_UNCOMMON)
         {
-            p_start_spells[(START_SPELLS_UNCOMMON + m_select_count_uncommon[spellrank_idx])] = ToIndex(Spell::None);
+            p_start_spells[(START_SPELLS_UNCOMMON + m_select_count_uncommon[spellrank_idx])] = ToIndex(ESpell::None);
         }
         // ; copy the uncommon spell selection to the display array, marking empty slots as -1s instead of 0s
         for(itr = 0; itr < NUM_START_SPELLS_UNCOMMON; itr++)
         {
             selected_spells[itr] = p_start_spells[(START_SPELLS_UNCOMMON + itr)];
-            if(selected_spells[itr] == ToIndex(Spell::None))
+            if(selected_spells[itr] == ToIndex(ESpell::None))
             {
                 selected_spells[itr] = ST_UNDEFINED;
             }
@@ -5401,13 +5401,13 @@ void Newgame_Screen_5_Draw_Spells(void)
         */
         if(m_select_count_rare[spellrank_idx] < NUM_START_SPELLS_RARE)
         {
-            p_start_spells[(START_SPELLS_RARE + m_select_count_rare[spellrank_idx])] = ToIndex(Spell::None);
+            p_start_spells[(START_SPELLS_RARE + m_select_count_rare[spellrank_idx])] = ToIndex(ESpell::None);
         }
         // ; copy the rare spell selection to the display array, marking empty slots as -1s instead of 0s
         for(itr = 0; itr < NUM_START_SPELLS_RARE; itr++)
         {
             selected_spells[itr] = p_start_spells[(START_SPELLS_RARE + itr)];
-            if(selected_spells[itr] == ToIndex(Spell::None))
+            if(selected_spells[itr] == ToIndex(ESpell::None))
             {
                 selected_spells[itr] = ST_UNDEFINED;
             }

@@ -22,7 +22,7 @@
 #define NUM_BUILDINGS        36
 #define NUM_BUILDINGS_MAGIC  7
 
-static_assert(ToIndex(Building::Count) == NUM_BUILDINGS);
+static_assert(ToIndex(EBuilding::Count) == NUM_BUILDINGS);
 
 enum e_BUILDING_TYPE_PREREQUISITE
 {
@@ -52,6 +52,6 @@ enum e_BUILDING_SHAPE
 // City enchantments
 #define NUM_CITY_ENCHANTMENTS  26
 
-static_assert(ToIndex(CityEnchantment::Count) == NUM_CITY_ENCHANTMENTS);
+static_assert(ToIndex(ECityEnchantment::Count) == NUM_CITY_ENCHANTMENTS);
 
 #endif // DEFS_TOWN_DEFS_H

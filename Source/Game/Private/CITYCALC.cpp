@@ -232,7 +232,7 @@ void Players_Update_Magic_Power(void)
     /* Final Adjustments: Volcanoes and Special States */
     for(itr = 0; itr < _num_players; itr++)
     {
-        if(_players[itr].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
+        if(_players[itr].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
         {
             _players[itr].Power_Base = 0;
         }
@@ -258,7 +258,7 @@ int16_t Unit_Gold_Upkeep(int16_t unit_idx)
     unit_gold_upkeep = 0;
     if( (_unit_type_table[_UNITS[unit_idx].type].Abilities & UA_FANTASTIC) == 0)
     {
-        if(_UNITS[unit_idx].type > ToIndex(UnitType::HeroChosen))
+        if(_UNITS[unit_idx].type > ToIndex(EUnitType::HeroChosen))
         {
             unit_gold_upkeep += _unit_type_table[_UNITS[unit_idx].type].Upkeep;
         }
@@ -271,7 +271,7 @@ int16_t Unit_Gold_Upkeep(int16_t unit_idx)
                 // (!HERO_NOBLE(unit_owner_idx, _UNITS[unit_idx].type))
                 /* HACK */  (!((unit_owner_idx == ST_UNDEFINED) ? ((Stack_Garbage() & 1) != 0) : HERO_NOBLE(unit_owner_idx, _UNITS[unit_idx].type)))
                 &&
-                (_UNITS[unit_idx].type != ToIndex(UnitType::HeroChosen))
+                (_UNITS[unit_idx].type != ToIndex(EUnitType::HeroChosen))
             )
             {
                 unit_gold_upkeep += _unit_type_table[_UNITS[unit_idx].type].Upkeep;
@@ -352,7 +352,7 @@ int16_t Player_Armies_Food_Upkeep(int16_t player_idx)
         {
             if(
                 ((_unit_type_table[_UNITS[itr_units].type].Abilities & 0x1 /* Ab_Summoned */) == 0) &&
-                (_UNITS[itr_units].type > ToIndex(UnitType::HeroChosen)) &&
+                (_UNITS[itr_units].type > ToIndex(EUnitType::HeroChosen)) &&
                 ((_UNITS[itr_units].mutations & 0x20 /* R_Undead */) == 0)
             )
             {
@@ -400,7 +400,7 @@ void Players_Normal_Units(int16_t normal_units[])
         if(
             ((_unit_type_table[_UNITS[itr_units].type].Abilities & UA_FANTASTIC) == 0)
             &&
-            (_UNITS[itr_units].type > ToIndex(UnitType::HeroChosen))
+            (_UNITS[itr_units].type > ToIndex(EUnitType::HeroChosen))
             &&
             // (_UNITS[itr_units].owner_idx < _num_players)
             (_UNITS[itr_units].owner_idx <= _num_players)  /* CLAUDE */  /* REBUG */  /* asm: cmp ax, [_num_players] / jg @@NextUnit */
@@ -769,7 +769,7 @@ void Kill_Unit(int16_t unit_idx, int16_t kill_type)
 
     // ¿ removal type 1 is "Dismiss" ?
     // ...can be resurected or reincarnated
-    if((kill_type == kt_Dismissed) || (_UNITS[unit_idx].type == ToIndex(UnitType::HeroChosen)))
+    if((kill_type == kt_Dismissed) || (_UNITS[unit_idx].type == ToIndex(EUnitType::HeroChosen)))
     {
 
         UNITS_FINISHED(unit_idx, ST_TRUE);
@@ -806,7 +806,7 @@ void Kill_Unit(int16_t unit_idx, int16_t kill_type)
 
         }
     }
-    else  /* ((kill_type != 1) && (_UNITS[unit_idx].type != UnitType::HeroChosen)) */
+    else  /* ((kill_type != 1) && (_UNITS[unit_idx].type != EUnitType::HeroChosen)) */
     {
 
         UNITS_FINISHED(unit_idx, ST_TRUE);
@@ -1021,7 +1021,7 @@ void Player_Magic_Power_Income_Total(int16_t * mana_total, int16_t * research_to
     int16_t mana_income;
     int16_t spell_research_bonus;
 
-    if(_players[player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
+    if(_players[player_idx].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
     {
         *mana_total = 0;
         *research_total = 0;
@@ -1175,7 +1175,7 @@ int16_t Player_Fame(int16_t player_idx)
 // ~== ((address of _players + (offset to .Globals.Just_Cause)) + (player_idx * sizeof(s_WIZARD)
     // if(_players[player_idx].Globals.Just_Cause > 0)
     // if(_players[player_idx].Globals[0x12] > 0)  /* Just_Cause */
-    if(_players[player_idx].Globals[ToIndex(OverlandEnchantment::JustCause)] > 0)  /* Just_Cause */
+    if(_players[player_idx].Globals[ToIndex(EOverlandEnchantment::JustCause)] > 0)  /* Just_Cause */
     {
         fame_points += 10;
     }
@@ -1250,7 +1250,7 @@ int16_t Calc_Unit_Level(int16_t unit_idx)
     int16_t itr = 0;
     int16_t level = 0;
     level = _UNITS[unit_idx].Level;
-    if(_UNITS[unit_idx].type < spell_data_table[ToIndex(Spell::MagicSpirit)].unit_type)  /* First Fantastic Unit (Magic Spirit) */
+    if(_UNITS[unit_idx].type < spell_data_table[ToIndex(ESpell::MagicSpirit)].unit_type)  /* First Fantastic Unit (Magic Spirit) */
     {
         for(itr = 0; itr < 4; itr++)
         {
@@ -1297,7 +1297,7 @@ int16_t Calc_Unit_Level(int16_t unit_idx)
             level += 1;
         }
         if(
-            (_players[_UNITS[unit_idx].owner_idx].Globals[ToIndex(OverlandEnchantment::Crusade)] > 0)
+            (_players[_UNITS[unit_idx].owner_idx].Globals[ToIndex(EOverlandEnchantment::Crusade)] > 0)
             &&
             (_UNITS[unit_idx].type < FST_FANT) &&
             ((_UNITS[unit_idx].mutations & UM_UNDEAD) == 0)
@@ -1317,7 +1317,7 @@ int16_t Unit_Base_Level(int16_t unit_idx)
     int16_t level = 0;
     int16_t itr = 0;
     level = _UNITS[unit_idx].Level;
-    if(_UNITS[unit_idx].type < spell_data_table[ToIndex(Spell::MagicSpirit)].unit_type)
+    if(_UNITS[unit_idx].type < spell_data_table[ToIndex(ESpell::MagicSpirit)].unit_type)
     {
         for(itr = 0; itr < 4; itr++)
         {
@@ -1634,7 +1634,7 @@ int16_t City_Food_Terrain(int16_t city_idx)
     {
         food_units_x2 += Square_Food_x2(wx_array[itr], wy_array[itr], city_wp);  /* returns ('food units' * 2) */
     }
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] > ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::GaiasBlessing)] > ST_FALSE)
     {
         food_units_x2 = ((food_units_x2 * 3) / 2);  /* +50% */
     }
@@ -1825,11 +1825,11 @@ int16_t City_Food_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].race == ToIndex(Race::Halfling))
+            (_CITIES[city_idx].race == ToIndex(ERace::Halfling))
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AnimistsGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AnimistsGuild)] == bs_Replaced)
         )
         {
 
@@ -1853,9 +1853,9 @@ int16_t City_Food_Production(int16_t city_idx)
         */
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::ForestersGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::ForestersGuild)] == bs_Replaced)
         )
         {
 
@@ -1863,8 +1863,8 @@ int16_t City_Food_Production(int16_t city_idx)
 
         }
 
-        // if(_CITIES[city_idx].enchantments[CityEnchantment::Famine] != ST_FALSE)
-        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] > ST_FALSE)  /* CLAUDE */  /* REBUG */  /* asm: cmp CityEnchantment::Famine, e_ST_FALSE / jle */
+        // if(_CITIES[city_idx].enchantments[ECityEnchantment::Famine] != ST_FALSE)
+        if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Famine)] > ST_FALSE)  /* CLAUDE */  /* REBUG */  /* asm: cmp ECityEnchantment::Famine, e_ST_FALSE / jle */
         {
 
             food_units = food_units / 2;
@@ -1880,9 +1880,9 @@ int16_t City_Food_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Granary)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Granary)] == bs_Replaced)
         )
         {
 
@@ -1891,9 +1891,9 @@ int16_t City_Food_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::FarmersMarket)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::FarmersMarket)] == bs_Replaced)
         )
         {
 
@@ -1925,7 +1925,7 @@ vs. MAPGEN  City_Maximum_Size_NewGame()?
  *
  * Calculation steps:
  * 1. Begin with @c City_Food_Terrain(city_idx).
- * 2. Halve the value if the city is under @c CityEnchantment::Famine.
+ * 2. Halve the value if the city is under @c ECityEnchantment::Famine.
  * 3. Add +2 if @c GRANARY is built or replaced.
  * 4. Add +3 if @c FARMERS_MARKET is built or replaced.
  * 5. Add Wild Game bonus from @c City_Food_WildGame(city_idx).
@@ -1947,22 +1947,22 @@ int16_t City_Maximum_Size(int16_t city_idx)
 {
     int16_t maximum_size = 0;
     maximum_size = City_Food_Terrain(city_idx);
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Famine)] > 0)
     {
         maximum_size = (maximum_size / 2);
     }
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Granary)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Granary)] == bs_Replaced)
     )
     {
         maximum_size += 2;
     }
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::FarmersMarket)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::FarmersMarket)] == bs_Replaced)
     )
     {
         maximum_size += 3;
@@ -2012,9 +2012,9 @@ int16_t City_Production_Production(int16_t city_idx)
         worker_count = (_CITIES[city_idx].population - _CITIES[city_idx].farmer_count - City_Rebel_Count(city_idx));
 
         if(
-            (_CITIES[city_idx].race == ToIndex(Race::Dwarf))
+            (_CITIES[city_idx].race == ToIndex(ERace::Dwarf))
             ||
-            (_CITIES[city_idx].race == ToIndex(Race::Klackon))
+            (_CITIES[city_idx].race == ToIndex(ERace::Klackon))
         )
         {
 
@@ -2030,7 +2030,7 @@ int16_t City_Production_Production(int16_t city_idx)
 
         production_units = ((((worker_count * production2_per_worker) + _CITIES[city_idx].farmer_count) + 1) / 2);
 
-        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] != ST_FALSE)
+        if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::GaiasBlessing)] != ST_FALSE)
         {
             have_gaias_blessing = ST_TRUE;
         }
@@ -2047,45 +2047,45 @@ int16_t City_Production_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::ForestersGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::ForestersGuild)] == bs_Replaced)
         )
         {
             production_modifier += 25;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Sawmill)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Sawmill)] == bs_Replaced)
         )
         {
             production_modifier += 25;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Replaced)
         )
         {
             production_modifier += 50;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MechaniciansGuild)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MechaniciansGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MechaniciansGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MechaniciansGuild)] == bs_Replaced)
         )
         {
             production_modifier += 50;
         }
 
-        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Inspirations)] != ST_FALSE)
+        if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Inspirations)] != ST_FALSE)
         {
             production_modifier += 100;
         }
 
         production_units = ((production_units * production_modifier) / 100);
 
-        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::CursedLands)] > 0)
+        if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::CursedLands)] > 0)
         {
             production_units = ((production_units + 1) / 2);
         }
@@ -2129,7 +2129,7 @@ int16_t City_Gold_Production(int16_t city_idx)
 
         gold_modifier = Square_Gold_Bonus(CITYX(), CITYY(), CITYP()) + City_Road_Trade_Bonus(city_idx);
 
-        if(_CITIES[city_idx].race == ToIndex(Race::Nomad))
+        if(_CITIES[city_idx].race == ToIndex(ERace::Nomad))
         {
             gold_modifier += 50;
         }
@@ -2141,16 +2141,16 @@ int16_t City_Gold_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MerchantsGuild)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MerchantsGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MerchantsGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MerchantsGuild)] == bs_Replaced)
         )
         {
             gold_modifier += 100;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Replaced)
         )
         {
             have_miners_guild = ST_TRUE;
@@ -2161,22 +2161,22 @@ int16_t City_Gold_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Bank)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Bank)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Bank)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Bank)] == bs_Replaced)
         )
         {
             gold_modifier += 50;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Marketplace)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Marketplace)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Marketplace)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Marketplace)] == bs_Replaced)
         )
         {
             gold_modifier += 50;
         }
 
-        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Prosperity)] != ST_FALSE)
+        if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Prosperity)] != ST_FALSE)
         {
             gold_modifier += 100;
         }
@@ -2194,7 +2194,7 @@ int16_t City_Gold_Production(int16_t city_idx)
 
         }
         
-        if(_CITIES[city_idx].race != ToIndex(Race::Dwarf))
+        if(_CITIES[city_idx].race != ToIndex(ERace::Dwarf))
         {
             are_dwarf = ST_FALSE;
         }
@@ -2214,7 +2214,7 @@ int16_t City_Gold_Production(int16_t city_idx)
         // not sure why this is adding 100 to the modifier, instead of just doing +=
         gold_units = ((gold_units * (gold_modifier + 100)) / 100);
 
-        if(_CITIES[city_idx].construction == ToIndex(Building::TradeGoods))
+        if(_CITIES[city_idx].construction == ToIndex(EBuilding::TradeGoods))
         {
             gold_units += (_CITIES[city_idx].production_units / 2);
         }
@@ -2252,32 +2252,32 @@ int16_t City_Research_Production(int16_t city_idx)
         research_units = 0;
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Library)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Library)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Library)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Library)] == bs_Replaced)
         )
         {
             research_units += 2;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::SagesGuild)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::SagesGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::SagesGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::SagesGuild)] == bs_Replaced)
         )
         {
             research_units += 3;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::University)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::University)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::University)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::University)] == bs_Replaced)
         )
         {
             research_units += 5;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Replaced     /* B_Replaced */)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::WizardsGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::WizardsGuild)] == bs_Replaced     /* B_Replaced */)
         )
         {
             research_units += 8;
@@ -2334,38 +2334,38 @@ int16_t City_Mana_Production(int16_t city_idx)
             building_magic_power_modifier = 150;
         }
 
-        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DarkRituals)] != ST_FALSE)
+        if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::DarkRituals)] != ST_FALSE)
         {
             building_magic_power_modifier = (building_magic_power_modifier * 2);
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Shrine)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Shrine)] == bs_Replaced)
         )
         {
             building_magic_power += 1;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Temple)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Temple)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Temple)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Temple)] == bs_Replaced)
         )
         {
             building_magic_power += 2;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Parthenon)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Parthenon)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Parthenon)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Parthenon)] == bs_Replaced)
         )
         {
             building_magic_power += 3;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Cathedral)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Cathedral)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Cathedral)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Cathedral)] == bs_Replaced)
         )
         {
             building_magic_power += 4;
@@ -2376,16 +2376,16 @@ int16_t City_Mana_Production(int16_t city_idx)
         mana_units = building_magic_power;
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AnimistsGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AnimistsGuild)] == bs_Replaced)
         )
         {
             mana_units += 3;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::WizardsGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::WizardsGuild)] == bs_Replaced)
         )
         {
             mana_units += 3;
@@ -2393,15 +2393,15 @@ int16_t City_Mana_Production(int16_t city_idx)
 
         city_wp = _CITIES[city_idx].wp;
 
-        if(_CITIES[city_idx].race == ToIndex(Race::DarkElf))
+        if(_CITIES[city_idx].race == ToIndex(ERace::DarkElf))
         {
             mana_units += _CITIES[city_idx].population;
         }
 
         if(
-            (_CITIES[city_idx].race == ToIndex(Race::HighElf)) ||
-            (_CITIES[city_idx].race == ToIndex(Race::Beastman)) ||
-            (_CITIES[city_idx].race == ToIndex(Race::Draconian))
+            (_CITIES[city_idx].race == ToIndex(ERace::HighElf)) ||
+            (_CITIES[city_idx].race == ToIndex(ERace::Beastman)) ||
+            (_CITIES[city_idx].race == ToIndex(ERace::Draconian))
         )
         {
             mana_units += (_CITIES[city_idx].population / 2);
@@ -2431,7 +2431,7 @@ int16_t City_Mana_Production(int16_t city_idx)
             }
         }
 
-        if(_CITIES[city_idx].race != ToIndex(Race::Dwarf))
+        if(_CITIES[city_idx].race != ToIndex(ERace::Dwarf))
         {
             are_dwarf = ST_FALSE;
         }
@@ -2441,8 +2441,8 @@ int16_t City_Mana_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] != bs_Built) &&
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] != bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] != bs_Built) &&
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] != bs_Replaced)
         )
         {
             have_miners_guild = ST_FALSE;
@@ -2525,12 +2525,12 @@ int16_t City_Mana_Production(int16_t city_idx)
  * - Applies race growth modifier and fixed building bonuses
  *   (@c GRANARY, @c FARMERS_MARKET).
  * - Applies event/enchantment multipliers
- *   (@c CityEnchantment::StreamOfLife, Population Boom).
+ *   (@c ECityEnchantment::StreamOfLife, Population Boom).
  *
  * Growth modifier path:
  * - Starts at 0 percent.
- * - Applies @c CityEnchantment::DarkRituals penalty.
- * - If building @c Building::Housing, applies worker-derived bonus and additional
+ * - Applies @c ECityEnchantment::DarkRituals penalty.
+ * - If building @c EBuilding::Housing, applies worker-derived bonus and additional
  *   building bonuses (@c SAWMILL, @c BUILDERS_HALL).
  *
  * Ownership and difficulty path:
@@ -2594,18 +2594,18 @@ int16_t City_Growth_Rate(int16_t city_idx)
     population_growth_rate = ((((maximum_size - _CITIES[city_idx].population) + 1) / 2) + _race_type_table[_CITIES[city_idx].race].Growth_Mod);
     /* Granary increases growth by 2 */
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Granary)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Granary)] == bs_Replaced)
     )
     {
         population_growth_rate += 2;
     }
     /* Farmer's Market increases growth by 3 */
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::FarmersMarket)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::FarmersMarket)] == bs_Replaced)
     )
     {
         population_growth_rate += 3;
@@ -2618,7 +2618,7 @@ int16_t City_Growth_Rate(int16_t city_idx)
         goto Done;
     }
     /* Stream of Life doubles population growth */
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::StreamOfLife)] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::StreamOfLife)] > 0)
     {
         population_growth_rate = (population_growth_rate * 2);
     }
@@ -2635,12 +2635,12 @@ int16_t City_Growth_Rate(int16_t city_idx)
 */
     population_growth_modifier = 0;
     /* Dark Rituals reduces growth by 25% */
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DarkRituals)] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::DarkRituals)] > 0)
     {
         population_growth_modifier -= 25;
     }
     /* Housing production bonus */
-    if(_CITIES[city_idx].construction == ToIndex(Building::Housing))
+    if(_CITIES[city_idx].construction == ToIndex(EBuilding::Housing))
     {
         if(_CITIES[city_idx].population == 1)
         {
@@ -2653,18 +2653,18 @@ int16_t City_Growth_Rate(int16_t city_idx)
         }
         /* Sawmill increases housing growth modifier by 10% */
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Sawmill)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Sawmill)] == bs_Replaced)
         )
         {
             population_growth_modifier += 10;
         }
         /* Builders Hall increases housing growth modifier by 15% */
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::BuildersHall)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::BuildersHall)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::BuildersHall)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::BuildersHall)] == bs_Replaced)
         )
         {
             population_growth_modifier += 15;
@@ -2743,7 +2743,7 @@ int16_t City_Current_Product_Cost(int16_t city_idx)
 
     product_idx = _CITIES[city_idx].construction;
 
-    // if(_CITIES[city_idx].race != 4)  /* Race::Dwarf */
+    // if(_CITIES[city_idx].race != 4)  /* ERace::Dwarf */
     // {
     //     are_dwarf = ST_FALSE;
     // }
@@ -2751,8 +2751,8 @@ int16_t City_Current_Product_Cost(int16_t city_idx)
     // {
     //     are_dwarf = ST_TRUE;
     // }
-    /* CLAUDE */  /* REBUG */  /* asm: cmp race, Race::Dwarf / jnz -> FALSE, else TRUE */
-    if(_CITIES[city_idx].race == ToIndex(Race::Dwarf))
+    /* CLAUDE */  /* REBUG */  /* asm: cmp race, ERace::Dwarf / jnz -> FALSE, else TRUE */
+    if(_CITIES[city_idx].race == ToIndex(ERace::Dwarf))
     {
         are_dwarf = ST_TRUE;
     }
@@ -2798,7 +2798,7 @@ int16_t City_Current_Product_Cost(int16_t city_idx)
             unit_cost_reduction_applies = ST_FALSE;
         }
 
-        if( (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built) || (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced) )
+        if( (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Built) || (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Replaced) )
         {
             have_miners_guild = ST_TRUE;
         }
@@ -2994,18 +2994,18 @@ void Generate_Mercenaries(int16_t player_idx, int16_t * wx, int16_t * wy, int16_
             continue;
         }
 
-        if(unit_type < ToIndex(UnitType::Trireme))
+        if(unit_type < ToIndex(EUnitType::Trireme))
         {
             continue;
         }
 
-        if(unit_type == ToIndex(UnitType::NomadMagicians))
+        if(unit_type == ToIndex(EUnitType::NomadMagicians))
         {
             continue;
         }
 
         if(
-            (_unit_type_table[unit_type].race_type == ToIndex(Race::Draconian))
+            (_unit_type_table[unit_type].race_type == ToIndex(ERace::Draconian))
             &&
             (_unit_type_table[unit_type].Construction > 0)
         )
@@ -3014,15 +3014,15 @@ void Generate_Mercenaries(int16_t player_idx, int16_t * wx, int16_t * wy, int16_
         }
 
         if(
-            (_unit_type_table[unit_type].race_type == ToIndex(Race::Beastman))
+            (_unit_type_table[unit_type].race_type == ToIndex(ERace::Beastman))
             ||
-            (_unit_type_table[unit_type].race_type == ToIndex(Race::DarkElf))
+            (_unit_type_table[unit_type].race_type == ToIndex(ERace::DarkElf))
             ||
-            (_unit_type_table[unit_type].race_type == ToIndex(Race::Draconian))
+            (_unit_type_table[unit_type].race_type == ToIndex(ERace::Draconian))
             ||
-            (_unit_type_table[unit_type].race_type == ToIndex(Race::Dwarf))
+            (_unit_type_table[unit_type].race_type == ToIndex(ERace::Dwarf))
             ||
-            (_unit_type_table[unit_type].race_type == ToIndex(Race::Troll))
+            (_unit_type_table[unit_type].race_type == ToIndex(ERace::Troll))
         )
         {
             if(Myrror_Available == ST_FALSE)
@@ -3172,9 +3172,9 @@ int16_t City_Minimum_Farmers(int16_t city_idx)
     required_farmer_food = (city_population - City_Food_WildGame(city_idx));
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Granary)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Granary)] == bs_Replaced)
     )
     {
 
@@ -3183,9 +3183,9 @@ int16_t City_Minimum_Farmers(int16_t city_idx)
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::FarmersMarket)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::FarmersMarket)] == bs_Replaced)
     )
     {
 
@@ -3199,11 +3199,11 @@ int16_t City_Minimum_Farmers(int16_t city_idx)
         Farming_Threshold = City_Food_Terrain(city_idx);
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AnimistsGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AnimistsGuild)] == bs_Replaced)
             ||
-            (_CITIES[city_idx].race == ToIndex(Race::Halfling))
+            (_CITIES[city_idx].race == ToIndex(ERace::Halfling))
         )
         {
 
@@ -3229,9 +3229,9 @@ int16_t City_Minimum_Farmers(int16_t city_idx)
             farmer_food = minimum_farmer_count * food_per_farmer;
 
             if(
-                (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Built)
+                (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::ForestersGuild)] == bs_Built)
                 ||
-                (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
+                (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::ForestersGuild)] == bs_Replaced)
             )
             {
 
@@ -3239,7 +3239,7 @@ int16_t City_Minimum_Farmers(int16_t city_idx)
 
             }
 
-            if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] != ST_FALSE)
+            if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Famine)] != ST_FALSE)
             {
 
                 farmer_food /= 2;
@@ -3290,16 +3290,16 @@ OGBUG: difficulty-based outpost growth modifiers are applied to both AI and huma
  * 2. Add race outpost-growth bonus
  *    (@c _race_type_table[race].outpost_growth_rate).
  * 3. Add enchantment growth bonuses:
- *    - @c CityEnchantment::GaiasBlessing: +20
- *    - @c CityEnchantment::StreamOfLife: +10
+ *    - @c ECityEnchantment::GaiasBlessing: +20
+ *    - @c ECityEnchantment::StreamOfLife: +10
  * 4. Scan usable city-area squares and add terrain-special bonus:
  *    - @c TS_IRON or @c TS_SILVER: +5 each
  *    - Any other non-zero special: +10
  * 5. Build shrink chance starting at 5, then add:
- *    - @c CityEnchantment::EvilPresence: +5
- *    - @c CityEnchantment::Pestilence: +10
- *    - @c CityEnchantment::Famine: +10
- *    - @c CityEnchantment::ChaosRift: +10
+ *    - @c ECityEnchantment::EvilPresence: +5
+ *    - @c ECityEnchantment::Pestilence: +10
+ *    - @c ECityEnchantment::Famine: +10
+ *    - @c ECityEnchantment::ChaosRift: +10
  * 6. Apply difficulty scaling to growth chance.
  * 7. Roll stochastic updates:
  *    - If @c Random(100) <= grow, increase @c Pop_10s by @c Random(3).
@@ -3342,11 +3342,11 @@ void All_Outpost_Population_Growth(void)
         }
         grow = City_Food_Terrain(itr_cities);
         grow += _race_type_table[_CITIES[itr_cities].race].outpost_growth_rate;
-        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] != 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::GaiasBlessing)] != 0)
         {
             grow += 20;
         }
-        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::StreamOfLife)] != 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::StreamOfLife)] != 0)
         {
             grow += 10;
         }
@@ -3379,19 +3379,19 @@ void All_Outpost_Population_Growth(void)
             }
         }
         shrink = 5;  // 5%  1:20
-        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::EvilPresence)] != 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::EvilPresence)] != 0)
         {
             shrink += 5;  // 5%  1:20
         }
-        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Pestilence)] != 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::Pestilence)] != 0)
         {
             shrink += 10;  // 10%  2:20
         }
-        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Famine)] != 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::Famine)] != 0)
         {
             shrink += 10;  // 10%  2:20
         }
-        if(_CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::ChaosRift)] != 0)
+        if(_CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::ChaosRift)] != 0)
         {
             shrink += 10;  // 10%  2:20
         }
@@ -3648,7 +3648,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
 
     unrest_percent = unrest_races + unrest_taxes;
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Famine)] != ST_FALSE)
     {
         
         unrest_percent += 25;
@@ -3660,7 +3660,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
     Pacify = 0;
 
     if(
-        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::EvilPresence)] == ST_FALSE)
+        (_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::EvilPresence)] == ST_FALSE)
         ||
         (_players[city_owner_idx].spellranks[sbr_Death] != 0)
     )
@@ -3669,9 +3669,9 @@ int16_t City_Rebel_Count(int16_t city_idx)
         Pacify_Religion = 0;
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Shrine)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Shrine)] == bs_Replaced)
         )
         {
 
@@ -3680,9 +3680,9 @@ int16_t City_Rebel_Count(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Temple)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Temple)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Temple)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Temple)] == bs_Replaced)
         )
         {
 
@@ -3691,9 +3691,9 @@ int16_t City_Rebel_Count(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Parthenon)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Parthenon)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Parthenon)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Parthenon)] == bs_Replaced)
         )
         {
             
@@ -3702,9 +3702,9 @@ int16_t City_Rebel_Count(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Cathedral)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Cathedral)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Cathedral)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Cathedral)] == bs_Replaced)
         )
         {
 
@@ -3725,14 +3725,14 @@ int16_t City_Rebel_Count(int16_t city_idx)
 
     }
 
-    if(_CITIES[city_idx].bldg_status[ToIndex(Building::Oracle)] == bs_Built)
+    if(_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Oracle)] == bs_Built)
     {
 
         Pacify += 2;
 
     }
 
-    if(_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built)
+    if(_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AnimistsGuild)] == bs_Built)
     {
 
         Pacify += 1;
@@ -3745,7 +3745,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
         if(itr_num_players != city_owner_idx)
         {
 
-            if(_players[itr_num_players].Globals[ToIndex(OverlandEnchantment::GreatWasting)] != ST_FALSE)
+            if(_players[itr_num_players].Globals[ToIndex(EOverlandEnchantment::GreatWasting)] != ST_FALSE)
             {
 
                 // BUG: ¿ 'Great Wasting' was only supposed to do -1, not be -1 ?
@@ -3763,7 +3763,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
         if(itr_num_players != city_owner_idx)
         {
 
-            if(_players[itr_num_players].Globals[ToIndex(OverlandEnchantment::Armageddon)] != ST_FALSE)
+            if(_players[itr_num_players].Globals[ToIndex(EOverlandEnchantment::Armageddon)] != ST_FALSE)
             {
 
                 // BUG: ¿ 'Great Wasting' was only supposed to do -2, not be -2 ?
@@ -3776,7 +3776,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
     }
 
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DarkRituals)] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::DarkRituals)] != ST_FALSE)
     {
 
         Pacify -= 1;
@@ -3784,28 +3784,28 @@ int16_t City_Rebel_Count(int16_t city_idx)
     }
 
     // ¿ also counts as the 'Plague' Event ?
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Pestilence)] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Pestilence)] != ST_FALSE)
     {
 
         Pacify -= 2;
 
     }
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::CursedLands)] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::CursedLands)] != ST_FALSE)
     {
 
         Pacify -= 1;
 
     }
 
-    if(_players[city_owner_idx].Globals[ToIndex(OverlandEnchantment::JustCause)] != ST_FALSE)
+    if(_players[city_owner_idx].Globals[ToIndex(EOverlandEnchantment::JustCause)] != ST_FALSE)
     {
 
         Pacify += 1;
 
     }
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::GaiasBlessing)] != ST_FALSE)
     {
 
         Pacify += 2;
@@ -3829,7 +3829,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
                 &&
                 (_UNITS[itr_units].wp == city_wp)
                 &&
-                (_UNITS[itr_units].type < ToIndex(UnitType::MagicSpirit))
+                (_UNITS[itr_units].type < ToIndex(EUnitType::MagicSpirit))
             )
             {
 
@@ -3852,7 +3852,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
 
     }
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::StreamOfLife)] != ST_FALSE)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::StreamOfLife)] != ST_FALSE)
     {
 
         rebel_count = 0;
@@ -4150,47 +4150,47 @@ void Compute_Base_Values_For_Map_Square(int16_t wx, int16_t wy, int16_t wp, int1
         *MaxPop = City_Maximum_Size(city_idx);
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::ForestersGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::ForestersGuild)] == bs_Replaced)
         )
         {
             *production_bonus += 25;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Sawmill)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Sawmill)] == bs_Replaced)
         )
         {
             *production_bonus += 25;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Replaced)
         )
         {
             *production_bonus += 50;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MechaniciansGuild)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MechaniciansGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MechaniciansGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MechaniciansGuild)] == bs_Replaced)
         )
         {
             *production_bonus += 50;
         }
 
-        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Inspirations)] > 0)
+        if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Inspirations)] > 0)
         {
             *production_bonus += 100;
         }
 
-        if(_CITIES[city_idx].race == ToIndex(Race::Nomad))
+        if(_CITIES[city_idx].race == ToIndex(ERace::Nomad))
         {
             *gold_bonus += 50;
         }
@@ -4205,34 +4205,34 @@ void Compute_Base_Values_For_Map_Square(int16_t wx, int16_t wy, int16_t wp, int1
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MerchantsGuild)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MerchantsGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::MerchantsGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MerchantsGuild)] == bs_Replaced)
         )
         {
             *gold_bonus += 100;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Bank)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Bank)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Bank)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Bank)] == bs_Replaced)
         )
         {
             *gold_bonus += 50;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Marketplace)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Marketplace)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Marketplace)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Marketplace)] == bs_Replaced)
         )
         {
             *gold_bonus += 50;
         }
 
 
-        if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Prosperity)] > 0)
+        if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Prosperity)] > 0)
         {
             *gold_bonus += 100;
         }
@@ -4517,12 +4517,12 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
     }
 
     if(
-        (_CITIES[city_idx].race == ToIndex(Race::Halfling))
+        (_CITIES[city_idx].race == ToIndex(ERace::Halfling))
         ||
         (
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AnimistsGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AnimistsGuild)] == bs_Replaced)
         )
     )
     {
@@ -4537,7 +4537,7 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
 
     }
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] != 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::GaiasBlessing)] != 0)
     {
 
         terrain_food = ((terrain_food * 2) / 3);
@@ -4555,7 +4555,7 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
     farmed_food_total = food_subtotal;
 
 
-    if(_CITIES[city_idx].race == ToIndex(Race::Halfling))
+    if(_CITIES[city_idx].race == ToIndex(ERace::Halfling))
     {
 
         // Food_Sub_Sum = (_CITIES[city_idx].farmer_count / 3);
@@ -4584,9 +4584,9 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
     breakdown->Animists_Guild = (farmed_food_total - food_subtotal);
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::ForestersGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::ForestersGuild)] == bs_Replaced)
     )
     {
 
@@ -4608,18 +4608,18 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
 
     }
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] != 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::GaiasBlessing)] != 0)
     {
 
         terrain_food = City_Food_Terrain(city_idx);
 
         if(
-            (_CITIES[city_idx].race == ToIndex(Race::Halfling))
+            (_CITIES[city_idx].race == ToIndex(ERace::Halfling))
             ||
             (
-                (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built)
+                (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AnimistsGuild)] == bs_Built)
                 ||
-                (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Replaced)
+                (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AnimistsGuild)] == bs_Replaced)
             )
         )
         {
@@ -4649,7 +4649,7 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
     }
 
     /* OGBUG  shows Famine as half of the running total (the Farmers line + Foresters' Guild 2, or the Gaia's Blessing sum), not of the real pre-cap food */
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Famine)] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Famine)] > 0)
     {
 
         breakdown->Famine = (food_subtotal / 2);
@@ -4658,9 +4658,9 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
 
     /* CLAUDE */  /* asm: bldg_status+1Dh (Granary) -> Granary = 2; was missing */
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Granary)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Granary)] == bs_Replaced)
     )
     {
 
@@ -4669,11 +4669,11 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
     }
 
     if(
-        // (_CITIES[city_idx].bldg_status[Building::ForestersGuild] == bs_Built)
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Built)  /* CLAUDE */  /* REBUG */  /* asm: bldg_status+1Eh */
+        // (_CITIES[city_idx].bldg_status[EBuilding::ForestersGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::FarmersMarket)] == bs_Built)  /* CLAUDE */  /* REBUG */  /* asm: bldg_status+1Eh */
         ||
-        // (_CITIES[city_idx].bldg_status[Building::ForestersGuild] == bs_Replaced)
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Replaced)  /* CLAUDE */  /* REBUG */  /* asm: bldg_status+1Eh */
+        // (_CITIES[city_idx].bldg_status[EBuilding::ForestersGuild] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::FarmersMarket)] == bs_Replaced)  /* CLAUDE */  /* REBUG */  /* asm: bldg_status+1Eh */
     )
     {
 
@@ -4747,7 +4747,7 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
 
     breakdown->Taxes = gold_income;
 
-    if(_CITIES[city_idx].race == ToIndex(Race::Dwarf))
+    if(_CITIES[city_idx].race == ToIndex(ERace::Dwarf))
     {
 
         are_dwarves = ST_TRUE;
@@ -4794,9 +4794,9 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
     breakdown->Gems = mineral_gold;
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Replaced)
     )
     {
 
@@ -4829,7 +4829,7 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
 
     }
 
-    if(_CITIES[city_idx].race == ToIndex(Race::Dwarf))
+    if(_CITIES[city_idx].race == ToIndex(ERace::Dwarf))
     {
 
         breakdown->Taxes += breakdown->Taxes;
@@ -4838,7 +4838,7 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
 
     trade_percent = (Square_Gold_Bonus(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) + City_Road_Trade_Bonus(city_idx));
 
-    if(_CITIES[city_idx].race == ToIndex(Race::Nomad))
+    if(_CITIES[city_idx].race == ToIndex(ERace::Nomad))
     {
 
         trade_percent += 50;
@@ -4858,9 +4858,9 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
     trade_percent = 0;  /* OGBUG  dead store - trade_percent is not read again */
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Marketplace)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Marketplace)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Marketplace)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Marketplace)] == bs_Replaced)
     )
     {
 
@@ -4869,9 +4869,9 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Bank)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Bank)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Bank)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Bank)] == bs_Replaced)
     )
     {
 
@@ -4880,9 +4880,9 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::MerchantsGuild)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MerchantsGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::MerchantsGuild)] == bs_Replaced)  /* asm: cmp ..., 0 */
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MerchantsGuild)] == bs_Replaced)  /* asm: cmp ..., 0 */
     )
     {
 
@@ -4891,13 +4891,13 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
 
     }
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Prosperity)] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Prosperity)] > 0)
     {
 
         /* OGBUG  (#43) for Dwarves the Taxes line is already doubled, and the line below adds it again: 4 x the base taxes, where City_Gold_Production()'s +100% counts them twice */
         breakdown->Prosperity = (breakdown->Taxes + breakdown->Silver_Ores + breakdown->Gold_Ores + breakdown->Gems + breakdown->Miners_Guild);
 
-        if(_CITIES[city_idx].race == ToIndex(Race::Dwarf))
+        if(_CITIES[city_idx].race == ToIndex(ERace::Dwarf))
         {
 
             breakdown->Prosperity += breakdown->Taxes;
@@ -4906,7 +4906,7 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
 
     }
 
-    if(_CITIES[city_idx].construction == ToIndex(Building::TradeGoods))
+    if(_CITIES[city_idx].construction == ToIndex(EBuilding::TradeGoods))
     {
 
         gold_income += (_CITIES[city_idx].production_units / 2);  /* OGBUG  dead store - gold_income is not read again (the function never returns it) */
@@ -4976,9 +4976,9 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     worker_count = ((_CITIES[city_idx].population - _CITIES[city_idx].farmer_count) - City_Rebel_Count(city_idx));
 
     if(
-        (_CITIES[city_idx].race == ToIndex(Race::Dwarf))
+        (_CITIES[city_idx].race == ToIndex(ERace::Dwarf))
         ||
-        (_CITIES[city_idx].race == ToIndex(Race::Klackon))
+        (_CITIES[city_idx].race == ToIndex(ERace::Klackon))
     )
     {
 
@@ -5012,7 +5012,7 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     /* OGBUG  (#43) each percentage line (Terrain, Gaia's Blessing, Foresters' Guild, Sawmill, Miners' Guild, Mechanicians' Guild) is truncated on its own, where City_Production_Production() divides the summed modifier once: the lines can add up to less than the real production */
     breakdown->Terrain = ((terrain_percent * base_production) / 100);
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::GaiasBlessing)] > 0)
     {
 
         have_gaias_blessing = ST_TRUE;
@@ -5037,9 +5037,9 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     breakdown->Gaias_Blessing = (((gaias_terrain_percent * base_production) / 100) - breakdown->Terrain);
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::ForestersGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::ForestersGuild)] == bs_Replaced)
     )
     {
 
@@ -5048,9 +5048,9 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Sawmill)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Sawmill)] == bs_Replaced)
     )
     {
 
@@ -5059,9 +5059,9 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Replaced)
     )
     {
 
@@ -5070,9 +5070,9 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::MechaniciansGuild)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MechaniciansGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::MechaniciansGuild)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MechaniciansGuild)] == bs_Replaced)
     )
     {
 
@@ -5080,7 +5080,7 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
 
     }
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Inspirations)] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Inspirations)] > 0)
     {
 
         terrain_percent += 100;
@@ -5092,7 +5092,7 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     /* NOTE  the return value is terrain_percent x base_production / 100: the terrain bonus only, with no 100% base (unless Inspirations added it) and no building bonuses */
     base_production = ((terrain_percent * base_production) / 100);
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::CursedLands)] > 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::CursedLands)] > 0)
     {
 
         /* OGBUG  (#43) shows the line sum / 2, rounded down; City_Production_Production() takes (production + 1) / 2 */
@@ -5142,9 +5142,9 @@ int16_t City_Research_Breakdown(int16_t city_idx, int16_t * breakdown)
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Library)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Library)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Library)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Library)] == bs_Replaced)
     )
     {
 
@@ -5153,9 +5153,9 @@ int16_t City_Research_Breakdown(int16_t city_idx, int16_t * breakdown)
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::SagesGuild)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::SagesGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::SagesGuild)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::SagesGuild)] == bs_Replaced)
     )
     {
 
@@ -5164,9 +5164,9 @@ int16_t City_Research_Breakdown(int16_t city_idx, int16_t * breakdown)
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::University)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::University)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::University)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::University)] == bs_Replaced)
     )
     {
 
@@ -5175,9 +5175,9 @@ int16_t City_Research_Breakdown(int16_t city_idx, int16_t * breakdown)
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::WizardsGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::WizardsGuild)] == bs_Replaced)
     )
     {
 
@@ -5262,9 +5262,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     // /* NOTE  the Shrine line is a flat 1, while Temple / Parthenon / Cathedral are scaled by Divine / Infernal Power; the religious_power total below scales the Shrine too */
     /* OGBUG  (#43) the Shrine line is a flat 1, not x1.5 for Divine / Infernal Power, and the Temple / Parthenon / Cathedral lines are each truncated on their own; the religious_power total below (and City_Mana_Production()) scales the summed buildings once */
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Shrine)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Shrine)] == bs_Replaced)
     )
     {
 
@@ -5275,9 +5275,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Temple)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Temple)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Temple)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Temple)] == bs_Replaced)
     )
     {
 
@@ -5288,9 +5288,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Parthenon)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Parthenon)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Parthenon)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Parthenon)] == bs_Replaced)
     )
     {
 
@@ -5301,9 +5301,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Cathedral)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Cathedral)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::Cathedral)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Cathedral)] == bs_Replaced)
     )
     {
 
@@ -5315,7 +5315,7 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
 
     religious_power = ((religious_power * religion_percent) / 100);
 
-    if(_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::DarkRituals)] != 0)
+    if(_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::DarkRituals)] != 0)
     {
 
         breakdown->Dark_Rituals = religious_power;
@@ -5381,7 +5381,7 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     // /* OGBUG  inverted: the Evil Presence line is filled only when the owner HAS Death books, the one case where Evil Presence takes nothing away; the real religious-power calculation removes religion when the owner has NO Death books */
     /* OGBUG  (#43) a display-only line: City_Mana_Production() has no Evil Presence term (in the asm only City_Rebel_Count() tests it among the turn calculations); and the line is filled only when the owner HAS Death books, the inverse of the spell's rule */
     if(
-        (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::EvilPresence)] != 0)
+        (_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::EvilPresence)] != 0)
         &&
         (_players[city_owner_idx].spellranks[sbr_Death] != 0)
     )
@@ -5392,9 +5392,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::AlchemistsGuild)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AlchemistsGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::AlchemistsGuild)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AlchemistsGuild)] == bs_Replaced)
     )
     {
 
@@ -5403,9 +5403,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::WizardsGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::WizardsGuild)] == bs_Replaced)
     )
     {
 
@@ -5417,7 +5417,7 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
 
     racial_power = 0;
 
-    if(_CITIES[city_idx].race == ToIndex(Race::DarkElf))
+    if(_CITIES[city_idx].race == ToIndex(ERace::DarkElf))
     {
 
         racial_power += _CITIES[city_idx].population;
@@ -5425,11 +5425,11 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].race == ToIndex(Race::HighElf))
+        (_CITIES[city_idx].race == ToIndex(ERace::HighElf))
         ||
-        (_CITIES[city_idx].race == ToIndex(Race::Beastman))
+        (_CITIES[city_idx].race == ToIndex(ERace::Beastman))
         ||
-        (_CITIES[city_idx].race == ToIndex(Race::Draconian))
+        (_CITIES[city_idx].race == ToIndex(ERace::Draconian))
     )
     {
 
@@ -5454,7 +5454,7 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
 
     }
 
-    if(_CITIES[city_idx].race == ToIndex(Race::Dwarf))
+    if(_CITIES[city_idx].race == ToIndex(ERace::Dwarf))
     {
 
         are_dwarves = ST_TRUE;
@@ -5492,9 +5492,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::MinersGuild)] == bs_Replaced)
     )
     {
 

@@ -6,7 +6,7 @@
 #include <cstdint>
 
 // Two bytes, as s_WIZARD_PRESET.special
-enum class Retort : int16_t
+enum class ERetort : int16_t
 {
     None = -1,
 
@@ -32,7 +32,7 @@ enum class Retort : int16_t
     Count
 };
 
-constexpr int ToIndex(Retort retort)
+constexpr int ToIndex(ERetort retort)
 {
     return static_cast<int>(retort);
 }

@@ -27,13 +27,13 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 
 | Enum | Header |
 |---|---|
-| `UnitType` | `UnitTypes.h` |
-| `Race` | `Races.h` |
-| `Building` | `Buildings.h` |
-| `Spell` | `Spells.h` |
-| `OverlandEnchantment` | `OverlandEnchantments.h` |
-| `CityEnchantment` | `CityEnchantments.h` |
-| `Retort` | `Retorts.h` |
+| `EUnitType` | `UnitTypes.h` |
+| `ERace` | `Races.h` |
+| `EBuilding` | `Buildings.h` |
+| `ESpell` | `Spells.h` |
+| `EOverlandEnchantment` | `OverlandEnchantments.h` |
+| `ECityEnchantment` | `CityEnchantments.h` |
+| `ERetort` | `Retorts.h` |
 
 **Bugs fixed since the split from ReMoM** (ReMoM still has them):
 
@@ -71,7 +71,7 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 **Known bugs, not fixed:**
 
 - `Combat.cpp`, setting up the battlefield: clears 30 city enchantments, the array has 26.
-- `DIPLOMAC.cpp`, `Change_Relations`: the war roll for the Spell of Mastery tests `Spell::EarthLore`.
+- `DIPLOMAC.cpp`, `Change_Relations`: the war roll for the Spell of Mastery tests `ESpell::EarthLore`.
 - `AISPELL.cpp`: `have_the_chosen` tests for Barbarian Spearmen, not The Chosen.
 - `AISPELL.cpp`: `target_spell_scores` is `int8_t`, so scores of 200 and 250 turn negative.
 - `Combat.cpp`: a hero in battle unit slot 19 is not offered its own spells by the AI.

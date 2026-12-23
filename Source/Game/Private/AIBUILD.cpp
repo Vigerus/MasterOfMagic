@@ -41,12 +41,12 @@ void Player_All_Colony_Autobuild(int16_t player_idx)
             continue;
         }
         assign_new_building = ST_FALSE;
-        if(_CITIES[itr_cities].construction == ToIndex(Building::Auto))
+        if(_CITIES[itr_cities].construction == ToIndex(EBuilding::Auto))
         {
             assign_new_building = ST_TRUE;
         }
         if(
-            ((_CITIES[itr_cities].construction == ToIndex(Building::Housing)) || (_CITIES[itr_cities].construction == ToIndex(Building::TradeGoods)))
+            ((_CITIES[itr_cities].construction == ToIndex(EBuilding::Housing)) || (_CITIES[itr_cities].construction == ToIndex(EBuilding::TradeGoods)))
             &&
             (Random(6) == 1)  // 1:6  1/6  16.67% chance
         )
@@ -67,9 +67,9 @@ void Player_All_Colony_Autobuild(int16_t player_idx)
         else
         {
             if(
-                (_CITIES[itr_cities].construction != ToIndex(Building::Housing))
+                (_CITIES[itr_cities].construction != ToIndex(EBuilding::Housing))
                 &&
-                (_CITIES[itr_cities].construction != ToIndex(Building::TradeGoods))
+                (_CITIES[itr_cities].construction != ToIndex(EBuilding::TradeGoods))
                 &&
                 (player_idx != NEUTRAL_PLAYER_IDX)
             )
@@ -175,7 +175,7 @@ void Player_Colony_Autobuild_CP(int16_t player_idx, int16_t city_idx)
         if(_CITIES[itr].owner_idx == player_idx)
         {
             /* OGBUG  tests the construction of city_idx (this city), not of _CITIES[itr]: tradegoods_city_count is the number of own cities when this city already builds Trade Goods and 0 otherwise, so the Trade Goods chance (40 + ((cities / 8) - count) * 10) is 40% + 10% per 8 cities for a city not on Trade Goods, and for one re-choosing from Trade Goods drops by 10 per own city (<= 0 from 4 cities) */
-            if(_CITIES[city_idx].construction == ToIndex(Building::TradeGoods))  /* OGBUG: should be itr, not city_Idx */
+            if(_CITIES[city_idx].construction == ToIndex(EBuilding::TradeGoods))  /* OGBUG: should be itr, not city_Idx */
             {
                 tradegoods_city_count++;
             }
@@ -275,52 +275,52 @@ void Player_Colony_Autobuild_CP(int16_t player_idx, int16_t city_idx)
         if(
             (city_unit_count > 0)
             &&
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Barracks)] == bs_NotBuilt)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Barracks)] == bs_NotBuilt)
         )
         {
-            _CITIES[city_idx].construction = ToIndex(Building::Barracks);
+            _CITIES[city_idx].construction = ToIndex(EBuilding::Barracks);
             return;
         }
         if(
             (city_unit_count > 1)
             &&
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::BuildersHall)] == bs_NotBuilt)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::BuildersHall)] == bs_NotBuilt)
         )
         {
-            _CITIES[city_idx].construction = ToIndex(Building::BuildersHall);
+            _CITIES[city_idx].construction = ToIndex(EBuilding::BuildersHall);
             return;
         }
         if(
             (city_unit_count > 2)
             &&
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_NotBuilt)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Shrine)] == bs_NotBuilt)
         )
         {
-            _CITIES[city_idx].construction = ToIndex(Building::Shrine);
+            _CITIES[city_idx].construction = ToIndex(EBuilding::Shrine);
             return;
         }
         if(
             (city_unit_count > 3)
             &&
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Smithy)] == bs_NotBuilt)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Smithy)] == bs_NotBuilt)
         )
         {
-            _CITIES[city_idx].construction = ToIndex(Building::Smithy);
+            _CITIES[city_idx].construction = ToIndex(EBuilding::Smithy);
             return;
         }
         if(
             (city_unit_count > 4)
             &&
-            (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_NotBuilt)
+            (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Granary)] == bs_NotBuilt)
         )
         {
-            _CITIES[city_idx].construction = ToIndex(Building::Granary);
+            _CITIES[city_idx].construction = ToIndex(EBuilding::Granary);
             return;
         }
     }
     if(Random(100) <= tradegoods_percentage_chance)
     {
-        _CITIES[city_idx].construction = ToIndex(Building::TradeGoods);
+        _CITIES[city_idx].construction = ToIndex(EBuilding::TradeGoods);
         return;
     }
     for(itr = 0; itr < product_count; itr++)
@@ -352,7 +352,7 @@ void Player_Colony_Autobuild_CP(int16_t player_idx, int16_t city_idx)
     {
         for(itr = 0; itr < product_count; itr++)
         {
-            if(product_array[itr] == ToIndex(Building::Housing))
+            if(product_array[itr] == ToIndex(EBuilding::Housing))
             {
                 product_weights[itr] *= 2;
             }
@@ -498,8 +498,8 @@ void Player_Colony_Autobuild_CP(int16_t player_idx, int16_t city_idx)
  *    - If units are not needed, suppress military unit options.
  *    - Always suppress settlers, engineers, and transport units.
  * 5. Explicitly suppress naval infrastructure buildings
- *    (@c Building::ShipwrightsGuild, @c Building::MaritimeGuild).
- * 6. Force @c Building::Barracks if not yet built; otherwise choose by weighted random.
+ *    (@c EBuilding::ShipwrightsGuild, @c EBuilding::MaritimeGuild).
+ * 6. Force @c EBuilding::Barracks if not yet built; otherwise choose by weighted random.
  *
  * @param city_idx Index of the neutral city receiving a new construction target.
  *
@@ -582,26 +582,26 @@ void Player_Colony_Autobuild_NP(int16_t city_idx)
     }
     for(itr = 0; itr < product_count; itr++)
     {
-        if(product_array[itr] == ToIndex(Building::ShipwrightsGuild))
+        if(product_array[itr] == ToIndex(EBuilding::ShipwrightsGuild))
         {
             product_weights[itr] = 0;
         }
-        if(product_array[itr] == ToIndex(Building::MaritimeGuild))
+        if(product_array[itr] == ToIndex(EBuilding::MaritimeGuild))
         {
             product_weights[itr] = 0;
         }
     }
-    if(_CITIES[city_idx].bldg_status[ToIndex(Building::Barracks)] == bs_NotBuilt)  /* {-1:NotBuilt,0:Replaced,1:Built,2:Removed} */
+    if(_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Barracks)] == bs_NotBuilt)  /* {-1:NotBuilt,0:Replaced,1:Built,2:Removed} */
     {
-        _CITIES[city_idx].construction = ToIndex(Building::Barracks);
+        _CITIES[city_idx].construction = ToIndex(EBuilding::Barracks);
     }
     else
     {
         product_choice = Get_Weighted_Choice(&product_weights[0], product_count);
         _CITIES[city_idx].construction = product_array[product_choice];
     }
-    assert(_CITIES[city_idx].construction >= ToIndex(Building::Auto));   // min -1 is grand vizier
-    assert(_CITIES[city_idx].construction <= ToIndex(Building::ProductCount));  // 100 buildings + 198 units
+    assert(_CITIES[city_idx].construction >= ToIndex(EBuilding::Auto));   // min -1 is grand vizier
+    assert(_CITIES[city_idx].construction <= ToIndex(EBuilding::ProductCount));  // 100 buildings + 198 units
 }
 
 // WZD o157p04
@@ -775,11 +775,11 @@ void Player_Colony_Autobuild_HP(int16_t city_idx)
     {
         need_units = ST_FALSE;
     }
-    if( (city_unit_count > 0) && (_CITIES[city_idx].bldg_status[ToIndex(Building::Barracks)]      == bs_NotBuilt) ) { _CITIES[city_idx].construction = ToIndex(Building::Barracks);      return; }
-    if( (city_unit_count > 1) && (_CITIES[city_idx].bldg_status[ToIndex(Building::BuildersHall)]  == bs_NotBuilt) ) { _CITIES[city_idx].construction = ToIndex(Building::BuildersHall);  return; }
-    if( (city_unit_count > 2) && (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)]        == bs_NotBuilt) ) { _CITIES[city_idx].construction = ToIndex(Building::Shrine);        return; }
-    if( (city_unit_count > 3) && (_CITIES[city_idx].bldg_status[ToIndex(Building::Smithy)]        == bs_NotBuilt) ) { _CITIES[city_idx].construction = ToIndex(Building::Smithy);        return; }
-    if( (city_unit_count > 4) && (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)]       == bs_NotBuilt) ) { _CITIES[city_idx].construction = ToIndex(Building::Granary);       return; }
+    if( (city_unit_count > 0) && (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Barracks)]      == bs_NotBuilt) ) { _CITIES[city_idx].construction = ToIndex(EBuilding::Barracks);      return; }
+    if( (city_unit_count > 1) && (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::BuildersHall)]  == bs_NotBuilt) ) { _CITIES[city_idx].construction = ToIndex(EBuilding::BuildersHall);  return; }
+    if( (city_unit_count > 2) && (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Shrine)]        == bs_NotBuilt) ) { _CITIES[city_idx].construction = ToIndex(EBuilding::Shrine);        return; }
+    if( (city_unit_count > 3) && (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Smithy)]        == bs_NotBuilt) ) { _CITIES[city_idx].construction = ToIndex(EBuilding::Smithy);        return; }
+    if( (city_unit_count > 4) && (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::Granary)]       == bs_NotBuilt) ) { _CITIES[city_idx].construction = ToIndex(EBuilding::Granary);       return; }
     for(itr = 0; itr < product_count; itr++)
     {
         if(product_array[itr] < 100)
@@ -799,7 +799,7 @@ void Player_Colony_Autobuild_HP(int16_t city_idx)
     {
         for(itr = 0; itr < product_count; itr++)
         {
-            if(product_array[itr] == ToIndex(Building::Housing))
+            if(product_array[itr] == ToIndex(EBuilding::Housing))
             {
                 product_weights[itr] *= 2;
             }
@@ -881,6 +881,6 @@ void Player_Colony_Autobuild_HP(int16_t city_idx)
     }
     product_choice = Get_Weighted_Choice(&product_weights[0], product_count);
     _CITIES[city_idx].construction = product_array[product_choice];
-    assert(_CITIES[city_idx].construction >= ToIndex(Building::Auto));   // min -1 is grand vizier
-    assert(_CITIES[city_idx].construction <= ToIndex(Building::ProductCount));  // 100 buildings + 198 units
+    assert(_CITIES[city_idx].construction >= ToIndex(EBuilding::Auto));   // min -1 is grand vizier
+    assert(_CITIES[city_idx].construction <= ToIndex(EBuilding::ProductCount));  // 100 buildings + 198 units
 }

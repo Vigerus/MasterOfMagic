@@ -6,7 +6,7 @@
 #include <cstdint>
 
 // Two bytes, as s_SPELL_DATA.oe_idx
-enum class OverlandEnchantment : int16_t
+enum class EOverlandEnchantment : int16_t
 {
     EternalNight = 0,
     EvilOmens,
@@ -36,7 +36,7 @@ enum class OverlandEnchantment : int16_t
     Count
 };
 
-constexpr int ToIndex(OverlandEnchantment enchantment)
+constexpr int ToIndex(EOverlandEnchantment enchantment)
 {
     return static_cast<int>(enchantment);
 }

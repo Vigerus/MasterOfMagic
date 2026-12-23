@@ -859,7 +859,7 @@ void Loaded_Game_Update(void)
     g_timestop_player_num = ST_NONE;
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::TimeStop)] > 0)
+        if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::TimeStop)] > 0)
         {
             g_timestop_player_num = (itr_players + 1);
         }
@@ -927,7 +927,7 @@ void Init_Overland(void)
 
     for(itr_cities = 0; itr_cities < _cities; itr_cities++)
     {
-        _CITIES[itr_cities].bldg_status[ToIndex(Building::None)] = bs_Replaced;
+        _CITIES[itr_cities].bldg_status[ToIndex(EBuilding::None)] = bs_Replaced;
     }
     
     for(itr_units = 0; itr_units < _units; itr_units++)

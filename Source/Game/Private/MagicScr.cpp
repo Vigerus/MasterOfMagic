@@ -620,11 +620,11 @@ void Magic_Screen(void)
                 {
                     players_globals = &_players[HUMAN_PLAYER_IDX].Globals[0];
                     players_globals[spell_data_table[ovl_ench_list_spells[(magic_ovl_ench_list_first_item + itr)]].Param0] = 0;
-                    if(spell_data_table[ovl_ench_list_spells[(magic_ovl_ench_list_first_item + itr)]].Param0 == ToIndex(OverlandEnchantment::NaturesAwareness))
+                    if(spell_data_table[ovl_ench_list_spells[(magic_ovl_ench_list_first_item + itr)]].Param0 == ToIndex(EOverlandEnchantment::NaturesAwareness))
                     {
                         Update_Scouted_And_Contacted();
                     }
-                    if(spell_data_table[ovl_ench_list_spells[(magic_ovl_ench_list_first_item + itr)]].Param0 == ToIndex(OverlandEnchantment::TimeStop))
+                    if(spell_data_table[ovl_ench_list_spells[(magic_ovl_ench_list_first_item + itr)]].Param0 == ToIndex(EOverlandEnchantment::TimeStop))
                     {
                         g_timestop_player_num = 0;  // NONE
                     }
@@ -725,7 +725,7 @@ void Magic_Screen(void)
         {
             if((magic_gem_fields[itr] == input_field_idx) && (gem_player_nums[itr] > 0))
             {
-                if(_players[_current_player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
+                if(_players[_current_player_idx].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
                 {
                     Warn1(aYouMayNotContactOth);  // "You may not contact other wizards while you are banished."
                 }
@@ -1154,7 +1154,7 @@ void Magic_Screen_Draw(void)
     stu_strcat(GUI_String_1, cnst_Space_MP);
     Print_Right(54, 160, GUI_String_1);
 
-    if(_players[HUMAN_PLAYER_IDX].researching_spell_idx == ToIndex(Spell::None))
+    if(_players[HUMAN_PLAYER_IDX].researching_spell_idx == ToIndex(ESpell::None))
     {
         Print(67, 100, cnst_NoSpell);
     }
@@ -1304,7 +1304,7 @@ void Magic_Screen_Draw(void)
                 }
             }
 
-            if(_players[_current_player_idx].Globals[ToIndex(OverlandEnchantment::DetectMagic)] != ST_FALSE)
+            if(_players[_current_player_idx].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] != ST_FALSE)
             {
                 colors2[0] = 182;
                 colors2[1] = 177;
@@ -1482,7 +1482,7 @@ void Build_Overland_Enchantment_List(void)
             if(ptr_enchantments[itr] > 0)
             {
 
-                for(itr2 = ToIndex(Spell::None); itr2 < ToIndex(Spell::Count); itr2++)
+                for(itr2 = ToIndex(ESpell::None); itr2 < ToIndex(ESpell::Count); itr2++)
                 {
 
                     if(

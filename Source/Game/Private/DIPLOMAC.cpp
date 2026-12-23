@@ -943,7 +943,7 @@ int16_t Diplomacy_Add_Incentive_To_Message(int16_t spell_idx, int16_t gold)
 
     }
 
-    if(spell_idx != ToIndex(Spell::None))
+    if(spell_idx != ToIndex(ESpell::None))
     {
 
         stu_strcpy(string, spell_data_table[spell_idx].name);  /* asm: String_Copy_Far(0000:string, name) - segment 0, which String_Copy_Far takes as DS */
@@ -3864,7 +3864,7 @@ static void Adjust_Diplomat_Modifiers(int16_t player1, int16_t player2)
  *       @c peace_modifier, @c Dipl_Action, @c DA_Strength, @c DA_Spell,
  *       @c DA_City, @c Hostility, and reevaluation countdowns.
  * @note A special-case branch can trigger @c Declare_War() from a spell-context
- *       check that currently compares against @c Spell::EarthLore.
+ *       check that currently compares against @c ESpell::EarthLore.
  * @note Relation values are clamped to preserve legal range and treaty-specific
  *       floors/caps after adjustment.
  * @note Behavior intentionally preserves existing OGBUG/legacy conditions.
@@ -4096,9 +4096,9 @@ void Change_Relations(int16_t value, int16_t attacker_idx, int16_t defender_idx,
                         {
                             _players[defender_idx].Dipl.peace_modifier[attacker_idx] += relation_value_pre_charisma;
                         }
-                        /* OGBUG  the 10% war roll tests the last argument against Spell::EarthLore (10): Change_Relations_For_Enchantments passes type 10 with spell_idx = Spell::SpellOfMastery, so it never fires there; it fires instead when the last argument happens to be 10 - Cast_Spell_Overland's hostile unit spells pass the target unit index, so a curse on unit #10 gives its caster a 10% chance to declare war on the owner */
+                        /* OGBUG  the 10% war roll tests the last argument against ESpell::EarthLore (10): Change_Relations_For_Enchantments passes type 10 with spell_idx = ESpell::SpellOfMastery, so it never fires there; it fires instead when the last argument happens to be 10 - Cast_Spell_Overland's hostile unit spells pass the target unit index, so a curse on unit #10 gives its caster a 10% chance to declare war on the owner */
                         if(
-                            (spell_idx == ToIndex(Spell::EarthLore))  /* OGBUG: should be Spell::SpellOfMastery, not Spell::EarthLore */
+                            (spell_idx == ToIndex(ESpell::EarthLore))  /* OGBUG: should be ESpell::SpellOfMastery, not ESpell::EarthLore */
                             &&
                             (Random(100) < 11)
                         )
@@ -4902,7 +4902,7 @@ static void Cancel_Players_City_Enchantments(int16_t player1, int16_t player2)
 
             enchantments = &_CITIES[city_idx].enchantments[0];
 
-            /* OGBUG  loops all NUM_CITY_ENCHANTMENTS slots, including enchantments[CityEnchantment::Nightshade], which holds a count of Nightshade squares, not an owner + 1: a count equal to the other wizard's index + 1 is cleared to 0 */
+            /* OGBUG  loops all NUM_CITY_ENCHANTMENTS slots, including enchantments[ECityEnchantment::Nightshade], which holds a count of Nightshade squares, not an owner + 1: a count equal to the other wizard's index + 1 is cleared to 0 */
             for(ench_idx = 0; ench_idx < NUM_CITY_ENCHANTMENTS; ench_idx++)
             {
 
@@ -5148,7 +5148,7 @@ static void Npc_Diplomacy_Screen(void)
 
                             Player_Add_Gold(_current_player_idx, _players[HUMAN_PLAYER_IDX].Dipl.offer_gold[m_diplomac_player_idx]);
 
-                            if(_players[HUMAN_PLAYER_IDX].Dipl.offer_spell[m_diplomac_player_idx] != ToIndex(Spell::None))
+                            if(_players[HUMAN_PLAYER_IDX].Dipl.offer_spell[m_diplomac_player_idx] != ToIndex(ESpell::None))
                             {
 
                                 Diplomacy_Player_Gets_Spell(HUMAN_PLAYER_IDX, _players[HUMAN_PLAYER_IDX].Dipl.offer_spell[m_diplomac_player_idx]);
@@ -5275,7 +5275,7 @@ static void Npc_Diplomacy_Screen(void)
  * treaty, execute a spell exchange, improve relations, or conclude peace.
  *
  * Main negotiation pass:
- * 1. Early-out if the human is casting @c Spell::SpellOfReturn
+ * 1. Early-out if the human is casting @c ESpell::SpellOfReturn
  *    (preserved OGBUG: behavior, even though the routine is AI-vs-AI).
  * 2. Iterate ordered non-human player pairs with active fortresses and contact.
  * 3. Gate negotiation by a difficulty-scaled random check.
@@ -5308,7 +5308,7 @@ static void Npc_Diplomacy_Screen(void)
  *       preserved exactly from the live implementation.
  * @note This routine mutates diplomacy state, treaties, spells known, relation
  *       modifiers, and potentially war/peace state between AI players.
- * @note (OGBUG) The early return on the human player's @c Spell::SpellOfReturn
+ * @note (OGBUG) The early return on the human player's @c ESpell::SpellOfReturn
  *       is unrelated to AI-AI diplomacy but preserved as-is.
  *
  * @see Start_Treaty(), Declare_Peace(), Change_Relations(), G_DIPL_PickSides(),
@@ -5330,7 +5330,7 @@ int16_t NPC_To_NPC_Treaty_Negotiations(void)
     int16_t itr_players2 = 0;
 
     /* OGBUG  the whole AI-vs-AI pass (treaties, trades, peace, the war checks and the allied-war pass below) is skipped on every turn the human is casting Spell of Return */
-    if(_players[_current_player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
+    if(_players[_current_player_idx].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
 
     {
         // return;
@@ -5769,7 +5769,7 @@ static int16_t Diplomacy_Proposal_Response(void)
         {
 
             if(
-                (_players[HUMAN_PLAYER_IDX].Dipl.offer_spell[m_diplomac_player_idx] != ToIndex(Spell::None))
+                (_players[HUMAN_PLAYER_IDX].Dipl.offer_spell[m_diplomac_player_idx] != ToIndex(ESpell::None))
                 ||
                 (_players[HUMAN_PLAYER_IDX].Dipl.offer_gold[m_diplomac_player_idx] != 0)
             )
@@ -6332,7 +6332,7 @@ void NPC_To_Human_Diplomacy(void)
     int16_t Lowest_Interest = 0;
     int16_t player_idx = 0;
     int16_t da_strength = 0;
-    if(_players[_current_player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
+    if(_players[_current_player_idx].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
     {
         return;
     }
@@ -6710,7 +6710,7 @@ void NPC_Required_Alliances(int16_t target_player_idx)
 void Resolve_Delayed_Diplomacy_Orders(void)
 {
     int16_t itr = 0;
-    if(_players[_current_player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
+    if(_players[_current_player_idx].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
     {
         return;
     }

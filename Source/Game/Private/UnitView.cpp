@@ -1313,7 +1313,7 @@ void USW_Build_Effect_List(int16_t unit_idx, struct s_UV_List * specials_list, i
     if(
         (_UNITS[unit_idx].Level >= 0)  /* TODO:  Can/If/When is level negative? What does it mean? */
         &&
-        (unit_type < ToIndex(UnitType::MagicSpirit))  /* Non-Fantastic ~ Normal/Recruit */
+        (unit_type < ToIndex(EUnitType::MagicSpirit))  /* Non-Fantastic ~ Normal/Recruit */
         &&
         ((_UNITS[unit_idx].mutations & UM_UNDEAD) == 0)  // ¿ ; BUG: this should either not be a condition here, or should be the same for Chaos Channeled units ?
     )
@@ -2668,7 +2668,7 @@ void Draw_Unit_Figure(int16_t x_start, int16_t y_start, int16_t unit_or_type, in
         unit_owner_idx = _UNITS[unit_or_type].owner_idx;
         unit_owner_banner_idx = _players[unit_owner_idx].banner_id;
         // 'Hydra' manual override of figure count, because 'figure_cnt' is actually 'Heads'
-        if(spell_data_table[ToIndex(Spell::Hydra)].unit_type == unit_type)
+        if(spell_data_table[ToIndex(ESpell::Hydra)].unit_type == unit_type)
         {
             unit_figure_count = 1;
         }
@@ -3160,7 +3160,7 @@ void IDK_Drown_Units(int16_t unit_idx)
             var_10 = ST_FALSE;
             for(itr = 0; itr < troop_count; itr++)
             {
-                if(_UNITS[troops[itr]].type > ToIndex(UnitType::HeroChosen) &&
+                if(_UNITS[troops[itr]].type > ToIndex(EUnitType::HeroChosen) &&
                     _unit_type_table[_UNITS[troops[itr]].type].Transport <= 0)
                 {
                     if(var_10 > var_E)

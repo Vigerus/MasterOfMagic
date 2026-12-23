@@ -6,7 +6,7 @@
 #include <cstdint>
 
 // One byte, as s_UNIT.type
-enum class UnitType : uint8_t
+enum class EUnitType : uint8_t
 {
     // Heroes
     HeroDwarf = 0,
@@ -254,7 +254,7 @@ enum class UnitType : uint8_t
 };
 
 // For table lookups, and for code that still keeps the unit type in an integer
-constexpr int ToIndex(UnitType type)
+constexpr int ToIndex(EUnitType type)
 {
     return static_cast<int>(type);
 }

@@ -47,7 +47,7 @@
 #include "UNITTYPE.h"
 #include "UnitMove.h"
 #include "OverSpel.h"  /* Get_Spell_For_City_Enchantment(); Calculate_Dispel_Difficulty() */
-#include "RACETYPE.h"  /* Race::Death */
+#include "RACETYPE.h"  /* ERace::Death */
 #include "WZD_o059.h"
 #include "WZD_o143.h"
 
@@ -213,7 +213,7 @@ void Cast_Summon_Hero(int16_t player_idx, int16_t type)
                 if(
                     (magic_set.enemy_spells == ST_TRUE)
                     &&
-                    (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
+                    (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > 0)
                     &&
                     (_players[HUMAN_PLAYER_IDX].Dipl.Contacted[player_idx] == ST_TRUE)
                 )
@@ -291,10 +291,10 @@ void Cast_Incarnation(int16_t player_idx)
     else
     {
 
-        if(_HEROES2[player_idx]->heroes[ToIndex(UnitType::HeroChosen)].Level != -20)
+        if(_HEROES2[player_idx]->heroes[ToIndex(EUnitType::HeroChosen)].Level != -20)
         {
 
-            unit_type = ToIndex(UnitType::HeroChosen);
+            unit_type = ToIndex(EUnitType::HeroChosen);
 
         }
         else
@@ -424,7 +424,7 @@ void Apply_Chaos_Rift(int16_t city_idx)
         if(unit_list[unit_list_idx] > ST_UNDEFINED)
         {
 
-            Cast_Attack_Spell_On_Enemy_Unit(unit_list[unit_list_idx], ToIndex(Spell::LightningBolt), &item_count, &item_list[0], 8);
+            Cast_Attack_Spell_On_Enemy_Unit(unit_list[unit_list_idx], ToIndex(ESpell::LightningBolt), &item_count, &item_list[0], 8);
 
         }
 
@@ -465,7 +465,7 @@ void Apply_Chaos_Rift(int16_t city_idx)
 
                     MSG_UnitKilled_Array[MSG_UnitKilled_Count].City = (int8_t)city_idx;
 
-                    MSG_UnitKilled_Array[MSG_UnitKilled_Count].Spell = ToIndex(Spell::ChaosRift);
+                    MSG_UnitKilled_Array[MSG_UnitKilled_Count].Spell = ToIndex(ESpell::ChaosRift);
 
                     MSG_UnitKilled_Count++;
 
@@ -525,8 +525,8 @@ void Apply_Chaos_Rift(int16_t city_idx)
 /*
 Meteor Storm, each turn (Next_Turn_Proc()):
     every city not owned by the caster takes Apply_Damage_To_City(city_idx, 0, 1, ...), unless countered
-    every unit that is NOT in a city (of anyone's) takes the Spell::CallChaos conventional spell attack
-NOTE:  the asm passes Spell::CallChaos, not Spell::MeteorStorms, to Cast_Attack_Spell_On_Enemy_Unit(); the killed-unit message still says Spell::MeteorStorms
+    every unit that is NOT in a city (of anyone's) takes the ESpell::CallChaos conventional spell attack
+NOTE:  the asm passes ESpell::CallChaos, not ESpell::MeteorStorms, to Cast_Attack_Spell_On_Enemy_Unit(); the killed-unit message still says ESpell::MeteorStorms
 */
 void Apply_Meteor_Storm(int16_t player_idx)
 {
@@ -554,7 +554,7 @@ void Apply_Meteor_Storm(int16_t player_idx)
         {
             unit_in_city[unit_list[itr]] = ST_TRUE;
         }
-        if(Apply_Automatic_Spell_Counters(ToIndex(Spell::MeteorStorms), itr_units, 0, 0) != 0)
+        if(Apply_Automatic_Spell_Counters(ToIndex(ESpell::MeteorStorms), itr_units, 0, 0) != 0)
         {
             if(_CITIES[itr_units].owner_idx != player_idx)
             {
@@ -589,7 +589,7 @@ void Apply_Meteor_Storm(int16_t player_idx)
             m_item_wx = _UNITS[itr_units].wx;
             m_item_wy = _UNITS[itr_units].wy;
             m_item_wp = _UNITS[itr_units].wp;
-            Cast_Attack_Spell_On_Enemy_Unit(itr_units, ToIndex(Spell::CallChaos), &item_count, &item_list[0], 0);
+            Cast_Attack_Spell_On_Enemy_Unit(itr_units, ToIndex(ESpell::CallChaos), &item_count, &item_list[0], 0);
             Player_Process_Item_Pool(unit_owner_idx, item_count, &item_list[0]);
             if(unit_owner_idx == HUMAN_PLAYER_IDX)
             {
@@ -599,7 +599,7 @@ void Apply_Meteor_Storm(int16_t player_idx)
                     {
                         MSG_UnitKilled_Array[MSG_UnitKilled_Count].Unit_Type = _UNITS[itr_units].type;
                         MSG_UnitKilled_Array[MSG_UnitKilled_Count].City = ST_UNDEFINED;
-                        MSG_UnitKilled_Array[MSG_UnitKilled_Count].Spell = ToIndex(Spell::MeteorStorms);
+                        MSG_UnitKilled_Array[MSG_UnitKilled_Count].Spell = ToIndex(ESpell::MeteorStorms);
                         MSG_UnitKilled_Count++;
                     }
                 }
@@ -627,7 +627,7 @@ void Apply_Stream_Of_Life(int16_t city_idx)
     {
 
         if(
-            (_unit_type_table[_UNITS[unit_list[itr]].type].race_type != ToIndex(Race::Death))
+            (_unit_type_table[_UNITS[unit_list[itr]].type].race_type != ToIndex(ERace::Death))
             &&
             ((_UNITS[unit_list[itr]].mutations & UM_UNDEAD) == 0)
         )
@@ -840,9 +840,9 @@ void Cast_Resurrection(int16_t player_idx)
 
                 Evict_Weakest_Unit((_units - 1));
 
-                Spell_Animation_Load_Graphics(ToIndex(Spell::Resurrection));
+                Spell_Animation_Load_Graphics(ToIndex(ESpell::Resurrection));
 
-                Spell_Animation_Load_Sound_Effect(ToIndex(Spell::Resurrection));
+                Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::Resurrection));
 
                 Spell_Animation_Screen(_players[player_idx].summon_wx, _players[player_idx].summon_wy, _players[player_idx].summon_wp);
 
@@ -1042,7 +1042,7 @@ int16_t Cast_Plane_Shift(int16_t player_idx)
     for(itr = 0; itr < _num_players; itr++)
     {
 
-        if(_players[itr].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] > ST_FALSE)
+        if(_players[itr].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] > ST_FALSE)
         {
 
             if(player_idx == HUMAN_PLAYER_IDX)
@@ -1073,7 +1073,7 @@ int16_t Cast_Plane_Shift(int16_t player_idx)
     else
     {
 
-        return_value = Get_Map_Square_Target_For_Spell(stt_Friendly_Group, &scsv1, &scsv2, &scsv3, ToIndex(Spell::PlaneShift), player_idx);
+        return_value = Get_Map_Square_Target_For_Spell(stt_Friendly_Group, &scsv1, &scsv2, &scsv3, ToIndex(ESpell::PlaneShift), player_idx);
 
     }
 
@@ -1104,7 +1104,7 @@ int16_t Cast_Plane_Shift(int16_t player_idx)
             sound_buffer = LBX_Reload_Next(soundfx_lbx_file__ovr132, 106, _screen_seg);
             sound_buffer_size = lbxload_entry_length;
 
-            Spell_Animation_Load_Sound_Effect(ToIndex(Spell::PlaneShift));
+            Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::PlaneShift));
 
             spell_animation_seg = Allocate_Next_Block(_screen_seg, 30);
 
@@ -1658,7 +1658,7 @@ void Cast_Floating_Island(int16_t player_idx)
     if(player_idx != HUMAN_PLAYER_IDX)
     {
 
-        valid_cast = Get_Map_Square_Target_For_Spell(stt_Map_Square, &wx, &wy, &wp, ToIndex(Spell::FloatingIsland), player_idx);  // returns {F,T} got target?
+        valid_cast = Get_Map_Square_Target_For_Spell(stt_Map_Square, &wx, &wy, &wp, ToIndex(ESpell::FloatingIsland), player_idx);  // returns {F,T} got target?
 
     }
     else
@@ -1750,9 +1750,9 @@ void Cast_Floating_Island(int16_t player_idx)
 
         Mark_Block(_screen_seg);
 
-        Spell_Animation_Load_Graphics(ToIndex(Spell::FloatingIsland));
+        Spell_Animation_Load_Graphics(ToIndex(ESpell::FloatingIsland));
 
-        Spell_Animation_Load_Sound_Effect(ToIndex(Spell::FloatingIsland));
+        Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::FloatingIsland));
 
         Spell_Animation_Screen(wx, wy, wp);
 
@@ -1762,7 +1762,7 @@ void Cast_Floating_Island(int16_t player_idx)
 
     }
 
-    Create_Unit(spell_data_table[ToIndex(Spell::FloatingIsland)].unit_type, player_idx, wx, wy, wp, ST_UNDEFINED);
+    Create_Unit(spell_data_table[ToIndex(ESpell::FloatingIsland)].unit_type, player_idx, wx, wy, wp, ST_UNDEFINED);
    
 }
 
@@ -1783,7 +1783,7 @@ void Apply_Nightshade_Dispel(int16_t city_idx)
 
     city_enchantments = &_CITIES[city_idx].enchantments[0];
 
-    /* OGBUG  loops all NUM_CITY_ENCHANTMENTS slots, including enchantments[CityEnchantment::Nightshade], which holds a count of Nightshade squares, not an owner + 1: unless the count equals owner_idx + 1, it is treated as an enemy enchantment of player count - 1, Get_Spell_For_City_Enchantment() returns Spell::None, and the difficulty is read from spell_data_table[0] - a dispelled count is put back by All_City_Nightshade_Count() later in Next_Turn_Calc() */
+    /* OGBUG  loops all NUM_CITY_ENCHANTMENTS slots, including enchantments[ECityEnchantment::Nightshade], which holds a count of Nightshade squares, not an owner + 1: unless the count equals owner_idx + 1, it is treated as an enemy enchantment of player count - 1, Get_Spell_For_City_Enchantment() returns ESpell::None, and the difficulty is read from spell_data_table[0] - a dispelled count is put back by All_City_Nightshade_Count() later in Next_Turn_Calc() */
     for(itr = 0; itr < NUM_CITY_ENCHANTMENTS; itr++)
     {
 
@@ -1798,9 +1798,9 @@ void Apply_Nightshade_Dispel(int16_t city_idx)
 
             caster_idx = (city_enchantments[itr] - 1);
 
-            dispel_chance = (Calculate_Dispel_Difficulty(spell_data_table[spell_idx].casting_cost, caster_idx, spell_data_table[spell_idx].magic_realm) + (_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Nightshade)] * 100));
+            dispel_chance = (Calculate_Dispel_Difficulty(spell_data_table[spell_idx].casting_cost, caster_idx, spell_data_table[spell_idx].magic_realm) + (_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Nightshade)] * 100));
 
-            dispel_chance = ((_CITIES[city_idx].enchantments[ToIndex(CityEnchantment::Nightshade)] * 25000) / dispel_chance);
+            dispel_chance = ((_CITIES[city_idx].enchantments[ToIndex(ECityEnchantment::Nightshade)] * 25000) / dispel_chance);
 
             if(Random(250) <= dispel_chance)
             {
@@ -1834,7 +1834,7 @@ int16_t Cast_Lycantrophy(int16_t player_idx)
     if(player_idx != HUMAN_PLAYER_IDX)
     {
 
-        return_value = AITP_Unit_Enchantment(stt_Friendly_Unit, &unit_idx, ToIndex(Spell::Lycanthropy), player_idx);
+        return_value = AITP_Unit_Enchantment(stt_Friendly_Unit, &unit_idx, ToIndex(ESpell::Lycanthropy), player_idx);
 
     }
     else
@@ -1852,7 +1852,7 @@ int16_t Cast_Lycantrophy(int16_t player_idx)
             if(return_value == ST_TRUE)
             {
 
-                if(_UNITS[unit_idx].type < ToIndex(UnitType::Trireme))
+                if(_UNITS[unit_idx].type < ToIndex(EUnitType::Trireme))
                 {
 
                     Full_Draw_Main_Screen();
@@ -1903,9 +1903,9 @@ int16_t Cast_Lycantrophy(int16_t player_idx)
             )
             {
 
-                Spell_Animation_Load_Sound_Effect(ToIndex(Spell::Lycanthropy));
+                Spell_Animation_Load_Sound_Effect(ToIndex(ESpell::Lycanthropy));
 
-                Spell_Animation_Load_Graphics(ToIndex(Spell::Lycanthropy));
+                Spell_Animation_Load_Graphics(ToIndex(ESpell::Lycanthropy));
 
                 Spell_Animation_Screen(_UNITS[unit_idx].wx, _UNITS[unit_idx].wy, _UNITS[unit_idx].wp);
 
@@ -1915,7 +1915,7 @@ int16_t Cast_Lycantrophy(int16_t player_idx)
 
         }
 
-        _UNITS[unit_idx].type = (uint8_t)spell_data_table[ToIndex(Spell::Lycanthropy)].unit_type;
+        _UNITS[unit_idx].type = (uint8_t)spell_data_table[ToIndex(ESpell::Lycanthropy)].unit_type;
 
         _UNITS[unit_idx].XP = 0;
 
@@ -1947,7 +1947,7 @@ int16_t Cast_Wall_Of_Stone(int16_t player_idx)
     if(player_idx != HUMAN_PLAYER_IDX)
     {
 
-        return_value = AITP_City_Enchantment(stt_Friendly_City, &city_idx, ToIndex(Spell::WallOfStone), player_idx);
+        return_value = AITP_City_Enchantment(stt_Friendly_City, &city_idx, ToIndex(ESpell::WallOfStone), player_idx);
 
     }
     else
@@ -1965,7 +1965,7 @@ int16_t Cast_Wall_Of_Stone(int16_t player_idx)
             if(return_value == ST_TRUE)
             {
 
-                if(_CITIES[city_idx].bldg_status[ToIndex(Building::CityWalls)] > bs_Replaced)
+                if(_CITIES[city_idx].bldg_status[ToIndex(EBuilding::CityWalls)] > bs_Replaced)
                 {
 
                     LBX_Load_Data_Static(message_lbx_file__ovr132, 0, (SAMB_ptr)&GUI_NearMsgString[0], 65, 1, 150);
@@ -1995,16 +1995,16 @@ int16_t Cast_Wall_Of_Stone(int16_t player_idx)
                 &&
                 (SQUARE_EXPLORED(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) != ST_FALSE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > ST_FALSE)
             )
         )
         {
 
-            City_Enchantment_Anim_1(city_idx, ToIndex(Spell::WallOfStone), player_idx);
+            City_Enchantment_Anim_1(city_idx, ToIndex(ESpell::WallOfStone), player_idx);
 
         }
 
-        _CITIES[city_idx].bldg_status[ToIndex(Building::CityWalls)] = bs_Built;
+        _CITIES[city_idx].bldg_status[ToIndex(EBuilding::CityWalls)] = bs_Built;
 
         if(
             (player_idx == HUMAN_PLAYER_IDX)
@@ -2014,12 +2014,12 @@ int16_t Cast_Wall_Of_Stone(int16_t player_idx)
                 &&
                 (SQUARE_EXPLORED(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) != ST_FALSE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] > ST_FALSE)
             )
         )
         {
 
-            City_Enchantment_Anim_2(city_idx, ToIndex(Spell::WallOfStone), player_idx);
+            City_Enchantment_Anim_2(city_idx, ToIndex(ESpell::WallOfStone), player_idx);
 
         }
 
@@ -2056,13 +2056,13 @@ int16_t Cast_Spell_Of_Return(int16_t player_idx)
     else
     {
 
-        return_value = AITP_City_Enchantment(stt_Friendly_City, &scsv1, ToIndex(Spell::MoveFortress), player_idx);
+        return_value = AITP_City_Enchantment(stt_Friendly_City, &scsv1, ToIndex(ESpell::MoveFortress), player_idx);
 
     }
 
     if(return_value == ST_TRUE)
     {
-        City_Enchantment_Anim_1(scsv1, ToIndex(Spell::SpellOfReturn), player_idx);
+        City_Enchantment_Anim_1(scsv1, ToIndex(ESpell::SpellOfReturn), player_idx);
         _players[player_idx].summon_wx = _CITIES[scsv1].wx;
         _players[player_idx].summon_wy = _CITIES[scsv1].wy;
         _players[player_idx].summon_wp = _CITIES[scsv1].wp;
@@ -2071,7 +2071,7 @@ int16_t Cast_Spell_Of_Return(int16_t player_idx)
         _FORTRESSES[player_idx].wp = _CITIES[scsv1].wp;
         _FORTRESSES[player_idx].active = ST_TRUE;
         _players[player_idx].capital_race = _CITIES[scsv1].race;
-        City_Enchantment_Anim_2(scsv1, ToIndex(Spell::SpellOfReturn), player_idx);
+        City_Enchantment_Anim_2(scsv1, ToIndex(ESpell::SpellOfReturn), player_idx);
     }
 
     Release_Block(_screen_seg);

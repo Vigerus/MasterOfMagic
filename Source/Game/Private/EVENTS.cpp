@@ -457,7 +457,7 @@ void Determine_Event(void)
                 Army_At_City(city_idx, &troop_count, &troops[0]);
                 for(itr_troops = 0; ((itr_troops < troop_count) && (event_type == et_Rebellion)); itr_troops++)
                 {
-                    // if(_unit_type_table[_UNITS[troops[itr_troops]].type].race_type < Race::Arcane)
+                    // if(_unit_type_table[_UNITS[troops[itr_troops]].type].race_type < ERace::Arcane)
                     // {
                     //     normal_units++;
                     // }
@@ -465,7 +465,7 @@ void Determine_Event(void)
                     // {
                     //     summoned_units++;
                     // }
-                    if(_unit_type_table[_UNITS[troops[itr_troops]].type].race_type >= ToIndex(Race::Arcane))  /* CLAUDE */  /* REBUG */  /* asm: cmp race_type, Race::Arcane / jl loc_6B2DE (else) / inc summoned_units / jmp / loc_6B2DE: inc normal_units */
+                    if(_unit_type_table[_UNITS[troops[itr_troops]].type].race_type >= ToIndex(ERace::Arcane))  /* CLAUDE */  /* REBUG */  /* asm: cmp race_type, ERace::Arcane / jl loc_6B2DE (else) / inc summoned_units / jmp / loc_6B2DE: inc normal_units */
                     {
                         summoned_units++;
                     }
@@ -837,7 +837,7 @@ void Event_Twiddle(void)
             }
         }
         _CITIES[city_idx].owner_idx = (int8_t)player_idx;
-        _CITIES[city_idx].construction = ToIndex(Building::TradeGoods);
+        _CITIES[city_idx].construction = ToIndex(EBuilding::TradeGoods);
         _city_queues[city_idx].count = 0;
         _CITIES[city_idx].Prod_Accu = 0;
         _CITIES[city_idx].sold_building = ST_FALSE;
@@ -1009,7 +1009,7 @@ void Event_Twiddle(void)
         Army_At_City(m_event_city_idx, &post_event_troop_count, &troops[0]);
         for(itr_players = 0; itr_players < post_event_troop_count; itr_players++)
         {
-            // if(_unit_type_table[_UNITS[troops[itr_players]].type].race_type < Race::Arcane)
+            // if(_unit_type_table[_UNITS[troops[itr_players]].type].race_type < ERace::Arcane)
             // {
             //     _UNITS[troops[itr_players]].owner_idx = NEUTRAL_PLAYER_IDX;
             // }
@@ -1017,7 +1017,7 @@ void Event_Twiddle(void)
             // {
             //     Dismiss_Unit(troops[itr_players]);
             // }
-            if(_unit_type_table[_UNITS[troops[itr_players]].type].race_type >= ToIndex(Race::Arcane))  /* CLAUDE */  /* REBUG */  /* asm: cmp race_type, Race::Arcane / jl loc_6BEDA (else) / push [troops+si*2] / call j_Dismiss_Unit / jmp / loc_6BEDA: owner_idx = e_NEUTRAL_PLAYER_IDX */
+            if(_unit_type_table[_UNITS[troops[itr_players]].type].race_type >= ToIndex(ERace::Arcane))  /* CLAUDE */  /* REBUG */  /* asm: cmp race_type, ERace::Arcane / jl loc_6BEDA (else) / push [troops+si*2] / call j_Dismiss_Unit / jmp / loc_6BEDA: owner_idx = e_NEUTRAL_PLAYER_IDX */
             {
                 Dismiss_Unit(troops[itr_players]);
             }

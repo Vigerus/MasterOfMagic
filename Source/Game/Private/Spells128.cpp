@@ -73,14 +73,14 @@ char spellscr_lbx_file__ovr128[] = "Spellscr";
  *    full or the candidate pool is exhausted.
  *
  * 3. **Fallback to Spell of Mastery** — If the research list is not full and the candidate pool
- *    is empty, adds @c Spell::SpellOfMastery to any remaining empty slots, unless the player
+ *    is empty, adds @c ESpell::SpellOfMastery to any remaining empty slots, unless the player
  *    already knows or is researching Spell of Mastery.
  *
  * 4. **Sorting for efficiency** — Calls @c Sort_Research_List() to reorder candidates by
  *    estimated research time (spell cost divided by per-realm research income).
  *
  * 5. **Spell selection** — If no spell is currently being researched (@c researching_spell_idx
- *    is @c Spell::None) and candidates are available, prompts the player to select a spell using
+ *    is @c ESpell::None) and candidates are available, prompts the player to select a spell using
  *    @c Spell_Research_Select() (human) or @c AI_Spell_Research_Select() (AI). Sets the initial
  *    @c research_cost_remaining for the selected spell. This step is skipped on turn 1.
  *
@@ -127,7 +127,7 @@ int16_t Player_Research_Spells(int16_t player_idx)
     research_list = (int16_t *)Near_Allocate_First(200);
     Build_Research_List(player_idx, &research_list[0]);
 
-    if(_players[player_idx].spells_list[(ToIndex(Spell::SpellOfMastery) - 1)] == sls_Known)
+    if(_players[player_idx].spells_list[(ToIndex(ESpell::SpellOfMastery) - 1)] == sls_Known)
     {
         skip_som = ST_TRUE;
     }
@@ -135,10 +135,10 @@ int16_t Player_Research_Spells(int16_t player_idx)
     {
         for(itr = 0; itr < spells_max; itr++)
         {
-            if(_players[player_idx].research_spells[itr] > ToIndex(Spell::None))
+            if(_players[player_idx].research_spells[itr] > ToIndex(ESpell::None))
             {
                 spells_cnt++;
-                if(_players[player_idx].research_spells[itr] == ToIndex(Spell::SpellOfMastery))
+                if(_players[player_idx].research_spells[itr] == ToIndex(ESpell::SpellOfMastery))
                 {
                     skip_som = ST_TRUE;
                 }
@@ -156,7 +156,7 @@ int16_t Player_Research_Spells(int16_t player_idx)
 
         for(itr = 0; itr < spells_max; itr++)
         {
-            if(_players[player_idx].research_spells[itr] == ToIndex(Spell::None))
+            if(_players[player_idx].research_spells[itr] == ToIndex(ESpell::None))
             {
                 _players[player_idx].research_spells[itr] = research_list[research_list_idx];
                 spell_realm_idx = ((research_list[research_list_idx] - 1) % NUM_SPELLS_PER_MAGIC_REALM);
@@ -173,7 +173,7 @@ int16_t Player_Research_Spells(int16_t player_idx)
     spells_cnt = 0;
     for(itr = 0; itr < spells_max; itr++)
     {
-        if(_players[player_idx].research_spells[itr] > ToIndex(Spell::None))
+        if(_players[player_idx].research_spells[itr] > ToIndex(ESpell::None))
         {
             spells_cnt++;
         }
@@ -191,9 +191,9 @@ int16_t Player_Research_Spells(int16_t player_idx)
     {
         for(itr = 0; itr < spells_max; itr++)
         {
-            if(_players[player_idx].research_spells[itr] == ToIndex(Spell::None))
+            if(_players[player_idx].research_spells[itr] == ToIndex(ESpell::None))
             {
-                _players[player_idx].research_spells[itr] = ToIndex(Spell::SpellOfMastery);
+                _players[player_idx].research_spells[itr] = ToIndex(ESpell::SpellOfMastery);
                 break;
             }
         }
@@ -205,7 +205,7 @@ int16_t Player_Research_Spells(int16_t player_idx)
 
     /* If no spell is currently being researched, prompt for selection */
     if(
-        (_players[player_idx].researching_spell_idx == ToIndex(Spell::None))
+        (_players[player_idx].researching_spell_idx == ToIndex(ESpell::None))
         &&
         (spells_cnt > 0)
         &&
@@ -221,7 +221,7 @@ int16_t Player_Research_Spells(int16_t player_idx)
             AI_Spell_Research_Select(player_idx);
         }
         /* Set the research cost remaining for the newly selected spell */
-        if(_players[player_idx].researching_spell_idx == ToIndex(Spell::SpellOfMastery))
+        if(_players[player_idx].researching_spell_idx == ToIndex(ESpell::SpellOfMastery))
         {
             _players[player_idx].research_cost_remaining = _players[player_idx].som_research_cost;
         }
@@ -567,8 +567,8 @@ int16_t Get_Differential_Spell_List(int16_t player1, int16_t player2, int16_t mi
 
     candidate_count = 0;
 
-    // Spell::DetectMagic        = 206,
-    for(itr = ToIndex(Spell::EarthToMud); itr < ToIndex(Spell::SpellOfReturn); itr++)
+    // ESpell::DetectMagic        = 206,
+    for(itr = ToIndex(ESpell::EarthToMud); itr < ToIndex(ESpell::SpellOfReturn); itr++)
     {
 
         magic_realm = spell_data_table[itr].magic_realm;
@@ -627,7 +627,7 @@ int16_t Get_Differential_Spell_List(int16_t player1, int16_t player2, int16_t mi
 
             candidate_list[candidate_idx] = 0;
             
-            if(spell_idx != ToIndex(Spell::None))
+            if(spell_idx != ToIndex(ESpell::None))
             {
 
                 spell_value = Calc_Spell_Value(player1, spell_idx);
@@ -671,53 +671,53 @@ void Change_Relations_For_Bad_City_Spell(int16_t player_idx, int16_t spell_idx, 
     switch(sw_spell_idx)
     {
 
-        case ToIndex(Spell::Earthquake):  // 0x1A  26
+        case ToIndex(ESpell::Earthquake):  // 0x1A  26
         {
             Change_Relations(-9, player_idx, _CITIES[city_idx].owner_idx, 13, city_idx, spell_idx);
         } break;
 
-        case ToIndex(Spell::Corruption):  // 0x55  85
+        case ToIndex(ESpell::Corruption):  // 0x55  85
         {
             Change_Relations(-25, player_idx, _CITIES[city_idx].owner_idx, 13, city_idx, spell_idx);
         } break;
 
-        case ToIndex(Spell::RaiseVolcano):  // 0x62  98
+        case ToIndex(ESpell::RaiseVolcano):  // 0x62  98
         {
             Change_Relations(-50, player_idx, _CITIES[city_idx].owner_idx, 13, city_idx, spell_idx);
 
         } break;
 
-        case ToIndex(Spell::ChaosRift):  // 0x6E  110
+        case ToIndex(ESpell::ChaosRift):  // 0x6E  110
         {
             Change_Relations(-5, player_idx, _CITIES[city_idx].owner_idx, 13, city_idx, spell_idx);
 
         } break;
 
-        case ToIndex(Spell::CallTheVoid):  // 0x77  119
+        case ToIndex(ESpell::CallTheVoid):  // 0x77  119
         {
             Change_Relations(-20, player_idx, _CITIES[city_idx].owner_idx, 13, city_idx, spell_idx);
 
         } break;
 
-        case ToIndex(Spell::EvilPresence):  // 0xB7  183
+        case ToIndex(ESpell::EvilPresence):  // 0xB7  183
         {
             Change_Relations(-5, player_idx, _CITIES[city_idx].owner_idx, 13, city_idx, spell_idx);
 
         } break;
 
-        case ToIndex(Spell::Famine):  // 0xBD  189
+        case ToIndex(ESpell::Famine):  // 0xBD  189
         {
             Change_Relations(-5, player_idx, _CITIES[city_idx].owner_idx, 13, city_idx, spell_idx);
 
         } break;
 
-        case ToIndex(Spell::CursedLands):  // 0xBE  190
+        case ToIndex(ESpell::CursedLands):  // 0xBE  190
         {
             Change_Relations(-5, player_idx, _CITIES[city_idx].owner_idx, 13, city_idx, spell_idx);
 
         } break;
 
-        case ToIndex(Spell::Pestilence):  // 0xC4  196
+        case ToIndex(ESpell::Pestilence):  // 0xC4  196
         {
             Change_Relations(-8, player_idx, _CITIES[city_idx].owner_idx, 13, city_idx, spell_idx);
             
@@ -738,27 +738,27 @@ void Change_Relations_For_Bad_City_Spell(int16_t player_idx, int16_t spell_idx, 
 ; very small or even zero
 */
 /*
-Spell::SpellOfMastery    - 50  10
-Spell::EternalNight       - 12  12
-Spell::EvilOmens          - 20  12
-Spell::ZombieMastery      - 14  12
-Spell::AuraOfMajesty     + 10   0
-Spell::WindMastery        -  4  12
-Spell::SuppressMagic      - 25  12
-Spell::TimeStop              0  12
-Spell::NaturesAwareness       0  12
-Spell::NaturesWrath       - 20  12
-Spell::HerbMastery           0  12
-Spell::ChaosSurge         - 10  12
-Spell::DoomMastery        -  8  12
-Spell::GreatWasting       - 20  12
-Spell::MeteorStorms        - 15  12
-Spell::Armageddon          - 25  12
-Spell::Tranquility         - 20  12
-Spell::LifeForce          - 20  12
-Spell::Crusade             - 10  12
-Spell::JustCause             0  12
-Spell::HolyArms           -  5  12
+ESpell::SpellOfMastery    - 50  10
+ESpell::EternalNight       - 12  12
+ESpell::EvilOmens          - 20  12
+ESpell::ZombieMastery      - 14  12
+ESpell::AuraOfMajesty     + 10   0
+ESpell::WindMastery        -  4  12
+ESpell::SuppressMagic      - 25  12
+ESpell::TimeStop              0  12
+ESpell::NaturesAwareness       0  12
+ESpell::NaturesWrath       - 20  12
+ESpell::HerbMastery           0  12
+ESpell::ChaosSurge         - 10  12
+ESpell::DoomMastery        -  8  12
+ESpell::GreatWasting       - 20  12
+ESpell::MeteorStorms        - 15  12
+ESpell::Armageddon          - 25  12
+ESpell::Tranquility         - 20  12
+ESpell::LifeForce          - 20  12
+ESpell::Crusade             - 10  12
+ESpell::JustCause             0  12
+ESpell::HolyArms           -  5  12
 
 */
 /*
@@ -781,18 +781,18 @@ void Change_Relations_For_Enchantments(int16_t player_idx, int16_t spell_idx, in
         if(itr_players != player_idx)
         {
 
-            if(spell_idx == ToIndex(Spell::SpellOfMastery))
+            if(spell_idx == ToIndex(ESpell::SpellOfMastery))
             {
                 Change_Relations((-50 / divisor), player_idx, itr_players, 10, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::EternalNight))
+            if(spell_idx == ToIndex(ESpell::EternalNight))
             {
                 Change_Relations((-12 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
             if(
-                (spell_idx == ToIndex(Spell::EvilOmens))
+                (spell_idx == ToIndex(ESpell::EvilOmens))
                 &&
                 (
                     (_players[itr_players].spellranks[sbr_Life] > 0)
@@ -804,38 +804,38 @@ void Change_Relations_For_Enchantments(int16_t player_idx, int16_t spell_idx, in
                 Change_Relations((-20 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::ZombieMastery))
+            if(spell_idx == ToIndex(ESpell::ZombieMastery))
             {
                 Change_Relations((-14 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::AuraOfMajesty))
+            if(spell_idx == ToIndex(ESpell::AuraOfMajesty))
             {
                 Change_Relations((10 / divisor), player_idx, itr_players, 0, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::WindMastery))
+            if(spell_idx == ToIndex(ESpell::WindMastery))
             {
                 Change_Relations((-4 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::SuppressMagic))
+            if(spell_idx == ToIndex(ESpell::SuppressMagic))
             {
                 Change_Relations((-4 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::TimeStop))
+            if(spell_idx == ToIndex(ESpell::TimeStop))
             {
                 Change_Relations((0 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::NaturesAwareness))
+            if(spell_idx == ToIndex(ESpell::NaturesAwareness))
             {
                 Change_Relations((0 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
             if(
-                (spell_idx == ToIndex(Spell::NaturesWrath))
+                (spell_idx == ToIndex(ESpell::NaturesWrath))
                 &&
                 (
                     (_players[itr_players].spellranks[sbr_Chaos] > 0)
@@ -847,13 +847,13 @@ void Change_Relations_For_Enchantments(int16_t player_idx, int16_t spell_idx, in
                 Change_Relations((-20 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::HerbMastery))
+            if(spell_idx == ToIndex(ESpell::HerbMastery))
             {
                 Change_Relations((0 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
             if(
-                (spell_idx == ToIndex(Spell::ChaosSurge))
+                (spell_idx == ToIndex(ESpell::ChaosSurge))
                 &&
                 (_players[itr_players].spellranks[sbr_Chaos] == 0)
             )
@@ -861,28 +861,28 @@ void Change_Relations_For_Enchantments(int16_t player_idx, int16_t spell_idx, in
                 Change_Relations((-10 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::DoomMastery))
+            if(spell_idx == ToIndex(ESpell::DoomMastery))
             {
                 Change_Relations((-8 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::GreatWasting))
+            if(spell_idx == ToIndex(ESpell::GreatWasting))
             {
                 Change_Relations((-20 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::MeteorStorms))
+            if(spell_idx == ToIndex(ESpell::MeteorStorms))
             {
                 Change_Relations((-15 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::Armageddon))
+            if(spell_idx == ToIndex(ESpell::Armageddon))
             {
                 Change_Relations((-25 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
             if(
-                (spell_idx == ToIndex(Spell::Tranquility))
+                (spell_idx == ToIndex(ESpell::Tranquility))
                 &&
                 (_players[itr_players].spellranks[sbr_Chaos] > 0)
             )
@@ -891,7 +891,7 @@ void Change_Relations_For_Enchantments(int16_t player_idx, int16_t spell_idx, in
             }
 
             if(
-                (spell_idx == ToIndex(Spell::LifeForce))
+                (spell_idx == ToIndex(ESpell::LifeForce))
                 &&
                 (_players[itr_players].spellranks[sbr_Death] > 0)
             )
@@ -899,17 +899,17 @@ void Change_Relations_For_Enchantments(int16_t player_idx, int16_t spell_idx, in
                 Change_Relations((-20 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::Crusade))
+            if(spell_idx == ToIndex(ESpell::Crusade))
             {
                 Change_Relations((-10 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::JustCause))
+            if(spell_idx == ToIndex(ESpell::JustCause))
             {
                 Change_Relations((0 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
 
-            if(spell_idx == ToIndex(Spell::HolyArms))
+            if(spell_idx == ToIndex(ESpell::HolyArms))
             {
                 Change_Relations((-5 / divisor), player_idx, itr_players, 12, 0, spell_idx);
             }
@@ -1188,11 +1188,11 @@ int16_t Conquest_Spells(int16_t winner_idx, int16_t loser_idx)
     {
         spell_list_idx = (Random(spell_count) - 1);
         spell_idx = spell_list[spell_list_idx];
-        if(spell_idx != ToIndex(Spell::None))
+        if(spell_idx != ToIndex(ESpell::None))
         {
             /* OGBUG  New_Research 0: if this is the winner's research spell, researching_spell_idx is left negative with no prompt to choose a new one (see Player_Gets_Spell) */
             Player_Gets_Spell(winner_idx, spell_idx, 0);
-            spell_list[spell_list_idx] = ToIndex(Spell::None);
+            spell_list[spell_list_idx] = ToIndex(ESpell::None);
             awarded_spells[awarded_count] = spell_idx;
             awarded_count++;
         }

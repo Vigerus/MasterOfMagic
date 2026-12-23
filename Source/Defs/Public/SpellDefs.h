@@ -87,11 +87,11 @@ enum e_SPELL_LIST_TYPE
 // Retorts
 #define NUM_RETORTS  18
 
-static_assert(ToIndex(Retort::Count) == NUM_RETORTS);
+static_assert(ToIndex(ERetort::Count) == NUM_RETORTS);
 
 // Overland enchantments
 #define NUM_OVERLAND_ENCHANTMENTS  24
 
-static_assert(ToIndex(OverlandEnchantment::Count) == NUM_OVERLAND_ENCHANTMENTS);
+static_assert(ToIndex(EOverlandEnchantment::Count) == NUM_OVERLAND_ENCHANTMENTS);
 
 #endif // DEFS_SPELL_DEFS_H

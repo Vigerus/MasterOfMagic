@@ -1071,11 +1071,11 @@ Loop_Location_1:
                     {
                         switch((Random(5) - 1))
                         {
-                            case 0: { _CITIES[_cities].race = ToIndex(Race::Beastman);  } break;
-                            case 1: { _CITIES[_cities].race = ToIndex(Race::DarkElf);   } break;
-                            case 2: { _CITIES[_cities].race = ToIndex(Race::Draconian); } break;
-                            case 3: { _CITIES[_cities].race = ToIndex(Race::Dwarf);     } break;
-                            case 4: { _CITIES[_cities].race = ToIndex(Race::Troll);     } break;
+                            case 0: { _CITIES[_cities].race = ToIndex(ERace::Beastman);  } break;
+                            case 1: { _CITIES[_cities].race = ToIndex(ERace::DarkElf);   } break;
+                            case 2: { _CITIES[_cities].race = ToIndex(ERace::Draconian); } break;
+                            case 3: { _CITIES[_cities].race = ToIndex(ERace::Dwarf);     } break;
+                            case 4: { _CITIES[_cities].race = ToIndex(ERace::Troll);     } break;
                         }
                     }
                     else
@@ -1084,32 +1084,32 @@ Loop_Location_1:
                         {
                             switch((Random(5) - 1))
                             {
-                                case 0: { _CITIES[_cities].race = ToIndex(Race::Klackon);  } break;
-                                case 1: { _CITIES[_cities].race = ToIndex(Race::HighElf);  } break;
-                                case 2: { _CITIES[_cities].race = ToIndex(Race::Halfling); } break;
-                                case 3: { _CITIES[_cities].race = ToIndex(Race::HighMan);  } break;
-                                case 4: { _CITIES[_cities].race = ToIndex(Race::Nomad);    } break;
+                                case 0: { _CITIES[_cities].race = ToIndex(ERace::Klackon);  } break;
+                                case 1: { _CITIES[_cities].race = ToIndex(ERace::HighElf);  } break;
+                                case 2: { _CITIES[_cities].race = ToIndex(ERace::Halfling); } break;
+                                case 3: { _CITIES[_cities].race = ToIndex(ERace::HighMan);  } break;
+                                case 4: { _CITIES[_cities].race = ToIndex(ERace::Nomad);    } break;
                             }
                         }
                         else
                         {
                             switch((Random(9) - 1))
                             {
-                                case 0: { _CITIES[_cities].race = ToIndex(Race::Barbarian); } break;
-                                case 1: { _CITIES[_cities].race = ToIndex(Race::Gnoll);     } break;
-                                case 2: { _CITIES[_cities].race = ToIndex(Race::Halfling);  } break;
-                                case 3: { _CITIES[_cities].race = ToIndex(Race::HighElf);   } break;
-                                case 4: { _CITIES[_cities].race = ToIndex(Race::HighMan);   } break;
-                                case 5: { _CITIES[_cities].race = ToIndex(Race::Klackon);   } break;
-                                case 6: { _CITIES[_cities].race = ToIndex(Race::Lizardman); } break;
-                                case 7: { _CITIES[_cities].race = ToIndex(Race::Nomad);     } break;
-                                case 8: { _CITIES[_cities].race = ToIndex(Race::Orc);       } break;
+                                case 0: { _CITIES[_cities].race = ToIndex(ERace::Barbarian); } break;
+                                case 1: { _CITIES[_cities].race = ToIndex(ERace::Gnoll);     } break;
+                                case 2: { _CITIES[_cities].race = ToIndex(ERace::Halfling);  } break;
+                                case 3: { _CITIES[_cities].race = ToIndex(ERace::HighElf);   } break;
+                                case 4: { _CITIES[_cities].race = ToIndex(ERace::HighMan);   } break;
+                                case 5: { _CITIES[_cities].race = ToIndex(ERace::Klackon);   } break;
+                                case 6: { _CITIES[_cities].race = ToIndex(ERace::Lizardman); } break;
+                                case 7: { _CITIES[_cities].race = ToIndex(ERace::Nomad);     } break;
+                                case 8: { _CITIES[_cities].race = ToIndex(ERace::Orc);       } break;
                             }
                         }
                     }
                     /* OGBUG  wx / wy / wp here are left over from the last fortress site tried (the 6th, _FORTRESSES[5]), NOT this capital's square (_FORTRESSES[itr]): the High Elf AI capital's forest requirement tests the wrong square. asm loc_44375 pushes [bp+wx] / [bp+wy] / [bp+wp] */
                     if(
-                        (_CITIES[_cities].race == ToIndex(Race::HighElf))
+                        (_CITIES[_cities].race == ToIndex(ERace::HighElf))
                         &&
                         (Square_Is_Forest_NewGame(wx, wy, wp) == ST_FALSE)
                     )
@@ -1133,47 +1133,47 @@ Loop_Location_1:
                 _CITIES[_cities].Pop_10s = 0;
                 if(itr_players == HUMAN_PLAYER_IDX)
                 {
-                    _CITIES[_cities].construction = ToIndex(Building::Housing);
+                    _CITIES[_cities].construction = ToIndex(EBuilding::Housing);
                 }
                 else
                 {
-                    _CITIES[_cities].construction = ToIndex(Building::Auto);
+                    _CITIES[_cities].construction = ToIndex(EBuilding::Auto);
                 }
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::WallOfFire)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::WallOfDarkness)] = ST_FALSE;  // out of order
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::ChaosRift)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::DarkRituals)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::EvilPresence)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::CursedLands)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::Pestilence)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::CloudOfShadow)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::AltarOfBattle)] = ST_FALSE;  // out of order
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::Famine)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::FlyingFortress)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::DeathWard)] = ST_FALSE;  // out of order
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::ChaosWard)] = ST_FALSE;  // out of order
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::LifeWard)] = ST_FALSE;  // out of order
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::SorceryWard)] = ST_FALSE;  // out of order
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::NatureWard)] = ST_FALSE;  // out of order
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::NaturesEye)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::EarthGate)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::StreamOfLife)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::Inspirations)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::Prosperity)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::AstralGate)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::HeavenlyLight)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::Consecration)] = ST_FALSE;
-                _CITIES[_cities].enchantments[ToIndex(CityEnchantment::Nightshade)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::WallOfFire)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::WallOfDarkness)] = ST_FALSE;  // out of order
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::ChaosRift)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::DarkRituals)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::EvilPresence)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::CursedLands)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::Pestilence)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::CloudOfShadow)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::AltarOfBattle)] = ST_FALSE;  // out of order
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::Famine)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::FlyingFortress)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::DeathWard)] = ST_FALSE;  // out of order
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::ChaosWard)] = ST_FALSE;  // out of order
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::LifeWard)] = ST_FALSE;  // out of order
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::SorceryWard)] = ST_FALSE;  // out of order
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::NatureWard)] = ST_FALSE;  // out of order
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::NaturesEye)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::EarthGate)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::StreamOfLife)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::GaiasBlessing)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::Inspirations)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::Prosperity)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::AstralGate)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::HeavenlyLight)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::Consecration)] = ST_FALSE;
+                _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::Nightshade)] = ST_FALSE;
                 _CITIES[_cities].farmer_count = 3;
                 for(itr_records = 0; itr_records < NUM_BUILDINGS; itr_records++)
                 {
                     _CITIES[_cities].bldg_status[itr_records] = bs_NotBuilt;
                 }
-                _CITIES[_cities].bldg_status[ToIndex(Building::None)] = bs_Replaced;
-                _CITIES[_cities].bldg_status[ToIndex(Building::Smithy)] = bs_Built;
-                _CITIES[_cities].bldg_status[ToIndex(Building::Barracks)] = bs_Built;
-                _CITIES[_cities].bldg_status[ToIndex(Building::BuildersHall)] = bs_Built;
+                _CITIES[_cities].bldg_status[ToIndex(EBuilding::None)] = bs_Replaced;
+                _CITIES[_cities].bldg_status[ToIndex(EBuilding::Smithy)] = bs_Built;
+                _CITIES[_cities].bldg_status[ToIndex(EBuilding::Barracks)] = bs_Built;
+                _CITIES[_cities].bldg_status[ToIndex(EBuilding::BuildersHall)] = bs_Built;
 
                 Random_City_Name_By_Race_NewGame(_CITIES[_cities].race, _CITIES[_cities].name);
 
@@ -1196,22 +1196,22 @@ Done_Done:
     {
         switch(_CITIES[itr_players].race)
         {
-            case ToIndex(Race::Barbarian): { unit_type = ToIndex(UnitType::BarbarianSpearmen); } break;
-            case ToIndex(Race::Beastman):  { unit_type = ToIndex(UnitType::BeastmanSpearmen);  } break;
-            case ToIndex(Race::DarkElf):   { unit_type = ToIndex(UnitType::DarkElfSpearmen);   } break;
-            case ToIndex(Race::Draconian): { unit_type = ToIndex(UnitType::DraconianSpearmen); } break;
-            case ToIndex(Race::Dwarf):     { unit_type = ToIndex(UnitType::DwarfSwordsmen);    } break;
-            case ToIndex(Race::Gnoll):     { unit_type = ToIndex(UnitType::GnollSpearmen);     } break;
-            case ToIndex(Race::Halfling):  { unit_type = ToIndex(UnitType::HalflingSpearmen);  } break;
-            case ToIndex(Race::HighElf):   { unit_type = ToIndex(UnitType::HighElfSpearmen);   } break;
-            case ToIndex(Race::HighMan):   { unit_type = ToIndex(UnitType::HighManSpearmen);   } break;
-            case ToIndex(Race::Klackon):   { unit_type = ToIndex(UnitType::KlackonSpearmen);   } break;
-            case ToIndex(Race::Lizardman): { unit_type = ToIndex(UnitType::LizardmanSpearmen); } break;
-            case ToIndex(Race::Nomad):     { unit_type = ToIndex(UnitType::NomadSpearmen);     } break;
-            case ToIndex(Race::Orc):       { unit_type = ToIndex(UnitType::OrcSpearmen);       } break;
-            case ToIndex(Race::Troll):     { unit_type = ToIndex(UnitType::TrollSpearmen);     } break;
+            case ToIndex(ERace::Barbarian): { unit_type = ToIndex(EUnitType::BarbarianSpearmen); } break;
+            case ToIndex(ERace::Beastman):  { unit_type = ToIndex(EUnitType::BeastmanSpearmen);  } break;
+            case ToIndex(ERace::DarkElf):   { unit_type = ToIndex(EUnitType::DarkElfSpearmen);   } break;
+            case ToIndex(ERace::Draconian): { unit_type = ToIndex(EUnitType::DraconianSpearmen); } break;
+            case ToIndex(ERace::Dwarf):     { unit_type = ToIndex(EUnitType::DwarfSwordsmen);    } break;
+            case ToIndex(ERace::Gnoll):     { unit_type = ToIndex(EUnitType::GnollSpearmen);     } break;
+            case ToIndex(ERace::Halfling):  { unit_type = ToIndex(EUnitType::HalflingSpearmen);  } break;
+            case ToIndex(ERace::HighElf):   { unit_type = ToIndex(EUnitType::HighElfSpearmen);   } break;
+            case ToIndex(ERace::HighMan):   { unit_type = ToIndex(EUnitType::HighManSpearmen);   } break;
+            case ToIndex(ERace::Klackon):   { unit_type = ToIndex(EUnitType::KlackonSpearmen);   } break;
+            case ToIndex(ERace::Lizardman): { unit_type = ToIndex(EUnitType::LizardmanSpearmen); } break;
+            case ToIndex(ERace::Nomad):     { unit_type = ToIndex(EUnitType::NomadSpearmen);     } break;
+            case ToIndex(ERace::Orc):       { unit_type = ToIndex(EUnitType::OrcSpearmen);       } break;
+            case ToIndex(ERace::Troll):     { unit_type = ToIndex(EUnitType::TrollSpearmen);     } break;
         }
-        if(_CITIES[itr_players].race != ToIndex(Race::Dwarf))
+        if(_CITIES[itr_players].race != ToIndex(ERace::Dwarf))
         {
             Create_Unit_NewGame(unit_type, itr_players, _CITIES[itr_players].wx, _CITIES[itr_players].wy, _CITIES[itr_players].wp, itr_players);
         }
@@ -1220,22 +1220,22 @@ Done_Done:
     {
         switch(_CITIES[itr_players].race)
         {
-            case ToIndex(Race::Barbarian): { unit_type = ToIndex(UnitType::BarbarianSwordsmen); } break;
-            case ToIndex(Race::Beastman):  { unit_type = ToIndex(UnitType::BeastmanSwordsmen);  } break;
-            case ToIndex(Race::DarkElf):   { unit_type = ToIndex(UnitType::DarkElfSwordsmen);   } break;
-            case ToIndex(Race::Draconian): { unit_type = ToIndex(UnitType::DraconianSwordsmen); } break;
-            case ToIndex(Race::Dwarf):     { unit_type = ToIndex(UnitType::DwarfSwordsmen);     } break;
-            case ToIndex(Race::Gnoll):     { unit_type = ToIndex(UnitType::GnollSwordsmen);     } break;
-            case ToIndex(Race::Halfling):  { unit_type = ToIndex(UnitType::HalflingSwordsmen);  } break;
-            case ToIndex(Race::HighElf):   { unit_type = ToIndex(UnitType::HighElfSwordsmen);   } break;
-            case ToIndex(Race::HighMan):   { unit_type = ToIndex(UnitType::HighManSwordsmen);   } break;
-            case ToIndex(Race::Klackon):   { unit_type = ToIndex(UnitType::KlackonSwordsmen);   } break;
-            case ToIndex(Race::Lizardman): { unit_type = ToIndex(UnitType::LizardmanSwordsmen); } break;
-            case ToIndex(Race::Nomad):     { unit_type = ToIndex(UnitType::NomadSwordsmen);     } break;
-            case ToIndex(Race::Orc):       { unit_type = ToIndex(UnitType::OrcSwordsmen);       } break;
-            case ToIndex(Race::Troll):     { unit_type = ToIndex(UnitType::TrollSwordsmen);     } break;
+            case ToIndex(ERace::Barbarian): { unit_type = ToIndex(EUnitType::BarbarianSwordsmen); } break;
+            case ToIndex(ERace::Beastman):  { unit_type = ToIndex(EUnitType::BeastmanSwordsmen);  } break;
+            case ToIndex(ERace::DarkElf):   { unit_type = ToIndex(EUnitType::DarkElfSwordsmen);   } break;
+            case ToIndex(ERace::Draconian): { unit_type = ToIndex(EUnitType::DraconianSwordsmen); } break;
+            case ToIndex(ERace::Dwarf):     { unit_type = ToIndex(EUnitType::DwarfSwordsmen);     } break;
+            case ToIndex(ERace::Gnoll):     { unit_type = ToIndex(EUnitType::GnollSwordsmen);     } break;
+            case ToIndex(ERace::Halfling):  { unit_type = ToIndex(EUnitType::HalflingSwordsmen);  } break;
+            case ToIndex(ERace::HighElf):   { unit_type = ToIndex(EUnitType::HighElfSwordsmen);   } break;
+            case ToIndex(ERace::HighMan):   { unit_type = ToIndex(EUnitType::HighManSwordsmen);   } break;
+            case ToIndex(ERace::Klackon):   { unit_type = ToIndex(EUnitType::KlackonSwordsmen);   } break;
+            case ToIndex(ERace::Lizardman): { unit_type = ToIndex(EUnitType::LizardmanSwordsmen); } break;
+            case ToIndex(ERace::Nomad):     { unit_type = ToIndex(EUnitType::NomadSwordsmen);     } break;
+            case ToIndex(ERace::Orc):       { unit_type = ToIndex(EUnitType::OrcSwordsmen);       } break;
+            case ToIndex(ERace::Troll):     { unit_type = ToIndex(EUnitType::TrollSwordsmen);     } break;
         }
-        if(_CITIES[itr_players].race == ToIndex(Race::Dwarf))
+        if(_CITIES[itr_players].race == ToIndex(ERace::Dwarf))
         {
             Create_Unit_NewGame(unit_type, itr_players, _CITIES[itr_players].wx, _CITIES[itr_players].wy, _CITIES[itr_players].wp, itr_players);
         }
@@ -2719,26 +2719,26 @@ void Create_Lair(int16_t lair_idx, int16_t wp, int16_t wx, int16_t wy, int16_t n
     _LAIRS[lair_idx].guard2_count = 0;
     if(lair_type == 1)
     {
-        race_type = ToIndex(Race::Sorcery);
+        race_type = ToIndex(ERace::Sorcery);
     }
     else if(lair_type == 3)
     {
-        race_type = ToIndex(Race::Chaos);
+        race_type = ToIndex(ERace::Chaos);
     }
     else if(lair_type == 2)
     {
-        race_type = ToIndex(Race::Nature);
+        race_type = ToIndex(ERace::Nature);
     }
     else if(lair_type == 0)  /* New Game Lair Type - Tower */
     {
         switch((Random(6) - 1))
         {
             case 0:
-            case 1: { race_type = ToIndex(Race::Death);   } break;
-            case 2: { race_type = ToIndex(Race::Chaos);   } break;
-            case 3: { race_type = ToIndex(Race::Life);    } break;
-            case 4: { race_type = ToIndex(Race::Nature);  } break;
-            case 5: { race_type = ToIndex(Race::Sorcery); } break;
+            case 1: { race_type = ToIndex(ERace::Death);   } break;
+            case 2: { race_type = ToIndex(ERace::Chaos);   } break;
+            case 3: { race_type = ToIndex(ERace::Life);    } break;
+            case 4: { race_type = ToIndex(ERace::Nature);  } break;
+            case 5: { race_type = ToIndex(ERace::Sorcery); } break;
         }
     }
     else if(
@@ -2753,20 +2753,20 @@ void Create_Lair(int16_t lair_idx, int16_t wp, int16_t wx, int16_t wy, int16_t n
         {
             case 0:
             case 1:
-            case 2: { race_type = ToIndex(Race::Death); } break;
-            case 3: { race_type = ToIndex(Race::Life);  } break;
+            case 2: { race_type = ToIndex(ERace::Death); } break;
+            case 3: { race_type = ToIndex(ERace::Life);  } break;
         }
     }
     else
     {
-        /* OGBUG  no break between the cases: every Random(5) roll falls through to Race::Nature, so every Cave / Dungeon / Keep / Monster Lair is guarded by Nature creatures (as written: Death 2/5, Chaos 2/5, Nature 1/5) */
+        /* OGBUG  no break between the cases: every Random(5) roll falls through to ERace::Nature, so every Cave / Dungeon / Keep / Monster Lair is guarded by Nature creatures (as written: Death 2/5, Chaos 2/5, Nature 1/5) */
         switch((Random(5) - 1))
         {
-            case 0: { race_type = ToIndex(Race::Death);  }  /* OGBUG: falls through, missing break */
-            case 1: { race_type = ToIndex(Race::Death);  }  /* OGBUG: falls through, missing break */
-            case 2: { race_type = ToIndex(Race::Chaos);  }  /* OGBUG: falls through, missing break */
-            case 3: { race_type = ToIndex(Race::Chaos);  }  /* OGBUG: falls through, missing break */
-            case 4: { race_type = ToIndex(Race::Nature); }  /* OGBUG: falls through, missing break */
+            case 0: { race_type = ToIndex(ERace::Death);  }  /* OGBUG: falls through, missing break */
+            case 1: { race_type = ToIndex(ERace::Death);  }  /* OGBUG: falls through, missing break */
+            case 2: { race_type = ToIndex(ERace::Chaos);  }  /* OGBUG: falls through, missing break */
+            case 3: { race_type = ToIndex(ERace::Chaos);  }  /* OGBUG: falls through, missing break */
+            case 4: { race_type = ToIndex(ERace::Nature); }  /* OGBUG: falls through, missing break */
         }
     }
     /* Pick Guard 1 */
@@ -4974,19 +4974,19 @@ void Generate_Neutral_Cities(int16_t wp)
         {
             switch((Random(NUM_RACES_ARCANUS) - 1))
             {
-                case  0: { m_landmasses_default_race[itr1] = ToIndex(Race::Barbarian); } break;
-                case  1: { m_landmasses_default_race[itr1] = ToIndex(Race::Gnoll);     } break;
-                case  2: { m_landmasses_default_race[itr1] = ToIndex(Race::Halfling);  } break;
-                case  3: { m_landmasses_default_race[itr1] = ToIndex(Race::HighMan);   } break;  /* NOTE: no Forest check, no High Elves */
-                case  4: { m_landmasses_default_race[itr1] = ToIndex(Race::HighMan);   } break;
-                case  5: { m_landmasses_default_race[itr1] = ToIndex(Race::Klackon);   } break;
-                case  6: { m_landmasses_default_race[itr1] = ToIndex(Race::Lizardman); } break;
-                case  7: { m_landmasses_default_race[itr1] = ToIndex(Race::Nomad);     } break;
-                case  8: { m_landmasses_default_race[itr1] = ToIndex(Race::Orc);       } break;
-                case  9: { m_landmasses_default_race[itr1] = ToIndex(Race::Barbarian); } break;
-                case 10: { m_landmasses_default_race[itr1] = ToIndex(Race::HighMan);   } break;
-                case 11: { m_landmasses_default_race[itr1] = ToIndex(Race::Nomad);     } break;
-                case 12: { m_landmasses_default_race[itr1] = ToIndex(Race::HighMan);   } break;
+                case  0: { m_landmasses_default_race[itr1] = ToIndex(ERace::Barbarian); } break;
+                case  1: { m_landmasses_default_race[itr1] = ToIndex(ERace::Gnoll);     } break;
+                case  2: { m_landmasses_default_race[itr1] = ToIndex(ERace::Halfling);  } break;
+                case  3: { m_landmasses_default_race[itr1] = ToIndex(ERace::HighMan);   } break;  /* NOTE: no Forest check, no High Elves */
+                case  4: { m_landmasses_default_race[itr1] = ToIndex(ERace::HighMan);   } break;
+                case  5: { m_landmasses_default_race[itr1] = ToIndex(ERace::Klackon);   } break;
+                case  6: { m_landmasses_default_race[itr1] = ToIndex(ERace::Lizardman); } break;
+                case  7: { m_landmasses_default_race[itr1] = ToIndex(ERace::Nomad);     } break;
+                case  8: { m_landmasses_default_race[itr1] = ToIndex(ERace::Orc);       } break;
+                case  9: { m_landmasses_default_race[itr1] = ToIndex(ERace::Barbarian); } break;
+                case 10: { m_landmasses_default_race[itr1] = ToIndex(ERace::HighMan);   } break;
+                case 11: { m_landmasses_default_race[itr1] = ToIndex(ERace::Nomad);     } break;
+                case 12: { m_landmasses_default_race[itr1] = ToIndex(ERace::HighMan);   } break;
             }
 
         }
@@ -4994,11 +4994,11 @@ void Generate_Neutral_Cities(int16_t wp)
         {
             switch((Random(NUM_RACES_MYRROR) - 1))
             {
-                case 0: { m_landmasses_default_race[itr1] = ToIndex(Race::Beastman);  } break;
-                case 1: { m_landmasses_default_race[itr1] = ToIndex(Race::DarkElf);   } break;
-                case 2: { m_landmasses_default_race[itr1] = ToIndex(Race::Draconian); } break;
-                case 3: { m_landmasses_default_race[itr1] = ToIndex(Race::Dwarf);     } break;
-                case 4: { m_landmasses_default_race[itr1] = ToIndex(Race::Troll);     } break;
+                case 0: { m_landmasses_default_race[itr1] = ToIndex(ERace::Beastman);  } break;
+                case 1: { m_landmasses_default_race[itr1] = ToIndex(ERace::DarkElf);   } break;
+                case 2: { m_landmasses_default_race[itr1] = ToIndex(ERace::Draconian); } break;
+                case 3: { m_landmasses_default_race[itr1] = ToIndex(ERace::Dwarf);     } break;
+                case 4: { m_landmasses_default_race[itr1] = ToIndex(ERace::Troll);     } break;
             }
         }
     }
@@ -5092,30 +5092,30 @@ void Generate_Neutral_Cities(int16_t wp)
         {
             switch((Random(NUM_RACES_ARCANUS) - 1))
             {
-                case 0: { _CITIES[_cities].race = ToIndex(Race::Barbarian); } break;
-                case 1: { _CITIES[_cities].race = ToIndex(Race::Gnoll);     } break;
-                case 2: { _CITIES[_cities].race = ToIndex(Race::Halfling);  } break;
-                // case 3: { _CITIES[_cities].race = Race::HighElf;  } break;
+                case 0: { _CITIES[_cities].race = ToIndex(ERace::Barbarian); } break;
+                case 1: { _CITIES[_cities].race = ToIndex(ERace::Gnoll);     } break;
+                case 2: { _CITIES[_cities].race = ToIndex(ERace::Halfling);  } break;
+                // case 3: { _CITIES[_cities].race = ERace::HighElf;  } break;
                 case 3: {
                     if(location_is_forest_square == ST_TRUE)
                     {
-                        _CITIES[_cities].race = ToIndex(Race::HighElf);
+                        _CITIES[_cities].race = ToIndex(ERace::HighElf);
                     }
                     else
                     {
-                        _CITIES[_cities].race = ToIndex(Race::HighMan);
+                        _CITIES[_cities].race = ToIndex(ERace::HighMan);
                     }
                 } break;
-                case 4: { _CITIES[_cities].race = ToIndex(Race::HighMan);   } break;
-                case 5: { _CITIES[_cities].race = ToIndex(Race::Klackon);   } break;
-                case 6: { _CITIES[_cities].race = ToIndex(Race::Lizardman); } break;
-                case 7: { _CITIES[_cities].race = ToIndex(Race::Nomad);     } break;
-                case 8: { _CITIES[_cities].race = ToIndex(Race::Orc);       } break;
+                case 4: { _CITIES[_cities].race = ToIndex(ERace::HighMan);   } break;
+                case 5: { _CITIES[_cities].race = ToIndex(ERace::Klackon);   } break;
+                case 6: { _CITIES[_cities].race = ToIndex(ERace::Lizardman); } break;
+                case 7: { _CITIES[_cities].race = ToIndex(ERace::Nomad);     } break;
+                case 8: { _CITIES[_cities].race = ToIndex(ERace::Orc);       } break;
                 // WTF?
-                case  9: { _CITIES[_cities].race = ToIndex(Race::Barbarian); } break;
-                case 10: { _CITIES[_cities].race = ToIndex(Race::HighMan);   } break;
-                case 11: { _CITIES[_cities].race = ToIndex(Race::Nomad);     } break;
-                case 12: { _CITIES[_cities].race = ToIndex(Race::HighMan);   } break;
+                case  9: { _CITIES[_cities].race = ToIndex(ERace::Barbarian); } break;
+                case 10: { _CITIES[_cities].race = ToIndex(ERace::HighMan);   } break;
+                case 11: { _CITIES[_cities].race = ToIndex(ERace::Nomad);     } break;
+                case 12: { _CITIES[_cities].race = ToIndex(ERace::HighMan);   } break;
             }
 
         }
@@ -5123,11 +5123,11 @@ void Generate_Neutral_Cities(int16_t wp)
         {
             switch((Random(NUM_RACES_MYRROR) - 1))
             {
-                case 0: { _CITIES[_cities].race = ToIndex(Race::Beastman);  } break;
-                case 1: { _CITIES[_cities].race = ToIndex(Race::DarkElf);   } break;
-                case 2: { _CITIES[_cities].race = ToIndex(Race::Draconian); } break;
-                case 3: { _CITIES[_cities].race = ToIndex(Race::Dwarf);     } break;
-                case 4: { _CITIES[_cities].race = ToIndex(Race::Troll);     } break;
+                case 0: { _CITIES[_cities].race = ToIndex(ERace::Beastman);  } break;
+                case 1: { _CITIES[_cities].race = ToIndex(ERace::DarkElf);   } break;
+                case 2: { _CITIES[_cities].race = ToIndex(ERace::Draconian); } break;
+                case 3: { _CITIES[_cities].race = ToIndex(ERace::Dwarf);     } break;
+                case 4: { _CITIES[_cities].race = ToIndex(ERace::Troll);     } break;
             }
         }
 
@@ -5149,39 +5149,39 @@ void Generate_Neutral_Cities(int16_t wp)
         }
         _CITIES[_cities].size = (_CITIES[_cities].population / 4);
         _CITIES[_cities].bldg_cnt = 0;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::WallOfDarkness)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::WallOfFire)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::ChaosRift)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::DarkRituals)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::EvilPresence)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::CursedLands)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::Pestilence)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::CloudOfShadow)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::AltarOfBattle)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::Famine)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::FlyingFortress)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::DeathWard)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::ChaosWard)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::LifeWard)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::SorceryWard)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::NatureWard)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::NaturesEye)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::EarthGate)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::StreamOfLife)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::GaiasBlessing)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::Inspirations)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::Prosperity)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::AstralGate)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::HeavenlyLight)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::Consecration)] = ST_FALSE;
-        _CITIES[_cities].enchantments[ToIndex(CityEnchantment::Nightshade)] = ST_FALSE;
-        _CITIES[_cities].construction = ToIndex(Building::Auto);
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::WallOfDarkness)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::WallOfFire)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::ChaosRift)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::DarkRituals)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::EvilPresence)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::CursedLands)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::Pestilence)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::CloudOfShadow)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::AltarOfBattle)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::Famine)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::FlyingFortress)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::DeathWard)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::ChaosWard)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::LifeWard)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::SorceryWard)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::NatureWard)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::NaturesEye)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::EarthGate)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::StreamOfLife)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::GaiasBlessing)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::Inspirations)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::Prosperity)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::AstralGate)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::HeavenlyLight)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::Consecration)] = ST_FALSE;
+        _CITIES[_cities].enchantments[ToIndex(ECityEnchantment::Nightshade)] = ST_FALSE;
+        _CITIES[_cities].construction = ToIndex(EBuilding::Auto);
         for(itr2 = 0; itr2 < NUM_BUILDINGS; itr2++)
         {
             _CITIES[_cities].bldg_status[itr2] = bs_NotBuilt;
         }
         /* Grant buildings based on population (waterfall switch logic) */
-        _CITIES[_cities].bldg_status[ToIndex(Building::None)] = bs_Replaced;
+        _CITIES[_cities].bldg_status[ToIndex(EBuilding::None)] = bs_Replaced;
         switch(_CITIES[_cities].population - 2)
         {
             // case 24:
@@ -5197,19 +5197,19 @@ void Generate_Neutral_Cities(int16_t wp)
             case 15:
             case 14:
             case 13:
-            case 12: { _CITIES[_cities].bldg_status[ToIndex(Building::Shrine)] = bs_Built; }
-            case 11: { _CITIES[_cities].bldg_status[ToIndex(Building::ArmorersGuild)] = bs_Built; }
-            case 10: { _CITIES[_cities].bldg_status[ToIndex(Building::FightersGuild)] = bs_Built; }
+            case 12: { _CITIES[_cities].bldg_status[ToIndex(EBuilding::Shrine)] = bs_Built; }
+            case 11: { _CITIES[_cities].bldg_status[ToIndex(EBuilding::ArmorersGuild)] = bs_Built; }
+            case 10: { _CITIES[_cities].bldg_status[ToIndex(EBuilding::FightersGuild)] = bs_Built; }
             case  9:
-            case  8: { _CITIES[_cities].bldg_status[ToIndex(Building::CityWalls)] = bs_Built; }
+            case  8: { _CITIES[_cities].bldg_status[ToIndex(EBuilding::CityWalls)] = bs_Built; }
             case  7:
-            case  6: { _CITIES[_cities].bldg_status[ToIndex(Building::Stable)] = bs_Built; }
-            case  5: { _CITIES[_cities].bldg_status[ToIndex(Building::Granary)] = bs_Built; }
+            case  6: { _CITIES[_cities].bldg_status[ToIndex(EBuilding::Stable)] = bs_Built; }
+            case  5: { _CITIES[_cities].bldg_status[ToIndex(EBuilding::Granary)] = bs_Built; }
             case  4:
-            case  3: { _CITIES[_cities].bldg_status[ToIndex(Building::Armory)] = bs_Built; }
-            case  2: { _CITIES[_cities].bldg_status[ToIndex(Building::BuildersHall)] = bs_Built; }
-            case  1: { _CITIES[_cities].bldg_status[ToIndex(Building::Smithy)] = bs_Built; }
-            case  0: { _CITIES[_cities].bldg_status[ToIndex(Building::Barracks)] = bs_Built; }
+            case  3: { _CITIES[_cities].bldg_status[ToIndex(EBuilding::Armory)] = bs_Built; }
+            case  2: { _CITIES[_cities].bldg_status[ToIndex(EBuilding::BuildersHall)] = bs_Built; }
+            case  1: { _CITIES[_cities].bldg_status[ToIndex(EBuilding::Smithy)] = bs_Built; }
+            case  0: { _CITIES[_cities].bldg_status[ToIndex(EBuilding::Barracks)] = bs_Built; }
         }
 
         /* Prune race-restricted buildings */
@@ -5252,7 +5252,7 @@ void Generate_Neutral_Cities(int16_t wp)
         for(itr2 = 1; itr2 < NUM_BUILDINGS; itr2++)
         {
             if(
-                (bldg_data_table[itr2].replace_bldg > ToIndex(Building::None))
+                (bldg_data_table[itr2].replace_bldg > ToIndex(EBuilding::None))
                 &&
                 (_CITIES[_cities].bldg_status[itr2] == bs_Built)  // ; ignores replaced buildings
                 &&
@@ -5269,7 +5269,7 @@ void Generate_Neutral_Cities(int16_t wp)
 
         /* Phase 5: Select Garrison Units */
         Best_Melee_Unit = 0;
-        for(itr2 = ToIndex(UnitType::BarbarianSwordsmen); itr2 < ToIndex(UnitType::MagicSpirit); itr2++)
+        for(itr2 = ToIndex(EUnitType::BarbarianSwordsmen); itr2 < ToIndex(EUnitType::MagicSpirit); itr2++)
         {
 
             if(
@@ -5308,7 +5308,7 @@ void Generate_Neutral_Cities(int16_t wp)
             }
         }
         Best_Ranged_Unit = 0;
-        for(itr2 = ToIndex(UnitType::BarbarianSwordsmen); itr2 < ToIndex(UnitType::MagicSpirit); itr2++)
+        for(itr2 = ToIndex(EUnitType::BarbarianSwordsmen); itr2 < ToIndex(EUnitType::MagicSpirit); itr2++)
         {
             if(
                 (_unit_type_table[itr2].race_type == _CITIES[_cities].race)
@@ -6391,7 +6391,7 @@ void Create_Unit_NewGame(int16_t unit_type, int16_t player_idx, int16_t wx, int1
 
         /* OGBUG  WTF ([bp-2]) is never set: city_idx only gates the test, the Fighters' Guild / War College are read from _CITIES[stack garbage]; a starting unit gets level 1 / 2 only if that index lands on non-zero bytes */
         /* HACK */  WTF = Stack_Garbage_Range(0, (NUM_CITIES - 1));  /* bounded: the OG's uninitialised index, kept inside _CITIES[] */
-        if(_CITIES[WTF].bldg_status[ToIndex(Building::FightersGuild)] > bs_Replaced)
+        if(_CITIES[WTF].bldg_status[ToIndex(EBuilding::FightersGuild)] > bs_Replaced)
         {
 
             _UNITS[_units].XP = TBL_Experience[UL_REGULAR];
@@ -6400,7 +6400,7 @@ void Create_Unit_NewGame(int16_t unit_type, int16_t player_idx, int16_t wx, int1
 
         }
 
-        if(_CITIES[WTF].bldg_status[ToIndex(Building::WarCollege)] > bs_Replaced)
+        if(_CITIES[WTF].bldg_status[ToIndex(EBuilding::WarCollege)] > bs_Replaced)
         {
 
             _UNITS[_units].XP = TBL_Experience[UL_VETERAN];

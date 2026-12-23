@@ -966,7 +966,7 @@ int16_t _ai_targets_count;
 
 // WZD dseg:9094
 /*
-used to help decide on casting Spell::FloatingIsland, in AI_Select_Spell_Group_Summon()
+used to help decide on casting ESpell::FloatingIsland, in AI_Select_Spell_Group_Summon()
 */
 int16_t ai_transport_count;
 // WZD dseg:9096

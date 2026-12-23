@@ -11,7 +11,7 @@
 #include <string.h>                  /* memcpy() */
 
 #include "MOM_DAT.h"   /* _UNITS, _ITEMS, _HEROES2, _num_players, global_battle_unit, spell_data_table, cnt_* */
-#include "MOM_DEF.h"   /* UE_*, USA_*, UA_*, MV_*, IP_*, ip_*, Att_*, UM_*, CC_*, it_*, NUM_HERO_ITEMS, OverlandEnchantment::ChaosSurge, OverlandEnchantment::HolyArms, OverlandEnchantment::CharmOfLife, OverlandEnchantment::Crusade */
+#include "MOM_DEF.h"   /* UE_*, USA_*, UA_*, MV_*, IP_*, ip_*, Att_*, UM_*, CC_*, it_*, NUM_HERO_ITEMS, EOverlandEnchantment::ChaosSurge, EOverlandEnchantment::HolyArms, EOverlandEnchantment::CharmOfLife, EOverlandEnchantment::Crusade */
 #include "MOX_BASE.h"  /* ST_TRUE, ST_FALSE, ST_UNDEFINED */
 #include "MOX_BITS.h"  /* GET_4B_OFS(), which MOX_DEF.h's ITEM_POWER() expands to */
 #include "MOX_DAT.h"   /* _players */
@@ -345,9 +345,9 @@ int16_t Unit_Hit_Points(int16_t unit_idx)
     {
         hit_points += 1;
     }
-    /* OGBUG  dead unit (owner_idx -1): the OG reads _players[-1].Globals[OverlandEnchantment::CharmOfLife], the byte sizeof(s_WIZARD) below _players[0].Globals[OverlandEnchantment::CharmOfLife] */
-    // if(_players[_UNITS[unit_idx].owner_idx].Globals[OverlandEnchantment::CharmOfLife] > 0)
-    /* HACK */  if(((_UNITS[unit_idx].owner_idx == ST_UNDEFINED) ? Stack_Garbage() : _players[_UNITS[unit_idx].owner_idx].Globals[ToIndex(OverlandEnchantment::CharmOfLife)]) > 0)
+    /* OGBUG  dead unit (owner_idx -1): the OG reads _players[-1].Globals[EOverlandEnchantment::CharmOfLife], the byte sizeof(s_WIZARD) below _players[0].Globals[EOverlandEnchantment::CharmOfLife] */
+    // if(_players[_UNITS[unit_idx].owner_idx].Globals[EOverlandEnchantment::CharmOfLife] > 0)
+    /* HACK */  if(((_UNITS[unit_idx].owner_idx == ST_UNDEFINED) ? Stack_Garbage() : _players[_UNITS[unit_idx].owner_idx].Globals[ToIndex(EOverlandEnchantment::CharmOfLife)]) > 0)
     {
         charm_of_life_bonus = hit_points / 4;
         if(charm_of_life_bonus < 1)
@@ -380,7 +380,7 @@ int16_t Battle_Unit_Hit_Points(struct s_BATTLE_UNIT * battle_unit)
     }
     /* OGBUG  Crusade's +1 level is added a second time: _UNITS[].Level already holds Calc_Unit_Level() (stored each turn), which includes Crusade for normal living units, so those units get +2 levels of hit points here (a unit at the level cap only gets this one) */
     if(
-        (_players[battle_unit->controller_idx].Globals[ToIndex(OverlandEnchantment::Crusade)] > 0)
+        (_players[battle_unit->controller_idx].Globals[ToIndex(EOverlandEnchantment::Crusade)] > 0)
         &&
         ((_unit_type_table[_UNITS[unit_idx].type].Abilities & UA_FANTASTIC) == 0)
     )
@@ -441,7 +441,7 @@ int16_t Battle_Unit_Hit_Points(struct s_BATTLE_UNIT * battle_unit)
     {
         hit_points += 1;
     }
-    if(_players[_UNITS[unit_idx].owner_idx].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] > 0)
+    if(_players[_UNITS[unit_idx].owner_idx].Globals[ToIndex(EOverlandEnchantment::CharmOfLife)] > 0)
     {
         charm_of_life_bonus = (hit_points / 4);
         SETMIN(charm_of_life_bonus, 1);
@@ -640,14 +640,14 @@ void Battle_Unit_Regular_Stats(struct s_BATTLE_UNIT * battle_unit)
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
         /* OGBUG  tests _players[0] (the human) on every pass instead of _players[itr_players], so a Chaos Surge cast by an AI wizard never gives Chaos units +2 melee / ranged, and the human's gives it to every Chaos unit in the battle */
-        if(_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] > 0)
+        if(_players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] > 0)
         {
             chaos_surge = ST_TRUE;
         }
     }
     if(chaos_surge == ST_TRUE)
     {
-        if(battle_unit->race == ToIndex(Race::Chaos))
+        if(battle_unit->race == ToIndex(ERace::Chaos))
         {
             if(battle_unit->ranged > 0)
             {
@@ -663,11 +663,11 @@ void Battle_Unit_Regular_Stats(struct s_BATTLE_UNIT * battle_unit)
     }
     /* OGBUG  Holy Weapon is tested only in battle_unit_enchantments (item | overland enchantments), not in battle_unit->enchantments, where a combat-cast Holy Weapon goes, and */
     /* OGBUG  Apply_Enchantment_And_Mutation_Effects() has no Holy Weapon case, so a Holy Weapon cast during the battle gives no +1 melee / ranged to-hit */
-    /* OGBUG  dead unit (owner_idx -1): the OG reads _players[-1].Globals[OverlandEnchantment::HolyArms], the byte sizeof(s_WIZARD) below _players[0].Globals[OverlandEnchantment::HolyArms] */
+    /* OGBUG  dead unit (owner_idx -1): the OG reads _players[-1].Globals[EOverlandEnchantment::HolyArms], the byte sizeof(s_WIZARD) below _players[0].Globals[EOverlandEnchantment::HolyArms] */
     if(
         (
-            // (_players[_UNITS[unit_idx].owner_idx].Globals[OverlandEnchantment::HolyArms] > 0)
-            /* HACK */  (((_UNITS[unit_idx].owner_idx == ST_UNDEFINED) ? Stack_Garbage() : _players[_UNITS[unit_idx].owner_idx].Globals[ToIndex(OverlandEnchantment::HolyArms)]) > 0)
+            // (_players[_UNITS[unit_idx].owner_idx].Globals[EOverlandEnchantment::HolyArms] > 0)
+            /* HACK */  (((_UNITS[unit_idx].owner_idx == ST_UNDEFINED) ? Stack_Garbage() : _players[_UNITS[unit_idx].owner_idx].Globals[ToIndex(EOverlandEnchantment::HolyArms)]) > 0)
             &&
             !(battle_unit->Abilities & UA_FANTASTIC)
             &&
@@ -699,7 +699,7 @@ void Battle_Unit_Regular_Stats(struct s_BATTLE_UNIT * battle_unit)
     if(
         ((battle_unit->Abilities & UA_FANTASTIC) != 0)
         ||
-        (battle_unit->race > ToIndex(Race::Troll))
+        (battle_unit->race > ToIndex(ERace::Troll))
     )
     {
         if(battle_unit->Weapon_Plus1 == 0)
@@ -754,7 +754,7 @@ void Apply_Enchantment_And_Mutation_Effects(struct s_BATTLE_UNIT * battle_unit, 
     }
     if((unit_mutations & UM_UNDEAD) != 0)
     {
-        battle_unit->race = ToIndex(Race::Death);
+        battle_unit->race = ToIndex(ERace::Death);
         battle_unit->Abilities |= UA_FANTASTIC;
     }
     if((battle_unit_enchantments & UE_BLACK_CHANNELS) != 0)
@@ -773,7 +773,7 @@ void Apply_Enchantment_And_Mutation_Effects(struct s_BATTLE_UNIT * battle_unit, 
         battle_unit->Gold_Defense += 1;
         battle_unit->resist += 1;
         battle_unit->Gold_Resist += 1;
-        battle_unit->race = ToIndex(Race::Death);
+        battle_unit->race = ToIndex(ERace::Death);
         battle_unit->Abilities |= UA_FANTASTIC;
         battle_unit->Attribs_1 |= (USA_IMMUNITY_ILLUSION | USA_IMMUNITY_COLD | USA_IMMUNITY_POISON);
     }
@@ -853,18 +853,18 @@ void Apply_Enchantment_And_Mutation_Effects(struct s_BATTLE_UNIT * battle_unit, 
     {
         battle_unit->defense += 3;
         battle_unit->Gold_Defense += 3;
-        battle_unit->race = ToIndex(Race::Chaos);
+        battle_unit->race = ToIndex(ERace::Chaos);
     }
     if((unit_mutations & CC_FLIGHT) != 0)
     {
         battle_unit->Move_Flags |= MV_FLYING;
-        battle_unit->race = ToIndex(Race::Chaos);
+        battle_unit->race = ToIndex(ERace::Chaos);
     }
     if((unit_mutations & CC_BREATH) != 0)
     {
         battle_unit->ranged = 2;
         battle_unit->ranged_type = srat_FireBreath;
-        battle_unit->race = ToIndex(Race::Chaos);
+        battle_unit->race = ToIndex(ERace::Chaos);
     }
     if((battle_unit_enchantments & UE_LION_HEART) != 0)
     {
@@ -893,7 +893,7 @@ void Apply_Enchantment_And_Mutation_Effects(struct s_BATTLE_UNIT * battle_unit, 
         battle_unit->Gold_Defense += 2;
     }
     /* OGBUG: undead are also supposed to gain Cold, Poison, and Illusions Immunities (native Death units have all of these anyway) */
-    if(battle_unit->race == ToIndex(Race::Death))
+    if(battle_unit->race == ToIndex(ERace::Death))
     {
         battle_unit->Attribs_1 |= USA_IMMUNITY_DEATH;
     }
@@ -1207,19 +1207,19 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
     //     (
     //         (_combat_node_type == cnt_Sorcery)
     //         &&
-    //         (battle_unit->race == Race::Sorcery)
+    //         (battle_unit->race == ERace::Sorcery)
     //     )
     //     ||
     //     (
     //         (_combat_node_type == cnt_Chaos)
     //         &&
-    //         (battle_unit->race == Race::Chaos)
+    //         (battle_unit->race == ERace::Chaos)
     //     )
     //     ||
     //     (
     //         (_combat_node_type == cnt_Nature)
     //         &&
-    //         (battle_unit->race == Race::Nature)
+    //         (battle_unit->race == ERace::Nature)
     //     )
     // )
     // {
@@ -1229,7 +1229,7 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
     if(
         (_combat_node_type == cnt_Sorcery)
         &&
-        (battle_unit->race == ToIndex(Race::Sorcery))
+        (battle_unit->race == ToIndex(ERace::Sorcery))
     )
     {
         magic_node_structure = ST_TRUE;
@@ -1237,7 +1237,7 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
     else if(
         (_combat_node_type == cnt_Chaos)
         &&
-        (battle_unit->race == ToIndex(Race::Chaos))
+        (battle_unit->race == ToIndex(ERace::Chaos))
     )
     {
         magic_node_structure = ST_TRUE;
@@ -1245,7 +1245,7 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
     else if(
         (_combat_node_type == cnt_Nature)
         &&
-        (battle_unit->race == ToIndex(Race::Nature))
+        (battle_unit->race == ToIndex(ERace::Nature))
     )
     {
         magic_node_structure = ST_TRUE;
@@ -1264,12 +1264,12 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
         battle_unit->defense += 2;
         battle_unit->Gold_Defense += 2;
     }
-    if(battle_unit->melee > 0 && battle_unit->race < ToIndex(Race::Arcane))
+    if(battle_unit->melee > 0 && battle_unit->race < ToIndex(ERace::Arcane))
     {
         battle_unit->melee += _battlefield_leadership[battle_unit->controller_idx];
         battle_unit->Gold_Melee += _battlefield_leadership[battle_unit->controller_idx];
     }
-    if(battle_unit->ranged > 0 && battle_unit->race < ToIndex(Race::Arcane) && (battle_unit->ranged_type / 10) != rag_Magic)
+    if(battle_unit->ranged > 0 && battle_unit->race < ToIndex(ERace::Arcane) && (battle_unit->ranged_type / 10) != rag_Magic)
     {
         battle_unit->ranged += _battlefield_leadership[battle_unit->controller_idx] / 2;
         battle_unit->Gold_Ranged += _battlefield_leadership[battle_unit->controller_idx] / 2;
@@ -1332,7 +1332,7 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
         battle_unit->resist++;
         battle_unit->Gold_Resist++;
     }
-    if(battle_unit->race == ToIndex(Race::Life))
+    if(battle_unit->race == ToIndex(ERace::Life))
     {
         if(combat_enchantments[TRUE_LIGHT_ATTKR] != 0 || combat_enchantments[TRUE_LIGHT_DFNDR] != 0)
         {
@@ -1363,7 +1363,7 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
             battle_unit->Grey_Defense++;
         }
     }
-    if(battle_unit->race == ToIndex(Race::Death))
+    if(battle_unit->race == ToIndex(ERace::Death))
     {
         if(combat_enchantments[DARKNESS_ATTKR] != 0 || combat_enchantments[DARKNESS_DFNDR] != 0)
         {
@@ -1425,7 +1425,7 @@ void Battle_Unit_Special_Stats(struct s_BATTLE_UNIT * battle_unit)
         battle_unit->enchantments |= UE_INVISIBILITY;
     }
     if((combat_enchantments[WARP_REALITY_ATTKR] != 0 || combat_enchantments[WARP_REALITY_DFNDR] != 0) &&
-        battle_unit->race != ToIndex(Race::Chaos))
+        battle_unit->race != ToIndex(ERace::Chaos))
     {
         battle_unit->tohit -= 2;
     }

@@ -83,14 +83,14 @@ void NPC_Excess_Garrison(void)
             /* Calculate base max garrison from population */
             max_garrison = _CITIES[itr_cities].population;
 
-            if(_CITIES[itr_cities].bldg_status[ToIndex(Building::Granary)] == bs_Built || 
-                _CITIES[itr_cities].bldg_status[ToIndex(Building::Granary)] == bs_Replaced)
+            if(_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::Granary)] == bs_Built || 
+                _CITIES[itr_cities].bldg_status[ToIndex(EBuilding::Granary)] == bs_Replaced)
             {
                 max_garrison += 2;
             }
 
-            if(_CITIES[itr_cities].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Built || 
-                _CITIES[itr_cities].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Replaced)
+            if(_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::FarmersMarket)] == bs_Built || 
+                _CITIES[itr_cities].bldg_status[ToIndex(EBuilding::FarmersMarket)] == bs_Replaced)
             {
                 max_garrison += 2;
             }
@@ -138,7 +138,7 @@ void Make_Monsters(void)
         if(_LAIRS[itr].intact == ST_TRUE && _LAIRS[itr].guard1_unit_type != 0)
         {
             /* If the guards are 'Life' based, they don't rampage */
-            if(_unit_type_table[_LAIRS[itr].guard1_unit_type].race_type != ToIndex(Race::Life))
+            if(_unit_type_table[_LAIRS[itr].guard1_unit_type].race_type != ToIndex(ERace::Life))
             {
                 valid_zone_count++;
             }
@@ -182,7 +182,7 @@ void Make_Monsters(void)
                 &&
                 (_LAIRS[rolled_idx].guard1_unit_type != 0)
                 &&
-                (_unit_type_table[_LAIRS[rolled_idx].guard1_unit_type].race_type != ToIndex(Race::Life))
+                (_unit_type_table[_LAIRS[rolled_idx].guard1_unit_type].race_type != ToIndex(ERace::Life))
             )
             {
                 /* Check if this lair is on a continent with any player city */
@@ -238,9 +238,9 @@ void Make_Monsters(void)
     if(_LAIRS[lair_idx].guard1_count > 0)
     {
         lair_race = _unit_type_table[_LAIRS[lair_idx].guard1_unit_type].race_type;
-        if(lair_race < ToIndex(Race::Arcane))
+        if(lair_race < ToIndex(ERace::Arcane))
         {
-            lair_race = ToIndex(Race::Death);
+            lair_race = ToIndex(ERace::Death);
         }
     }
 
@@ -487,9 +487,9 @@ void Make_Raiders(void)
 
             unit_type = _UNITS[troops[(Random(troop_count) - 1)]].type;
 
-            /* OGBUG  `<= UnitType::BarbarianSwordsmen` (40) drops every hero type and the race-14 ships / catapult, but also unit types 39 (Barbarian Spearmen) and 40 (Barbarian Swordsmen): a pick of either creates no raider */
+            /* OGBUG  `<= EUnitType::BarbarianSwordsmen` (40) drops every hero type and the race-14 ships / catapult, but also unit types 39 (Barbarian Spearmen) and 40 (Barbarian Swordsmen): a pick of either creates no raider */
             /* OGBUG: This comparison excludes barbarian spearmen and swordsmen from raiding */
-            if(unit_type <= ToIndex(UnitType::BarbarianSwordsmen))
+            if(unit_type <= ToIndex(EUnitType::BarbarianSwordsmen))
             {
                 continue;
             }
@@ -880,20 +880,20 @@ void AI_Evaluate_Magic_Power_Strategy(int16_t player_idx)
     }
 
     if(
-        (Player_Knows_Spell(player_idx, ToIndex(Spell::SpellBlast)) == ST_TRUE)
+        (Player_Knows_Spell(player_idx, ToIndex(ESpell::SpellBlast)) == ST_TRUE)
         ||
-        (Player_Knows_Spell(player_idx, ToIndex(Spell::DrainPower)) == ST_TRUE)
+        (Player_Knows_Spell(player_idx, ToIndex(ESpell::DrainPower)) == ST_TRUE)
         ||
-        (Player_Knows_Spell(player_idx, ToIndex(Spell::CruelUnminding)) == ST_TRUE)
+        (Player_Knows_Spell(player_idx, ToIndex(ESpell::CruelUnminding)) == ST_TRUE)
     )
     {
-        if(_players[HUMAN_PLAYER_IDX].casting_spell_idx == ToIndex(Spell::SpellOfMastery))
+        if(_players[HUMAN_PLAYER_IDX].casting_spell_idx == ToIndex(ESpell::SpellOfMastery))
         {
             magic_power_strategy = 5;
         }
         if(_players[player_idx].Hostility[HUMAN_PLAYER_IDX] == 2)
         {
-            if(spell_data_table[_players[player_idx].casting_spell_idx].casting_cost >= spell_data_table[ToIndex(Spell::CruelUnminding)].casting_cost)
+            if(spell_data_table[_players[player_idx].casting_spell_idx].casting_cost >= spell_data_table[ToIndex(ESpell::CruelUnminding)].casting_cost)
             {
                 magic_power_strategy = 5;
             }
@@ -979,7 +979,7 @@ void AI_Evaluate_Hostility(int16_t player_idx)
         if(
             (_players[player_idx].Dipl.Dipl_Status[itr_players] == DIPL_War)
             ||
-            (_players[player_idx].casting_spell_idx == ToIndex(Spell::SpellOfMastery))
+            (_players[player_idx].casting_spell_idx == ToIndex(ESpell::SpellOfMastery))
         )
         {
 
@@ -1021,7 +1021,7 @@ void AI_Evaluate_Hostility(int16_t player_idx)
                 || 
                 _players[player_idx].peace_duration[itr_players] != 0)
             {
-                if(_players[itr_players].casting_spell_idx != ToIndex(Spell::SpellOfMastery))
+                if(_players[itr_players].casting_spell_idx != ToIndex(ESpell::SpellOfMastery))
                 {
                     continue;
                 }
@@ -1053,7 +1053,7 @@ void AI_Evaluate_Hostility(int16_t player_idx)
             /* OGBUG  ADDS the hidden relation (a liked wizard is likelier to be set hostile, a disliked one less likely), and reads it as _players[player_idx].Hidden_Rel[other], the AI's row, where the diplomacy code keeps the other wizard's hidden opinion of the AI (Diplomacy_Break_Treaty() reads _players[0].Hidden_Rel[partner]) */
             hostility_percentage += _players[player_idx].Dipl.Hidden_Rel[itr_players];
 
-            if(_players[itr_players].casting_spell_idx == ToIndex(Spell::SpellOfMastery))
+            if(_players[itr_players].casting_spell_idx == ToIndex(ESpell::SpellOfMastery))
             {
                 hostility_percentage += 50;
             }

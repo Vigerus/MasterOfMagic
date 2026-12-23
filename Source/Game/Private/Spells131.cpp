@@ -83,21 +83,21 @@ void Combat_Cast_Disenchant(int16_t caster_idx, int16_t strength)
     int16_t itr_vortexes = 0;
     int16_t enchantment_slot = 0; 
     int16_t threshold = 0;
-    disench_spell_by_slot[0] = ToIndex(Spell::TrueLight);
-    disench_spell_by_slot[1] = ToIndex(Spell::Darkness);
-    disench_spell_by_slot[2] = ToIndex(Spell::WarpReality);
-    disench_spell_by_slot[3] = ToIndex(Spell::BlackPrayer);
-    disench_spell_by_slot[4] = ToIndex(Spell::Wrack);
-    disench_spell_by_slot[5] = ToIndex(Spell::MetalFires);
-    disench_spell_by_slot[6] = ToIndex(Spell::Prayer);
-    disench_spell_by_slot[7] = ToIndex(Spell::HighPrayer);
-    disench_spell_by_slot[8] = ToIndex(Spell::Terror);
-    disench_spell_by_slot[9] = ToIndex(Spell::CallLightning);
-    disench_spell_by_slot[10] = ToIndex(Spell::CounterMagic);
-    disench_spell_by_slot[11] = ToIndex(Spell::MassInvisibility);
-    disench_spell_by_slot[12] = ToIndex(Spell::Entangle);
-    disench_spell_by_slot[13] = ToIndex(Spell::ManaLeak);
-    disench_spell_by_slot[14] = ToIndex(Spell::Blur);
+    disench_spell_by_slot[0] = ToIndex(ESpell::TrueLight);
+    disench_spell_by_slot[1] = ToIndex(ESpell::Darkness);
+    disench_spell_by_slot[2] = ToIndex(ESpell::WarpReality);
+    disench_spell_by_slot[3] = ToIndex(ESpell::BlackPrayer);
+    disench_spell_by_slot[4] = ToIndex(ESpell::Wrack);
+    disench_spell_by_slot[5] = ToIndex(ESpell::MetalFires);
+    disench_spell_by_slot[6] = ToIndex(ESpell::Prayer);
+    disench_spell_by_slot[7] = ToIndex(ESpell::HighPrayer);
+    disench_spell_by_slot[8] = ToIndex(ESpell::Terror);
+    disench_spell_by_slot[9] = ToIndex(ESpell::CallLightning);
+    disench_spell_by_slot[10] = ToIndex(ESpell::CounterMagic);
+    disench_spell_by_slot[11] = ToIndex(ESpell::MassInvisibility);
+    disench_spell_by_slot[12] = ToIndex(ESpell::Entangle);
+    disench_spell_by_slot[13] = ToIndex(ESpell::ManaLeak);
+    disench_spell_by_slot[14] = ToIndex(ESpell::Blur);
     if(caster_idx >= CASTER_IDX_BASE)
     {
         player_idx = (caster_idx - CASTER_IDX_BASE);
@@ -181,7 +181,7 @@ void Combat_Cast_Disenchant(int16_t caster_idx, int16_t strength)
             (_NODES[itr_nodes].wp == _combat_wp)
         )
         {
-            spell_idx = ToIndex(Spell::WarpNode);
+            spell_idx = ToIndex(ESpell::WarpNode);
             threshold = (strength + Calculate_Dispel_Difficulty(spell_data_table[spell_idx].casting_cost, ST_UNDEFINED, spell_data_table[spell_idx].magic_realm));
             threshold = (int16_t)(((int32_t)250 * strength) / threshold);
             if(Random(250) <= threshold)
@@ -196,7 +196,7 @@ void Combat_Cast_Disenchant(int16_t caster_idx, int16_t strength)
     {
         if(_vortexes[itr_vortexes].owner_idx != player_idx)
         {
-            spell_idx = ToIndex(Spell::MagicVortex);
+            spell_idx = ToIndex(ESpell::MagicVortex);
             threshold = (strength + Calculate_Dispel_Difficulty(spell_data_table[spell_idx].casting_cost, _vortexes[itr_vortexes].owner_idx, spell_data_table[spell_idx].magic_realm));
             threshold = (int16_t)(((int32_t)250 * strength) / threshold);
             if(Random(250) <= threshold)
@@ -210,7 +210,7 @@ void Combat_Cast_Disenchant(int16_t caster_idx, int16_t strength)
     /* OGBUG  walls are found only through the battlefield->city_enchantments copy; Wall_Rise() sets only battlefield->wall_of_fire / wall_of_darkness, so a Wall of Fire / Wall of Darkness cast during the battle is never dispelled */
     /* OGBUG: prices Wall of Fire and Wall of Darkness at their city-enchantment cost, not the overland cost that placed them */
     ptr_enchantments = (int8_t *)&battlefield->city_enchantments;
-    /* OGBUG: NUM_CITY_ENCHANTMENTS is 26 and slot 25 is Nightshade, which is not an enchantment — Get_Spell_For_City_Enchantment returns Spell::None for it and the difficulty is then read from spell_data_table[0] */
+    /* OGBUG: NUM_CITY_ENCHANTMENTS is 26 and slot 25 is Nightshade, which is not an enchantment — Get_Spell_For_City_Enchantment returns ESpell::None for it and the difficulty is then read from spell_data_table[0] */
     for(city_enchantment_idx = 0; city_enchantment_idx < NUM_CITY_ENCHANTMENTS; city_enchantment_idx++)
     {
         if(
@@ -228,11 +228,11 @@ void Combat_Cast_Disenchant(int16_t caster_idx, int16_t strength)
                 Mark_Block(_screen_seg);
                 // SPECFX.LBX, 052  "DISPELL2"  ""
                 notify_background_seg = LBX_Reload_Next(specfx_lbx_file__ovr131__2of2, 52, _screen_seg);
-                if(spell_idx == ToIndex(Spell::WallOfFire))
+                if(spell_idx == ToIndex(ESpell::WallOfFire))
                 {
                     battlefield->wall_of_fire = 0;
                 }
-                if(spell_idx == ToIndex(Spell::WallOfDarkness))
+                if(spell_idx == ToIndex(ESpell::WallOfDarkness))
                 {
                     battlefield->wall_of_darkness = 0;
                 }
@@ -284,52 +284,52 @@ void Combat_Cast_Dispel(int16_t cgx, int16_t cgy, int16_t caster_idx, int16_t st
     Near_Allocate_Mark();
     dispel_enchantment_bits = (int16_t *)Near_Allocate_Next(64);
     dispel_combat_effect_bits = (int16_t *)Near_Allocate_Next(30);
-    dispel_enchantment_bits[0] = ToIndex(Spell::Immolation);
-    dispel_combat_effect_bits[0] = ToIndex(Spell::Vertigo);
-    dispel_enchantment_bits[1] = ToIndex(Spell::GuardianWind);
-    dispel_combat_effect_bits[1] = ToIndex(Spell::Confusion);
-    dispel_enchantment_bits[2] = ToIndex(Spell::Berserk);
-    dispel_combat_effect_bits[2] = ToIndex(Spell::None);
-    dispel_enchantment_bits[3] = ToIndex(Spell::CloakOfFear);
-    dispel_combat_effect_bits[3] = ToIndex(Spell::MindStorm);
-    dispel_enchantment_bits[4] = ToIndex(Spell::BlackChannels);
-    dispel_combat_effect_bits[4] = ToIndex(Spell::Shatter);
-    dispel_enchantment_bits[5] = ToIndex(Spell::WraithForm);
-    dispel_combat_effect_bits[5] = ToIndex(Spell::Weakness);
-    dispel_enchantment_bits[6] = ToIndex(Spell::Regeneration);
-    dispel_combat_effect_bits[6] = ToIndex(Spell::BlackSleep);
-    dispel_enchantment_bits[7] = ToIndex(Spell::PathFinding);
-    dispel_combat_effect_bits[7] = ToIndex(Spell::WarpCreature);
-    dispel_enchantment_bits[8] = ToIndex(Spell::WaterWalking);
-    dispel_combat_effect_bits[8] = ToIndex(Spell::WarpCreature);
-    dispel_enchantment_bits[9] = ToIndex(Spell::ResistElements);
-    dispel_combat_effect_bits[9] = ToIndex(Spell::WarpCreature);
-    dispel_enchantment_bits[10] = ToIndex(Spell::ElementalArmor);
-    dispel_combat_effect_bits[10] = ToIndex(Spell::None);
-    dispel_enchantment_bits[11] = ToIndex(Spell::StoneSkin);
-    dispel_combat_effect_bits[11] = ToIndex(Spell::Haste);
-    dispel_enchantment_bits[12] = ToIndex(Spell::IronSkin);
-    dispel_combat_effect_bits[12] = ToIndex(Spell::Web);
-    dispel_enchantment_bits[13] = ToIndex(Spell::Endurance);
-    dispel_combat_effect_bits[13] = ToIndex(Spell::CreatureBinding);
-    dispel_enchantment_bits[14] = ToIndex(Spell::SpellLock);
-    dispel_enchantment_bits[15] = ToIndex(Spell::Invisibility);
-    dispel_enchantment_bits[16] = ToIndex(Spell::WindWalking);
-    dispel_enchantment_bits[17] = ToIndex(Spell::Flight);
-    dispel_enchantment_bits[18] = ToIndex(Spell::ResistMagic);
-    dispel_enchantment_bits[19] = ToIndex(Spell::MagicImmunity);
-    dispel_enchantment_bits[20] = ToIndex(Spell::FlameBlade);
-    dispel_enchantment_bits[21] = ToIndex(Spell::EldritchWeapon);
-    dispel_enchantment_bits[22] = ToIndex(Spell::TrueSight);
-    dispel_enchantment_bits[23] = ToIndex(Spell::HolyWeapon);
-    dispel_enchantment_bits[24] = ToIndex(Spell::Heroism);
-    dispel_enchantment_bits[25] = ToIndex(Spell::Bless);
-    dispel_enchantment_bits[26] = ToIndex(Spell::Lionheart);
-    dispel_enchantment_bits[27] = ToIndex(Spell::GiantStrength);
-    dispel_enchantment_bits[28] = ToIndex(Spell::PlanarTravel);
-    dispel_enchantment_bits[29] = ToIndex(Spell::HolyArmor);
-    dispel_enchantment_bits[30] = ToIndex(Spell::Righteousness);
-    dispel_enchantment_bits[31] = ToIndex(Spell::Invulnerability);
+    dispel_enchantment_bits[0] = ToIndex(ESpell::Immolation);
+    dispel_combat_effect_bits[0] = ToIndex(ESpell::Vertigo);
+    dispel_enchantment_bits[1] = ToIndex(ESpell::GuardianWind);
+    dispel_combat_effect_bits[1] = ToIndex(ESpell::Confusion);
+    dispel_enchantment_bits[2] = ToIndex(ESpell::Berserk);
+    dispel_combat_effect_bits[2] = ToIndex(ESpell::None);
+    dispel_enchantment_bits[3] = ToIndex(ESpell::CloakOfFear);
+    dispel_combat_effect_bits[3] = ToIndex(ESpell::MindStorm);
+    dispel_enchantment_bits[4] = ToIndex(ESpell::BlackChannels);
+    dispel_combat_effect_bits[4] = ToIndex(ESpell::Shatter);
+    dispel_enchantment_bits[5] = ToIndex(ESpell::WraithForm);
+    dispel_combat_effect_bits[5] = ToIndex(ESpell::Weakness);
+    dispel_enchantment_bits[6] = ToIndex(ESpell::Regeneration);
+    dispel_combat_effect_bits[6] = ToIndex(ESpell::BlackSleep);
+    dispel_enchantment_bits[7] = ToIndex(ESpell::PathFinding);
+    dispel_combat_effect_bits[7] = ToIndex(ESpell::WarpCreature);
+    dispel_enchantment_bits[8] = ToIndex(ESpell::WaterWalking);
+    dispel_combat_effect_bits[8] = ToIndex(ESpell::WarpCreature);
+    dispel_enchantment_bits[9] = ToIndex(ESpell::ResistElements);
+    dispel_combat_effect_bits[9] = ToIndex(ESpell::WarpCreature);
+    dispel_enchantment_bits[10] = ToIndex(ESpell::ElementalArmor);
+    dispel_combat_effect_bits[10] = ToIndex(ESpell::None);
+    dispel_enchantment_bits[11] = ToIndex(ESpell::StoneSkin);
+    dispel_combat_effect_bits[11] = ToIndex(ESpell::Haste);
+    dispel_enchantment_bits[12] = ToIndex(ESpell::IronSkin);
+    dispel_combat_effect_bits[12] = ToIndex(ESpell::Web);
+    dispel_enchantment_bits[13] = ToIndex(ESpell::Endurance);
+    dispel_combat_effect_bits[13] = ToIndex(ESpell::CreatureBinding);
+    dispel_enchantment_bits[14] = ToIndex(ESpell::SpellLock);
+    dispel_enchantment_bits[15] = ToIndex(ESpell::Invisibility);
+    dispel_enchantment_bits[16] = ToIndex(ESpell::WindWalking);
+    dispel_enchantment_bits[17] = ToIndex(ESpell::Flight);
+    dispel_enchantment_bits[18] = ToIndex(ESpell::ResistMagic);
+    dispel_enchantment_bits[19] = ToIndex(ESpell::MagicImmunity);
+    dispel_enchantment_bits[20] = ToIndex(ESpell::FlameBlade);
+    dispel_enchantment_bits[21] = ToIndex(ESpell::EldritchWeapon);
+    dispel_enchantment_bits[22] = ToIndex(ESpell::TrueSight);
+    dispel_enchantment_bits[23] = ToIndex(ESpell::HolyWeapon);
+    dispel_enchantment_bits[24] = ToIndex(ESpell::Heroism);
+    dispel_enchantment_bits[25] = ToIndex(ESpell::Bless);
+    dispel_enchantment_bits[26] = ToIndex(ESpell::Lionheart);
+    dispel_enchantment_bits[27] = ToIndex(ESpell::GiantStrength);
+    dispel_enchantment_bits[28] = ToIndex(ESpell::PlanarTravel);
+    dispel_enchantment_bits[29] = ToIndex(ESpell::HolyArmor);
+    dispel_enchantment_bits[30] = ToIndex(ESpell::Righteousness);
+    dispel_enchantment_bits[31] = ToIndex(ESpell::Invulnerability);
     Copy_On_To_Off_Page();
     if(caster_idx >= CASTER_IDX_BASE)
     {
@@ -355,7 +355,7 @@ void Combat_Cast_Dispel(int16_t cgx, int16_t cgy, int16_t caster_idx, int16_t st
     {
         if(_vortexes[itr].cgx == cgx && _vortexes[itr].cgy == cgy)
         {
-            threshold = (strength + Calculate_Dispel_Difficulty(spell_data_table[ToIndex(Spell::MagicVortex)].casting_cost, _vortexes[itr].owner_idx, spell_data_table[ToIndex(Spell::MagicVortex)].magic_realm));
+            threshold = (strength + Calculate_Dispel_Difficulty(spell_data_table[ToIndex(ESpell::MagicVortex)].casting_cost, _vortexes[itr].owner_idx, spell_data_table[ToIndex(ESpell::MagicVortex)].magic_realm));
             threshold = (int16_t)(((int32_t)250 * strength) / threshold);
             if(Random(250) <= threshold)
             {
@@ -432,7 +432,7 @@ void Combat_Cast_Dispel(int16_t cgx, int16_t cgy, int16_t caster_idx, int16_t st
                 /* OGBUG  Spell Lock is tested only in the overland _UNITS[].enchantments, not in battle_units[].enchantments, so a Spell Lock cast during the battle does not protect the unit; Haste (below) is not protected either */
                 if((_UNITS[battle_units[battle_unit_idx].unit_idx].enchantments & UE_SPELL_LOCK) != 0)
                 {
-                    threshold = (strength + Calculate_Dispel_Difficulty(150, battle_units[battle_unit_idx].controller_idx, spell_data_table[ToIndex(Spell::SpellLock)].magic_realm));
+                    threshold = (strength + Calculate_Dispel_Difficulty(150, battle_units[battle_unit_idx].controller_idx, spell_data_table[ToIndex(ESpell::SpellLock)].magic_realm));
                     threshold = (int16_t)(((int32_t)250 * strength) / threshold);
                     if(Random(250) <= threshold)
                     {
@@ -514,8 +514,8 @@ void Combat_Cast_Dispel(int16_t cgx, int16_t cgy, int16_t caster_idx, int16_t st
                         if(
                             (enchantment_bit == UE_HOLY_WEAPON)
                             &&
-                            // (_players[player_idx].Globals[OverlandEnchantment::HolyArms] > 0)
-                            /* HACK */  ((((player_idx < 0) || (player_idx >= NUM_PLAYERS)) ? Stack_Garbage() : _players[player_idx].Globals[ToIndex(OverlandEnchantment::HolyArms)]) > 0)  /* CLAUDE */  /* OG: _players[player_idx] with the garbage player_idx reads past _players */
+                            // (_players[player_idx].Globals[EOverlandEnchantment::HolyArms] > 0)
+                            /* HACK */  ((((player_idx < 0) || (player_idx >= NUM_PLAYERS)) ? Stack_Garbage() : _players[player_idx].Globals[ToIndex(EOverlandEnchantment::HolyArms)]) > 0)  /* CLAUDE */  /* OG: _players[player_idx] with the garbage player_idx reads past _players */
                         )
                         {
                             continue;
@@ -565,7 +565,7 @@ void Combat_Cast_Dispel(int16_t cgx, int16_t cgy, int16_t caster_idx, int16_t st
                 /* OGBUG: Haste is dispelled without a Spell Lock check, unlike every other enchantment above */
                 if((battle_units[battle_unit_idx].combat_effects & bue_Haste) != 0)
                 {
-                    threshold = (strength + Calculate_Dispel_Difficulty(spell_data_table[ToIndex(Spell::Haste)].casting_cost, battle_units[battle_unit_idx].controller_idx, spell_data_table[ToIndex(Spell::Haste)].magic_realm));
+                    threshold = (strength + Calculate_Dispel_Difficulty(spell_data_table[ToIndex(ESpell::Haste)].casting_cost, battle_units[battle_unit_idx].controller_idx, spell_data_table[ToIndex(ESpell::Haste)].magic_realm));
                     threshold = (int16_t)(((int32_t)250 * strength) / threshold);
                     if(Random(250) <= threshold)
                     {
@@ -577,7 +577,7 @@ void Combat_Cast_Dispel(int16_t cgx, int16_t cgy, int16_t caster_idx, int16_t st
                         {
                             if(*notify_count < 4)
                             {
-                                String_Copy_Far(GUI_NearMsgString, spell_data_table[ToIndex(Spell::Haste)].name);
+                                String_Copy_Far(GUI_NearMsgString, spell_data_table[ToIndex(ESpell::Haste)].name);
                                 stu_strcat(GUI_NearMsgString, cnst_Dispel_Msg);  // " has been dispelled."
                             }
                             else
@@ -602,7 +602,7 @@ void Combat_Cast_Dispel(int16_t cgx, int16_t cgy, int16_t caster_idx, int16_t st
                     (battle_units[battle_unit_idx].confusion_state == 2)
                 )
                 {
-                    threshold = (strength + Calculate_Dispel_Difficulty(spell_data_table[ToIndex(Spell::Confusion)].casting_cost, battle_units[battle_unit_idx].controller_idx, spell_data_table[ToIndex(Spell::Confusion)].magic_realm));
+                    threshold = (strength + Calculate_Dispel_Difficulty(spell_data_table[ToIndex(ESpell::Confusion)].casting_cost, battle_units[battle_unit_idx].controller_idx, spell_data_table[ToIndex(ESpell::Confusion)].magic_realm));
                     threshold = (int16_t)(((int32_t)250 * strength) / threshold);
                     if(Random(250) <= threshold)
                     {
@@ -623,7 +623,7 @@ void Combat_Cast_Dispel(int16_t cgx, int16_t cgy, int16_t caster_idx, int16_t st
                         {
                             if(*notify_count < 4)
                             {
-                                String_Copy_Far(GUI_NearMsgString, spell_data_table[ToIndex(Spell::Confusion)].name);
+                                String_Copy_Far(GUI_NearMsgString, spell_data_table[ToIndex(ESpell::Confusion)].name);
                                 stu_strcat(GUI_NearMsgString, cnst_Dispel_Msg);  // " has been dispelled."
                             }
                             else
@@ -721,7 +721,7 @@ void Combat_Battlefield_Instant(int16_t player_idx, int16_t spell_idx, int16_t a
     int16_t itr1 = 0;
     /* HACK */  frame_count = Stack_Garbage();  /* OGBUG: frame_count is uninitialized */
     /* HACK */  itr2 = Stack_Garbage();  /* OGBUG: itr2 is uninitialized */
-    if(spell_idx == ToIndex(Spell::CallChaos))
+    if(spell_idx == ToIndex(ESpell::CallChaos))
     {
         Cast_Call_Chaos(caster_idx, anims_on);
     }
@@ -729,28 +729,28 @@ void Combat_Battlefield_Instant(int16_t player_idx, int16_t spell_idx, int16_t a
     {
         if(anims_on == ST_FALSE)
         {
-            if(spell_idx == ToIndex(Spell::DeathSpell))
+            if(spell_idx == ToIndex(ESpell::DeathSpell))
             {
                 if(((frame_count + 4) / 2) == itr2)  /* OGBUG: bogus test, frame_count and itr2 are uninitialized */
                 {
                     Apply_Death_Spell(player_idx);
                 }
             }
-            if(spell_idx == ToIndex(Spell::HolyWord))
+            if(spell_idx == ToIndex(ESpell::HolyWord))
             {
                 if(((frame_count + 4) / 2) == itr2)  /* OGBUG: bogus test, frame_count and itr2 are uninitialized */
                 {
                     Apply_Holy_Word(player_idx);
                 }
             }
-            if(spell_idx == ToIndex(Spell::FlameStrike))
+            if(spell_idx == ToIndex(ESpell::FlameStrike))
             {
                 if(((frame_count + 4) / 2) == itr2)  /* OGBUG: bogus test, frame_count and itr2 are uninitialized */
                 {
                     Apply_Flame_Strike(player_idx);
                 }
             }
-            if(spell_idx == ToIndex(Spell::MassHealing))
+            if(spell_idx == ToIndex(ESpell::MassHealing))
             {
                 if(((frame_count + 4) / 2) == itr2)  /* OGBUG: bogus test, frame_count and itr2 are uninitialized */
                 {
@@ -761,7 +761,7 @@ void Combat_Battlefield_Instant(int16_t player_idx, int16_t spell_idx, int16_t a
                             &&
                             (battle_units[itr1].status == bus_Active)
                             &&
-                            (battle_units[itr1].race != ToIndex(Race::Death))
+                            (battle_units[itr1].race != ToIndex(ERace::Death))
                         )
                         {
                             Battle_Unit_Heal(itr1, 5, 0);
@@ -788,13 +788,13 @@ void Combat_Battlefield_Instant(int16_t player_idx, int16_t spell_idx, int16_t a
                         (
                             (battle_units[itr1].controller_idx == player_idx)
                             &&
-                            (spell_idx == ToIndex(Spell::MassHealing))
+                            (spell_idx == ToIndex(ESpell::MassHealing))
                         )
                         ||
                         (
                             (battle_units[itr1].controller_idx != player_idx)
                             &&
-                            (spell_idx != ToIndex(Spell::MassHealing))
+                            (spell_idx != ToIndex(ESpell::MassHealing))
                         )
                     )
                     &&
@@ -813,26 +813,26 @@ void Combat_Battlefield_Instant(int16_t player_idx, int16_t spell_idx, int16_t a
                 Mark_Time();
                 if(((frame_count + 4) / 2) == itr2)
                 {
-                    if(spell_idx == ToIndex(Spell::DeathSpell))
+                    if(spell_idx == ToIndex(ESpell::DeathSpell))
                     {
                         Apply_Death_Spell(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::HolyWord))
+                    if(spell_idx == ToIndex(ESpell::HolyWord))
                     {
                         Apply_Holy_Word(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::FlameStrike))
+                    if(spell_idx == ToIndex(ESpell::FlameStrike))
                     {
                         Apply_Flame_Strike(player_idx);
                     }
-                    if(spell_idx == ToIndex(Spell::MassHealing))
+                    if(spell_idx == ToIndex(ESpell::MassHealing))
                     {
                         if(
                         (battle_units[itr1].controller_idx == player_idx)
                         &&
                         (battle_units[itr1].status == bus_Active)
                         &&
-                        (battle_units[itr1].race != ToIndex(Race::Death))
+                        (battle_units[itr1].race != ToIndex(ERace::Death))
                         )
                         {
                             Battle_Unit_Heal(itr1, 5, 0);
@@ -904,7 +904,7 @@ void Apply_Flame_Strike(int16_t player_idx)
                 ((enchantments & UE_RIGHTEOUSNESS) == 0)
             )
             {
-                Compute_Battle_Unit_Damage_From_Spell(ToIndex(Spell::FlameStrike), battle_unit_idx, &damage_types[0], ST_FALSE);
+                Compute_Battle_Unit_Damage_From_Spell(ToIndex(ESpell::FlameStrike), battle_unit_idx, &damage_types[0], ST_FALSE);
                 Battle_Unit_Commit_Damage(battle_unit_idx, &damage_types[0]);    
             }
         }
@@ -939,7 +939,7 @@ void Apply_Holy_Word(int16_t player_idx)
                 &&
                 ((enchantments & UE_SPELL_LOCK) == 0)
                 &&
-                (battle_units[battle_unit_idx].race >= ToIndex(Race::Arcane))
+                (battle_units[battle_unit_idx].race >= ToIndex(ERace::Arcane))
             )
             {
                 resistance_modifier = -2;
@@ -1023,21 +1023,21 @@ void Combat_Spell_Animation(int16_t cgx, int16_t cgy, int16_t spell_idx, int16_t
         ||
         (spell_data_table[spell_idx].type == scc_Disenchants)
         ||
-        (spell_idx == ToIndex(Spell::RaiseDead))
+        (spell_idx == ToIndex(ESpell::RaiseDead))
         ||
-        (spell_idx == ToIndex(Spell::AnimateDead))
+        (spell_idx == ToIndex(ESpell::AnimateDead))
     )
     {
         if(
-            (spell_idx == ToIndex(Spell::FlameStrike))
+            (spell_idx == ToIndex(ESpell::FlameStrike))
             ||
-            (spell_idx == ToIndex(Spell::HolyWord))
+            (spell_idx == ToIndex(ESpell::HolyWord))
             ||
-            (spell_idx == ToIndex(Spell::DeathSpell))
+            (spell_idx == ToIndex(ESpell::DeathSpell))
             ||
-            (spell_idx == ToIndex(Spell::CallChaos))
+            (spell_idx == ToIndex(ESpell::CallChaos))
             ||
-            (spell_idx == ToIndex(Spell::MassHealing))
+            (spell_idx == ToIndex(ESpell::MassHealing))
         )
         {
             Combat_Battlefield_Instant(player_idx, spell_idx, anims_on, caster_idx);
@@ -1113,8 +1113,8 @@ void Combat_Spell_Animation(int16_t cgx, int16_t cgy, int16_t spell_idx, int16_t
         // (spell_data_table[spell_idx].type != scc_Battlefield_Spell)
         // (spell_data_table[spell_idx].type != scc_Combat_Counter_Magic)
         // (spell_data_table[spell_idx].type != scc_Disenchants)
-        // (spell_idx != Spell::RaiseDead)
-        // (spell_idx != Spell::AnimateDead)
+        // (spell_idx != ESpell::RaiseDead)
+        // (spell_idx != ESpell::AnimateDead)
         // ∴
         // Fireball, Fire Bolt, Ice Bolt, Doom Bolt
         // Lightning Bolt
@@ -1124,44 +1124,44 @@ void Combat_Spell_Animation(int16_t cgx, int16_t cgy, int16_t spell_idx, int16_t
         {
             Combat_Load_Spell_Sound_Effect(spell_idx);
             if(
-                (spell_idx == ToIndex(Spell::Fireball))
+                (spell_idx == ToIndex(ESpell::Fireball))
                 ||
-                (spell_idx == ToIndex(Spell::FireBolt))
+                (spell_idx == ToIndex(ESpell::FireBolt))
                 ||
-                (spell_idx == ToIndex(Spell::IceBolt))
+                (spell_idx == ToIndex(ESpell::IceBolt))
                 ||
-                (spell_idx == ToIndex(Spell::DoomBolt))
+                (spell_idx == ToIndex(ESpell::DoomBolt))
             )
             {
                 Combat_Spell_Animation_Bolt(cgx, cgy, spell_idx, caster_idx);
             }
-            else if(spell_idx == ToIndex(Spell::LightningBolt))
+            else if(spell_idx == ToIndex(ESpell::LightningBolt))
             {
-                Spell_Animation_Load_Graphics(ToIndex(Spell::CallLightning));
+                Spell_Animation_Load_Graphics(ToIndex(ESpell::CallLightning));
                 Animate_Lightning_Bolt(cgx, cgy, caster_idx);
             }
             else
             {
-                // (spell_idx != Spell::Fireball)
-                // (spell_idx != Spell::FireBolt)
-                // (spell_idx != Spell::IceBolt)
-                // (spell_idx != Spell::DoomBolt)
-                // (spell_idx != Spell::LightningBolt)
+                // (spell_idx != ESpell::Fireball)
+                // (spell_idx != ESpell::FireBolt)
+                // (spell_idx != ESpell::IceBolt)
+                // (spell_idx != ESpell::DoomBolt)
+                // (spell_idx != ESpell::LightningBolt)
                 Mark_Block(_screen_seg);
                 anim_size = Spell_Animation_Load_Graphics(spell_idx);
                 Release_Block(_screen_seg);
-                if(spell_idx == ToIndex(Spell::CracksCall))
+                if(spell_idx == ToIndex(ESpell::CracksCall))
                 {
                     Animate_Cracks_Call(cgx, cgy, caster_idx);
                 }
                 else
                 {
-                    // (spell_idx != Spell::Fireball)
-                    // (spell_idx != Spell::FireBolt)
-                    // (spell_idx != Spell::IceBolt)
-                    // (spell_idx != Spell::DoomBolt)
-                    // (spell_idx != Spell::LightningBolt)
-                    // (spell_idx != Spell::CracksCall)
+                    // (spell_idx != ESpell::Fireball)
+                    // (spell_idx != ESpell::FireBolt)
+                    // (spell_idx != ESpell::IceBolt)
+                    // (spell_idx != ESpell::DoomBolt)
+                    // (spell_idx != ESpell::LightningBolt)
+                    // (spell_idx != ESpell::CracksCall)
                     Combat_Spell_Animation_Default(cgx, cgy, anim_size, caster_idx, spell_idx);
                 }
             }
@@ -1214,7 +1214,7 @@ void Cast_Raise_Dead(int16_t player_idx, int16_t caster_idx, int16_t cgx, int16_
             &&
             (battle_units[itr].controller_idx == player_idx)
             &&
-            (battle_units[itr].race < ToIndex(Race::Arcane))  /* CLAUDE */  /* REBUG */  /* asm: cmp s_BATTLE_UNIT.race, Race::Arcane / jl */
+            (battle_units[itr].race < ToIndex(ERace::Arcane))  /* CLAUDE */  /* REBUG */  /* asm: cmp s_BATTLE_UNIT.race, ERace::Arcane / jl */
             &&
             (battle_units[itr].status != bus_Gone)
             &&
@@ -1320,7 +1320,7 @@ void Cast_Raise_Dead(int16_t player_idx, int16_t caster_idx, int16_t cgx, int16_
         battle_units[battle_unit_idx].status = bus_Active;
         Battle_Unit_Regular_Stats(&battle_units[battle_unit_idx]);
         Battle_Unit_Special_Stats(&battle_units[battle_unit_idx]);
-        Battle_Unit_Summon_Animation(battle_unit_idx, cgx, cgy, ToIndex(Spell::RaiseDead), caster_idx);
+        Battle_Unit_Summon_Animation(battle_unit_idx, cgx, cgy, ToIndex(ESpell::RaiseDead), caster_idx);
     }
 
     Set_Page_Off();
@@ -1383,13 +1383,13 @@ void Cast_Animate_Dead(int16_t player_idx, int16_t caster_idx)
         //     &&
         //     (_UNITS[battle_units[itr].unit_idx].wp != 9)
         // )
-        /* CLAUDE */  /* REBUG */  /* asm: status > bus_Active, != bus_Gone, race != Race::Death, a Magic Immune unit only if it is the caster's, Hero_Slot == -1, wp != 9 */
+        /* CLAUDE */  /* REBUG */  /* asm: status > bus_Active, != bus_Gone, race != ERace::Death, a Magic Immune unit only if it is the caster's, Hero_Slot == -1, wp != 9 */
         if(
             (battle_units[itr].status > bus_Active)
             &&
             (battle_units[itr].status != bus_Gone)
             &&
-            (battle_units[itr].race != ToIndex(Race::Death))
+            (battle_units[itr].race != ToIndex(ERace::Death))
             &&
             (
                 ((battle_units[itr].Attribs_1 & USA_IMMUNITY_MAGIC) == 0)
@@ -1472,7 +1472,7 @@ void Cast_Animate_Dead(int16_t player_idx, int16_t caster_idx)
         battle_units[battle_unit_idx].status = bus_Active;
         Battle_Unit_Regular_Stats(&battle_units[battle_unit_idx]);
         Battle_Unit_Special_Stats(&battle_units[battle_unit_idx]);
-        Battle_Unit_Summon_Animation(battle_unit_idx, cgx, cgy, ToIndex(Spell::AnimateDead), caster_idx);
+        Battle_Unit_Summon_Animation(battle_unit_idx, cgx, cgy, ToIndex(ESpell::AnimateDead), caster_idx);
     }  /* CLAUDE */  /* (Picked_Target != ST_UNDEFINED) */
 
 }

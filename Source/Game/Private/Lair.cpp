@@ -904,7 +904,7 @@ void Lair_Generate_Treasure(int16_t player_idx, int16_t lair_idx, int16_t items[
             case 4:
             {
                 *spell = WIZ_RollSpellReward(player_idx, Spell_Or_Special);
-                if(*spell < ToIndex(Spell::EarthToMud))  /* First Spell Index (Earth_to_Mud) */
+                if(*spell < ToIndex(ESpell::EarthToMud))  /* First Spell Index (Earth_to_Mud) */
                 {
                     Spell_Or_Special = 0;
                     *spell = -1;
@@ -1276,11 +1276,11 @@ void EZ_SpecialTreasure(int16_t player_idx, int16_t lair_idx, int16_t points, in
     int16_t itr = 0;  // _DI_
 
     // all 5 retorts that cost 2 spell-picks
-    DoublePick_Retorts[0] = ToIndex(Retort::Warlord);
-    DoublePick_Retorts[1] = ToIndex(Retort::Channeler);
-    DoublePick_Retorts[2] = ToIndex(Retort::DivinePower);
-    DoublePick_Retorts[3] = ToIndex(Retort::Famous);
-    DoublePick_Retorts[4] = ToIndex(Retort::InfernalPower);
+    DoublePick_Retorts[0] = ToIndex(ERetort::Warlord);
+    DoublePick_Retorts[1] = ToIndex(ERetort::Channeler);
+    DoublePick_Retorts[2] = ToIndex(ERetort::DivinePower);
+    DoublePick_Retorts[3] = ToIndex(ERetort::Famous);
+    DoublePick_Retorts[4] = ToIndex(ERetort::InfernalPower);
 
 
     *reward_special_count = 0;
@@ -1383,7 +1383,7 @@ void EZ_SpecialTreasure(int16_t player_idx, int16_t lair_idx, int16_t points, in
                                 Valid_Reward = ST_TRUE;
                             }
                         }
-                        if(retort_idx == ToIndex(Retort::Myrran))
+                        if(retort_idx == ToIndex(ERetort::Myrran))
                         {
                             Valid_Reward = ST_FALSE;
                         }
@@ -1407,12 +1407,12 @@ void EZ_SpecialTreasure(int16_t player_idx, int16_t lair_idx, int16_t points, in
                         {
                             // BUG  ¿ test is wrong or this is macro ?
                             Valid_Reward = ST_TRUE;
-                            if(retort_idx == ToIndex(Retort::Myrran))
+                            if(retort_idx == ToIndex(ERetort::Myrran))
                             {
                                 Valid_Reward = ST_FALSE;
                             }
                             if(
-                                (retort_idx == ToIndex(Retort::InfernalPower))
+                                (retort_idx == ToIndex(ERetort::InfernalPower))
                                 &&
                                 (_players[player_idx].spellranks[sbr_Life] > 0)
                             )
@@ -1420,7 +1420,7 @@ void EZ_SpecialTreasure(int16_t player_idx, int16_t lair_idx, int16_t points, in
                                 Valid_Reward = ST_FALSE;
                             }
                             if(
-                                (retort_idx == ToIndex(Retort::DivinePower))
+                                (retort_idx == ToIndex(ERetort::DivinePower))
                                 &&
                                 (_players[player_idx].spellranks[sbr_Death] > 0)
                             )
@@ -1433,7 +1433,7 @@ void EZ_SpecialTreasure(int16_t player_idx, int16_t lair_idx, int16_t points, in
                                 reward_specials[*reward_special_count] = (100 + retort_idx);
                                 *reward_special_count += 1;
                                 Points_Spent += 1;
-                                if(retort_idx == ToIndex(Retort::Famous))
+                                if(retort_idx == ToIndex(ERetort::Famous))
                                 {
                                     _players[player_idx].fame += 10;
                                 }

@@ -6,7 +6,7 @@
 #include <cstdint>
 
 // Two bytes, as s_CITY.construction
-enum class Building : int16_t
+enum class EBuilding : int16_t
 {
     // The game chooses what to build
     Auto = -4,
@@ -56,7 +56,7 @@ enum class Building : int16_t
     // Only as the last product in a queue
     Repeat = 99,
 
-    // From here on a product is a unit: FirstUnit + ToIndex(UnitType)
+    // From here on a product is a unit: FirstUnit + ToIndex(EUnitType)
     FirstUnit = 100,
     ProductCount = 298,
 
@@ -71,7 +71,7 @@ enum class Building : int16_t
 };
 
 // For table lookups, and for code that still keeps the building in an integer
-constexpr int ToIndex(Building building)
+constexpr int ToIndex(EBuilding building)
 {
     return static_cast<int>(building);
 }

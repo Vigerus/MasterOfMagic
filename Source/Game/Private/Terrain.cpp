@@ -1094,9 +1094,9 @@ int16_t City_Best_Weapon(int16_t city_idx)
     weapon_quality = wq_Normal;
 
     if(
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::AlchemistsGuild)] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AlchemistsGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[ToIndex(Building::AlchemistsGuild)] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AlchemistsGuild)] == bs_Replaced)
     )
     {
         weapon_quality = wq_Magic;
@@ -1790,25 +1790,25 @@ void All_City_Nightshade_Count(void)
         /* OGBUG  SHRINE is tested twice, the second test is redundant; LIBRARY and UNIVERSITY are not in the list */
         if(
             #pragma warning(suppress : 6287)  // TODO  Redundant code
-            (_CITIES[itr_cities].bldg_status[ToIndex(Building::Shrine)] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::Shrine)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ToIndex(Building::Shrine)] != bs_NotBuilt)  /* NOTE: actually, definitely duplicated */
+            (_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::Shrine)] != bs_NotBuilt)  /* NOTE: actually, definitely duplicated */
             ||
-            (_CITIES[itr_cities].bldg_status[ToIndex(Building::Temple)] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::Temple)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ToIndex(Building::Parthenon)] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::Parthenon)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ToIndex(Building::Cathedral)] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::Cathedral)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ToIndex(Building::SagesGuild)] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::SagesGuild)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ToIndex(Building::Oracle)] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::Oracle)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ToIndex(Building::AlchemistsGuild)] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::AlchemistsGuild)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ToIndex(Building::WizardsGuild)] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::WizardsGuild)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ToIndex(Building::AnimistsGuild)] != bs_NotBuilt)  /* CLAUDE */  /* REBUG */  /* asm: cmp [es:bx+(s_CITY.bldg_status+0Ah)], bs_NotBuilt */
+            (_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::AnimistsGuild)] != bs_NotBuilt)  /* CLAUDE */  /* REBUG */  /* asm: cmp [es:bx+(s_CITY.bldg_status+0Ah)], bs_NotBuilt */
         )
         {
 
@@ -1826,8 +1826,8 @@ void All_City_Nightshade_Count(void)
 
             }
 
-            /* OGBUG  the count is stored only for a city with one of the buildings above: a city that loses them (or never had them) keeps its old enchantments[CityEnchantment::Nightshade] count */
-            _CITIES[itr_cities].enchantments[ToIndex(CityEnchantment::Nightshade)] = (uint8_t)nightshade_count;
+            /* OGBUG  the count is stored only for a city with one of the buildings above: a city that loses them (or never had them) keeps its old enchantments[ECityEnchantment::Nightshade] count */
+            _CITIES[itr_cities].enchantments[ToIndex(ECityEnchantment::Nightshade)] = (uint8_t)nightshade_count;
 
         }
 
