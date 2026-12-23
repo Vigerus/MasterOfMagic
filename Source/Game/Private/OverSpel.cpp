@@ -120,9 +120,9 @@ int16_t Get_Spell_For_City_Enchantment(int16_t city_enchantment_idx)
     spell_idx = ToIndex(Spell::None);
 
     if(
-        (city_enchantment_idx == ToIndex(CityEnchantment::NatureWard))
-        ||
-        (city_enchantment_idx == ToIndex(CityEnchantment::DeathWard))
+        (city_enchantment_idx >= ToIndex(CityEnchantment::NatureWard))
+        &&
+        (city_enchantment_idx <= ToIndex(CityEnchantment::DeathWard))
     )
     {
 
