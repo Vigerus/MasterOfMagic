@@ -208,6 +208,8 @@ void AI_Next_Turn(void)
         }
     }
 
+    Delete_Dead_Units();
+
     LOG_DEBUG(LOG_CAT_AIMOVE, "AI_TURN: === BEGIN Turn %d ===", _turn);
 
     PERF_CALL(EMMDATAH_Map());
@@ -1048,21 +1050,11 @@ void AI_Player_Calculate_Target_Values(int16_t player_idx)
     for(itr_units = 0; itr_units < _units; itr_units++)
     {
 
-        /* OGBUG  no owner / plane test: every unit not owned by player_idx goes into the enemy stack list and the city threat below, allies included, and so do dead / disbanded */
-        /* OGBUG  units (owner_idx -1, still in _UNITS[] until Units_Compact()). Units killed before the AI turn had their plane reset to 0 by AI_Next_Turn()'s sanity loop, so */
-        /* OGBUG  they count as enemies on Arcanus at their last square; units killed by an earlier player's AI_Set_Unit_Orders() / AI_Kill_Excess_Settlers_And_Engineers() in */
-        /* OGBUG  this same AI_Next_Turn() still have wp -1 from Kill_Unit(), so they match no city and join / start an enemy stack on plane -1 but add no city threat. */
-        /* OGBUG  Effective_Unit_Strength() of a dead unit indexes _players[-1] and _HEROES2[-1] (Load_Battle_Unit(), Unit_Gold_Upkeep(), Unit_Hit_Points(), Unit_Moves2(), and */
-        /* OGBUG  for a dead hero the hero skill / item code); those reads are bounded with HACKs at the access sites */
-        /* CLAUDE */  /* no asm counterpart: ReMoM now processes dead units like the OG */
-        // /* HACK */  if(
-        // /* HACK */      (_UNITS[itr_units].owner_idx == ST_UNDEFINED)
-        // /* HACK */      ||
-        // /* HACK */      (_UNITS[itr_units].wp == ST_UNDEFINED)
-        // /* HACK */  )
-        // /* HACK */  {
-        // /* HACK */      continue;
-        // /* HACK */  }
+        if(_UNITS[itr_units].owner_idx == ST_UNDEFINED)
+        {
+            // killed earlier this turn
+            continue;
+        }
 
         effective_unit_strength = Effective_Unit_Strength(itr_units);
 

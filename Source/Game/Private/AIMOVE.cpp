@@ -3323,7 +3323,6 @@ void AI_Disband_To_Balance_Budget(int16_t player_idx)
 
             Kill_Unit(lowest_value_unit_idx, kt_Normal);
 
-            _UNITS[lowest_value_unit_idx].wp = 0;  /* ¿ OGBUG: ...because, Kill_Unit() sets ST_UNDEFINED  ...but, why? */
 
         }
 
@@ -3398,7 +3397,6 @@ void AI_Disband_To_Balance_Budget(int16_t player_idx)
 
             Kill_Unit(lowest_value_unit_idx, kt_Normal);
 
-            _UNITS[lowest_value_unit_idx].wp = 0;  /* ¿ OGBUG: ...because, Kill_Unit() sets ST_UNDEFINED  ...but, why? */
 
         }
 
@@ -6655,6 +6653,11 @@ HERE:
 /*  ¿ OGBUG: should exclude non-military, rather than just Settlers (or, why exclude anything?) ? */
     for(itr_units = 0; itr_units < _units; itr_units++)
     {
+        if(_UNITS[itr_units].owner_idx == ST_UNDEFINED)
+        {
+            // killed earlier this turn
+            continue;
+        }
         unit_type = _UNITS[itr_units].type;
         if((_unit_type_table[unit_type].Abilities & UA_CREATEOUTPOST) != 0)
         {
@@ -7154,22 +7157,15 @@ void AI_Evaluation_Map(int16_t player_idx)
     /* Iterate through all units and add their strength to the map */
     for(itr_units = 0; itr_units < _units; itr_units++)
     {
-        /* OGBUG  no owner / plane test: dead / disbanded units (owner_idx -1, still in _UNITS[] until Units_Compact()) are processed like any other non-own unit. Units killed */
-        /* OGBUG  before the AI turn had their plane reset to 0 by AI_Next_Turn()'s sanity loop, so their strength goes on the Arcanus map at their last square; units killed by an */
-        /* OGBUG  earlier player's AI turn in this same AI_Next_Turn() still have wp -1 from Kill_Unit(), and their g_ai_evaluation_map[-1] accesses go through the far pointer */
-        /* OGBUG  stored just before g_ai_evaluation_map in dseg (_ai_move_path_table); see the HACKs below */
-        /* CLAUDE */  /* no asm counterpart (loc_F8451..loc_F8524 has no wp test): ReMoM now processes wp -1 units like the OG */
-        // /* HACK */ if(_UNITS[itr_units].wp == ST_UNDEFINED) { continue; }  /* TODO  make g_ai_evaluation_map[][] not SIGSEGV when wp is -1 */
-
         p_unit = &_UNITS[itr_units];
 
         unit_owner_idx = p_unit->owner_idx;
 
-        /* Skip units belonging to the player being evaluated */
+        /* Skip units belonging to the player being evaluated and units killed earlier this turn */
         if(
             (unit_owner_idx == player_idx)
             ||
-            (p_unit->owner_idx == player_idx)  /* asm loc_F8470: re-reads _UNITS[].owner_idx and repeats the same test; it can never be true when the first one is false */
+            (unit_owner_idx == ST_UNDEFINED)
         )
         {
             continue;
@@ -7186,24 +7182,12 @@ void AI_Evaluation_Map(int16_t player_idx)
             STU_GD_WRITE("[GD] 608_AI_Evaluation_Map_Strength unit_strength[%d].s = %d", (int)itr_units, (int)strength);
 #endif
         strength = strength / 10;
-        /* OGBUG  wp -1: les bx,[g_ai_evaluation_map+bx] with bx = -4 loads the far pointer _ai_move_path_table, and add [es:bx],ax adds strength to the word at _ai_move_path_table + (xy_ofst * 2) */
-        // g_ai_evaluation_map[wp][xy_ofst] += strength;
-        /* HACK */  if(wp != ST_UNDEFINED)
-        /* HACK */  {
-                        g_ai_evaluation_map[wp][xy_ofst] += strength;
-        /* HACK */  }
+        g_ai_evaluation_map[wp][xy_ofst] += strength;
 
         /* If the unit owner is non-hostile, mark the square with a flag */
-        /* OGBUG  owner_idx -1: nonhostiles[-1] is read - [bp-14h], the word below the array, which is the caller's SI pushed in the prologue */
-        // if(nonhostiles[unit_owner_idx] == ST_TRUE)
-        /* HACK */  if(((unit_owner_idx == ST_UNDEFINED) ? Stack_Garbage() : nonhostiles[unit_owner_idx]) == ST_TRUE)
+        if(nonhostiles[unit_owner_idx] == ST_TRUE)
         {
-            /* OGBUG  wp -1: the read and the store both go through the far pointer _ai_move_path_table (g_ai_evaluation_map[-1]), setting 4000h in the word at _ai_move_path_table + (xy_ofst * 2) */
-            // g_ai_evaluation_map[wp][xy_ofst] |= AI_TARGET_NONHOSTILE;
-            /* HACK */  if(wp != ST_UNDEFINED)
-            /* HACK */  {
-                            g_ai_evaluation_map[wp][xy_ofst] |= AI_TARGET_NONHOSTILE;
-            /* HACK */  }
+            g_ai_evaluation_map[wp][xy_ofst] |= AI_TARGET_NONHOSTILE;
         }
 
     }
