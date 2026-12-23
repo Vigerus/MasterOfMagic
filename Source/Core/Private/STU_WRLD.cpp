@@ -1743,8 +1743,8 @@ static void New_Game_Screen_Mock(void)
 
     bldg_data_table = (struct s_BLDG_DATA *)LBX_Load_Data(builddat_lbx_file, 0, 0, 36, 52);
     assert(bldg_data_table != NULL);
-    assert(bldg_data_table[bt_NONE].name != NULL);
-    assert(bldg_data_table[bt_NONE].maintenance_cost == 0);
+    assert(bldg_data_table[ToIndex(Building::None)].name != NULL);
+    assert(bldg_data_table[ToIndex(Building::None)].maintenance_cost == 0);
 
     magic_set.LandSize = gol_Large;
     magic_set.MagicPower = gom_Normal;

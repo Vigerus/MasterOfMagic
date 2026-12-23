@@ -382,7 +382,7 @@ void Update_Scouted_And_Contacted(void)
                 )
                 {
                     scout_level = 2;
-                    if(_CITIES[itr_cities].bldg_status[CITY_WALLS] != bs_NotBuilt)
+                    if(_CITIES[itr_cities].bldg_status[ToIndex(Building::CityWalls)] != bs_NotBuilt)
                     {
                         scout_level = 3;
                     }
@@ -391,7 +391,7 @@ void Update_Scouted_And_Contacted(void)
                         scout_level = 5;
                     }
                     /* OGBUG  Oracle is tested last and stores 4 unconditionally, overwriting Nature's Eye's 5; a city with both scouts radius 4 */
-                    if(_CITIES[itr_cities].bldg_status[ORACLE] != bs_NotBuilt)
+                    if(_CITIES[itr_cities].bldg_status[ToIndex(Building::Oracle)] != bs_NotBuilt)
                     {
                         scout_level = 4;
                     }

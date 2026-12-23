@@ -1276,7 +1276,7 @@ void Reload_Cityscape_Graphics_Cache(void)
 
     // CITYSCAP.LBX,  78  BUILDS2     forester's guild
     bldg_picts_seg[31] = LBX_Reload_Next(cityscap_lbx_file, 78, g_graphics_cache_seg);
-    // 34th element  bt_ForestersGuild     = 31
+    // 34th element  Building::ForestersGuild     = 31
 
     // CITYSCAP.LBX,  73  BUILDS2     builder's hall
     // CITYSCAP.LBX,  74  BUILDS2     mechanician's guil

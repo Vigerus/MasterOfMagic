@@ -1965,7 +1965,7 @@ int16_t Cast_Wall_Of_Stone(int16_t player_idx)
             if(return_value == ST_TRUE)
             {
 
-                if(_CITIES[city_idx].bldg_status[bt_CityWalls] > bs_Replaced)
+                if(_CITIES[city_idx].bldg_status[ToIndex(Building::CityWalls)] > bs_Replaced)
                 {
 
                     LBX_Load_Data_Static(message_lbx_file__ovr132, 0, (SAMB_ptr)&GUI_NearMsgString[0], 65, 1, 150);
@@ -2004,7 +2004,7 @@ int16_t Cast_Wall_Of_Stone(int16_t player_idx)
 
         }
 
-        _CITIES[city_idx].bldg_status[bt_CityWalls] = bs_Built;
+        _CITIES[city_idx].bldg_status[ToIndex(Building::CityWalls)] = bs_Built;
 
         if(
             (player_idx == HUMAN_PLAYER_IDX)

@@ -602,9 +602,9 @@ void Draw_City_Enchantment_Anim(void)
             // cityscape_bldg_fields[itr].field_bldg_idx
             Set_Font_Style_Outline(1, 0, 0, 0);
             Set_Alias_Color(8);
-            if(cityscape_bldg_fields[itr].field_bldg_idx >= bt_NUM_BUILDINGS)
+            if(cityscape_bldg_fields[itr].field_bldg_idx >= ToIndex(Building::SummoningCircle))
             {
-                Print_Centered(cityscape_bldg_fields[itr].field_print_sx, cityscape_bldg_fields[itr].field_print_sy, _magic_building_names[(cityscape_bldg_fields[itr].field_bldg_idx - bt_NUM_BUILDINGS)]);
+                Print_Centered(cityscape_bldg_fields[itr].field_print_sx, cityscape_bldg_fields[itr].field_print_sy, _magic_building_names[(cityscape_bldg_fields[itr].field_bldg_idx - ToIndex(Building::SummoningCircle))]);
             }
             else
             {
@@ -668,15 +668,15 @@ void Draw_City_Enchantment_Anim(void)
     sw_spell_idx = spell_idx;
     switch(sw_spell_idx)
     {
-        case spl_Move_Fortress:    { _ce_bldg_idx = bt_Fortress; } break;
-        case spl_Earth_Gate:       { _ce_bldg_idx = bt_Earth_Gate; } break;
-        case spl_Stream_Of_Life:   { _ce_bldg_idx = bt_Stream_Of_Life; } break;
-        case spl_Astral_Gate:      { _ce_bldg_idx = bt_Astral_Gate; } break;
-        case spl_Summoning_Circle: { _ce_bldg_idx = bt_Summoning_Circle; } break;
-        case spl_Dark_Rituals:     { _ce_bldg_idx = bt_Dark_Rituals; } break;
-        case spl_Altar_Of_Battle:  { _ce_bldg_idx = bt_Altar_Of_Battle; } break;
-        /* CLAUDE */ /* REBUG */ case spl_Spell_Of_Return:  { _ce_bldg_idx = bt_Fortress; } break;  /* asm: word_BF28F has 8 cases; 0D6h (214) jumps to loc_BF0C2, the same mov [_ce_bldg_idx], 104 as Move Fortress */
-        default: { _ce_bldg_idx = bt_NONE; } break;
+        case spl_Move_Fortress:    { _ce_bldg_idx = ToIndex(Building::Fortress);        } break;
+        case spl_Earth_Gate:       { _ce_bldg_idx = ToIndex(Building::EarthGate);       } break;
+        case spl_Stream_Of_Life:   { _ce_bldg_idx = ToIndex(Building::StreamOfLife);    } break;
+        case spl_Astral_Gate:      { _ce_bldg_idx = ToIndex(Building::AstralGate);      } break;
+        case spl_Summoning_Circle: { _ce_bldg_idx = ToIndex(Building::SummoningCircle); } break;
+        case spl_Dark_Rituals:     { _ce_bldg_idx = ToIndex(Building::DarkRituals);     } break;
+        case spl_Altar_Of_Battle:  { _ce_bldg_idx = ToIndex(Building::AltarOfBattle);   } break;
+        /* CLAUDE */ /* REBUG */ case spl_Spell_Of_Return:  { _ce_bldg_idx = ToIndex(Building::Fortress); } break;  /* asm: word_BF28F has 8 cases; 0D6h (214) jumps to loc_BF0C2, the same mov [_ce_bldg_idx], 104 as Move Fortress */
+        default: { _ce_bldg_idx = ToIndex(Building::None); } break;
     }
     Load_City_Enchantment_Anim(spell_idx, player_idx);
     Reset_First_Block(_screen_seg);
@@ -762,7 +762,7 @@ void City_Enchantment_Anim_2(int16_t city_idx, int16_t spell_idx, int16_t player
         Reset_First_Block(_screen_seg);
         Spell_Animation_Load_Sound_Effect(spell_idx);
     }
-    _ce_bldg_idx = bt_NONE;
+    _ce_bldg_idx = ToIndex(Building::None);
     _page_flip_effect = pfe_Dissolve;
     Set_Page_Off();
     Draw_City_Enchantment_Anim();

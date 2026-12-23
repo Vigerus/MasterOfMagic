@@ -190,13 +190,13 @@ void Cityscape_Window(int16_t city_idx, int16_t xstart, int16_t ystart, int16_t 
     }
 
     // ¿ unset bldg_idx_1 ... if it's invalid or normal ?
-    if(bldg_idx_1 < bt_Barracks)
+    if(bldg_idx_1 < ToIndex(Building::Barracks))
     {
-        bldg_idx_1 = bt_NONE;
+        bldg_idx_1 = ToIndex(Building::None);
     }
-    if((bldg_idx_1 > bt_MinersGuild) && (bldg_idx_1 < bt_NUM_BUILDINGS))
+    if((bldg_idx_1 > ToIndex(Building::MinersGuild)) && (bldg_idx_1 < ToIndex(Building::SummoningCircle)))
     {
-        bldg_idx_1 = bt_NONE;
+        bldg_idx_1 = ToIndex(Building::None);
     }
 
     temp_random_seed = Get_Random_Seed();
@@ -237,7 +237,7 @@ void Cityscape_Window(int16_t city_idx, int16_t xstart, int16_t ystart, int16_t 
 
     Cityscape_Draw_Background(city_idx, xstart, ystart, city_wx, city_wy, city_wp);
 
-    // HERE: bldg_idx_1 is bt_NONE or city walls or a magic building
+    // HERE: bldg_idx_1 is Building::None or city walls or a magic building
     Cityscape_Make_Buildings_Array(city_idx, bldg_idx_1);
 
     Cityscape_Roads_1(xstart, ystart);
@@ -1454,7 +1454,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
                 BEGIN:  Draw Buildings
                     IDA color #11 green,bright,1
             */
-            if((cr_bldg_idx >= bt_Barracks) && (cr_bldg_idx <= bt_MinersGuild))  // first real building, not city walls, not magic buildings
+            if((cr_bldg_idx >= ToIndex(Building::Barracks)) && (cr_bldg_idx <= ToIndex(Building::MinersGuild)))  // first real building, not city walls, not magic buildings
             {
 
                 Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, cr_bldg_idx, bldg_data_table[cr_bldg_idx].shape);
@@ -1479,8 +1479,8 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
 
                 Draw_Picture(col_sx, (row_sy - 32), scratch_bitmap_seg);
 
-                /* OGBUG  Evil Presence overlay covers bt_Shrine..bt_Parthenon only; Cathedral is not in the range */
-                if((cr_bldg_idx >= bt_Shrine) && (cr_bldg_idx <= bt_Parthenon) && (_CITIES[city_idx].enchantments[EVIL_PRESENCE] != ST_FALSE))
+                /* OGBUG  Evil Presence overlay covers Building::Shrine..Building::Parthenon only; Cathedral is not in the range */
+                if((cr_bldg_idx >= ToIndex(Building::Shrine)) && (cr_bldg_idx <= ToIndex(Building::Parthenon)) && (_CITIES[city_idx].enchantments[EVIL_PRESENCE] != ST_FALSE))
                 {
                     Set_Animation_Frame(cityscape_evilpresence_seg, cityscape_bldg_anim_ctr);
                     Draw_Picture_To_Bitmap(cityscape_evilpresence_seg, scratch_bitmap_seg);
@@ -1500,7 +1500,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
             /*
                 BEGIN:  Dark Rituals  (105)
             */
-            if((cr_bldg_idx == bt_Dark_Rituals) && (bldg_idx != bt_Dark_Rituals))
+            if((cr_bldg_idx == ToIndex(Building::DarkRituals)) && (bldg_idx != ToIndex(Building::DarkRituals)))
             {
                 Set_Animation_Frame(cityscape_darkrituals_seg, cityscape_bldg_anim_ctr);
                 Draw_Picture_To_Bitmap(cityscape_darkrituals_seg, scratch_bitmap_seg);
@@ -1510,7 +1510,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
                 }
                 FLIC_Set_LoopFrame_1(scratch_bitmap_seg);
                 Draw_Picture(col_sx, (row_sy - 32), scratch_bitmap_seg);
-                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, bt_Dark_Rituals, bp_2x3);
+                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, ToIndex(Building::DarkRituals), bp_2x3);
             }
             /*
                 END:  Dark Rituals  (105)
@@ -1519,7 +1519,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
             /*
                 BEGIN:  Summon Circle  (100)
             */
-            if((cr_bldg_idx == bt_Summoning_Circle) && (bldg_idx != bt_Summoning_Circle))
+            if((cr_bldg_idx == ToIndex(Building::SummoningCircle)) && (bldg_idx != ToIndex(Building::SummoningCircle)))
             {
                 Set_Animation_Frame(cityscape_summon_circle_seg, cityscape_bldg_anim_ctr);
                 Draw_Picture_To_Bitmap(cityscape_summon_circle_seg, scratch_bitmap_seg);
@@ -1529,7 +1529,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
                 }
                 FLIC_Set_LoopFrame_1(scratch_bitmap_seg);
                 Draw_Picture(col_sx, (row_sy - 32), scratch_bitmap_seg);
-                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, bt_Summoning_Circle, bp_2x3);
+                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, ToIndex(Building::SummoningCircle), bp_2x3);
             }
             /*
                 END:  Summon Circle  (100)
@@ -1538,7 +1538,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
             /*
                 BEGIN:  Earth Gate  (101)
             */
-            if((cr_bldg_idx == bt_Earth_Gate) && (bldg_idx != bt_Earth_Gate))
+            if((cr_bldg_idx == ToIndex(Building::EarthGate)) && (bldg_idx != ToIndex(Building::EarthGate)))
             {
                 Set_Animation_Frame(cityscape_earthgate_seg, cityscape_bldg_anim_ctr);
                 Draw_Picture_To_Bitmap(cityscape_earthgate_seg, scratch_bitmap_seg);
@@ -1548,7 +1548,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
                 }
                 FLIC_Set_LoopFrame_1(scratch_bitmap_seg);
                 Draw_Picture(col_sx, (row_sy - 32), scratch_bitmap_seg);
-                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, bt_Earth_Gate, bp_2x2);
+                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, ToIndex(Building::EarthGate), bp_2x2);
             }
             /*
                 END:  Earth Gate  (101)
@@ -1557,7 +1557,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
             /*
                 BEGIN:  Stream Of Life  (102)
             */
-            if((cr_bldg_idx == bt_Stream_Of_Life) && (bldg_idx != bt_Stream_Of_Life))
+            if((cr_bldg_idx == ToIndex(Building::StreamOfLife)) && (bldg_idx != ToIndex(Building::StreamOfLife)))
             {
                 Set_Animation_Frame(cityscape_streamoflife_seg, cityscape_bldg_anim_ctr);
                 Draw_Picture_To_Bitmap(cityscape_streamoflife_seg, scratch_bitmap_seg);
@@ -1568,7 +1568,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
                 FLIC_Set_LoopFrame_1(scratch_bitmap_seg);
                 FLIC_Set_LoopFrame_1(scratch_bitmap_seg);  // NOTE: definitely duplicated
                 Draw_Picture(col_sx, (row_sy - 32), scratch_bitmap_seg);
-                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, bt_Stream_Of_Life, bp_2x2);
+                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, ToIndex(Building::StreamOfLife), bp_2x2);
             }
             /*
                 END:  Stream Of Life  (102)
@@ -1577,7 +1577,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
             /*
                 BEGIN:  Astral Gate  (103)
             */
-            if((cr_bldg_idx == bt_Astral_Gate) && (bldg_idx != bt_Astral_Gate))
+            if((cr_bldg_idx == ToIndex(Building::AstralGate)) && (bldg_idx != ToIndex(Building::AstralGate)))
             {
                 Set_Animation_Frame(cityscape_astralgate_seg, cityscape_bldg_anim_ctr);
                 Draw_Picture_To_Bitmap(cityscape_astralgate_seg, scratch_bitmap_seg);
@@ -1587,7 +1587,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
                 }
                 FLIC_Set_LoopFrame_1(scratch_bitmap_seg);
                 Draw_Picture(col_sx, (row_sy - 32), scratch_bitmap_seg);
-                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, bt_Astral_Gate, bp_2x2);
+                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, ToIndex(Building::AstralGate), bp_2x2);
             }
             /*
                 END:  Astral Gate  (103)
@@ -1596,7 +1596,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
             /*
                 BEGIN:  Fortress  (104)
             */
-            if((cr_bldg_idx == bt_Fortress) && (bldg_idx != bt_Fortress))
+            if((cr_bldg_idx == ToIndex(Building::Fortress)) && (bldg_idx != ToIndex(Building::Fortress)))
             {
                 Set_Animation_Frame(cityscape_fortress_seg, cityscape_bldg_anim_ctr);
                 Draw_Picture_To_Bitmap(cityscape_fortress_seg, scratch_bitmap_seg);
@@ -1606,7 +1606,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
                 }
                 FLIC_Set_LoopFrame_1(scratch_bitmap_seg);
                 Draw_Picture(col_sx, (row_sy - 47), scratch_bitmap_seg);
-                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, bt_Fortress, bp_Fortress);
+                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, ToIndex(Building::Fortress), bp_Fortress);
             }
             /*
                 END:  Fortress  (104)
@@ -1615,7 +1615,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
             /*
                 BEGIN:  Altar Of Battle  (106)
             */
-            if((cr_bldg_idx == bt_Altar_Of_Battle) && (bldg_idx != bt_Altar_Of_Battle))
+            if((cr_bldg_idx == ToIndex(Building::AltarOfBattle)) && (bldg_idx != ToIndex(Building::AltarOfBattle)))
             {
                 Set_Animation_Frame(cityscape_altarofbattle_seg, cityscape_bldg_anim_ctr);
                 Draw_Picture_To_Bitmap(cityscape_altarofbattle_seg, scratch_bitmap_seg);
@@ -1625,7 +1625,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
                 }
                 FLIC_Set_LoopFrame_1(scratch_bitmap_seg);
                 Draw_Picture(col_sx, (row_sy - 32), scratch_bitmap_seg);
-                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, bt_Altar_Of_Battle, bp_2x3);
+                Cityscape_Add_Bldg_To_Fields_Array(col_sx, row_sy, ToIndex(Building::AltarOfBattle), bp_2x3);
             }
             /*
                 END:  Altar Of Battle  (106)
@@ -1641,11 +1641,11 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
         BEGIN:  City Walls
     */
 
-    if(_CITIES[city_idx].bldg_status[bt_CityWalls] == bs_Built)
+    if(_CITIES[city_idx].bldg_status[ToIndex(Building::CityWalls)] == bs_Built)
     {
         Set_Animation_Frame(cityscape_city_walls_seg, 0);
         Draw_Picture_To_Bitmap(cityscape_city_walls_seg, scratch_bitmap_seg);
-        /* OGBUG  cr_bldg_idx is left over from the last grid cell, not bt_CityWalls, so newly built City Walls never fade in */
+        /* OGBUG  cr_bldg_idx is left over from the last grid cell, not Building::CityWalls, so newly built City Walls never fade in */
         if(cr_bldg_idx == new_bldg_idx)
         {
             Vanish_Bitmap(scratch_bitmap_seg, cityscape_build_anim_ctr);
@@ -1653,7 +1653,7 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
         FLIC_Set_LoopFrame_1(scratch_bitmap_seg);
         Draw_Picture(x_start, (y_start + 82), scratch_bitmap_seg);
 
-        cityscape_bldg_fields[cityscape_bldg_count].field_bldg_idx = bt_CityWalls;
+        cityscape_bldg_fields[cityscape_bldg_count].field_bldg_idx = ToIndex(Building::CityWalls);
         cityscape_bldg_fields[cityscape_bldg_count].field_x1 = x_start;
         cityscape_bldg_fields[cityscape_bldg_count].field_y1 = (y_start + 82);
         cityscape_bldg_fields[cityscape_bldg_count].field_x2 = (x_start + 204);
@@ -1677,8 +1677,8 @@ void Cityscape_Draw_Buildings(int16_t city_idx, int16_t x_start, int16_t y_start
     {
         bldg_idx = cityscape_bldg_fields[itr].field_bldg_idx;
         // assert((bldg_idx >= MIN_BLDG_IDX) && (bldg_idx <= MAX_BLDG_IDX))
-        assert(bldg_idx >= bt_Barracks);
-        assert(bldg_idx <= bt_Altar_Of_Battle);
+        assert(bldg_idx >= ToIndex(Building::Barracks));
+        assert(bldg_idx <= ToIndex(Building::AltarOfBattle));
 
     }
 
@@ -1809,7 +1809,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
             if(
                 (m_cityscape_fortress_city == ST_TRUE)
                 ||
-                (bldg_idx == bt_Fortress)
+                (bldg_idx == ToIndex(Building::Fortress))
             )
             {
                 for(itr2 = 10; itr2 < 13; itr2++)
@@ -1918,7 +1918,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         building_shape_2x3_count = 0;
         building_shape_3x3_count = 0;
 
-        for(itr_bldg = bt_Barracks; itr_bldg <= bt_MinersGuild; itr_bldg++)  /* first through last normal building */
+        for(itr_bldg = ToIndex(Building::Barracks); itr_bldg <= ToIndex(Building::MinersGuild); itr_bldg++)  /* first through last normal building */
         {
 
             bldg_status = _CITIES[city_idx].bldg_status[itr_bldg];
@@ -1930,11 +1930,11 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
             //         (itr_bldg != bldg_idx)
             //     )
             //     ||
-            //     (itr_bldg == bt_ShipYard)
+            //     (itr_bldg == Building::Shipyard)
             //     ||
-            //     (itr_bldg == bt_ShipWrightsGuild)
+            //     (itr_bldg == Building::ShipwrightsGuild)
             //     ||
-            //     (itr_bldg == bt_MaritimeGuild)
+            //     (itr_bldg == Building::MaritimeGuild)
             // )
             // {
             //     continue;
@@ -1947,11 +1947,11 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
                     (itr_bldg == bldg_idx)
                 )
                 &&
-                (itr_bldg != bt_ShipYard)
+                (itr_bldg != ToIndex(Building::Shipyard))
                 &&
-                (itr_bldg != bt_ShipWrightsGuild)
+                (itr_bldg != ToIndex(Building::ShipwrightsGuild))
                 &&
-                (itr_bldg != bt_MaritimeGuild)
+                (itr_bldg != ToIndex(Building::MaritimeGuild))
             )
             {
                 switch(bldg_data_table[itr_bldg].shape)
@@ -1979,7 +1979,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         if(
             (m_cityscape_summon_city != ST_FALSE)
             ||
-            (bldg_idx == bt_Summoning_Circle)
+            (bldg_idx == ToIndex(Building::SummoningCircle))
         )
         {
             building_shape_2x3_count++;
@@ -1988,7 +1988,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         if(
             (_CITIES[city_idx].enchantments[EARTH_GATE] != ST_FALSE)
             ||
-            (bldg_idx == bt_Earth_Gate)
+            (bldg_idx == ToIndex(Building::EarthGate))
         )
         {
             building_shape_2x2_count++;
@@ -1997,7 +1997,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         if(
             (_CITIES[city_idx].enchantments[STREAM_OF_LIFE] != ST_FALSE)
             ||
-            (bldg_idx == bt_Stream_Of_Life)
+            (bldg_idx == ToIndex(Building::StreamOfLife))
         )
         {
             building_shape_2x2_count++;
@@ -2006,7 +2006,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         if(
             (_CITIES[city_idx].enchantments[ASTRAL_GATE] != ST_FALSE)
             ||
-            (bldg_idx == bt_Astral_Gate)
+            (bldg_idx == ToIndex(Building::AstralGate))
         )
         {
             building_shape_2x2_count++;
@@ -2015,7 +2015,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         if(
             (_CITIES[city_idx].enchantments[DARK_RITUALS] != ST_FALSE)
             ||
-            (bldg_idx == bt_Dark_Rituals)
+            (bldg_idx == ToIndex(Building::DarkRituals))
         )
         {
             building_shape_2x3_count++;
@@ -2024,7 +2024,7 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         if(
             (_CITIES[city_idx].enchantments[ALTAR_OF_BATTLE] != ST_FALSE)
             ||
-            (bldg_idx == bt_Altar_Of_Battle)
+            (bldg_idx == ToIndex(Building::AltarOfBattle))
         )
         {
             building_shape_2x3_count++;
@@ -2040,10 +2040,10 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         BEGIN:  Reserve Port
     */
     {
-        // {..., bt_ShipWrightsGuild, bt_ShipYard, bt_MaritimeGuild, ...}
+        // {..., Building::ShipwrightsGuild, Building::Shipyard, Building::MaritimeGuild, ...}
         // sets *occuppied* for...
         // {{6,2},{6,3},{7,2},{7,3},{8,2},{8,3}}
-        for(itr_bldg = bt_ShipWrightsGuild; itr_bldg <= bt_MaritimeGuild; itr_bldg++)
+        for(itr_bldg = ToIndex(Building::ShipwrightsGuild); itr_bldg <= ToIndex(Building::MaritimeGuild); itr_bldg++)
         {
             if(((_CITIES[city_idx].bldg_status[itr_bldg] >= bs_Built) || (itr_bldg == bldg_idx)))
             {
@@ -2480,12 +2480,12 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
     if(
         (m_cityscape_summon_city != ST_FALSE)
         ||
-        (bldg_idx == bt_Summoning_Circle)
+        (bldg_idx == ToIndex(Building::SummoningCircle))
     )
     {
         if(ctr_2x3 < building_shape_2x3_count)
         {
-            cityscape_bldg_array->RC[(rows_2x3[ctr_2x3] + 1)][(cols_2x3[ctr_2x3])] = bt_Summoning_Circle;
+            cityscape_bldg_array->RC[(rows_2x3[ctr_2x3] + 1)][(cols_2x3[ctr_2x3])] = ToIndex(Building::SummoningCircle);
         }
         ctr_2x3++;
     }
@@ -2493,13 +2493,13 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
     if(
         (_CITIES[city_idx].enchantments[EARTH_GATE] != ST_FALSE)
         ||
-        (bldg_idx == bt_Earth_Gate)
+        (bldg_idx == ToIndex(Building::EarthGate))
     )
     {
         if(ctr_2x2 < building_shape_2x2_count)
         {
-            // cityscape_bldg_array->RC[(rows_2x2[ctr_2x2] + 1)][(cols_2x2[ctr_2x2])] = bt_Earth_Gate;
-            /* HACK */  cityscape_bldg_array->RC[(*og_frame_2x2[ctr_2x2] + 1)][(*og_frame_2x2[(14 + ctr_2x2)])] = bt_Earth_Gate;
+            // cityscape_bldg_array->RC[(rows_2x2[ctr_2x2] + 1)][(cols_2x2[ctr_2x2])] = Building::EarthGate;
+            /* HACK */  cityscape_bldg_array->RC[(*og_frame_2x2[ctr_2x2] + 1)][(*og_frame_2x2[(14 + ctr_2x2)])] = ToIndex(Building::EarthGate);
         }
         ctr_2x2++;
     }
@@ -2507,13 +2507,13 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
     if(
         (_CITIES[city_idx].enchantments[STREAM_OF_LIFE] != ST_FALSE)
         ||
-        (bldg_idx == bt_Stream_Of_Life)
+        (bldg_idx == ToIndex(Building::StreamOfLife))
     )
     {
         if(ctr_2x2 < building_shape_2x2_count)
         {
-            // cityscape_bldg_array->RC[(rows_2x2[ctr_2x2] + 1)][(cols_2x2[ctr_2x2])] = bt_Stream_Of_Life;
-            /* HACK */  cityscape_bldg_array->RC[(*og_frame_2x2[ctr_2x2] + 1)][(*og_frame_2x2[(14 + ctr_2x2)])] = bt_Stream_Of_Life;
+            // cityscape_bldg_array->RC[(rows_2x2[ctr_2x2] + 1)][(cols_2x2[ctr_2x2])] = Building::StreamOfLife;
+            /* HACK */  cityscape_bldg_array->RC[(*og_frame_2x2[ctr_2x2] + 1)][(*og_frame_2x2[(14 + ctr_2x2)])] = ToIndex(Building::StreamOfLife);
         }
         ctr_2x2++;
     }
@@ -2521,13 +2521,13 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
     if(
         (_CITIES[city_idx].enchantments[ASTRAL_GATE] != ST_FALSE)
         ||
-        (bldg_idx == bt_Astral_Gate)
+        (bldg_idx == ToIndex(Building::AstralGate))
     )
     {
         if(ctr_2x2 < building_shape_2x2_count)
         {
-            // cityscape_bldg_array->RC[(rows_2x2[ctr_2x2] + 1)][(cols_2x2[ctr_2x2])] = bt_Astral_Gate;
-            /* HACK */  cityscape_bldg_array->RC[(*og_frame_2x2[ctr_2x2] + 1)][(*og_frame_2x2[(14 + ctr_2x2)])] = bt_Astral_Gate;
+            // cityscape_bldg_array->RC[(rows_2x2[ctr_2x2] + 1)][(cols_2x2[ctr_2x2])] = Building::AstralGate;
+            /* HACK */  cityscape_bldg_array->RC[(*og_frame_2x2[ctr_2x2] + 1)][(*og_frame_2x2[(14 + ctr_2x2)])] = ToIndex(Building::AstralGate);
         }
         ctr_2x2++;
     }
@@ -2535,12 +2535,12 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
     if(
         (_CITIES[city_idx].enchantments[ALTAR_OF_BATTLE] != ST_FALSE)
         ||
-        (bldg_idx == bt_Altar_Of_Battle)
+        (bldg_idx == ToIndex(Building::AltarOfBattle))
     )
     {
         if(ctr_2x3 < building_shape_2x3_count)
         {
-            cityscape_bldg_array->RC[(rows_2x3[ctr_2x3] + 1)][(cols_2x3[ctr_2x3])] = bt_Altar_Of_Battle;
+            cityscape_bldg_array->RC[(rows_2x3[ctr_2x3] + 1)][(cols_2x3[ctr_2x3])] = ToIndex(Building::AltarOfBattle);
         }
         ctr_2x3++;
     }
@@ -2548,22 +2548,22 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
     if(
         (_CITIES[city_idx].enchantments[DARK_RITUALS] != ST_FALSE)
         ||
-        (bldg_idx == bt_Dark_Rituals)
+        (bldg_idx == ToIndex(Building::DarkRituals))
     )
     {
         if(ctr_2x3 < building_shape_2x3_count)
         {
-            cityscape_bldg_array->RC[(rows_2x3[ctr_2x3] + 1)][(cols_2x3[ctr_2x3])] = bt_Dark_Rituals;
+            cityscape_bldg_array->RC[(rows_2x3[ctr_2x3] + 1)][(cols_2x3[ctr_2x3])] = ToIndex(Building::DarkRituals);
         }
         ctr_2x3++;
     }
 
 
-    for(itr_bldg = bt_Barracks; itr_bldg <= bt_MinersGuild; itr_bldg++)
+    for(itr_bldg = ToIndex(Building::Barracks); itr_bldg <= ToIndex(Building::MinersGuild); itr_bldg++)
     {
 
-        // skip, manually handled, bt_ShipWrightsGuild, bt_ShipYard, bt_MaritimeGuild
-        // if(((_CITIES[city_idx].bldg_status[itr_bldg] < bs_Built)&&(itr_bldg != bldg_idx))||(itr_bldg == bt_ShipYard)||(itr_bldg == bt_ShipWrightsGuild)||(itr_bldg == bt_MaritimeGuild))
+        // skip, manually handled, Building::ShipwrightsGuild, Building::Shipyard, Building::MaritimeGuild
+        // if(((_CITIES[city_idx].bldg_status[itr_bldg] < bs_Built)&&(itr_bldg != bldg_idx))||(itr_bldg == Building::Shipyard)||(itr_bldg == Building::ShipwrightsGuild)||(itr_bldg == Building::MaritimeGuild))
         //     continue;
         /* CLAUDE */  /* REBUG */  /* asm: each test has its own jmp loc_D1261 (jz short loc_D10CF / jmp loc_D1261, jnz short loc_D10D8 / jmp loc_D1261, ...); one || test compiles to a shared jmp (BCC 3.1 -c bytes checked) */
         if(
@@ -2574,15 +2574,15 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
         {
             continue;
         }
-        if(itr_bldg == bt_ShipYard)
+        if(itr_bldg == ToIndex(Building::Shipyard))
         {
             continue;
         }
-        if(itr_bldg == bt_ShipWrightsGuild)
+        if(itr_bldg == ToIndex(Building::ShipwrightsGuild))
         {
             continue;
         }
-        if(itr_bldg == bt_MaritimeGuild)
+        if(itr_bldg == ToIndex(Building::MaritimeGuild))
         {
             continue;
         }
@@ -2669,12 +2669,12 @@ void Cityscape_Make_Buildings_Array(int16_t city_idx, int16_t bldg_idx)
 
     if(m_cityscape_fortress_city != ST_FALSE)
     {
-        cityscape_bldg_array->RC[8][10] = bt_Fortress;
+        cityscape_bldg_array->RC[8][10] = ToIndex(Building::Fortress);
     }
 
 
-    // {..., bt_ShipWrightsGuild, bt_ShipYard, bt_MaritimeGuild, ...}
-    for(itr_bldg = bt_ShipWrightsGuild; itr_bldg <= bt_MaritimeGuild; itr_bldg++)
+    // {..., Building::ShipwrightsGuild, Building::Shipyard, Building::MaritimeGuild, ...}
+    for(itr_bldg = ToIndex(Building::ShipwrightsGuild); itr_bldg <= ToIndex(Building::MaritimeGuild); itr_bldg++)
     {
         if(
             (_CITIES[city_idx].bldg_status[itr_bldg] >= bs_Built)
@@ -2974,8 +2974,8 @@ void Cityscape_Add_Bldg_To_Fields_Array(int16_t x, int16_t y, int16_t bldg_idx, 
     int16_t x1_min;
     int16_t itr;  // _SI_
 
-    assert(bldg_idx >= bt_Barracks);
-    assert(bldg_idx <= bt_Altar_Of_Battle);
+    assert(bldg_idx >= ToIndex(Building::Barracks));
+    assert(bldg_idx <= ToIndex(Building::AltarOfBattle));
 
     x2_max = 0;
     x1_min = 1000;

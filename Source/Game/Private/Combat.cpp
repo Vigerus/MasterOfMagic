@@ -3414,7 +3414,7 @@ int16_t Combat(int16_t attacker_player_idx, int16_t defender_player_idx, int16_t
 
                         if(combat_attacker_player_idx != _current_player_idx)
                         {
-                            _CITIES[_combat_environ_idx].construction = bt_AUTOBUILD;  // -4 gran vizier
+                            _CITIES[_combat_environ_idx].construction = ToIndex(Building::Auto);  // -4 gran vizier
                         }
                     }
                 }
@@ -16167,7 +16167,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
                 {
                     _players[_combat_defender_player].gold_reserve -= combat_results_gold;
                 }
-                for(itr_buildings = bt_Barracks; itr_buildings < NUM_BUILDINGS; itr_buildings++)
+                for(itr_buildings = ToIndex(Building::Barracks); itr_buildings < NUM_BUILDINGS; itr_buildings++)
                 {
                     if(_CITIES[_combat_environ_idx].bldg_status[itr_buildings] > bs_NotBuilt)
                     {
@@ -22111,7 +22111,7 @@ void Build_Battlefield(int16_t wx, int16_t wy, int16_t wp)
                 {
                     magic_wall_flags += 2;  // 00000010b
                 }
-                if(_CITIES[itr].bldg_status[CITY_WALLS] >= bs_Replaced)
+                if(_CITIES[itr].bldg_status[ToIndex(Building::CityWalls)] >= bs_Replaced)
                 {
                     city_has_stone_walls = ST_TRUE;
                 }

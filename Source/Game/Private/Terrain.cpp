@@ -1094,9 +1094,9 @@ int16_t City_Best_Weapon(int16_t city_idx)
     weapon_quality = wq_Normal;
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_AlchemistsGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::AlchemistsGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_AlchemistsGuild] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::AlchemistsGuild)] == bs_Replaced)
     )
     {
         weapon_quality = wq_Magic;
@@ -1790,25 +1790,25 @@ void All_City_Nightshade_Count(void)
         /* OGBUG  SHRINE is tested twice, the second test is redundant; LIBRARY and UNIVERSITY are not in the list */
         if(
             #pragma warning(suppress : 6287)  // TODO  Redundant code
-            (_CITIES[itr_cities].bldg_status[ SHRINE           ] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(Building::Shrine)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ SHRINE           ] != bs_NotBuilt)  /* NOTE: actually, definitely duplicated */
+            (_CITIES[itr_cities].bldg_status[ToIndex(Building::Shrine)] != bs_NotBuilt)  /* NOTE: actually, definitely duplicated */
             ||
-            (_CITIES[itr_cities].bldg_status[ TEMPLE           ] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(Building::Temple)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ PARTHENON        ] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(Building::Parthenon)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ CATHEDRAL        ] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(Building::Cathedral)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ SAGES_GUILD      ] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(Building::SagesGuild)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ ORACLE           ] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(Building::Oracle)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ ALCHEMISTS_GUILD ] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(Building::AlchemistsGuild)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ WIZARDS_GUILD    ] != bs_NotBuilt)
+            (_CITIES[itr_cities].bldg_status[ToIndex(Building::WizardsGuild)] != bs_NotBuilt)
             ||
-            (_CITIES[itr_cities].bldg_status[ ANIMISTS_GUILD   ] != bs_NotBuilt)  /* CLAUDE */  /* REBUG */  /* asm: cmp [es:bx+(s_CITY.bldg_status+0Ah)], bs_NotBuilt */
+            (_CITIES[itr_cities].bldg_status[ToIndex(Building::AnimistsGuild)] != bs_NotBuilt)  /* CLAUDE */  /* REBUG */  /* asm: cmp [es:bx+(s_CITY.bldg_status+0Ah)], bs_NotBuilt */
         )
         {
 

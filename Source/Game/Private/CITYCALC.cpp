@@ -1827,9 +1827,9 @@ int16_t City_Food_Production(int16_t city_idx)
         if(
             (_CITIES[city_idx].race == ToIndex(Race::Halfling))
             ||
-            (_CITIES[city_idx].bldg_status[ANIMISTS_GUILD] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ANIMISTS_GUILD] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Replaced)
         )
         {
 
@@ -1853,9 +1853,9 @@ int16_t City_Food_Production(int16_t city_idx)
         */
 
         if(
-            (_CITIES[city_idx].bldg_status[FORESTERS_GUILD] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[FORESTERS_GUILD] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
         )
         {
 
@@ -1880,9 +1880,9 @@ int16_t City_Food_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[GRANARY] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[GRANARY] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Replaced)
         )
         {
 
@@ -1891,9 +1891,9 @@ int16_t City_Food_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[FARMERS_MARKET] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[FARMERS_MARKET] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Replaced)
         )
         {
 
@@ -1952,17 +1952,17 @@ int16_t City_Maximum_Size(int16_t city_idx)
         maximum_size = (maximum_size / 2);
     }
     if(
-        (_CITIES[city_idx].bldg_status[GRANARY] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[GRANARY] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Replaced)
     )
     {
         maximum_size += 2;
     }
     if(
-        (_CITIES[city_idx].bldg_status[FARMERS_MARKET] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[FARMERS_MARKET] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Replaced)
     )
     {
         maximum_size += 3;
@@ -2047,32 +2047,32 @@ int16_t City_Production_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[FORESTERS_GUILD] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[FORESTERS_GUILD] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
         )
         {
             production_modifier += 25;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[SAWMILL] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[SAWMILL] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Replaced)
         )
         {
             production_modifier += 25;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[MINERS_GUILD] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[MINERS_GUILD] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
         )
         {
             production_modifier += 50;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[MECHANICIANS_GUILD] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[MECHANICIANS_GUILD] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MechaniciansGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MechaniciansGuild)] == bs_Replaced)
         )
         {
             production_modifier += 50;
@@ -2141,16 +2141,16 @@ int16_t City_Gold_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[MERCHANTS_GUILD] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[MERCHANTS_GUILD] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MerchantsGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MerchantsGuild)] == bs_Replaced)
         )
         {
             gold_modifier += 100;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[MINERS_GUILD] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[MINERS_GUILD] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
         )
         {
             have_miners_guild = ST_TRUE;
@@ -2161,16 +2161,16 @@ int16_t City_Gold_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[BANK] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[BANK] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Bank)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Bank)] == bs_Replaced)
         )
         {
             gold_modifier += 50;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[MARKETPLACE] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[MARKETPLACE] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Marketplace)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Marketplace)] == bs_Replaced)
         )
         {
             gold_modifier += 50;
@@ -2214,7 +2214,7 @@ int16_t City_Gold_Production(int16_t city_idx)
         // not sure why this is adding 100 to the modifier, instead of just doing +=
         gold_units = ((gold_units * (gold_modifier + 100)) / 100);
 
-        if(_CITIES[city_idx].construction == bt_TradeGoods)
+        if(_CITIES[city_idx].construction == ToIndex(Building::TradeGoods))
         {
             gold_units += (_CITIES[city_idx].production_units / 2);
         }
@@ -2252,32 +2252,32 @@ int16_t City_Research_Production(int16_t city_idx)
         research_units = 0;
 
         if(
-            (_CITIES[city_idx].bldg_status[LIBRARY] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[LIBRARY] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Library)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Library)] == bs_Replaced)
         )
         {
             research_units += 2;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[SAGES_GUILD] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[SAGES_GUILD] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::SagesGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::SagesGuild)] == bs_Replaced)
         )
         {
             research_units += 3;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[UNIVERSITY] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[UNIVERSITY] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::University)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::University)] == bs_Replaced)
         )
         {
             research_units += 5;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[WIZARDS_GUILD] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[WIZARDS_GUILD] == bs_Replaced     /* B_Replaced */)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Replaced     /* B_Replaced */)
         )
         {
             research_units += 8;
@@ -2340,32 +2340,32 @@ int16_t City_Mana_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[SHRINE] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[SHRINE] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_Replaced)
         )
         {
             building_magic_power += 1;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[TEMPLE] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[TEMPLE] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Temple)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Temple)] == bs_Replaced)
         )
         {
             building_magic_power += 2;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[PARTHENON] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[PARTHENON] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Parthenon)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Parthenon)] == bs_Replaced)
         )
         {
             building_magic_power += 3;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[CATHEDRAL] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[CATHEDRAL] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Cathedral)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Cathedral)] == bs_Replaced)
         )
         {
             building_magic_power += 4;
@@ -2376,16 +2376,16 @@ int16_t City_Mana_Production(int16_t city_idx)
         mana_units = building_magic_power;
 
         if(
-            (_CITIES[city_idx].bldg_status[ANIMISTS_GUILD] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[ANIMISTS_GUILD] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Replaced)
         )
         {
             mana_units += 3;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[WIZARDS_GUILD] == bs_Built) ||
-            (_CITIES[city_idx].bldg_status[WIZARDS_GUILD] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Built) ||
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Replaced)
         )
         {
             mana_units += 3;
@@ -2441,8 +2441,8 @@ int16_t City_Mana_Production(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[MINERS_GUILD] != bs_Built) &&
-            (_CITIES[city_idx].bldg_status[MINERS_GUILD] != bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] != bs_Built) &&
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] != bs_Replaced)
         )
         {
             have_miners_guild = ST_FALSE;
@@ -2530,7 +2530,7 @@ int16_t City_Mana_Production(int16_t city_idx)
  * Growth modifier path:
  * - Starts at 0 percent.
  * - Applies @c DARK_RITUALS penalty.
- * - If building @c bt_Housing, applies worker-derived bonus and additional
+ * - If building @c Building::Housing, applies worker-derived bonus and additional
  *   building bonuses (@c SAWMILL, @c BUILDERS_HALL).
  *
  * Ownership and difficulty path:
@@ -2594,18 +2594,18 @@ int16_t City_Growth_Rate(int16_t city_idx)
     population_growth_rate = ((((maximum_size - _CITIES[city_idx].population) + 1) / 2) + _race_type_table[_CITIES[city_idx].race].Growth_Mod);
     /* Granary increases growth by 2 */
     if(
-        (_CITIES[city_idx].bldg_status[GRANARY] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[GRANARY] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Replaced)
     )
     {
         population_growth_rate += 2;
     }
     /* Farmer's Market increases growth by 3 */
     if(
-        (_CITIES[city_idx].bldg_status[FARMERS_MARKET] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[FARMERS_MARKET] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Replaced)
     )
     {
         population_growth_rate += 3;
@@ -2640,7 +2640,7 @@ int16_t City_Growth_Rate(int16_t city_idx)
         population_growth_modifier -= 25;
     }
     /* Housing production bonus */
-    if(_CITIES[city_idx].construction == bt_Housing)
+    if(_CITIES[city_idx].construction == ToIndex(Building::Housing))
     {
         if(_CITIES[city_idx].population == 1)
         {
@@ -2653,18 +2653,18 @@ int16_t City_Growth_Rate(int16_t city_idx)
         }
         /* Sawmill increases housing growth modifier by 10% */
         if(
-            (_CITIES[city_idx].bldg_status[SAWMILL] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[SAWMILL] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Replaced)
         )
         {
             population_growth_modifier += 10;
         }
         /* Builders Hall increases housing growth modifier by 15% */
         if(
-            (_CITIES[city_idx].bldg_status[BUILDERS_HALL] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::BuildersHall)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[BUILDERS_HALL] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::BuildersHall)] == bs_Replaced)
         )
         {
             population_growth_modifier += 15;
@@ -2798,7 +2798,7 @@ int16_t City_Current_Product_Cost(int16_t city_idx)
             unit_cost_reduction_applies = ST_FALSE;
         }
 
-        if( (_CITIES[city_idx].bldg_status[MINERS_GUILD] == bs_Built) || (_CITIES[city_idx].bldg_status[MINERS_GUILD] == bs_Replaced) )
+        if( (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built) || (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced) )
         {
             have_miners_guild = ST_TRUE;
         }
@@ -3172,9 +3172,9 @@ int16_t City_Minimum_Farmers(int16_t city_idx)
     required_farmer_food = (city_population - City_Food_WildGame(city_idx));
 
     if(
-        (_CITIES[city_idx].bldg_status[GRANARY] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[GRANARY] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Replaced)
     )
     {
 
@@ -3183,9 +3183,9 @@ int16_t City_Minimum_Farmers(int16_t city_idx)
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[FARMERS_MARKET] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[FARMERS_MARKET] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Replaced)
     )
     {
 
@@ -3199,9 +3199,9 @@ int16_t City_Minimum_Farmers(int16_t city_idx)
         Farming_Threshold = City_Food_Terrain(city_idx);
 
         if(
-            (_CITIES[city_idx].bldg_status[ANIMISTS_GUILD] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[ANIMISTS_GUILD] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Replaced)
             ||
             (_CITIES[city_idx].race == ToIndex(Race::Halfling))
         )
@@ -3229,9 +3229,9 @@ int16_t City_Minimum_Farmers(int16_t city_idx)
             farmer_food = minimum_farmer_count * food_per_farmer;
 
             if(
-                (_CITIES[city_idx].bldg_status[FORESTERS_GUILD] == bs_Built)
+                (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Built)
                 ||
-                (_CITIES[city_idx].bldg_status[FORESTERS_GUILD] == bs_Replaced)
+                (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
             )
             {
 
@@ -3669,9 +3669,9 @@ int16_t City_Rebel_Count(int16_t city_idx)
         Pacify_Religion = 0;
 
         if(
-            (_CITIES[city_idx].bldg_status[SHRINE] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[SHRINE] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_Replaced)
         )
         {
 
@@ -3680,9 +3680,9 @@ int16_t City_Rebel_Count(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[TEMPLE] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Temple)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[TEMPLE] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Temple)] == bs_Replaced)
         )
         {
 
@@ -3691,9 +3691,9 @@ int16_t City_Rebel_Count(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[PARTHENON] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Parthenon)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[PARTHENON] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Parthenon)] == bs_Replaced)
         )
         {
             
@@ -3702,9 +3702,9 @@ int16_t City_Rebel_Count(int16_t city_idx)
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[CATHEDRAL] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Cathedral)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[CATHEDRAL] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Cathedral)] == bs_Replaced)
         )
         {
 
@@ -3725,14 +3725,14 @@ int16_t City_Rebel_Count(int16_t city_idx)
 
     }
 
-    if(_CITIES[city_idx].bldg_status[ORACLE] == bs_Built)
+    if(_CITIES[city_idx].bldg_status[ToIndex(Building::Oracle)] == bs_Built)
     {
 
         Pacify += 2;
 
     }
 
-    if(_CITIES[city_idx].bldg_status[ANIMISTS_GUILD] == bs_Built)
+    if(_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built)
     {
 
         Pacify += 1;
@@ -4150,36 +4150,36 @@ void Compute_Base_Values_For_Map_Square(int16_t wx, int16_t wy, int16_t wp, int1
         *MaxPop = City_Maximum_Size(city_idx);
 
         if(
-            (_CITIES[city_idx].bldg_status[bt_ForestersGuild] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[bt_ForestersGuild] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
         )
         {
             *production_bonus += 25;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[bt_Sawmill] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[bt_Sawmill] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Replaced)
         )
         {
             *production_bonus += 25;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[bt_MinersGuild] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[bt_MinersGuild] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
         )
         {
             *production_bonus += 50;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[bt_MechaniciansGuild] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MechaniciansGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[bt_MechaniciansGuild] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MechaniciansGuild)] == bs_Replaced)
         )
         {
             *production_bonus += 50;
@@ -4205,27 +4205,27 @@ void Compute_Base_Values_For_Map_Square(int16_t wx, int16_t wy, int16_t wp, int1
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[bt_MerchantsGuild] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MerchantsGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[bt_MerchantsGuild] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::MerchantsGuild)] == bs_Replaced)
         )
         {
             *gold_bonus += 100;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[bt_Bank] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Bank)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[bt_Bank] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Bank)] == bs_Replaced)
         )
         {
             *gold_bonus += 50;
         }
 
         if(
-            (_CITIES[city_idx].bldg_status[bt_Marketplace] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Marketplace)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[bt_Marketplace] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::Marketplace)] == bs_Replaced)
         )
         {
             *gold_bonus += 50;
@@ -4520,9 +4520,9 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
         (_CITIES[city_idx].race == ToIndex(Race::Halfling))
         ||
         (
-            (_CITIES[city_idx].bldg_status[bt_AnimistsGuild] == bs_Built)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built)
             ||
-            (_CITIES[city_idx].bldg_status[bt_AnimistsGuild] == bs_Replaced)
+            (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Replaced)
         )
     )
     {
@@ -4584,9 +4584,9 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
     breakdown->Animists_Guild = (farmed_food_total - food_subtotal);
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_ForestersGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_ForestersGuild] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
     )
     {
 
@@ -4617,9 +4617,9 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
             (_CITIES[city_idx].race == ToIndex(Race::Halfling))
             ||
             (
-                (_CITIES[city_idx].bldg_status[bt_AnimistsGuild] == bs_Built)
+                (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built)
                 ||
-                (_CITIES[city_idx].bldg_status[bt_AnimistsGuild] == bs_Replaced)
+                (_CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Replaced)
             )
         )
         {
@@ -4658,9 +4658,9 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
 
     /* CLAUDE */  /* asm: bldg_status+1Dh (Granary) -> Granary = 2; was missing */
     if(
-        (_CITIES[city_idx].bldg_status[bt_Granary] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_Granary] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Replaced)
     )
     {
 
@@ -4669,11 +4669,11 @@ int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdow
     }
 
     if(
-        // (_CITIES[city_idx].bldg_status[bt_ForestersGuild] == bs_Built)
-        (_CITIES[city_idx].bldg_status[bt_FarmersMarket] == bs_Built)  /* CLAUDE */  /* REBUG */  /* asm: bldg_status+1Eh */
+        // (_CITIES[city_idx].bldg_status[Building::ForestersGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Built)  /* CLAUDE */  /* REBUG */  /* asm: bldg_status+1Eh */
         ||
-        // (_CITIES[city_idx].bldg_status[bt_ForestersGuild] == bs_Replaced)
-        (_CITIES[city_idx].bldg_status[bt_FarmersMarket] == bs_Replaced)  /* CLAUDE */  /* REBUG */  /* asm: bldg_status+1Eh */
+        // (_CITIES[city_idx].bldg_status[Building::ForestersGuild] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Replaced)  /* CLAUDE */  /* REBUG */  /* asm: bldg_status+1Eh */
     )
     {
 
@@ -4794,9 +4794,9 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
     breakdown->Gems = mineral_gold;
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_MinersGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_MinersGuild] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
     )
     {
 
@@ -4858,9 +4858,9 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
     trade_percent = 0;  /* OGBUG  dead store - trade_percent is not read again */
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_Marketplace] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Marketplace)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_Marketplace] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Marketplace)] == bs_Replaced)
     )
     {
 
@@ -4869,9 +4869,9 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_Bank] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Bank)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_Bank] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Bank)] == bs_Replaced)
     )
     {
 
@@ -4880,9 +4880,9 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_MerchantsGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::MerchantsGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_MerchantsGuild] == bs_Replaced)  /* asm: cmp ..., 0 */
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::MerchantsGuild)] == bs_Replaced)  /* asm: cmp ..., 0 */
     )
     {
 
@@ -4906,7 +4906,7 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
 
     }
 
-    if(_CITIES[city_idx].construction == bt_TradeGoods)
+    if(_CITIES[city_idx].construction == ToIndex(Building::TradeGoods))
     {
 
         gold_income += (_CITIES[city_idx].production_units / 2);  /* OGBUG  dead store - gold_income is not read again (the function never returns it) */
@@ -5037,9 +5037,9 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     breakdown->Gaias_Blessing = (((gaias_terrain_percent * base_production) / 100) - breakdown->Terrain);
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_ForestersGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_ForestersGuild] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
     )
     {
 
@@ -5048,9 +5048,9 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_Sawmill] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_Sawmill] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Replaced)
     )
     {
 
@@ -5059,9 +5059,9 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_MinersGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_MinersGuild] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
     )
     {
 
@@ -5070,9 +5070,9 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_MechaniciansGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::MechaniciansGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_MechaniciansGuild] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::MechaniciansGuild)] == bs_Replaced)
     )
     {
 
@@ -5142,9 +5142,9 @@ int16_t City_Research_Breakdown(int16_t city_idx, int16_t * breakdown)
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_Library] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Library)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_Library] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Library)] == bs_Replaced)
     )
     {
 
@@ -5153,9 +5153,9 @@ int16_t City_Research_Breakdown(int16_t city_idx, int16_t * breakdown)
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_SagesGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::SagesGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_SagesGuild] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::SagesGuild)] == bs_Replaced)
     )
     {
 
@@ -5164,9 +5164,9 @@ int16_t City_Research_Breakdown(int16_t city_idx, int16_t * breakdown)
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_University] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::University)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_University] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::University)] == bs_Replaced)
     )
     {
 
@@ -5175,9 +5175,9 @@ int16_t City_Research_Breakdown(int16_t city_idx, int16_t * breakdown)
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_WizardsGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_WizardsGuild] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Replaced)
     )
     {
 
@@ -5262,9 +5262,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     // /* NOTE  the Shrine line is a flat 1, while Temple / Parthenon / Cathedral are scaled by Divine / Infernal Power; the religious_power total below scales the Shrine too */
     /* OGBUG  (#43) the Shrine line is a flat 1, not x1.5 for Divine / Infernal Power, and the Temple / Parthenon / Cathedral lines are each truncated on their own; the religious_power total below (and City_Mana_Production()) scales the summed buildings once */
     if(
-        (_CITIES[city_idx].bldg_status[bt_Shrine] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_Shrine] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_Replaced)
     )
     {
 
@@ -5275,9 +5275,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_Temple] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Temple)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_Temple] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Temple)] == bs_Replaced)
     )
     {
 
@@ -5288,9 +5288,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_Parthenon] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Parthenon)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_Parthenon] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Parthenon)] == bs_Replaced)
     )
     {
 
@@ -5301,9 +5301,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_Cathedral] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Cathedral)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_Cathedral] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::Cathedral)] == bs_Replaced)
     )
     {
 
@@ -5392,9 +5392,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_AlchemistsGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::AlchemistsGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_AlchemistsGuild] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::AlchemistsGuild)] == bs_Replaced)
     )
     {
 
@@ -5403,9 +5403,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_WizardsGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_WizardsGuild] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Replaced)
     )
     {
 
@@ -5492,9 +5492,9 @@ int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakd
     }
 
     if(
-        (_CITIES[city_idx].bldg_status[bt_MinersGuild] == bs_Built)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Built)
         ||
-        (_CITIES[city_idx].bldg_status[bt_MinersGuild] == bs_Replaced)
+        (_CITIES[city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
     )
     {
 

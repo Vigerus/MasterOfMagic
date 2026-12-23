@@ -661,10 +661,10 @@ void Build_City_List(void)
 
             m_city_list_count++;
 
-            /* OGBUG  every build of the list (on opening the Cities screen, and again after an outpost right-click) changes every own city / outpost that is producing nothing (bt_NONE) to Housing */
-            if(_CITIES[itr_cities].construction == bt_NONE)
+            /* OGBUG  every build of the list (on opening the Cities screen, and again after an outpost right-click) changes every own city / outpost that is producing nothing (Building::None) to Housing */
+            if(_CITIES[itr_cities].construction == ToIndex(Building::None))
             {
-                _CITIES[itr_cities].construction = bt_Housing;
+                _CITIES[itr_cities].construction = ToIndex(Building::Housing);
             }
         }
     }

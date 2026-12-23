@@ -1937,7 +1937,7 @@ void NPC_Farmers(void)
             unit_count = Map_Square_Unit_Count(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp);
             /* Check for production bonus (Halflings or Granary). */
             /* OGBUG: wrong calculation */
-            if(_CITIES[city_idx].race == ToIndex(Race::Halfling) || _CITIES[city_idx].bldg_status[ANIMISTS_GUILD] == bs_Built)
+            if(_CITIES[city_idx].race == ToIndex(Race::Halfling) || _CITIES[city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Built)
             {
                 /* Halfling/Granary logic (3 food per farmer) */
                 temp_val = min_farmers + unit_count;

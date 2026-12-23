@@ -1133,11 +1133,11 @@ Loop_Location_1:
                 _CITIES[_cities].Pop_10s = 0;
                 if(itr_players == HUMAN_PLAYER_IDX)
                 {
-                    _CITIES[_cities].construction = bt_Housing;
+                    _CITIES[_cities].construction = ToIndex(Building::Housing);
                 }
                 else
                 {
-                    _CITIES[_cities].construction = bt_AUTOBUILD;
+                    _CITIES[_cities].construction = ToIndex(Building::Auto);
                 }
                 _CITIES[_cities].enchantments[WALL_OF_FIRE] = ST_FALSE;
                 _CITIES[_cities].enchantments[WALL_OF_DARKNESS] = ST_FALSE;  // out of order
@@ -1170,10 +1170,10 @@ Loop_Location_1:
                 {
                     _CITIES[_cities].bldg_status[itr_records] = bs_NotBuilt;
                 }
-                _CITIES[_cities].bldg_status[bt_NONE] = bs_Replaced;
-                _CITIES[_cities].bldg_status[bt_Smithy] = bs_Built;
-                _CITIES[_cities].bldg_status[bt_Barracks] = bs_Built;
-                _CITIES[_cities].bldg_status[bt_BuildersHall] = bs_Built;
+                _CITIES[_cities].bldg_status[ToIndex(Building::None)] = bs_Replaced;
+                _CITIES[_cities].bldg_status[ToIndex(Building::Smithy)] = bs_Built;
+                _CITIES[_cities].bldg_status[ToIndex(Building::Barracks)] = bs_Built;
+                _CITIES[_cities].bldg_status[ToIndex(Building::BuildersHall)] = bs_Built;
 
                 Random_City_Name_By_Race_NewGame(_CITIES[_cities].race, _CITIES[_cities].name);
 
@@ -5175,13 +5175,13 @@ void Generate_Neutral_Cities(int16_t wp)
         _CITIES[_cities].enchantments[HEAVENLY_LIGHT] = ST_FALSE;
         _CITIES[_cities].enchantments[CONSECRATION] = ST_FALSE;
         _CITIES[_cities].enchantments[NIGHTSHADE] = ST_FALSE;
-        _CITIES[_cities].construction = bt_AUTOBUILD;
+        _CITIES[_cities].construction = ToIndex(Building::Auto);
         for(itr2 = 0; itr2 < NUM_BUILDINGS; itr2++)
         {
             _CITIES[_cities].bldg_status[itr2] = bs_NotBuilt;
         }
         /* Grant buildings based on population (waterfall switch logic) */
-        _CITIES[_cities].bldg_status[bt_NONE] = bs_Replaced;
+        _CITIES[_cities].bldg_status[ToIndex(Building::None)] = bs_Replaced;
         switch(_CITIES[_cities].population - 2)
         {
             // case 24:
@@ -5197,19 +5197,19 @@ void Generate_Neutral_Cities(int16_t wp)
             case 15:
             case 14:
             case 13:
-            case 12: { _CITIES[_cities].bldg_status[bt_Shrine] = bs_Built; }
-            case 11: { _CITIES[_cities].bldg_status[bt_ArmorersGuild] = bs_Built; }
-            case 10: { _CITIES[_cities].bldg_status[bt_FightersGuild] = bs_Built; }
+            case 12: { _CITIES[_cities].bldg_status[ToIndex(Building::Shrine)] = bs_Built; }
+            case 11: { _CITIES[_cities].bldg_status[ToIndex(Building::ArmorersGuild)] = bs_Built; }
+            case 10: { _CITIES[_cities].bldg_status[ToIndex(Building::FightersGuild)] = bs_Built; }
             case  9:
-            case  8: { _CITIES[_cities].bldg_status[bt_CityWalls] = bs_Built; }
+            case  8: { _CITIES[_cities].bldg_status[ToIndex(Building::CityWalls)] = bs_Built; }
             case  7:
-            case  6: { _CITIES[_cities].bldg_status[bt_Stable] = bs_Built; }
-            case  5: { _CITIES[_cities].bldg_status[bt_Granary] = bs_Built; }
+            case  6: { _CITIES[_cities].bldg_status[ToIndex(Building::Stable)] = bs_Built; }
+            case  5: { _CITIES[_cities].bldg_status[ToIndex(Building::Granary)] = bs_Built; }
             case  4:
-            case  3: { _CITIES[_cities].bldg_status[bt_Armory] = bs_Built; }
-            case  2: { _CITIES[_cities].bldg_status[bt_BuildersHall] = bs_Built; }
-            case  1: { _CITIES[_cities].bldg_status[bt_Smithy] = bs_Built; }
-            case  0: { _CITIES[_cities].bldg_status[bt_Barracks] = bs_Built; }
+            case  3: { _CITIES[_cities].bldg_status[ToIndex(Building::Armory)] = bs_Built; }
+            case  2: { _CITIES[_cities].bldg_status[ToIndex(Building::BuildersHall)] = bs_Built; }
+            case  1: { _CITIES[_cities].bldg_status[ToIndex(Building::Smithy)] = bs_Built; }
+            case  0: { _CITIES[_cities].bldg_status[ToIndex(Building::Barracks)] = bs_Built; }
         }
 
         /* Prune race-restricted buildings */
@@ -5252,7 +5252,7 @@ void Generate_Neutral_Cities(int16_t wp)
         for(itr2 = 1; itr2 < NUM_BUILDINGS; itr2++)
         {
             if(
-                (bldg_data_table[itr2].replace_bldg > bt_NONE)
+                (bldg_data_table[itr2].replace_bldg > ToIndex(Building::None))
                 &&
                 (_CITIES[_cities].bldg_status[itr2] == bs_Built)  // ; ignores replaced buildings
                 &&
@@ -6391,7 +6391,7 @@ void Create_Unit_NewGame(int16_t unit_type, int16_t player_idx, int16_t wx, int1
 
         /* OGBUG  WTF ([bp-2]) is never set: city_idx only gates the test, the Fighters' Guild / War College are read from _CITIES[stack garbage]; a starting unit gets level 1 / 2 only if that index lands on non-zero bytes */
         /* HACK */  WTF = Stack_Garbage_Range(0, (NUM_CITIES - 1));  /* bounded: the OG's uninitialised index, kept inside _CITIES[] */
-        if(_CITIES[WTF].bldg_status[bt_FightersGuild] > bs_Replaced)
+        if(_CITIES[WTF].bldg_status[ToIndex(Building::FightersGuild)] > bs_Replaced)
         {
 
             _UNITS[_units].XP = TBL_Experience[UL_REGULAR];
@@ -6400,7 +6400,7 @@ void Create_Unit_NewGame(int16_t unit_type, int16_t player_idx, int16_t wx, int1
 
         }
 
-        if(_CITIES[WTF].bldg_status[bt_WarCollege] > bs_Replaced)
+        if(_CITIES[WTF].bldg_status[ToIndex(Building::WarCollege)] > bs_Replaced)
         {
 
             _UNITS[_units].XP = TBL_Experience[UL_VETERAN];

@@ -366,10 +366,10 @@ void Next_Turn_Proc(void)
                 _city_idx = MSG_Building_Complete[itr_msg].city_idx;
                 orig_map_plane = _map_plane;
                 _map_plane = _CITIES[_city_idx].wp;
-                if(MSG_Building_Complete[itr_msg].bldg_type_idx >= bt_NONE)
+                if(MSG_Building_Complete[itr_msg].bldg_type_idx >= ToIndex(Building::None))
                 {
 
-                    LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Next_Turn_Proc(): if(MSG_Building_Complete[itr_msg].bldg_type_idx >= bt_NONE)", __FILE__, __LINE__);
+                    LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Next_Turn_Proc(): if(MSG_Building_Complete[itr_msg].bldg_type_idx >= Building::None)", __FILE__, __LINE__);
 
                     city_built_bldg_idx = MSG_Building_Complete[itr_msg].bldg_type_idx;
                     Center_Map(&_map_x, &_map_y, _CITIES[_city_idx].wx, _CITIES[_city_idx].wy, _map_plane);
@@ -384,16 +384,16 @@ void Next_Turn_Proc(void)
                         continue;
                     }
                 }
-                else  /* (MSG_Building_Complete[itr_msg].bldg_type_idx < bt_NONE) */
+                else  /* (MSG_Building_Complete[itr_msg].bldg_type_idx < Building::None) */
                 {
-                    if(_CITIES[_city_idx].construction == bt_AUTOBUILD)
+                    if(_CITIES[_city_idx].construction == ToIndex(Building::Auto))
                     {
-                        _CITIES[_city_idx].construction = bt_Housing;
+                        _CITIES[_city_idx].construction = ToIndex(Building::Housing);
                     }
                     else
                     {
 
-                        LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Next_Turn_Proc(): (MSG_Building_Complete[itr_msg].bldg_type_idx < bt_NONE)", __FILE__, __LINE__);
+                        LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Next_Turn_Proc(): (MSG_Building_Complete[itr_msg].bldg_type_idx < Building::None)", __FILE__, __LINE__);
 
                         stu_strcpy(GUI_NearMsgString, "The ");
                         stu_strcat(GUI_NearMsgString, _city_size_names[_CITIES[_city_idx].size]);
@@ -810,14 +810,14 @@ void Next_Turn_Calc(void)
                 if(_CITIES[itr_cities].owner_idx == HUMAN_PLAYER_IDX)
                 {
                     auto_build_flag = ST_FALSE;
-                    if(_CITIES[itr_cities].construction == bt_AUTOBUILD)
+                    if(_CITIES[itr_cities].construction == ToIndex(Building::Auto))
                     {
                         auto_build_flag = ST_TRUE;
                     }
                     if(
-                        (_CITIES[itr_cities].construction == bt_Housing)
+                        (_CITIES[itr_cities].construction == ToIndex(Building::Housing))
                         ||
-                        (_CITIES[itr_cities].construction == bt_TradeGoods)
+                        (_CITIES[itr_cities].construction == ToIndex(Building::TradeGoods))
                     )
                     {
                         if(Random(4) == 1)
@@ -1160,16 +1160,16 @@ int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy
     else  /* ((R_Param >= 0) && R_Param < 2000) */
     {
         if(
-            (_CITIES[R_Param].bldg_status[bt_FightersGuild] == bs_Built) ||
-            (_CITIES[R_Param].bldg_status[bt_FightersGuild] == bs_Replaced)
+            (_CITIES[R_Param].bldg_status[ToIndex(Building::FightersGuild)] == bs_Built) ||
+            (_CITIES[R_Param].bldg_status[ToIndex(Building::FightersGuild)] == bs_Replaced)
         )
         {
             _UNITS[_units].XP = TBL_Experience[UL_REGULAR];
         }
 
         if(
-            (_CITIES[R_Param].bldg_status[bt_WarCollege] == bs_Built) ||
-            (_CITIES[R_Param].bldg_status[bt_WarCollege] == bs_Replaced)
+            (_CITIES[R_Param].bldg_status[ToIndex(Building::WarCollege)] == bs_Built) ||
+            (_CITIES[R_Param].bldg_status[ToIndex(Building::WarCollege)] == bs_Replaced)
         )
         {
             _UNITS[_units].XP = TBL_Experience[UL_VETERAN];
@@ -2279,7 +2279,7 @@ void Initialize_Reports(void)
  *      (warning message for human, autobuild/trade-goods fallback).
  *    - Reset accumulated production on completion attempt.
  * 3. If constructing a building:
- *    - Handle pseudo-products (values below @c bt_Barracks) for AI cities.
+ *    - Handle pseudo-products (values below @c Building::Barracks) for AI cities.
  *    - Add production (neutral cities accumulate at half rate).
  *    - On completion, update building status, replacement relationships,
  *      building count, reports, and follow-up construction choice.
@@ -2338,14 +2338,14 @@ void City_Apply_Production(int16_t city_idx)
     //                 (grand_vizier == ST_TRUE)
     //             )
     //             {
-    //                 _CITIES[city_idx].construction = bt_AUTOBUILD;
+    //                 _CITIES[city_idx].construction = Building::Auto;
     //             }
     //         }
     //         else
     //         {
     //             if(_CITIES[city_idx].owner_idx != HUMAN_PLAYER_IDX)
     //             {
-    //                 _CITIES[city_idx].construction = bt_AUTOBUILD;
+    //                 _CITIES[city_idx].construction = Building::Auto;
     //             }
     //             else
     //             {
@@ -2360,11 +2360,11 @@ void City_Apply_Production(int16_t city_idx)
     //                     (grand_vizier == ST_TRUE)
     //                 )
     //                 {
-    //                     _CITIES[city_idx].construction = bt_AUTOBUILD;
+    //                     _CITIES[city_idx].construction = Building::Auto;
     //                 }
     //                 else
     //                 {
-    //                     _CITIES[city_idx].construction = bt_TradeGoods;
+    //                     _CITIES[city_idx].construction = Building::TradeGoods;
     //                 }
     //             }
     //         }
@@ -2373,11 +2373,11 @@ void City_Apply_Production(int16_t city_idx)
     // }
     // else  /* *Product* is 'Building' */
     // {
-    //     if(_CITIES[city_idx].construction < bt_Barracks)  /* ~== not a *real* building */
+    //     if(_CITIES[city_idx].construction < Building::Barracks)  /* ~== not a *real* building */
     //     {
     //         if(_CITIES[city_idx].owner_idx != HUMAN_PLAYER_IDX)
     //         {
-    //             _CITIES[city_idx].construction = bt_AUTOBUILD;
+    //             _CITIES[city_idx].construction = Building::Auto;
     //         }
     //     }
     //     else
@@ -2408,7 +2408,7 @@ void City_Apply_Production(int16_t city_idx)
     //                 }
     //             }
     //             if(
-    //                 (_CITIES[city_idx].construction == bt_Oracle)
+    //                 (_CITIES[city_idx].construction == Building::Oracle)
     //                 &&
     //                 (_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX)
     //             )
@@ -2419,7 +2419,7 @@ void City_Apply_Production(int16_t city_idx)
     //             _CITIES[city_idx].Prod_Accu = 0;
     //             if(_CITIES[city_idx].owner_idx != HUMAN_PLAYER_IDX)
     //             {
-    //                 _CITIES[city_idx].construction = bt_AUTOBUILD;
+    //                 _CITIES[city_idx].construction = Building::Auto;
     //             }
     //             else
     //             {
@@ -2431,11 +2431,11 @@ void City_Apply_Production(int16_t city_idx)
     //                 }
     //                 if(grand_vizier == ST_TRUE)
     //                 {
-    //                     _CITIES[city_idx].construction = bt_AUTOBUILD;
+    //                     _CITIES[city_idx].construction = Building::Auto;
     //                 }
     //                 else
     //                 {
-    //                     _CITIES[city_idx].construction = bt_Housing;
+    //                     _CITIES[city_idx].construction = Building::Housing;
     //                 }
     //             }
     //         }
@@ -2447,7 +2447,7 @@ void City_Apply_Production(int16_t city_idx)
     //     &&
     //     (grand_vizier == ST_TRUE)
     //     &&
-    //     (_CITIES[city_idx].construction == bt_AUTOBUILD)
+    //     (_CITIES[city_idx].construction == Building::Auto)
     // )
     // {
     //     Player_Colony_Autobuild_HP(city_idx);
@@ -2469,11 +2469,11 @@ void City_Apply_Production(int16_t city_idx)
 
     if(_CITIES[city_idx].construction < 100)  /* *Product* is 'Building' */
     {
-        if(_CITIES[city_idx].construction < bt_Barracks)  /* ~== not a *real* building */
+        if(_CITIES[city_idx].construction < ToIndex(Building::Barracks))  /* ~== not a *real* building */
         {
             if(_CITIES[city_idx].owner_idx != HUMAN_PLAYER_IDX)
             {
-                _CITIES[city_idx].construction = bt_AUTOBUILD;
+                _CITIES[city_idx].construction = ToIndex(Building::Auto);
             }
         }
         else
@@ -2503,7 +2503,7 @@ void City_Apply_Production(int16_t city_idx)
                     }
                 }
                 if(
-                    (_CITIES[city_idx].construction == bt_Oracle)
+                    (_CITIES[city_idx].construction == ToIndex(Building::Oracle))
                     &&
                     (_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX)
                 )
@@ -2522,14 +2522,14 @@ void City_Apply_Production(int16_t city_idx)
                         MSG_Building_Complete[g_bldg_msg_ctr].bldg_type_idx = finished_bldg_idx;
                         g_bldg_msg_ctr++;
                     }
-                    if((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < bt_Barracks))
+                    if((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < ToIndex(Building::Barracks)))
                     {
-                        _CITIES[city_idx].construction = bt_AUTOBUILD;
+                        _CITIES[city_idx].construction = ToIndex(Building::Auto);
                     }
                 }
                 else
                 {
-                    _CITIES[city_idx].construction = bt_AUTOBUILD;
+                    _CITIES[city_idx].construction = ToIndex(Building::Auto);
                 }
             }
         }
@@ -2551,10 +2551,10 @@ void City_Apply_Production(int16_t city_idx)
                 if(
                     (_CITIES[city_idx].owner_idx != HUMAN_PLAYER_IDX)
                     ||
-                    ((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < bt_Barracks))
+                    ((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < ToIndex(Building::Barracks)))
                 )
                 {
-                    _CITIES[city_idx].construction = bt_AUTOBUILD;
+                    _CITIES[city_idx].construction = ToIndex(Building::Auto);
                 }
             }
             else
@@ -2567,14 +2567,14 @@ void City_Apply_Production(int16_t city_idx)
                     stu_strcat(GUI_NearMsgString, cnst_TooManyUnits);  // ". You must disband some units if you wish to build or summon any more."
                     Warn0(GUI_NearMsgString);
                     City_Queue_Skip(city_idx);
-                    if((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < bt_Barracks))
+                    if((grand_vizier == ST_TRUE) && (_CITIES[city_idx].construction < ToIndex(Building::Barracks)))
                     {
-                        _CITIES[city_idx].construction = bt_AUTOBUILD;
+                        _CITIES[city_idx].construction = ToIndex(Building::Auto);
                     }
                 }
                 else
                 {
-                    _CITIES[city_idx].construction = bt_AUTOBUILD;
+                    _CITIES[city_idx].construction = ToIndex(Building::Auto);
                 }
             }
             _CITIES[city_idx].Prod_Accu = 0;  /* "surplus production units will be lost" */
@@ -2586,7 +2586,7 @@ void City_Apply_Production(int16_t city_idx)
         &&
         (grand_vizier == ST_TRUE)
         &&
-        (_CITIES[city_idx].construction == bt_AUTOBUILD)
+        (_CITIES[city_idx].construction == ToIndex(Building::Auto))
     )
     {
         Player_Colony_Autobuild_HP(city_idx);
@@ -4551,7 +4551,7 @@ void Heal_All_Units(void)
         {
             unit_heal_rate_divisors[troops[itr_troops]] = 10;
         }
-        if(_CITIES[itr_cities].bldg_status[ANIMISTS_GUILD] > bs_Replaced)
+        if(_CITIES[itr_cities].bldg_status[ToIndex(Building::AnimistsGuild)] > bs_Replaced)
         {
             for (itr_troops = 0; itr_troops < troop_count; itr_troops++)
             {

@@ -63,33 +63,33 @@ char * _race_type_names[21] =
 struct s_RACE_TYPE _race_type_table[NUM_RACES] =
 {
     /*                D9 21   03 00  14 00  0A 00  19 00  00 00  00 00  00 00  00 00  0F 00  02 00  00 00 */
-    { &_race_type_names[ToIndex(Race::Barbarian)], 3,    {      bt_University,    bt_AnimistsGuild,    bt_Cathedral,     bt_NONE,     bt_NONE,     bt_NONE,     bt_NONE },    15,     2,     0 },
+    { &_race_type_names[ToIndex(Race::Barbarian)], 3,    { ToIndex(Building::University), ToIndex(Building::AnimistsGuild), ToIndex(Building::Cathedral) },    15,     2,     0 },
     /*                81 26   02 00  0B 00  0D 00  00 00  00 00  00 00  00 00  00 00  05 00  00 00  00 00 */
-    { &_race_type_names[ToIndex(Race::Beastman)], 2,    { bt_FantasticStable,         bt_ShipYard,         bt_NONE,     bt_NONE,     bt_NONE,     bt_NONE,     bt_NONE },     5,     0,     0 },
+    { &_race_type_names[ToIndex(Race::Beastman)], 2,    { ToIndex(Building::FantasticStable), ToIndex(Building::Shipyard) },     5,     0,     0 },
     /*                8A 26   02 00  19 00  0E 00  00 00  00 00  00 00  00 00  00 00  02 00  FE FF  01 00 */
-    { &_race_type_names[ToIndex(Race::DarkElf)], 2,    { 25,    14,     0,     0,     0,     0,     0 },     2,    -2,     1 },
+    { &_race_type_names[ToIndex(Race::DarkElf)], 2,    { ToIndex(Building::Cathedral), ToIndex(Building::MaritimeGuild) },     2,    -2,     1 },
     /*                62 22   03 00  21 00  0B 00  0E 00  00 00  00 00  00 00  00 00  05 00  FF FF  00 00 */
-    { &_race_type_names[ToIndex(Race::Draconian)], 3,    { 33,    11,    14,     0,     0,     0,     0 },     5,    -1,     0 },
+    { &_race_type_names[ToIndex(Race::Draconian)], 3,    { ToIndex(Building::MechaniciansGuild), ToIndex(Building::FantasticStable), ToIndex(Building::MaritimeGuild) },     5,    -1,     0 },
     /*                93 26   04 00  09 00  0D 00  14 00  18 00  00 00  00 00  00 00  07 00  FE FF  00 00 */
-    { &_race_type_names[ToIndex(Race::Dwarf)], 4,    {  9,    13,    20,    24,     0,     0,     0 },     7,    -2,     0 },
+    { &_race_type_names[ToIndex(Race::Dwarf)], 4,    { ToIndex(Building::Stable), ToIndex(Building::Shipyard), ToIndex(Building::University), ToIndex(Building::Parthenon) },     7,    -2,     0 },
     /*                9B 26   05 00  0A 00  11 00  18 00  06 00  0E 00  00 00  00 00  05 00  FF FF  02 00 */
-    { &_race_type_names[ToIndex(Race::Gnoll)], 5,    { 10,    17,    24,     6,    14,     0,     0 },     5,    -1,     2 },
+    { &_race_type_names[ToIndex(Race::Gnoll)], 5,    { ToIndex(Building::AnimistsGuild), ToIndex(Building::SagesGuild), ToIndex(Building::Parthenon), ToIndex(Building::ArmorersGuild), ToIndex(Building::MaritimeGuild) },     5,    -1,     2 },
     /*                A1 26   04 00  14 00  06 00  09 00  0D 00  00 00  00 00  00 00  0F 00  00 00  00 00 */
-    { &_race_type_names[ToIndex(Race::Halfling)], 4,    { 20,     6,     9,    13,     0,     0,     0 },    15,     0,     0 },
+    { &_race_type_names[ToIndex(Race::Halfling)], 4,    { ToIndex(Building::University), ToIndex(Building::ArmorersGuild), ToIndex(Building::Stable), ToIndex(Building::Shipyard) },    15,     0,     0 },
     /*                AA 26   02 00  18 00  0E 00  00 00  00 00  00 00  00 00  00 00  05 00  FE FF  01 00 */
-    { &_race_type_names[ToIndex(Race::HighElf)], 2,    { 24,    14,     0,     0,     0,     0,     0 },     5,    -2,     1 },
+    { &_race_type_names[ToIndex(Race::HighElf)], 2,    { ToIndex(Building::Parthenon), ToIndex(Building::MaritimeGuild) },     5,    -2,     1 },
     /*                B3 26   01 00  0B 00  00 00  00 00  00 00  00 00  00 00  00 00  0A 00  00 00  00 00 */
-    { &_race_type_names[ToIndex(Race::HighMan)], 1,    { 11,     0,     0,     0,     0,     0,     0 },    10,     0,     0 },
+    { &_race_type_names[ToIndex(Race::HighMan)], 1,    { ToIndex(Building::FantasticStable) },    10,     0,     0 },
     /*                BC 26   03 00  17 00  11 00  0D 00  00 00  00 00  00 00  00 00  05 00  FF FF  02 00 */
-    { &_race_type_names[ToIndex(Race::Klackon)], 3,    { 23,    11,    13,     0,     0,     0,     0 },     5,    -1,     2 },
+    { &_race_type_names[ToIndex(Race::Klackon)], 3,    { ToIndex(Building::Temple), ToIndex(Building::FantasticStable), ToIndex(Building::Shipyard) },     5,    -1,     2 },
     /*                C4 26   07 00  07 00  0A 00  11 00  18 00  22 00  0C 00  0F 00  0A 00  01 00  02 00 */
-    { &_race_type_names[ToIndex(Race::Lizardman)], 7,    {  7,    10,    17,    18,    34,    12,    15 },    10,     1,     2 },
+    { &_race_type_names[ToIndex(Race::Lizardman)], 7,    { ToIndex(Building::WarCollege), ToIndex(Building::AnimistsGuild), ToIndex(Building::SagesGuild), ToIndex(Building::Oracle), ToIndex(Building::MinersGuild), ToIndex(Building::ShipwrightsGuild), ToIndex(Building::Sawmill) },    10,     1,     2 },
     /*                CE 26   02 00  0E 00  15 00  00 00  00 00  00 00  00 00  00 00  0A 00  FF FF  00 00 */
-    { &_race_type_names[ToIndex(Race::Nomad)], 2,    { 14,    21,     0,     0,     0,     0,     0 },    10,    -1,     0 },
+    { &_race_type_names[ToIndex(Race::Nomad)], 2,    { ToIndex(Building::MaritimeGuild), ToIndex(Building::WizardsGuild) },    10,    -1,     0 },
     /*                D4 26   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00  0A 00  00 00  00 00 */
-    { &_race_type_names[ToIndex(Race::Orc)], 0,    {  0,     0,     0,     0,     0,     0,     0 },    10,     0,     0 },
+    { &_race_type_names[ToIndex(Race::Orc)], 0,    { },    10,     0,     0 },
     /*                D8 26   04 00  0B 00  11 00  22 00  0D 00  00 00  00 00  00 00  03 00  FE FF  02 00 */
-    { &_race_type_names[ToIndex(Race::Troll)], 4,    { 11,    17,    34,    13,     0,     0,     0 },     3,    -2,     1 }
+    { &_race_type_names[ToIndex(Race::Troll)], 4,    { ToIndex(Building::FantasticStable), ToIndex(Building::SagesGuild), ToIndex(Building::MinersGuild), ToIndex(Building::Shipyard) },     3,    -2,     1 }
 };
 
 

@@ -3076,7 +3076,7 @@ int16_t AI_Select_Spell_Group_Disjunction(int16_t player_idx)
  * 1. Iterates through all cities on the map
  * 2. Filters for cities owned by @p player_idx
  * 3. Further filters for cities with no walls already built
- *    (i.e., @c _CITIES[].bldg_status[bt_CityWalls] == bs_NotBuilt)
+ *    (i.e., @c _CITIES[].bldg_status[Building::CityWalls] == bs_NotBuilt)
  * 4. Scores each candidate using the city's value from @c _ai_all_own_city_values[]
  * 5. Selects the city with the highest value and stores its index in @p city_idx
  *
@@ -3115,7 +3115,7 @@ int16_t AITP_Wall_Of_Stone(int16_t player_idx, int16_t * city_idx)
     {
         if(_CITIES[itr_cities].owner_idx == player_idx)
         {
-            if(_CITIES[itr_cities].bldg_status[bt_CityWalls] == bs_NotBuilt)
+            if(_CITIES[itr_cities].bldg_status[ToIndex(Building::CityWalls)] == bs_NotBuilt)
             {
                 if(_ai_all_own_city_values[itr_cities] > highest_value)
                 {
@@ -4208,9 +4208,9 @@ int16_t AITP_Dark_Rituals(int16_t player_idx, int16_t * targeted_city_idx)
             if(_CITIES[itr_cites].enchantments[DARK_RITUALS] == ST_FALSE)
             {
                 if(
-                    _CITIES[itr_cites].bldg_status[bt_Temple] == bs_Built
+                    _CITIES[itr_cites].bldg_status[ToIndex(Building::Temple)] == bs_Built
                     ||
-                    _CITIES[itr_cites].bldg_status[bt_Temple] == bs_Replaced
+                    _CITIES[itr_cites].bldg_status[ToIndex(Building::Temple)] == bs_Replaced
                 )
                 {
                     if(_ai_all_own_city_values[itr_cites] > highest_value)
@@ -5761,11 +5761,11 @@ int16_t AITP_Attack_Stack(int16_t player_idx, int16_t * targeted_wx, int16_t * t
                     if(_CITIES[itr_cities].wp == enemy_stack_wp)
                     {
                         scouting_radious = 2;
-                        if(_CITIES[itr_cities].bldg_status[bt_CityWalls] == bs_Built)
+                        if(_CITIES[itr_cities].bldg_status[ToIndex(Building::CityWalls)] == bs_Built)
                         {
                             scouting_radious = 3;
                         }
-                        if(_CITIES[itr_cities].bldg_status[bt_Oracle] == bs_Built)
+                        if(_CITIES[itr_cities].bldg_status[ToIndex(Building::Oracle)] == bs_Built)
                         {
                             scouting_radious = 5;
                         }

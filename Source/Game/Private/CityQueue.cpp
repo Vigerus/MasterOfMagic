@@ -81,9 +81,9 @@ static int16_t City_Can_Train(int16_t city_idx, int16_t unit_type, const struct 
 
 int16_t City_Can_Produce(int16_t city_idx, int16_t product_idx, const struct s_CITY_QUEUE * queue, int16_t queued_count)
 {
-    if(product_idx >= bt_NUM_BUILDINGS)
+    if(product_idx >= ToIndex(Building::FirstUnit))
     {
-        return City_Can_Train(city_idx, (product_idx - bt_NUM_BUILDINGS), queue, queued_count);
+        return City_Can_Train(city_idx, (product_idx - ToIndex(Building::FirstUnit)), queue, queued_count);
     }
 
     return City_Can_Build(city_idx, product_idx, queue, queued_count);
@@ -92,14 +92,14 @@ int16_t City_Can_Produce(int16_t city_idx, int16_t product_idx, const struct s_C
 
 static int16_t City_Queue_Ends_With_Unit(const struct s_CITY_QUEUE * queue)
 {
-    return ((queue->count > 1) && (queue->products[(queue->count - 2)] >= bt_NUM_BUILDINGS));
+    return ((queue->count > 1) && (queue->products[(queue->count - 2)] >= ToIndex(Building::FirstUnit)));
 }
 
 static void City_Queue_Fix_Last(struct s_CITY_QUEUE * queue)
 {
-    if((queue->products[(queue->count - 1)] == bt_Repeat) && !City_Queue_Ends_With_Unit(queue))
+    if((queue->products[(queue->count - 1)] == ToIndex(Building::Repeat)) && !City_Queue_Ends_With_Unit(queue))
     {
-        queue->products[(queue->count - 1)] = bt_TradeGoods;
+        queue->products[(queue->count - 1)] = ToIndex(Building::TradeGoods);
     }
 }
 
@@ -142,17 +142,17 @@ void City_Queue_Toggle_Last(struct s_CITY_QUEUE * queue)
 {
     int16_t * last = &queue->products[(queue->count - 1)];
 
-    if(*last == bt_TradeGoods)
+    if(*last == ToIndex(Building::TradeGoods))
     {
-        *last = bt_Housing;
+        *last = ToIndex(Building::Housing);
     }
-    else if((*last == bt_Housing) && City_Queue_Ends_With_Unit(queue))
+    else if((*last == ToIndex(Building::Housing)) && City_Queue_Ends_With_Unit(queue))
     {
-        *last = bt_Repeat;
+        *last = ToIndex(Building::Repeat);
     }
     else
     {
-        *last = bt_TradeGoods;
+        *last = ToIndex(Building::TradeGoods);
     }
 }
 
@@ -191,16 +191,16 @@ void City_Queue_Sync(int16_t city_idx)
     }
 
     queue->count = 1;
-    queue->products[0] = ((product_idx == bt_TradeGoods) ? bt_TradeGoods : bt_Housing);
+    queue->products[0] = ((product_idx == ToIndex(Building::TradeGoods)) ? ToIndex(Building::TradeGoods) : ToIndex(Building::Housing));
 
-    if(product_idx >= bt_Barracks)
+    if(product_idx >= ToIndex(Building::Barracks))
     {
         City_Queue_Add(queue, product_idx);
 
         /* without a queue a city went on training the same unit, except under the Grand Vizier */
-        if((product_idx >= bt_NUM_BUILDINGS) && (grand_vizier != ST_TRUE))
+        if((product_idx >= ToIndex(Building::FirstUnit)) && (grand_vizier != ST_TRUE))
         {
-            queue->products[1] = bt_Repeat;
+            queue->products[1] = ToIndex(Building::Repeat);
         }
     }
 }
@@ -216,7 +216,7 @@ void City_Queue_Next(int16_t city_idx)
 {
     struct s_CITY_QUEUE * queue = &_city_queues[city_idx];
 
-    if((queue->count != 2) || (queue->products[1] != bt_Repeat))
+    if((queue->count != 2) || (queue->products[1] != ToIndex(Building::Repeat)))
     {
         City_Queue_Remove(queue, 0);
     }

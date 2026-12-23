@@ -83,14 +83,14 @@ void NPC_Excess_Garrison(void)
             /* Calculate base max garrison from population */
             max_garrison = _CITIES[itr_cities].population;
 
-            if(_CITIES[itr_cities].bldg_status[GRANARY] == bs_Built || 
-                _CITIES[itr_cities].bldg_status[GRANARY] == bs_Replaced)
+            if(_CITIES[itr_cities].bldg_status[ToIndex(Building::Granary)] == bs_Built || 
+                _CITIES[itr_cities].bldg_status[ToIndex(Building::Granary)] == bs_Replaced)
             {
                 max_garrison += 2;
             }
 
-            if(_CITIES[itr_cities].bldg_status[FARMERS_MARKET] == bs_Built || 
-                _CITIES[itr_cities].bldg_status[FARMERS_MARKET] == bs_Replaced)
+            if(_CITIES[itr_cities].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Built || 
+                _CITIES[itr_cities].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Replaced)
             {
                 max_garrison += 2;
             }

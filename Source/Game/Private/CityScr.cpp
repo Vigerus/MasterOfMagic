@@ -282,10 +282,10 @@ void City_Screen(void)
 
     }
 
-    if(_CITIES[_city_idx].construction == bt_NONE)
+    if(_CITIES[_city_idx].construction == ToIndex(Building::None))
     {
 
-        CITIES_CONSTRUCTION(_city_idx, bt_Housing);
+        CITIES_CONSTRUCTION(_city_idx, ToIndex(Building::Housing));
 
     }
 
@@ -308,10 +308,10 @@ void City_Screen(void)
     //     stu_strcpy(m_city_screen_product_name, *_unit_type_table[Row].name);
     // }
     /* CLAUDE */  /* REBUG */  /* asm: cmp construction, 100 / jl - the unit name is the fall-through branch */
-    if(_CITIES[_city_idx].construction >= bt_NUM_BUILDINGS)
+    if(_CITIES[_city_idx].construction >= ToIndex(Building::FirstUnit))
     {
 
-        product_unit_type = (_CITIES[_city_idx].construction - bt_NUM_BUILDINGS);
+        product_unit_type = (_CITIES[_city_idx].construction - ToIndex(Building::FirstUnit));
 
         stu_strcpy(m_city_screen_product_name, *_unit_type_table[product_unit_type].name);
 
@@ -380,9 +380,9 @@ void City_Screen(void)
                 Set_City_Screen_Help_List();
                 Assign_Auto_Function(City_Screen_Draw, 1);
                 City_Can_Buy_Product();
-                if(_CITIES[_city_idx].construction >= bt_NUM_BUILDINGS)  // bt_MAX_BLDG_IDX
+                if(_CITIES[_city_idx].construction >= ToIndex(Building::FirstUnit))
                 {
-                    unit_type = (_CITIES[_city_idx].construction - bt_NUM_BUILDINGS);
+                    unit_type = (_CITIES[_city_idx].construction - ToIndex(Building::FirstUnit));
                     stu_strcpy(m_city_screen_product_name, *_unit_type_table[unit_type].name);
                 }
                 else
@@ -454,7 +454,7 @@ void City_Screen(void)
 
             debug_print_row++;
 
-            PSTRM(0, debug_print_row, _CITIES[_city_idx].bldg_status[bt_CityWalls], aWalls);  // "walls"
+            PSTRM(0, debug_print_row, _CITIES[_city_idx].bldg_status[ToIndex(Building::CityWalls)], aWalls);  // "walls"
 
             for(itr_entity_row = 0; itr_entity_row < 5; itr_entity_row++)
             {
@@ -564,9 +564,9 @@ void City_Screen(void)
                 //     stu_strcpy(m_city_screen_product_name, *_unit_type_table[Row].name);
                 // }
                 /* CLAUDE */  /* REBUG */  /* asm: cmp construction, 100 / jl - the unit name is the fall-through branch */
-                if(_CITIES[_city_idx].construction >= bt_NUM_BUILDINGS)
+                if(_CITIES[_city_idx].construction >= ToIndex(Building::FirstUnit))
                 {
-                    product_unit_type = (_CITIES[_city_idx].construction - bt_NUM_BUILDINGS);
+                    product_unit_type = (_CITIES[_city_idx].construction - ToIndex(Building::FirstUnit));
                     stu_strcpy(m_city_screen_product_name, *_unit_type_table[product_unit_type].name);
                 }
                 else
@@ -780,9 +780,9 @@ void City_Screen(void)
                                 stu_strcpy(GUI_String_2, bldg_data_table[cityscape_bldg_idx].name);
                                 stu_strcat(GUI_String_1, GUI_String_2);
                                 stu_strcat(GUI_String_1, aWillCeaseProductionOfYour1);  // "\x01 will cease production of your \x02"
-                                if(_CITIES[_city_idx].construction >= bt_NUM_BUILDINGS)
+                                if(_CITIES[_city_idx].construction >= ToIndex(Building::FirstUnit))
                                 {
-                                    stu_strcat(GUI_String_1, *_unit_type_table[(_CITIES[_city_idx].construction - bt_NUM_BUILDINGS)].name);
+                                    stu_strcat(GUI_String_1, *_unit_type_table[(_CITIES[_city_idx].construction - ToIndex(Building::FirstUnit))].name);
                                 }
                                 else
                                 {
@@ -817,9 +817,9 @@ void City_Screen(void)
                                 m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
                                 m_city_n_turns_to_produce = City_N_Turns_To_Produce(m_city_production_cost, _city_idx);
                                 City_Can_Buy_Product();
-                                if(_CITIES[_city_idx].construction >= bt_NUM_BUILDINGS)
+                                if(_CITIES[_city_idx].construction >= ToIndex(Building::FirstUnit))
                                 {
-                                    reqd_bldg_idx = (_CITIES[_city_idx].construction - bt_NUM_BUILDINGS);
+                                    reqd_bldg_idx = (_CITIES[_city_idx].construction - ToIndex(Building::FirstUnit));
                                     stu_strcpy(m_city_screen_product_name, *_unit_type_table[reqd_bldg_idx].name);
                                 }
                                 else
@@ -909,9 +909,9 @@ void City_Screen(void)
                     Assign_Auto_Function(City_Screen_Draw, 1);
                     City_Screen_Load();
                     City_Screen_Required_Buildings_List(_city_idx);
-                    if(_CITIES[_city_idx].construction >= bt_NUM_BUILDINGS)
+                    if(_CITIES[_city_idx].construction >= ToIndex(Building::FirstUnit))
                     {
-                        unit_type = (_CITIES[_city_idx].construction - bt_NUM_BUILDINGS);
+                        unit_type = (_CITIES[_city_idx].construction - ToIndex(Building::FirstUnit));
                         stu_strcpy(m_city_screen_product_name, *_unit_type_table[unit_type].name);
                     }
                     else
@@ -1113,10 +1113,10 @@ void City_Screen_Draw(void)
         if(city_cityscape_fields[itr] == city_screen_scanned_field)
         {
 
-            if(cityscape_bldg_fields[itr].field_bldg_idx >= bt_NUM_BUILDINGS)
+            if(cityscape_bldg_fields[itr].field_bldg_idx >= ToIndex(Building::SummoningCircle))
             {
 
-                _help_entries[9].help_idx = (HLP_SUMMONING_CIRCLE + (cityscape_bldg_fields[itr].field_bldg_idx - bt_NUM_BUILDINGS));
+                _help_entries[9].help_idx = (HLP_SUMMONING_CIRCLE + (cityscape_bldg_fields[itr].field_bldg_idx - ToIndex(Building::SummoningCircle)));
 
             }
             else
@@ -1166,9 +1166,9 @@ void City_Screen_Draw(void)
     Cityscape_Draw_Scanned_Building_Name(city_screen_scanned_field, 1, _CITIES[_city_idx].owner_idx);
 
     if(
-        (_CITIES[_city_idx].construction == bt_TradeGoods)
+        (_CITIES[_city_idx].construction == ToIndex(Building::TradeGoods))
         ||
-        (_CITIES[_city_idx].construction == bt_Housing)
+        (_CITIES[_city_idx].construction == ToIndex(Building::Housing))
     )
     {
         Draw(260, 149, city_block_out_seg);
@@ -1177,7 +1177,7 @@ void City_Screen_Draw(void)
         Set_Alias_Color(26);
         Set_Font_LF(0);
 
-        if(_CITIES[_city_idx].construction == bt_TradeGoods)
+        if(_CITIES[_city_idx].construction == ToIndex(Building::TradeGoods))
         {
             Print_Paragraph(262, 159, 50, proddescr_tradegoods, 2);
         }
@@ -1324,12 +1324,12 @@ void City_Screen_Draw2(void)
     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
 
     n_turns = m_city_n_turns_to_produce;
-    if(_CITIES[_city_idx].construction == bt_Housing)
+    if(_CITIES[_city_idx].construction == ToIndex(Building::Housing))
     {
         n_turns = City_N_Turns_To_Grow(_city_idx);
     }
 
-    if((n_turns > 0) && (_CITIES[_city_idx].construction != bt_TradeGoods))
+    if((n_turns > 0) && (_CITIES[_city_idx].construction != ToIndex(Building::TradeGoods)))
     {
         Print_Integer_Right(286, 140, n_turns);
 
@@ -1632,7 +1632,7 @@ void City_Built_Building_Message(int16_t x, int16_t y, int16_t city_idx, int16_t
     stu_strcpy(GUI_String_2, bldg_data_table[city_built_bldg_idx].name);
     stu_strcat(GUI_String_1, An(&GUI_String_2[0]));
     stu_strcat(GUI_String_1, " ");
-    if(city_built_bldg_idx == bt_CityWalls)
+    if(city_built_bldg_idx == ToIndex(Building::CityWalls))
     {
         tmp_strlen = (int16_t)strlen(GUI_String_2);
         GUI_String_2[(tmp_strlen - 1)] = 0;
@@ -1649,7 +1649,7 @@ void City_Built_Building_Message(int16_t x, int16_t y, int16_t city_idx, int16_t
 
     bitm_x = 0;
     bitm_y = 8;
-    if(city_built_bldg_idx == bt_CityWalls)
+    if(city_built_bldg_idx == ToIndex(Building::CityWalls))
     {
         Draw_Picture_To_Bitmap(cityscape_big_city_wall_seg, bldg_bitm_seg);
     }
@@ -1663,7 +1663,7 @@ void City_Built_Building_Message(int16_t x, int16_t y, int16_t city_idx, int16_t
     
     Copy_On_To_Off_Page();
 
-    if(city_built_bldg_idx == bt_CityWalls)
+    if(city_built_bldg_idx == ToIndex(Building::CityWalls))
     {
         Notify2(160, 60, tb_Green, GUI_String_1, 0, city_new_build_notify_grass_seg, 0, 8, cityscape_big_city_wall_seg, bitm_x, bitm_y, 0, 0);
     }
@@ -1931,17 +1931,17 @@ void Draw_Building_Picture_To_Bitmap(int16_t city_idx, int16_t bldg_idx, int16_t
     int16_t frame_count = 0;
     int16_t current_frame = 0;
 
-    // if(bldg_idx == bt_TradeGoods)
+    // if(bldg_idx == Building::TradeGoods)
     // {
     //     current_frame = FLIC_Get_CurrentFrame(building_trade_goods_seg);
     //     frame_count = FLIC_Get_FrameCount(building_trade_goods_seg);
     // }
-    // else if(bldg_idx == bt_Housing)
+    // else if(bldg_idx == Building::Housing)
     // {
     //     current_frame = FLIC_Get_CurrentFrame(bldg_housing_seg[_race_type_table[_CITIES[city_idx].race].house_type]);
     //     frame_count = FLIC_Get_FrameCount(bldg_housing_seg[_race_type_table[_CITIES[city_idx].race].house_type]);
     // }
-    // else if(bldg_idx == bt_CityWalls)
+    // else if(bldg_idx == Building::CityWalls)
     // {
     //     current_frame = FLIC_Get_CurrentFrame(cityscape_big_city_wall_seg);
     //     frame_count = FLIC_Get_FrameCount(cityscape_big_city_wall_seg);
@@ -1952,20 +1952,20 @@ void Draw_Building_Picture_To_Bitmap(int16_t city_idx, int16_t bldg_idx, int16_t
     //     current_frame = FLIC_Get_CurrentFrame(bldg_picts_seg[bldg_idx]);
     //     frame_count = FLIC_Get_FrameCount(bldg_picts_seg[bldg_idx]);
     // }
-    /* CLAUDE */  /* REBUG */  /* asm: mov ax, si / cmp ax, bt_TradeGoods / jz / cmp ax, bt_Housing / jz / cmp ax, bt_CityWalls / jz / jmp default - a switch */
+    /* CLAUDE */  /* REBUG */  /* asm: mov ax, si / cmp ax, Building::TradeGoods / jz / cmp ax, Building::Housing / jz / cmp ax, Building::CityWalls / jz / jmp default - a switch */
     switch(bldg_idx)
     {
-        case bt_TradeGoods:
+        case ToIndex(Building::TradeGoods):
         {
             current_frame = FLIC_Get_CurrentFrame(building_trade_goods_seg);
             frame_count = FLIC_Get_FrameCount(building_trade_goods_seg);
         } break;
-        case bt_Housing:
+        case ToIndex(Building::Housing):
         {
             current_frame = FLIC_Get_CurrentFrame(bldg_housing_seg[_race_type_table[_CITIES[city_idx].race].house_type]);
             frame_count = FLIC_Get_FrameCount(bldg_housing_seg[_race_type_table[_CITIES[city_idx].race].house_type]);
         } break;
-        case bt_CityWalls:
+        case ToIndex(Building::CityWalls):
         {
             current_frame = FLIC_Get_CurrentFrame(cityscape_big_city_wall_seg);
             frame_count = FLIC_Get_FrameCount(cityscape_big_city_wall_seg);
@@ -1986,19 +1986,19 @@ void Draw_Building_Picture_To_Bitmap(int16_t city_idx, int16_t bldg_idx, int16_t
     for(itr_frames = 0; itr_frames < frame_count; itr_frames++)
     {
 
-        // if(bldg_idx == bt_TradeGoods)
+        // if(bldg_idx == Building::TradeGoods)
         // {
         //     Set_Animation_Frame(building_trade_goods_seg, itr_frames);
         //     Draw_Picture_To_Bitmap(building_trade_goods_seg, bitmap);
         //     Get_Bitmap_Actual_Size(bitmap, &l_x1, &l_y1, &l_width, &l_height);
         // }
-        // else if(bldg_idx == bt_Housing)
+        // else if(bldg_idx == Building::Housing)
         // {
         //     Set_Animation_Frame(bldg_housing_seg[_race_type_table[_CITIES[city_idx].race].house_type], itr_frames);
         //     Draw_Picture_To_Bitmap(bldg_housing_seg[_race_type_table[_CITIES[city_idx].race].house_type], bitmap);
         //     Get_Bitmap_Actual_Size(bitmap, &l_x1, &l_y1, &l_width, &l_height);
         // }
-        // else if(bldg_idx == bt_CityWalls)
+        // else if(bldg_idx == Building::CityWalls)
         // {
         //     Set_Animation_Frame(cityscape_big_city_wall_seg, itr_frames);
         //     Draw_Picture_To_Bitmap(cityscape_big_city_wall_seg, bitmap);
@@ -2011,22 +2011,22 @@ void Draw_Building_Picture_To_Bitmap(int16_t city_idx, int16_t bldg_idx, int16_t
         //     Draw_Picture_To_Bitmap(bldg_picts_seg[bldg_idx], bitmap);
         //     Get_Bitmap_Actual_Size(bitmap, &l_x1, &l_y1, &l_width, &l_height);
         // }
-        /* CLAUDE */  /* REBUG */  /* asm: mov ax, si / cmp ax, bt_TradeGoods / jz / cmp ax, bt_Housing / jz / cmp ax, bt_CityWalls / jz / jmp default - a switch */
+        /* CLAUDE */  /* REBUG */  /* asm: mov ax, si / cmp ax, Building::TradeGoods / jz / cmp ax, Building::Housing / jz / cmp ax, Building::CityWalls / jz / jmp default - a switch */
         switch(bldg_idx)
         {
-            case bt_TradeGoods:
+            case ToIndex(Building::TradeGoods):
             {
                 Set_Animation_Frame(building_trade_goods_seg, itr_frames);
                 Draw_Picture_To_Bitmap(building_trade_goods_seg, bitmap);
                 Get_Bitmap_Actual_Size(bitmap, &l_x1, &l_y1, &l_width, &l_height);
             } break;
-            case bt_Housing:
+            case ToIndex(Building::Housing):
             {
                 Set_Animation_Frame(bldg_housing_seg[_race_type_table[_CITIES[city_idx].race].house_type], itr_frames);
                 Draw_Picture_To_Bitmap(bldg_housing_seg[_race_type_table[_CITIES[city_idx].race].house_type], bitmap);
                 Get_Bitmap_Actual_Size(bitmap, &l_x1, &l_y1, &l_width, &l_height);
             } break;
-            case bt_CityWalls:
+            case ToIndex(Building::CityWalls):
             {
                 Set_Animation_Frame(cityscape_big_city_wall_seg, itr_frames);
                 Draw_Picture_To_Bitmap(cityscape_big_city_wall_seg, bitmap);
@@ -2057,17 +2057,17 @@ void Draw_Building_Picture_To_Bitmap(int16_t city_idx, int16_t bldg_idx, int16_t
     *height = max_height;
     *width = max_width;
 
-    // if(bldg_idx == bt_TradeGoods)
+    // if(bldg_idx == Building::TradeGoods)
     // {
     //     Set_Animation_Frame(building_trade_goods_seg, current_frame);
     //     Draw_Picture_To_Bitmap(building_trade_goods_seg, bitmap);
     // }
-    // else if(bldg_idx == bt_Housing)
+    // else if(bldg_idx == Building::Housing)
     // {
     //     Set_Animation_Frame(bldg_housing_seg[_race_type_table[_CITIES[city_idx].race].house_type], current_frame);
     //     Draw_Picture_To_Bitmap(bldg_housing_seg[_race_type_table[_CITIES[city_idx].race].house_type], bitmap);
     // }
-    // else if(bldg_idx == bt_CityWalls)
+    // else if(bldg_idx == Building::CityWalls)
     // {
     //     Set_Animation_Frame(cityscape_big_city_wall_seg, current_frame);
     //     Draw_Picture_To_Bitmap(cityscape_big_city_wall_seg, bitmap);
@@ -2078,20 +2078,20 @@ void Draw_Building_Picture_To_Bitmap(int16_t city_idx, int16_t bldg_idx, int16_t
     //     Set_Animation_Frame(bldg_picts_seg[bldg_idx], current_frame);
     //     Draw_Picture_To_Bitmap(bldg_picts_seg[bldg_idx], bitmap);
     // }
-    /* CLAUDE */  /* REBUG */  /* asm: mov ax, si / cmp ax, bt_TradeGoods / jz / cmp ax, bt_Housing / jz / cmp ax, bt_CityWalls / jz / jmp default - a switch */
+    /* CLAUDE */  /* REBUG */  /* asm: mov ax, si / cmp ax, Building::TradeGoods / jz / cmp ax, Building::Housing / jz / cmp ax, Building::CityWalls / jz / jmp default - a switch */
     switch(bldg_idx)
     {
-        case bt_TradeGoods:
+        case ToIndex(Building::TradeGoods):
         {
             Set_Animation_Frame(building_trade_goods_seg, current_frame);
             Draw_Picture_To_Bitmap(building_trade_goods_seg, bitmap);
         } break;
-        case bt_Housing:
+        case ToIndex(Building::Housing):
         {
             Set_Animation_Frame(bldg_housing_seg[_race_type_table[_CITIES[city_idx].race].house_type], current_frame);
             Draw_Picture_To_Bitmap(bldg_housing_seg[_race_type_table[_CITIES[city_idx].race].house_type], bitmap);
         } break;
-        case bt_CityWalls:
+        case ToIndex(Building::CityWalls):
         {
             Set_Animation_Frame(cityscape_big_city_wall_seg, current_frame);
             Draw_Picture_To_Bitmap(cityscape_big_city_wall_seg, bitmap);
@@ -2118,7 +2118,7 @@ int16_t City_Can_Buy_Product(void)
         m_city_no_buy = ST_TRUE;
     }
 
-    if( (_CITIES[_city_idx].construction == bt_Housing) || (_CITIES[_city_idx].construction == bt_TradeGoods) )
+    if( (_CITIES[_city_idx].construction == ToIndex(Building::Housing)) || (_CITIES[_city_idx].construction == ToIndex(Building::TradeGoods)) )
     {
         m_city_no_buy = ST_TRUE;
     }

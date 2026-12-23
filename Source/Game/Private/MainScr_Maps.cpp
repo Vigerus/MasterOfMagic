@@ -1442,7 +1442,7 @@ void Draw_Map_Cities_In_Map_Window(int16_t screen_x, int16_t screen_y, int16_t m
         if(city_owner_idx == NEUTRAL_PLAYER_IDX)
         {
             /* OGBUG  tests == bs_Replaced (0): bs_NotBuilt (0xFF) and bs_Built (1) both take the walled picture, so every city shows walls; should test == bs_Built */
-            if(_CITIES[itr_cities].bldg_status[CITY_WALLS] == bs_Replaced)
+            if(_CITIES[itr_cities].bldg_status[ToIndex(Building::CityWalls)] == bs_Replaced)
             {
                 city_pict_seg = IMG_OVL_NoWall_City;  // CITYNOWA
             }
@@ -1466,7 +1466,7 @@ void Draw_Map_Cities_In_Map_Window(int16_t screen_x, int16_t screen_y, int16_t m
         else
         {
             /* OGBUG  tests == bs_Replaced (0): bs_NotBuilt (0xFF) and bs_Built (1) both take the walled picture, so every city shows walls; should test == bs_Built */
-            if(_CITIES[itr_cities].bldg_status[CITY_WALLS] == bs_Replaced)
+            if(_CITIES[itr_cities].bldg_status[ToIndex(Building::CityWalls)] == bs_Replaced)
             {
                 city_pict_seg = IMG_OVL_NoWall_City;
             }
@@ -2585,7 +2585,7 @@ void Draw_Map_Cities(int16_t screen_x, int16_t screen_y, int16_t map_grid_width,
                                 if(city_owner == NEUTRAL_PLAYER_IDX)
                                 {
                                     /* OGBUG  tests == bs_Replaced (0): bs_NotBuilt (0xFF) and bs_Built (1) both take the walled picture, so every city shows walls; should test == bs_Built */
-                                    if(_CITIES[itr_cities].bldg_status[CITY_WALLS] == bs_Replaced)
+                                    if(_CITIES[itr_cities].bldg_status[ToIndex(Building::CityWalls)] == bs_Replaced)
                                     {
                                         city_pict_seg = IMG_OVL_NoWall_City;  // CITYNOWA
                                     }
@@ -2608,7 +2608,7 @@ void Draw_Map_Cities(int16_t screen_x, int16_t screen_y, int16_t map_grid_width,
                                 else
                                 {
                                     /* OGBUG  tests == bs_Replaced (0): bs_NotBuilt (0xFF) and bs_Built (1) both take the walled picture, so every city shows walls; should test == bs_Built */
-                                    if(_CITIES[itr_cities].bldg_status[CITY_WALLS] == bs_Replaced)
+                                    if(_CITIES[itr_cities].bldg_status[ToIndex(Building::CityWalls)] == bs_Replaced)
                                     {
                                         city_pict_seg = IMG_OVL_NoWall_City;  // CITYNOWA
                                     }

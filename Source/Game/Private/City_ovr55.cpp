@@ -438,7 +438,7 @@ void Enemy_City_Screen_Draw(void)
     {
         if(city_cityscape_fields[itr] == city_screen_scanned_field)
         {
-            if(cityscape_bldg_fields[itr].field_bldg_idx < bt_NUM_BUILDINGS)
+            if(cityscape_bldg_fields[itr].field_bldg_idx < ToIndex(Building::SummoningCircle))
             {
                 // TODO  mov     [_help_entries.help_03.entry_idx], (HLP_GUISE + cityscape_bldg_fields[itr].bldg_idx)
             }
@@ -583,15 +583,15 @@ void Cityscape_Draw_Scanned_Building_Name(int16_t scanned_field, int16_t x_start
 
     for(itr = 0; itr < city_cityscape_field_count; itr++)
     {
-        assert(cityscape_bldg_fields[itr].field_bldg_idx >= bt_Barracks);
-        assert(cityscape_bldg_fields[itr].field_bldg_idx <= bt_Altar_Of_Battle);
+        assert(cityscape_bldg_fields[itr].field_bldg_idx >= ToIndex(Building::Barracks));
+        assert(cityscape_bldg_fields[itr].field_bldg_idx <= ToIndex(Building::AltarOfBattle));
 
         if(city_cityscape_fields[itr] != scanned_field)
         {
             continue;
         }
 
-        if(cityscape_bldg_fields[itr].field_bldg_idx < bt_Summoning_Circle)
+        if(cityscape_bldg_fields[itr].field_bldg_idx < ToIndex(Building::SummoningCircle))
         {
             if(_CITIES[_city_idx].bldg_status[cityscape_bldg_fields[itr].field_bldg_idx] == bs_Removed)
             {
@@ -633,7 +633,7 @@ void Cityscape_Draw_Scanned_Building_Name(int16_t scanned_field, int16_t x_start
                 Print_Centered((cityscape_bldg_fields[itr].field_print_sx + 1), (cityscape_bldg_fields[itr].field_print_sy + 6), bldg_data_table[cityscape_bldg_fields[itr].field_bldg_idx].name);
             }
         }
-        else  /* (cityscape_bldg_fields[itr].field_bldg_idx >= bt_Summoning_Circle) */
+        else  /* (cityscape_bldg_fields[itr].field_bldg_idx >= Building::SummoningCircle) */
         {
             Set_Font_Style_Outline(1, 0, 0, 0);
             if(
@@ -648,16 +648,16 @@ void Cityscape_Draw_Scanned_Building_Name(int16_t scanned_field, int16_t x_start
             Set_Alias_Color(8);
             Set_Outline_Color(0);
             
-            if(cityscape_bldg_fields[itr].field_bldg_idx == bt_Fortress)
+            if(cityscape_bldg_fields[itr].field_bldg_idx == ToIndex(Building::Fortress))
             {
                 stu_strcpy(string, _players[owner_idx].name);
                 Possessive(&string[0]);
                 Print_Centered((cityscape_bldg_fields[itr].field_print_sx + 1), (cityscape_bldg_fields[itr].field_print_sy - 4), string);
-                Print_Centered((cityscape_bldg_fields[itr].field_print_sx + 1), (cityscape_bldg_fields[itr].field_print_sy + 3), _magic_building_names[(cityscape_bldg_fields[itr].field_bldg_idx - bt_NUM_BUILDINGS)]);
+                Print_Centered((cityscape_bldg_fields[itr].field_print_sx + 1), (cityscape_bldg_fields[itr].field_print_sy + 3), _magic_building_names[(cityscape_bldg_fields[itr].field_bldg_idx - ToIndex(Building::SummoningCircle))]);
             }
             else
             {
-                Print_Centered((cityscape_bldg_fields[itr].field_print_sx + 1), (cityscape_bldg_fields[itr].field_print_sy + 3), _magic_building_names[(cityscape_bldg_fields[itr].field_bldg_idx - bt_NUM_BUILDINGS)]);
+                Print_Centered((cityscape_bldg_fields[itr].field_print_sx + 1), (cityscape_bldg_fields[itr].field_print_sy + 3), _magic_building_names[(cityscape_bldg_fields[itr].field_bldg_idx - ToIndex(Building::SummoningCircle))]);
             }
 
         }
@@ -693,7 +693,7 @@ int16_t Init_Outpost(void)
     _CITIES[_cities].sold_building = ST_FALSE;
     _CITIES[_cities].Pop_10s = 0;
     _CITIES[_cities].contacts = 0;
-    _CITIES[_cities].construction = bt_Housing;
+    _CITIES[_cities].construction = ToIndex(Building::Housing);
     _city_queues[_cities].count = 0;
     _CITIES[_cities].bldg_cnt = 0;
 
@@ -703,7 +703,7 @@ int16_t Init_Outpost(void)
     }
 
 
-    _CITIES[_cities].bldg_status[bt_NONE] = bs_Replaced;
+    _CITIES[_cities].bldg_status[ToIndex(Building::None)] = bs_Replaced;
 
 
     _CITIES[_cities].enchantments[WALL_OF_FIRE] = ST_FALSE;
@@ -832,7 +832,7 @@ _CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp, 2);  // TODO  
 
     _CITIES[city_idx].owner_idx = (int8_t)player_idx;
 
-    _CITIES[city_idx].construction = bt_TradeGoods;
+    _CITIES[city_idx].construction = ToIndex(Building::TradeGoods);
 
     _city_queues[city_idx].count = 0;
 
@@ -1210,10 +1210,10 @@ int16_t City_Building_Not_Needed_For_Product(int16_t city_idx, int16_t bldg_idx)
 
     product_idx = _CITIES[city_idx].construction;
 
-    if(product_idx >= bt_NUM_BUILDINGS)
+    if(product_idx >= ToIndex(Building::FirstUnit))
     {
 
-        product_idx -= bt_NUM_BUILDINGS;  // translate to unit_type_idx
+        product_idx -= ToIndex(Building::FirstUnit);  // translate to unit_type_idx
 
         if(
             (_unit_type_table[product_idx].reqd_bldg_1 == bldg_idx)
@@ -1266,10 +1266,10 @@ void City_Check_Production(int16_t city_idx)
 
     production_idx = _CITIES[city_idx].construction;
 
-    if(production_idx < bt_NUM_BUILDINGS)
+    if(production_idx < ToIndex(Building::FirstUnit))
     {
 
-        if(bldg_data_table[production_idx].reqd_bldg_1 > bt_NUM_BUILDINGS)
+        if(bldg_data_table[production_idx].reqd_bldg_1 >= btp_BREQ_Forest)
         {
 
             if(
@@ -1284,7 +1284,7 @@ void City_Check_Production(int16_t city_idx)
             }
 
         }
-        else  /* if(bldg_data_table[production_idx].reqd_bldg_1 > bt_NUM_BUILDINGS) */
+        else  /* if(bldg_data_table[production_idx].reqd_bldg_1 >= btp_BREQ_Forest) */
         {
 
             // C6385  Reading invalid data from '_CITIES[city_idx].bldg_status':  the readable size is '36' bytes, but 'bldg_data_table[production_idx].reqd_bldg_1' bytes may be read.
@@ -1310,10 +1310,10 @@ void City_Check_Production(int16_t city_idx)
         }
 
     }
-    else  /* if(_CITIES[city_idx].construction] < bt_NUM_BUILDINGS) */
+    else  /* if(_CITIES[city_idx].construction] < Building::FirstUnit) */
     {
 
-        production_idx -= bt_NUM_BUILDINGS;  // production index - bt_NUM_BUILDINGS == unit type index
+        production_idx -= ToIndex(Building::FirstUnit);  // production index - Building::FirstUnit == unit type index
 
         if(
             (
@@ -1367,7 +1367,7 @@ void City_Cancel_Production(int16_t city_idx)
     else
     {
 
-        _CITIES[city_idx].construction = bt_AUTOBUILD;
+        _CITIES[city_idx].construction = ToIndex(Building::Auto);
 
     }
 
@@ -1400,7 +1400,7 @@ int16_t City_Sell_Building_Value(int16_t bldg_idx, int16_t city_idx)
 {
     int16_t building_value = 0;
     building_value = (bldg_data_table[bldg_idx].construction_cost / 3);
-    if(bldg_idx == bt_CityWalls)
+    if(bldg_idx == ToIndex(Building::CityWalls))
     {
         building_value /= 2;
     }
@@ -2940,7 +2940,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 1)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_AnimistsGuild] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::AnimistsGuild)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -2952,7 +2952,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 2)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_Granary] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::Granary)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -2964,7 +2964,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 3)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_FarmersMarket] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::FarmersMarket)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -2976,7 +2976,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 4)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_ForestersGuild] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3050,7 +3050,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 3)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_Sawmill] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::Sawmill)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3062,7 +3062,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 4)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_ForestersGuild] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::ForestersGuild)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3074,7 +3074,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 5)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_MinersGuild] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3086,7 +3086,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 6)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_MechaniciansGuild] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::MechaniciansGuild)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3232,7 +3232,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 5)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_MinersGuild] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3244,7 +3244,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 7)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_Marketplace] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::Marketplace)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3256,7 +3256,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 8)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_Bank] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::Bank)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3268,7 +3268,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 9)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_MerchantsGuild] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::MerchantsGuild)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3315,9 +3315,9 @@ void Resource_Breakdown_Draw(void)
                     {
 
                         if(
-                            (_CITIES[_city_idx].bldg_status[bt_WizardsGuild] == bs_Replaced)
+                            (_CITIES[_city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Replaced)
                             ||
-                            (_CITIES[_city_idx].bldg_status[bt_WizardsGuild] == bs_Built)
+                            (_CITIES[_city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Built)
                         )
                         {
 
@@ -3359,7 +3359,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 2)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_Shrine] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::Shrine)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3371,7 +3371,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 3)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_Temple] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::Temple)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3383,7 +3383,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 4)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_Parthenon] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::Parthenon)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3395,7 +3395,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 5)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_Cathedral] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::Cathedral)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3407,7 +3407,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 6)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_AlchemistsGuild] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::AlchemistsGuild)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3419,7 +3419,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 7)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_WizardsGuild] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3431,7 +3431,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 12)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_MinersGuild] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::MinersGuild)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3505,7 +3505,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 0)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_Library] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::Library)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3517,7 +3517,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 1)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_SagesGuild] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::SagesGuild)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3529,7 +3529,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 2)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_University] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::University)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);
@@ -3541,7 +3541,7 @@ void Resource_Breakdown_Draw(void)
                     if(itr == 3)
                     {
 
-                        if(_CITIES[_city_idx].bldg_status[bt_WizardsGuild] == bs_Replaced)
+                        if(_CITIES[_city_idx].bldg_status[ToIndex(Building::WizardsGuild)] == bs_Replaced)
                         {
 
                             stu_strcat(GUI_String_1, str_Replaced__ovr055);

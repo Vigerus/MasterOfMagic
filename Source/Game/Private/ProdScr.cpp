@@ -156,8 +156,8 @@ static void Production_Screen_Fill_List(int16_t show_units, int16_t skip_basic_u
 
     production_list_count = 0;
 
-    product_idx = (show_units ? (bt_NUM_BUILDINGS + NUM_HERO_TYPES) : bt_Barracks);
-    last_product_idx = (show_units ? (bt_NUM_BUILDINGS + NUM_UNIT_TYPES - 1) : (NUM_BUILDINGS - 1));
+    product_idx = (show_units ? (ToIndex(Building::FirstUnit) + NUM_HERO_TYPES) : ToIndex(Building::Barracks));
+    last_product_idx = (show_units ? (ToIndex(Building::FirstUnit) + NUM_UNIT_TYPES - 1) : (NUM_BUILDINGS - 1));
 
     for(; product_idx <= last_product_idx; product_idx++)
     {
@@ -170,9 +170,9 @@ static void Production_Screen_Fill_List(int16_t show_units, int16_t skip_basic_u
             skip_basic_units
             &&
             (
-                (stu_stricmp(*_unit_type_table[(product_idx - bt_NUM_BUILDINGS)].name, "Spearmen") == 0)
+                (stu_stricmp(*_unit_type_table[(product_idx - ToIndex(Building::FirstUnit))].name, "Spearmen") == 0)
                 ||
-                (stu_stricmp(*_unit_type_table[(product_idx - bt_NUM_BUILDINGS)].name, "Swordsmen") == 0)
+                (stu_stricmp(*_unit_type_table[(product_idx - ToIndex(Building::FirstUnit))].name, "Swordsmen") == 0)
             )
         )
         {
@@ -212,10 +212,10 @@ static void Production_Screen_View_Product(int16_t product_idx)
     uv_specials_list_count = 0;
     uv_specials_list_index = 0;
 
-    if(product_idx >= bt_NUM_BUILDINGS)
+    if(product_idx >= ToIndex(Building::FirstUnit))
     {
-        Prod_Load_Battle_Unit((product_idx - bt_NUM_BUILDINGS), global_battle_unit);
-        Prod_Build_Specials_List((product_idx - bt_NUM_BUILDINGS), prod_specials_list, &uv_specials_list_count);
+        Prod_Load_Battle_Unit((product_idx - ToIndex(Building::FirstUnit)), global_battle_unit);
+        Prod_Build_Specials_List((product_idx - ToIndex(Building::FirstUnit)), prod_specials_list, &uv_specials_list_count);
     }
     else
     {
@@ -239,7 +239,7 @@ static void Production_Screen_Hover(int16_t field_idx)
         {
             production_queue_hover = itr;
             product_idx = production_queue.products[itr];
-            if(product_idx == bt_Repeat)
+            if(product_idx == ToIndex(Building::Repeat))
             {
                 product_idx = production_queue.products[(itr - 1)];
             }
@@ -286,7 +286,7 @@ static void Production_Screen_Click_List(int16_t list_idx)
 {
     int16_t product_idx = production_list[list_idx];
 
-    if((garrison_full == ST_TRUE) && (product_idx >= bt_NUM_BUILDINGS))
+    if((garrison_full == ST_TRUE) && (product_idx >= ToIndex(Building::FirstUnit)))
     {
         Production_Screen_Warn("There are already too many units currently in the city.");
         return;
@@ -354,7 +354,7 @@ void Production_Screen(void)
     production_queue = _city_queues[_city_idx];
     City_Queue_Remove_Unavailable(&production_queue, _city_idx);
 
-    production_show_units = (production_queue.products[0] >= bt_NUM_BUILDINGS);
+    production_show_units = (production_queue.products[0] >= ToIndex(Building::FirstUnit));
     Production_Screen_Build_List();
     if(production_list_count == 0)
     {
@@ -646,14 +646,14 @@ void Production_Screen_Draw(void)
 
 static char * Production_Name(int16_t product_idx)
 {
-    if(product_idx == bt_Repeat)
+    if(product_idx == ToIndex(Building::Repeat))
     {
         return "Repeat";
     }
 
-    if(product_idx >= bt_NUM_BUILDINGS)
+    if(product_idx >= ToIndex(Building::FirstUnit))
     {
-        return *_unit_type_table[(product_idx - bt_NUM_BUILDINGS)].name;
+        return *_unit_type_table[(product_idx - ToIndex(Building::FirstUnit))].name;
     }
 
     return bldg_data_table[product_idx].name;
@@ -672,7 +672,7 @@ static void Production_Screen_Draw_Tab(int16_t x, int16_t y, int16_t text_x, SAM
         colors[1] = PAL_TURQUOISE_BRIGHT;
         Set_Outline_Color((tab_seg == production_unlocked_tab_seg) ? PAL_STEEL_DARK : PAL_TURQUOISE_DARK);
     }
-    if((garrison_full == ST_TRUE) && (tab_seg != IMG_CTY_LeftBldTab) && (product_idx >= bt_NUM_BUILDINGS))
+    if((garrison_full == ST_TRUE) && (tab_seg != IMG_CTY_LeftBldTab) && (product_idx >= ToIndex(Building::FirstUnit)))
     {
         colors[0] = PAL_GREY_DARK;
         colors[1] = PAL_GREY_LIGHT;
