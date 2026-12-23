@@ -6,7 +6,7 @@ The target, and the rules on the way there. It is being worked out in rounds of 
 |---|---|---|
 | 1 | Session and turns | decided |
 | 2 | Data and contexts | decided |
-| 3 | Rules API: actions, events, random numbers, errors | open |
+| 3 | Rules API: actions, events, random numbers, errors | decided |
 | 4 | UI and drawing | open |
 | 5 | AI | open |
 | 6 | Combat | open |
@@ -41,6 +41,7 @@ The target, and the rules on the way there. It is being worked out in rounds of 
 - **Dependencies come through the constructor:** `LairSubsystem(IUnits & units, IWizards & wizards, IRandom & random, ...)`. Methods take only their own arguments. The constructor shows everything the class depends on.
 - There is no single context with everything in it. A class asks only for the interfaces it uses.
 - **Objects have IDs of their own type that never change:** `UnitId`, `CityId`, `LairId`. They cannot be mixed up, can be saved and sent, and one that no longer exists is simply not found. No raw indexes or pointers between subsystems.
+- An ID is a 32-bit number that counts up. Only the session gives them out, so there are no conflicts. The counter is saved with the game, and a number is never used again.
 - **Questions go through an interface, news through delegates.**
   - `IPlayerDecisions` has every question the rules can ask, one object per player. The UI, the AI and the network each implement all of it, or the program does not compile.
   - Delegates have no return value and any number of listeners. They only tell what has happened.
@@ -66,3 +67,38 @@ private:
 - Data that never changes during a game (unit types, spells, buildings, races) is loaded once, is `const` for everyone, and is passed in like any other dependency.
 
 **To solve:** exploration is stored for one player only today, so there is nothing yet to build the views of the others from.
+
+## 3. Rules API
+
+**Actions**
+
+- A player acts by submitting a small action object: `turn.Submit(MoveUnits{units, target})`. The UI, the AI and the network all use the same ones.
+- An action that moves units has a **list of unit IDs**, because a player can pick only some units of a stack. There is no stack object with its own ID; a stack is just the units on one square.
+- The session checks every action itself, whoever sent it. It never trusts the sender.
+- Actions are plain C++ structs in Game. **Protobuf stays inside the Network module**, which translates between messages and actions. Game, UI and AI never include a Protobuf header.
+
+**Events**
+
+- After each change the rules send an event with everything needed to show it: who, from where, to where, the result.
+- **The rules do not wait for the screen.** The UI puts events in a queue and plays them at its own speed. It can speed them up or skip them.
+- Before the UI shows a question from the rules, it plays the events that came before it.
+- A player only gets events they are allowed to see.
+
+**Threads**
+
+- On a player's own computer the session runs on the same thread as the UI. When the rules ask something, the UI runs its loop until there is an answer.
+- On a server each session has its own thread. Subsystems do not know about threads and share nothing between sessions.
+
+**Random numbers**
+
+- One generator per session, saved with the game. Only the rules use it. Anything random in the UI has its own.
+
+**Errors**
+
+- No exceptions. An action returns a result with a reason (`NotEnoughGold`, `NotYourTurn`) that the UI can show.
+- A bug is not a result: assert in Debug, log and refuse in Release.
+
+**Protobuf**
+
+- Version 3.21.9 from `F:\progs\libs\protobuf-3.21.9`, with its path in a props file, as for SDL3.
+- It is from the last line that builds without the Abseil library. It gets no more security fixes, which matters for a server open to the internet. As it stays inside Network, it can be replaced later without touching anything else.
