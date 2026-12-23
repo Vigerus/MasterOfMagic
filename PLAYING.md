@@ -27,12 +27,12 @@ Three artifacts, in the order most people want them:
 
 | Download | Use it when | How |
 |----------|-------------|-----|
-| `remom_<ver>_amd64.deb` | You're on Debian, Ubuntu, Mint, Pop!_OS… and want it **installed** — in your application menu, uninstallable, SDL2 handled by the package manager. | `sudo apt install ./remom_<ver>_amd64.deb` |
-| `ReMoM-<ver>-x86_64.AppImage` | Any other distro, or you'd rather not install anything. Bundles SDL2, so it runs anywhere. | `chmod +x` it, then run it |
-| `ReMoM-<ver>-Linux-*.zip` / `.tar.gz` | You want the bare binary and already have SDL2. | extract, `./ReMoM` |
+| `remom_<ver>_amd64.deb` | You're on Debian, Ubuntu, Mint, Pop!_OS… and want it **installed** — in your application menu, uninstallable, SDL3 handled by the package manager. | `sudo apt install ./remom_<ver>_amd64.deb` |
+| `ReMoM-<ver>-x86_64.AppImage` | Any other distro, or you'd rather not install anything. Bundles SDL3, so it runs anywhere. | `chmod +x` it, then run it |
+| `ReMoM-<ver>-Linux-*.zip` / `.tar.gz` | You want the bare binary and already have SDL3. | extract, `./ReMoM` |
 
 The `.deb` puts `ReMoM` on your `PATH`, so you can launch it from the menu or
-just type `ReMoM`. `apt` pulls in SDL2 and SDL2_mixer for you. To remove it:
+just type `ReMoM`. `apt` pulls in SDL3 for you. To remove it:
 
 ```sh
 sudo apt remove remom

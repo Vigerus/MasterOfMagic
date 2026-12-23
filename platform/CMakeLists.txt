@@ -7,11 +7,8 @@
 # Two distinct libraries are always produced:
 #   Platform_Windowless — no display, no audio, no external deps.  DeMoM and
 #                       the test executables link this.
-#   Platform          — the windowed backend (SDL2 default, or USE_SDL3 /
-#                       USE_WIN32).  ReMoM links this.
+#   Platform          — the windowed backend, on SDL3.  ReMoM links this.
 
-option(USE_SDL3 "Use SDL3 instead of SDL2 for the windowed backend (default: SDL2)" OFF)
-option(USE_WIN32 "Use native Win32 backend instead of SDL for the windowed backend (no SDL dependency)" OFF)
 option(MOUSE_DEBUG "Enable verbose mouse input debug logging to stderr" OFF)
 
 
@@ -42,8 +39,6 @@ target_include_directories(Platform_Windowless PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/windowless
 )
 
-target_compile_definitions(Platform_Windowless PUBLIC NO_SOUND_LIBRARY)
-
 if(MOUSE_DEBUG)
     target_compile_definitions(Platform_Windowless PUBLIC MOUSE_DEBUG)
 endif()
@@ -51,69 +46,25 @@ endif()
 
 
 # =========================================================================
-#  Platform — preset-selected windowed backend.
+#  Platform — windowed backend (SDL3).
 # =========================================================================
 
-if(USE_WIN32)
-    set(PLATFORM_BACKEND_DIR win32)
-    set(PLATFORM_SOURCES
-        win32/win_PFL.cpp
-        win32/win_KD.c
-        win32/win_MD.c
-        win32/win_CLK.c
-        win32/win_EMS.c
-        win32/win_Exit.c
-        win32/win_Video.c
-        win32/win_State.c
-        replay/Replay.c
-    )
-    set(PLATFORM_LINK_LIBS winmm)
-    set(PLATFORM_DEFINES _STU_WIN NO_SOUND_LIBRARY)
-elseif(USE_SDL3)
-    set(PLATFORM_BACKEND_DIR sdl3)
-    set(PLATFORM_SOURCES
-        sdl3/sdl3_EMM.c
-        sdl3/sdl3_Init.c
-        sdl3/sdl3_KD.c
-        sdl3/sdl3_MD.c
-        sdl3/sdl3_PFL.c
-        sdl3/sdl3_State.c
-        sdl3/sdl3_Timer.c
-        sdl3/sdl3_Video.c
-        replay/Replay.c
-    )
-    set(PLATFORM_LINK_LIBS SDL3::SDL3)
-    set(PLATFORM_DEFINES USE_SDL3)
-    if(NOT DISABLE_AUDIO)
-        list(APPEND PLATFORM_SOURCES sdl3/sdl3_Audio.c)
-        list(APPEND PLATFORM_LINK_LIBS SDL3_mixer::SDL3_mixer)
-    endif()
-else()
-    set(PLATFORM_BACKEND_DIR sdl2)
-    set(PLATFORM_SOURCES
-        sdl2/sdl2_EMM.c
-        sdl2/sdl2_Init.c
-        sdl2/sdl2_KD.c
-        sdl2/sdl2_MD.c
-        sdl2/sdl2_PFL.c
-        sdl2/sdl2_State.c
-        sdl2/sdl2_Timer.c
-        sdl2/sdl2_Video.c
-        replay/Replay.c
-    )
-    set(PLATFORM_LINK_LIBS SDL2::SDL2)
-    set(PLATFORM_DEFINES "")
-    if(NOT DISABLE_AUDIO)
-        list(APPEND PLATFORM_SOURCES sdl2/sdl2_Audio.c)
-        list(APPEND PLATFORM_LINK_LIBS SDL2_mixer::SDL2_mixer)
-        # sdl2_Audio.c uses dlsym() to filter transitively-loaded FluidSynth's
-        # log spam; CMAKE_DL_LIBS is "dl" on Linux, empty on Windows.
-        list(APPEND PLATFORM_LINK_LIBS ${CMAKE_DL_LIBS})
-    endif()
-endif()
+set(PLATFORM_SOURCES
+    sdl3/sdl3_Audio.c
+    sdl3/sdl3_EMM.c
+    sdl3/sdl3_Init.c
+    sdl3/sdl3_KD.c
+    sdl3/sdl3_MD.c
+    sdl3/sdl3_Music.c
+    sdl3/sdl3_PFL.c
+    sdl3/sdl3_State.c
+    sdl3/sdl3_Timer.c
+    sdl3/sdl3_Video.c
+    replay/Replay.c
+)
 
-# In-engine A/V capture for rendering the scripted demo video.  Backend-agnostic: each backend's
-# Platform_Video_Update() feeds it frames; the SDL backends also feed it post-mix audio.
+# In-engine A/V capture for rendering the scripted demo video.  Platform_Video_Update()
+# feeds it frames, sdl3_Audio.c the mixed audio.
 list(APPEND PLATFORM_SOURCES capture/PFL_Capture.c)
 
 # Platform-Input Layer 1: input responsiveness/smoothness metrics (runtime-gated, off by default).
@@ -135,10 +86,6 @@ list(APPEND PLATFORM_SOURCES viewport/PFL_Video_Settings.c)
 set_source_files_properties(${PLATFORM_SOURCES} PROPERTIES LANGUAGE CXX)
 add_library(Platform STATIC ${PLATFORM_SOURCES})
 
-if(PLATFORM_DEFINES)
-    target_compile_definitions(Platform PUBLIC ${PLATFORM_DEFINES})
-endif()
-
 if(MOUSE_DEBUG)
     target_compile_definitions(Platform PUBLIC MOUSE_DEBUG)
 endif()
@@ -147,9 +94,12 @@ target_include_directories(Platform PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 target_include_directories(Platform PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/${PLATFORM_BACKEND_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/sdl3
 )
 
-target_link_libraries(Platform PRIVATE ${PLATFORM_LINK_LIBS})
+target_link_libraries(Platform PRIVATE SDL3::SDL3)
+if(WIN32)
+    target_link_libraries(Platform PRIVATE winmm)  # MIDI out (sdl3_Music.c)
+endif()
 
 add_subdirectory(tests)

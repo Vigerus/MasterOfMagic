@@ -56,16 +56,16 @@ libstu_a_CFLAGS = $(AM_CFLAGS) \
     -I$(srcdir)/STU/src
 
 # -------------------------------------------------------------------------
-#  Platform — windowed backend (SDL2 default, SDL3 with --with-sdl3).
-#  ReMoM links this.
+#  Platform — windowed backend (SDL3).  ReMoM links this.
 # -------------------------------------------------------------------------
 
-if USE_SDL3
-PLATFORM_CORE_SOURCES = \
+libplatform_a_SOURCES = \
+    platform/sdl3/sdl3_Audio.c \
     platform/sdl3/sdl3_EMM.c \
     platform/sdl3/sdl3_Init.c \
     platform/sdl3/sdl3_KD.c \
     platform/sdl3/sdl3_MD.c \
+    platform/sdl3/sdl3_Music.c \
     platform/sdl3/sdl3_PFL.c \
     platform/sdl3/sdl3_State.c \
     platform/sdl3/sdl3_Timer.c \
@@ -76,54 +76,15 @@ PLATFORM_CORE_SOURCES = \
     platform/viewport/PFL_Viewport.c \
     platform/viewport/PFL_Video_Settings.c \
     platform/replay/Replay.c
-PLATFORM_BACKEND_DIR = platform/sdl3
-else
-PLATFORM_CORE_SOURCES = \
-    platform/sdl2/sdl2_EMM.c \
-    platform/sdl2/sdl2_Init.c \
-    platform/sdl2/sdl2_KD.c \
-    platform/sdl2/sdl2_MD.c \
-    platform/sdl2/sdl2_PFL.c \
-    platform/sdl2/sdl2_State.c \
-    platform/sdl2/sdl2_Timer.c \
-    platform/sdl2/sdl2_Video.c \
-    platform/capture/PFL_Capture.c \
-    platform/metrics/PFL_Input_Metrics.c \
-    platform/metrics/PFL_Perf.c \
-    platform/viewport/PFL_Viewport.c \
-    platform/viewport/PFL_Video_Settings.c \
-    platform/replay/Replay.c
-PLATFORM_BACKEND_DIR = platform/sdl2
-endif
-
-if HAVE_AUDIO
-if USE_SDL3
-PLATFORM_AUDIO_SOURCES = \
-    platform/sdl3/sdl3_Audio.c
-else
-PLATFORM_AUDIO_SOURCES = \
-    platform/sdl2/sdl2_Audio.c
-endif
-else
-PLATFORM_AUDIO_SOURCES =
-endif
-
-libplatform_a_SOURCES = \
-    $(PLATFORM_CORE_SOURCES) \
-    $(PLATFORM_AUDIO_SOURCES)
 
 libplatform_a_CFLAGS = $(AM_CFLAGS) \
     $(SDL_CFLAGS) \
     -I$(srcdir)/platform/include \
-    -I$(srcdir)/$(PLATFORM_BACKEND_DIR)
-
-if HAVE_AUDIO
-libplatform_a_CFLAGS += $(SDL_MIXER_CFLAGS)
-endif
+    -I$(srcdir)/platform/sdl3
 
 # -------------------------------------------------------------------------
 #  Platform_Windowless — always built, no external dependencies.
-#  DeMoM links this regardless of the ReMoM backend choice.
+#  DeMoM links this.
 # -------------------------------------------------------------------------
 
 libplatform_windowless_a_SOURCES = \
@@ -139,7 +100,6 @@ libplatform_windowless_a_SOURCES = \
     platform/replay/Replay.c
 
 libplatform_windowless_a_CFLAGS = $(AM_CFLAGS) \
-    -DNO_SOUND_LIBRARY \
     -I$(srcdir)/platform/include \
     -I$(srcdir)/platform/windowless
 
@@ -318,10 +278,6 @@ ReMoM_LDADD = \
     libstu.a \
     $(SDL_LIBS)
 
-if HAVE_AUDIO
-ReMoM_LDADD += $(SDL_MIXER_LIBS)
-endif
-
 ReMoM_LDADD += -lm
 
 # =========================================================================
@@ -337,7 +293,6 @@ DeMoM_SOURCES = \
     src/Automation_Driver.c
 
 DeMoM_CFLAGS = $(AM_CFLAGS) \
-    -DNO_SOUND_LIBRARY \
     -I$(srcdir)/MoX/src \
     -I$(srcdir)/MoM/src \
     -I$(srcdir)/platform/include \

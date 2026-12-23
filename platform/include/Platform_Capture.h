@@ -14,7 +14,7 @@
  *
  * Output files in <out_dir>:
  *   video_rgb24.raw    constant-rate RGB24 frames, screen_pixel_width x screen_pixel_height
- *   audio.wav          post-mix PCM (SDL backends only; the win32 backend has no audio)
+ *   audio.wav          post-mix PCM (sound effects; the MIDI music goes to the OS synthesizer, past the mixer)
  *   capture_info.txt   fps / dimensions / audio format / frame count -- feeds the ffmpeg step
  */
 
@@ -56,7 +56,7 @@ int Platform_Capture_Active(void);
 void Platform_Capture_Video_Frame(const uint8_t * indexed, int w, int h, const PFL_Color * palette);
 
 /**
- * Submit mixed audio.  Call from the SDL_mixer post-mix hook (Mix_SetPostMix) so the captured
+ * Submit mixed audio.  Call from the audio device's post-mix callback so the captured
  * stream is exactly what the player hears.
  * @param stream   Interleaved PCM in the device format.
  * @param len      Length of stream in bytes.

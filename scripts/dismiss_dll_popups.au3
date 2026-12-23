@@ -10,7 +10,7 @@ HotKeySet("^+q", "_Exit")
 Global Const $SRC_DIR = @ScriptDir & "\..\bin"
 
 ; DLL files to stage
-Global Const $DLL_FILES[4] = ["SDL2.dll", "SDL2d.dll", "SDL2_mixer.dll", "gmock.dll"]
+Global Const $DLL_FILES[1] = ["gmock.dll"]
 
 ; Test output directories where executables live
 Global Const $TEST_DIRS[7] = [ _

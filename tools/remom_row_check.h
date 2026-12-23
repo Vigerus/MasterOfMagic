@@ -8,11 +8,9 @@
       edge   -- a drawable pixel shows the game pixel its top/left edge falls in:     floor((p - rect) * game / size)
     The Viewport uses the centre rule (an exact tie goes to the later game pixel).
 
-    Each tool draws a 320x200 image whose every pixel encodes its own x and y (R = x & 255, B = x >> 8, G = y) into each of the
-    rects below, reads the result back as 32-bit 0xAARRGGBB, and calls Row_Check_Report() for each rect. Used by:
-      remom_video_probe --row-check    SDL2 render drivers
-      remom_row_check_sdl3             SDL3 render drivers
-      remom_row_check_gdi              GDI StretchDIBits with COLORONCOLOR (the Win32 backend's present)
+    The tool draws a 320x200 image whose every pixel encodes its own x and y (R = x & 255, B = x >> 8, G = y) into each of the
+    rects below, reads the result back as 32-bit 0xAARRGGBB, and calls Row_Check_Report() for each rect. Used by
+    remom_row_check_sdl3.
 */
 
 #ifndef REMOM_ROW_CHECK_H

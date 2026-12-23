@@ -24,8 +24,8 @@
  * provably fits below offset[0], and names are used for the listing only — never for output filenames.  Names are also 8.3 truncated to 8 characters ("MOM81.XM" is really MOM81.XMI), which would make them a poor basis for a
  * filename anyway.
  *
- * Sound entries (MUSIC.LBX, SOUNDFX.LBX) carry a 16-byte wrapper ahead of the payload (LEN_LBX_SND_HDR, platform/sdl2/sdl2_Audio.c:132):
- *   +0  uint16  0xDEAF                                 (SNDMAGSIG, platform/sdl2/PFL_Audio_Internal.h:42)
+ * Sound entries (MUSIC.LBX, SOUNDFX.LBX) carry a 16-byte wrapper ahead of the payload (LBX_SOUND_HEADER_SIZE, platform/sdl3/sdl3_Audio.c):
+ *   +0  uint16  0xDEAF                                 (SNDMAGSIG, platform/sdl3/sdl3_Audio.c)
  *   +2  uint16  subtype: 1 = XMI (music), 2 = VOC (sfx)
  * By default the wrapper is stripped so the output is a standalone .XMI / .VOC that external tools accept.  --raw keeps it.
  *
@@ -55,7 +55,7 @@
 #define LBX_NAME_LEN                  9
 #define LBX_DESCRIPTION_LEN           23
 
-/* Sound-entry wrapper (mirror platform/sdl2/sdl2_Audio.c) */
+/* Sound-entry wrapper (mirror platform/sdl3/sdl3_Audio.c) */
 #define LEN_LBX_SND_HDR               16
 #define SNDMAGSIG                     0xDEAF
 #define LBX_ENTRY_TYPE_SOUND_XMI      0x0001

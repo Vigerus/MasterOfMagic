@@ -19,7 +19,6 @@ MoO2
 extern "C" {
 #endif
 
-// sdl2_Audio.C
 int16_t Play_Sound(void * sound_buffer, uint32_t sound_buffer_size);
 
 

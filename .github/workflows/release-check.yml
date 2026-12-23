@@ -49,19 +49,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      # No build-dir cache here: MSVC-release just flipped from Win32 to SDL2, and a
-      # restored stale cache would keep USE_WIN32=TRUE (cache vars persist) and
-      # silently build the wrong backend. Fresh configure each run.
-      - name: Fetch SDL2 + SDL2_mixer (VC dev libraries)
+      - name: Fetch SDL3 (VC dev library)
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p /c/devellib && cd /c/devellib
-          curl -fSL -o SDL2.zip       https://github.com/libsdl-org/SDL/releases/download/release-2.32.2/SDL2-devel-2.32.2-VC.zip
-          curl -fSL -o SDL2_mixer.zip https://github.com/libsdl-org/SDL_mixer/releases/download/release-2.8.1/SDL2_mixer-devel-2.8.1-VC.zip
-          unzip -q SDL2.zip
-          unzip -q SDL2_mixer.zip
-          ls -d SDL2-2.32.2 SDL2_mixer-2.8.1   # fail early if the extracted names differ
+          curl -fSL -o SDL3.zip https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-devel-3.4.22-VC.zip
+          unzip -q SDL3.zip
+          sed -i 's#<SDL3Dir>.*</SDL3Dir>#<SDL3Dir>C:/devellib/SDL3-3.4.22</SDL3Dir>#' "$GITHUB_WORKSPACE/SDL3.props"
 
       - name: Configure (MSVC-release preset)
         run: cmake --preset MSVC-release
@@ -128,10 +123,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install build tools and SDL2
+      - name: Install build tools and SDL3
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build clang pkg-config libsdl2-dev libsdl2-mixer-dev
+          sudo apt-get install -y build-essential cmake ninja-build clang pkg-config \
+                                  libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libegl1-mesa-dev libgl1-mesa-dev libpulse-dev libpipewire-0.3-dev libasound2-dev
+          ./scripts/install-sdl3-linux.sh 3.4.22
 
       - name: Cache CMake build directory
         uses: actions/cache@v4
@@ -164,21 +161,25 @@ jobs:
 
   deb-package:
     name: Linux .deb packaging
-    # Same runner as the release job: pinned for the GLIBC FLOOR, and it also
-    # proves ReMoM still builds against 22.04's older SDL2 headers.
-    runs-on: ubuntu-22.04
+    # Same container as the release job: the oldest Debian with SDL3.
+    runs-on: ubuntu-24.04
+    container: debian:13
     # Packaging gate only -- linux-release above already runs the test suite on
     # the same code, so this job skips ctest and checks that the .deb still
     # builds and still contains exactly what it should.
 
+    defaults:
+      run:
+        shell: bash
+
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install build tools and SDL2
+      - name: Install build tools and SDL3
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build clang pkg-config \
-                                  libsdl2-dev libsdl2-mixer-dev dpkg-dev lintian
+          apt-get update
+          apt-get install -y build-essential cmake ninja-build clang pkg-config \
+                                  libsdl3-dev git ca-certificates curl dpkg-dev lintian file
 
       - name: Cache CMake build directory
         uses: actions/cache@v4
@@ -218,10 +219,8 @@ jobs:
             echo "::error::packaged file set changed"; diff <(echo "$EXPECTED") <(echo "$ACTUAL"); exit 1
           fi
 
-          dpkg -I "$DEB" | grep -q 'Depends:.*libsdl2-2\.0-0' \
-            || { echo "::error::no libsdl2 dependency -- shlibdeps did not run?"; exit 1; }
-          dpkg -I "$DEB" | grep -q 'Depends:.*libsdl2-mixer' \
-            || { echo "::error::no libsdl2-mixer dependency -- was audio disabled?"; exit 1; }
+          dpkg -I "$DEB" | grep -q 'Depends:.*libsdl3-0' \
+            || { echo "::error::no libsdl3 dependency -- shlibdeps did not run?"; exit 1; }
 
       - name: Lint the package (lintian, non-blocking)
         continue-on-error: true
@@ -250,8 +249,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install SDL2 and tools
-        run: brew install sdl2 sdl2_mixer ninja
+      - name: Install SDL3 and tools
+        run: brew install sdl3 ninja
 
       - name: Cache CMake build directory
         uses: actions/cache@v4

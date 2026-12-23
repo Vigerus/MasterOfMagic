@@ -37,31 +37,19 @@ set_source_files_properties(${DEMO_SOURCES} PROPERTIES LANGUAGE CXX)
 
 set_target_properties(demo_vga PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-if(USE_WIN32)
-    target_compile_definitions(demo_vga PUBLIC _STU_WIN)
-elseif(USE_SDL3)
-    target_compile_definitions(demo_vga PUBLIC USE_SDL3)
-endif()
-
-if(USE_WIN32)
-    set(_sdl_main_lib "")
-elseif(USE_SDL3)
-    set(_sdl_main_lib SDL3::SDL3)
-else()
-    set(_sdl_main_lib SDL2::SDL2)
-endif()
-
 target_link_libraries(demo_vga PUBLIC
     momlib
     MOX
     STU
     Platform
-    ${_sdl_main_lib}
+    SDL3::SDL3
 )
 
 target_include_directories(demo_vga PUBLIC
     ${PROJECT_SOURCE_DIR}
 )
+
+add_dependencies(demo_vga copy_sdl3)
 
 set_target_properties(demo_vga PROPERTIES
     VS_DEBUGGER_WORKING_DIRECTORY "$<TARGET_FILE_DIR:demo_vga>"

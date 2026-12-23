@@ -124,8 +124,7 @@ extern uint64_t sdl3_performance_counter;
 extern int sdl3_window_width;
 extern int sdl3_window_height;
 
-/* Viewport: where the game image is shown in the window, and the window <-> game mouse mapping (sdl3_Video.c).
-   PLAN-Fullscreen.md phase 7 -- the SDL3 port of the SDL2 backend's phases 1-6. */
+/* Viewport: where the game image is shown in the window, and the window <-> game mouse mapping (sdl3_Video.c). */
 #include "../include/Platform_Viewport.h"
 extern struct s_VIEWPORT sdl3_viewport;
 /* Re-read the window and drawable sizes and recompute sdl3_viewport. Returns 1 if it changed (and logs the new one). */

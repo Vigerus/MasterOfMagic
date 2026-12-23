@@ -53,9 +53,8 @@ MAPVK_VK_TO_VSC = 0
 
 
 def key_event(vk, up):
-    # The hardware scan code goes with the virtual-key code, as a real keyboard sends. SDL2 identifies keys by scan code: with wScan = 0
-    # it dropped every key but Ctrl (which it reads by virtual-key code), so Ctrl+Alt+Shift+Q never reached it. The Win32 backend reads
-    # the virtual-key code and worked either way.
+    # The hardware scan code goes with the virtual-key code, as a real keyboard sends. SDL identifies keys by scan code: with wScan = 0
+    # it dropped every key but Ctrl (which it reads by virtual-key code), so Ctrl+Alt+Shift+Q never reached it.
     event = INPUT()
     event.type = INPUT_KEYBOARD
     event.u.ki = KEYBDINPUT(vk, user32.MapVirtualKeyW(vk, MAPVK_VK_TO_VSC), KEYEVENTF_KEYUP if up else 0, 0, 0)

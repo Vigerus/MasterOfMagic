@@ -3488,52 +3488,6 @@ void Update_Cycle(int16_t *color_min, int16_t * color_max)
 // PLATFORM  
 // PLATFORM  }
 
-// #ifdef _STU_WIN
-// 
-// #include "../../MoX/src/MOX_TYPE.h"
-// 
-// // TODO  turn this into MoX64 or somesuch; not PFL, just not OG/DOS/16-bit/6-bpp (VGA)
-// 
-// /*
-//     WIZARDS.EXE  seg021
-// */
-// 
-// // WZD s21p01
-// // MoO2: Refresh_Palette |-> Store_Palette_Block_
-// // 1oom :: uipal.c :: void ui_palette_set_n(void)
-// // AKA VGA_DAC_Write()
-// // IBM-PC, VGA, MS-DOS: write to the VGA-DAC
-// // MS-Windows: write to PFL-provded palette buffer
-// /*
-//     copy current_palette to PFL_palette
-// 
-// */
-// void Apply_Palette(void)
-// {
-// 
-//     int16_t itr;
-// 
-//     for (itr = 0; itr < 256; itr++)  // TODO  ~ #define Color Count
-//     {
-//         if(*(current_palette + 768 + itr) == 1)  // TODO  ~ #define Palette Flags Offset
-//         {
-//             // ¿ XBGR pixel format ?
-//             *(platform_palette_buffer + (itr * 4) + 3) = 0x00;
-//             *(platform_palette_buffer + (itr * 4) + 2) = (*(current_palette + (itr * 3) + 0) << 2);
-//             *(platform_palette_buffer + (itr * 4) + 1) = (*(current_palette + (itr * 3) + 1) << 2);
-//             *(platform_palette_buffer + (itr * 4) + 0) = (*(current_palette + (itr * 3) + 2) << 2);
-//         }
-//     }
-// 
-//     // Here, in MoO1 and MoM, it clears the palette change flags - REP STOSW of 0 128 times
-// 
-// }
-// 
-// #endif
-
-
-
-// #ifdef _STU_SDL2
 
 // WZD s21p01
 void Apply_Palette(void)
@@ -3580,7 +3534,6 @@ void Apply_Palette(void)
     TRACE_EXIT();
 }
 
-// #endif
 
 
 

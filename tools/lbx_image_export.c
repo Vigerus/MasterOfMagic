@@ -21,7 +21,7 @@
  * Palette:
  *   The base palette is FONTS.LBX entry (PALETTE + 2), first 768 bytes -- the same entry and bytes Load_Palette() (MoX/src/Fonts.c) copies into current_palette.  Draw() then overlays the
  *   entry's own palette range, when it has one, through FLIC_Load_Palette().  6-bit VGA components expand to 8-bit with << 2, exactly as Platform_Palette_Update() does
- *   (platform/sdl2/sdl2_Video.c, platform/win32/win_PFL.cpp), so the RGBA output is byte-for-byte what the game presents.
+ *   (platform/sdl3/sdl3_Video.c), so the RGBA output is byte-for-byte what the game presents.
  *
  * Outputs per entry (stem and index from the archive, e.g. LOAD_000):
  *   <STEM>_<NNN>_indexed.png   8-bit indexed PNG: the decoded palette indices plus the 256-colour palette -- the index-preserving export.  Transparent pixels are written as ST_TRANSPARENT (0) and

@@ -145,7 +145,7 @@ void Platform_Set_Warp_Guard(void)
     pfl_warp_guard_until = SDL_GetTicks() + 100;
 }
 
-/* CLAUDE: the captured mouse (relative mouse mode), as in sdl2_PFL.c. While captured, the game cursor is tracked here from the
+/* CLAUDE: the captured mouse (relative mouse mode). While captured, the game cursor is tracked here from the
    relative motion alone. SDL's absolute position is not used: on Linux it is replaced by wherever the real pointer is (seen on
    GNOME/XWayland with SDL2: the first small move jumped the cursor to the picture's left edge), while the relative motion stays
    right. Moves are scaled from window pixels to game pixels by the picture's size, with the remainders carried so slow movement
@@ -445,8 +445,8 @@ void sdl3_Mouse_Confine_Update(void)
 }
 
 /* While captured, never let the OS mouse position sit off the game image: warp it to the nearest point on the image. SDL's
-   mouse rect alone was not enough on SDL2 with relative mode (the OS position still ran into the bars), so both backends do
-   this. Called by both mouse polls with the position they just read. */
+   mouse rect alone was not enough with relative mode on SDL2 (the OS position still ran into the bars), so the backend does
+   this too. Called by both mouse polls with the position they just read. */
 void sdl3_Mouse_Keep_On_Image(int window_x, int window_y)
 {
     int image_x = 0;
@@ -641,8 +641,7 @@ static void Platform_Update_Mouse_Position(int l_mx, int l_my)
     int gx = 0;
     int gy = 0;
 
-    /* CLAUDE: through the viewport (letterbox, high-DPI). Off the image -- a black bar -- the pointer stops on the nearest edge,
-       as in the SDL2 backend (PLAN-Fullscreen.md phase 7). */
+    /* CLAUDE: through the viewport (letterbox, high-DPI). Off the image -- a black bar -- the pointer stops on the nearest edge. */
     Platform_Window_To_Game(l_mx, l_my, &game_x, &game_y);
     sdl3_Mouse_Keep_On_Image(l_mx, l_my);
     gx = game_x;

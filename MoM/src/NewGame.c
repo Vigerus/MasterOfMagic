@@ -1573,8 +1573,6 @@ NOTE(JimBalcomb,20251221): definitely done-done, non-WIP
 
 #if   (PLATFORM == DOS16)
     GAME_WizardsLaunch(8);
-#elif (PLATFORM == SDL2)
-    current_screen = scr_Main_Screen;
 #elif (PLATFORM == LIN64)
     current_screen = scr_Main_Screen;
 #elif (PLATFORM == MAC64)

@@ -2,8 +2,8 @@
  * PFL_Capture.c — in-engine A/V capture (see Platform_Capture.h and
  * doc/@AI_Plans/PRD-Scripted-Demo-Capture.md).
  *
- * Backend-agnostic: each windowed backend's Platform_Video_Update() feeds video here, and the SDL
- * backends' post-mix hook feeds audio.  Nothing in this file touches SDL or Win32.
+ * Backend-agnostic: Platform_Video_Update() feeds video here, and the audio device's post-mix
+ * callback feeds audio.  Nothing in this file touches SDL.
  */
 
 #include "../include/Platform_Capture.h"
@@ -195,7 +195,7 @@ static void Capture_Write_Info(void)
     }
     else
     {
-        fprintf(f, "audio_file=\n");   /* silent capture (e.g. the win32 backend) */
+        fprintf(f, "audio_file=\n");   /* silent capture */
     }
 
     stu_fclose(f);

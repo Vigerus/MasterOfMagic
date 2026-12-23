@@ -13,9 +13,6 @@
 #include "sdl3_PFL.h"
 
 #include <SDL3/SDL.h>
-#ifndef NO_SOUND_LIBRARY
-#include <SDL3_mixer/SDL_mixer.h>
-#endif
 
 #include <assert.h>
 #include <stdio.h>
@@ -44,14 +41,89 @@
 
 
 
+static void SDLCALL sdl3_Log_SDL_Output(void * userdata, int category, SDL_LogPriority priority, const char * message)
+{
+    (void)userdata;
+    (void)category;
+    if(priority >= SDL_LOG_PRIORITY_ERROR)
+    {
+        LOG_ERROR(LOG_CAT_SDL3_INIT, "SDL: %s", message);
+    }
+    else if(priority >= SDL_LOG_PRIORITY_WARN)
+    {
+        LOG_WARN(LOG_CAT_SDL3_INIT, "SDL: %s", message);
+    }
+    else
+    {
+        LOG_INFO(LOG_CAT_SDL3_INIT, "SDL: %s", message);
+    }
+}
+
+/* What a "won't start" or "choppy" report needs from the log. */
+static void sdl3_Log_Graphics_Environment(void)
+{
+    int version = SDL_GetVersion();
+    int display_count = 0;
+    SDL_DisplayID * displays = SDL_GetDisplays(&display_count);
+
+    LOG_INFO(LOG_CAT_SDL3_INIT, "graphics: SDL %d.%d.%d, video driver %s", SDL_VERSIONNUM_MAJOR(version), SDL_VERSIONNUM_MINOR(version), SDL_VERSIONNUM_MICRO(version), SDL_GetCurrentVideoDriver());
+    for(int itr = 0; itr < SDL_GetNumRenderDrivers(); itr++)
+    {
+        LOG_INFO(LOG_CAT_SDL3_INIT, "graphics:   render driver [%d] = %s", itr, SDL_GetRenderDriver(itr));
+    }
+    for(int itr = 0; (displays != NULL) && (itr < display_count); itr++)
+    {
+        const SDL_DisplayMode * mode = SDL_GetDesktopDisplayMode(displays[itr]);
+        if(mode != NULL)
+        {
+            LOG_INFO(LOG_CAT_SDL3_INIT, "graphics:   display [%d] %s = %dx%d @ %.2f Hz", itr, SDL_GetDisplayName(displays[itr]), mode->w, mode->h, mode->refresh_rate);
+        }
+    }
+    SDL_free(displays);
+}
+
+/* [Video] monitor in ReMoM.ini: the display the window is centred on, and so the one fullscreen goes to. */
+static int sdl3_Startup_Window_Position(void)
+{
+    int monitor = Platform_Video_Monitor();
+    int position = SDL_WINDOWPOS_CENTERED;
+
+    if(monitor != PLATFORM_VIDEO_MONITOR_AUTO)
+    {
+        int display_count = 0;
+        SDL_DisplayID * displays = SDL_GetDisplays(&display_count);
+        if((displays != NULL) && (monitor < display_count))
+        {
+            position = (int)SDL_WINDOWPOS_CENTERED_DISPLAY(displays[monitor]);
+            LOG_INFO(LOG_CAT_SDL3_INIT, "graphics: [Video] monitor = %d: starting on that display (of %d)", monitor, display_count);
+        }
+        else
+        {
+            LOG_WARN(LOG_CAT_SDL3_INIT, "graphics: [Video] monitor = %d, but there are only %d displays (0 to %d) -- using auto", monitor, display_count, (display_count - 1));
+        }
+        SDL_free(displays);
+    }
+    return position;
+}
+
 void Startup_Platform(void)
 {
     int w;
     int h;
+    int window_position;
     SDL_WindowFlags sdl3_window_flags;
 
+    SDL_SetLogOutputFunction(sdl3_Log_SDL_Output, NULL);
+    {
+        const char * sdl_log_env = getenv("REMOM_SDL_LOG");
+        if((sdl_log_env != NULL) && (sdl_log_env[0] != '\0') && (strcmp(sdl_log_env, "0") != 0))
+        {
+            SDL_SetLogPriorities(SDL_LOG_PRIORITY_VERBOSE);
+        }
+    }
+
 #if defined(__linux__)
-    /* CLAUDE: on a Wayland desktop, SDL's own Wayland driver first, X11 (XWayland) if it can't start -- as in sdl2_Init.c. Under
+    /* CLAUDE: on a Wayland desktop, SDL's own Wayland driver first, X11 (XWayland) if it can't start. Under
        XWayland SDL cannot tell where the real pointer is: the captured mouse wandered onto the other monitor and the first click
        went to another window. Wayland reports the pointer entering and leaving truthfully and locks it once it is over the game.
        SDL3 has its own default order; this makes the choice explicit. An explicit SDL_VIDEO_DRIVER (or the old SDL_VIDEODRIVER)
@@ -71,11 +143,12 @@ void Startup_Platform(void)
        default is raw, unaccelerated motion, which on Linux felt slow and laggy next to SDL2. */
     SDL_SetHint(SDL_HINT_MOUSE_RELATIVE_SYSTEM_SCALE, "1");
 
-#ifndef NO_SOUND_LIBRARY
-    SDL_Init(SDL_INIT_AUDIO | SDL_INIT_VIDEO);
-#else
-    SDL_Init(SDL_INIT_VIDEO);
-#endif
+    if(!SDL_Init(SDL_INIT_VIDEO))
+    {
+        LOG_ERROR(LOG_CAT_SDL3_INIT, "SDL_Init(SDL_INIT_VIDEO) failed: %s", SDL_GetError());
+    }
+
+    sdl3_Log_Graphics_Environment();
 
     sdl3_ticks_startup = SDL_GetTicks();  // the number of milliseconds since SDL library initialization
     LOG_DEBUG(LOG_CAT_PFL, "sdl3_ticks_startup: %llu", sdl3_ticks_startup);
@@ -109,11 +182,14 @@ void Startup_Platform(void)
         assert(actual_w == w && "SDL created window with wrong width");
         assert(actual_h == h && "SDL created window with wrong height");
     }
-    SDL_SetWindowPosition(sdl3_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+    window_position = sdl3_Startup_Window_Position();
+    SDL_SetWindowPosition(sdl3_window, window_position, window_position);
+    SDL_SyncWindow(sdl3_window);
 
     sdl3_renderer = SDL_CreateRenderer(sdl3_window, NULL);
     assert(sdl3_renderer != NULL);
     SDL_SetRenderVSync(sdl3_renderer, 1);
+    LOG_INFO(LOG_CAT_SDL3_INIT, "graphics: renderer = %s", SDL_GetRendererName(sdl3_renderer));
 
     // SDL_SetWindowTitle(sdl3_window, "Game Title - FPS: 0"); // Initial title
     SDL_SetWindowTitle(sdl3_window, sdl3_window_title);
@@ -127,7 +203,6 @@ void Startup_Platform(void)
     {
         SDL_Palette *pal = SDL_CreatePalette(256);
         assert(pal != NULL);
-        // assert(SDL_SetSurfacePalette(sdl3_surface_RGB666, pal));
         /* CLAUDE: the call must run in Release too -- inside assert() it compiled away under NDEBUG, leaving the surface with no palette. */
         {
             bool palette_set = SDL_SetSurfacePalette(sdl3_surface_RGB666, pal);
@@ -161,7 +236,7 @@ void Startup_Platform(void)
        pressed. Windowed is the window just created; leaving fullscreen comes back to it. */
     sdl3_Set_Window_State(Platform_Video_Startup_Window());
 
-    /* CLAUDE: take the focus at startup, as sdl2_Init.c does. Without it the window came up fullscreen on Linux (GNOME) with the
+    /* CLAUDE: take the focus at startup. Without it the window came up fullscreen on Linux (GNOME) with the
        keyboard still going to whatever had it before: ESC did nothing, and the game saw no input until clicked.
        SDL_HINT_FORCE_RAISEWINDOW makes the raise a real activation request, which window managers honour where a plain raise is
        treated as focus stealing. (SDL3 has no SDL_SetWindowInputFocus; SDL_RaiseWindow takes the focus.) SDL3, unlike SDL2,
@@ -188,11 +263,9 @@ void Startup_Platform(void)
 
     Build_Key_Xlat();
 
-#ifndef NO_SOUND_LIBRARY
     sdl3_Audio_Init();
-#endif
 
-    /* CLAUDE: Platform-Input Layer 1 -- runtime-gated input responsiveness metrics, OFF by default, as in sdl2_Init.c.
+    /* CLAUDE: Platform-Input Layer 1 -- runtime-gated input responsiveness metrics, OFF by default.
        REMOM_INPUT_METRICS=1 writes ./remom_input_metrics.fwv; =PATH writes PATH; unset/0 stays off.
        See doc/@AI_Plans/{BRA,PRD,PLAN}-Platform-Input.md. */
     {
@@ -221,9 +294,7 @@ void Shutdown_Platform(void)
     Input_Metrics_Shutdown();  /* CLAUDE: flush the input-metrics .fwv (also runs via atexit) */
     SDL_ShowCursor();
 
-#ifndef NO_SOUND_LIBRARY
     sdl3_Audio_Deinit();
-#endif
 
     SDL_DestroyRenderer(sdl3_renderer);
 

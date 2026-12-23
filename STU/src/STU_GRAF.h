@@ -7,8 +7,8 @@
     several directories now (an installed/portable player no longer has to run
     from the data folder).  It resolves a bare name against an ordered search
     path and opens the first match via stu_fopen_ci(), leaving the ext/ compat
-    shim a pure libc-portability leaf and keeping this policy out of the SDL /
-    Win32 backends.
+    shim a pure libc-portability leaf and keeping this policy out of the
+    platform backend.
 
     Two path families live here, and must not be conflated:
       - the read-only asset search path (REMOM_DATA_DIR -> cache -> [Paths]

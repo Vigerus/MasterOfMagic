@@ -697,8 +697,7 @@ void Check_Default_Video_Page(void)
     ...update what is displayer to the user
 
 MS-DOS/IBM-PC: next hardware video refresh reads from different hardware video memory
-MS Win: next WM_PAINT event, blit different video back buffer  (manually generate a WM_PAINT event)
-SDL2: manually or next SDL_WINDOWEVENT_EXPOSED, blit, copy, and render different video back buffer
+SDL3: manually or next SDL_EVENT_WINDOW_EXPOSED, blit, copy, and render different video back buffer
 
 */
 void Page_Flip(void)
@@ -724,13 +723,8 @@ void Page_Flip(void)
 #ifdef _STU_MAC
 
 #endif
-// #ifdef _STU_SDL2
     Platform_Palette_Update();
     Platform_Video_Update();
-// #endif
-#ifdef _STU_WIN
-    Pump_Paints();
-#endif
 
 
 }

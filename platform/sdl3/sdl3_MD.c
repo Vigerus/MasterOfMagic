@@ -123,8 +123,7 @@ void Platform_Game_To_Window(int16_t game_x, int16_t game_y, int * window_x, int
 
 
 /* ========================================================================= */
-/*  CLAUDE: Hardware-cursor path (Platform-Input follow-on) -- SDL3 port of   */
-/*  the SDL2 implementation in sdl2_MD.c.  See doc/@AI_Plans/PLAN-Platform-   */
+/*  CLAUDE: Hardware-cursor path.  See doc/@AI_Plans/PLAN-Platform-           */
 /*  Input.md.  Builds a real SDL cursor from the current game cursor sprite   */
 /*  so the compositor tracks it at native rate, decoupled from the ~18 fps    */
 /*  framebuffer present.  Opt-in via REMOM_HW_CURSOR=1.                        */
@@ -151,14 +150,14 @@ int Platform_HW_Cursor_Active(void)
         /* CLAUDE: default ON -- the hardware cursor is the shipped behaviour; only REMOM_HW_CURSOR=0 forces the software cursor. */
         hwcur_gate = (env != NULL && strcmp(env, "0") == 0) ? 0 : 1;
 #if defined(__linux__)
-        /* CLAUDE: Linux, by default, as in sdl2_MD.c: the OS cursor in a window, and while captured in fullscreen the cursor drawn
+        /* CLAUDE: Linux, by default: the OS cursor in a window, and while captured in fullscreen the cursor drawn
            over the picture by ReMoM (sdl3_Cursor_Overlay_*), with the mouse in relative mode. With the OS cursor captured, GNOME's
            XWayland neither enforces the confinement nor moves the pointer for the game, and the game's own software cursor, drawn
            into the page, only moves at the game's 18 frames a second. The overlay is redrawn whenever the mouse moves.
            REMOM_HW_CURSOR=1 forces the plain OS cursor, =0 the game's software cursor. */
         hwcur_overlay_gate = ((hwcur_gate == 1) && ((env == NULL) || (strcmp(env, "1") != 0))) ? 1 : 0;
 #endif
-        /* CLAUDE: [Mouse] mouse_speed other than 100 (issue #30), on every OS, as in sdl2_MD.c: the OS cursor moves at the desktop's
+        /* CLAUDE: [Mouse] mouse_speed other than 100 (issue #30), on every OS: the OS cursor moves at the desktop's
            speed, so while captured ReMoM moves the cursor itself at that speed and draws it over the picture. REMOM_HW_CURSOR=1
            (the plain OS cursor) keeps the desktop speed. */
         if(Platform_Mouse_Speed() != VIEWPORT_MOUSE_SPEED_DEFAULT)

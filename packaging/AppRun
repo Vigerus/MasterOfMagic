@@ -1,7 +1,7 @@
 #!/bin/sh
 # ReMoM AppImage launcher.  See doc/@Devel/Devel-Linux-AppImage.md and doc/@AI_Plans/PLAN-ReMoM-Ini.md.
 #
-# 1. Point the loader at the bundled libraries (SDL2 etc.).
+# 1. Point the loader at the bundled libraries (SDL3 etc.).
 # 2. Tell ReMoM which folder the .AppImage file is in (REMOM_PROGRAM_DIR).  A ReMoM.ini there is used
 #    in place of ~/.config/ReMoM/ReMoM.ini, the same as a ReMoM.ini next to ReMoM.exe on Windows.
 #    ReMoM can't work this out itself: the program it runs is inside the read-only image ($APPDIR).

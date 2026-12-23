@@ -47,8 +47,8 @@ see [Future phase — Dev / Modder tooling](#future-phase--dev--modder-tooling).
 
 | Platform | Artifact(s) | Backend | Notes |
 |----------|-------------|---------|-------|
-| Windows x64 | `ReMoM-<ver>-Windows-AMD64.zip`, NSIS `.exe` installer | **SDL2** + SDL2_mixer | Has audio. Self-contained — `SDL2.dll`, `SDL2_mixer.dll`, and the MSVC runtime DLLs are bundled next to the exe. |
-| Linux x86_64 | `remom_<ver>_amd64.deb`, `ReMoM-<ver>-x86_64.AppImage`, `ReMoM-<ver>-Linux-*.zip` / `.tar.gz` | **SDL2** + SDL2_mixer | Three shapes, on purpose. The **`.deb` depends on the distro's SDL2** and installs to `/usr` (FHS + desktop entry) — `sudo apt install ./remom_<ver>_amd64.deb`. The **AppImage bundles SDL** (via `linuxdeploy`), so it runs on any distro. The plain ZIP/TGZ bundles nothing — only for a box that already has SDL2. |
+| Windows x64 | `ReMoM-<ver>-Windows-AMD64.zip`, NSIS `.exe` installer | **SDL3** | Self-contained — `SDL3.dll` and the MSVC runtime DLLs are bundled next to the exe. |
+| Linux x86_64 | `remom_<ver>_amd64.deb`, `ReMoM-<ver>-x86_64.AppImage`, `ReMoM-<ver>-Linux-*.zip` / `.tar.gz` | **SDL3** | Sound effects but no music (only Windows has a built-in MIDI synthesizer). Three shapes, on purpose. The **`.deb` depends on the distro's SDL3** and installs to `/usr` (FHS + desktop entry) — `sudo apt install ./remom_<ver>_amd64.deb`. The **AppImage bundles SDL** (via `linuxdeploy`), so it runs on any distro. The plain ZIP/TGZ bundles nothing — only for a box that already has SDL3. |
 | ~~macOS arm64~~ | — | — | **Deferred (TBD)** — does not ship in the current release; arm64 link fails on the `pack(2)` DOS structs. See *Known limitations* below. |
 
 (No source package is shipped — the tree carries ~100 MB of docs, IDE packages, and
@@ -60,22 +60,12 @@ one of the play-it downloads) — see [Diagnostic tools (Linux, testers)](#diagn
 
 ### Diagnostic build (Windows, testers)
 
-The Windows package (**both** the installer and the portable ZIP) ships two extra
-executables next to `ReMoM.exe`. No separate download; testers just run them from their
+The Windows package (**both** the installer and the portable ZIP) ships an extra
+executable next to `ReMoM.exe`. No separate download; testers just run it from their
 existing install. See [TESTING.md](TESTING.md).
 
 - **`ReMoM_diagnostic.exe`** — a **step-debuggable diagnostic build** for walking through
   bugs on a tester's machine.
-- **`remom_video_probe.exe`** — the graphics-stack probe: driver matrix + `--timing`
-  (refresh rate / vsync jitter), plus the GPU adapter list, the Remote-Desktop check, and
-  the real OS build. This is the first thing to run against a "won't start" or "choppy"
-  report. See [Devel-Graphics.md](doc/@Devel/Devel-Graphics.md).
-
-The probe rides along in the main package rather than in a separate diagnostics zip (the
-shape Linux uses) because the Windows package **already** carries `ReMoM_diagnostic.exe`
-and `SDL2.dll`, which are exactly what the probe needs — so it adds ~100 KB and no new CI
-plumbing. A `windows-diagnostics.zip` would duplicate the SDL2 runtime to save nothing.
-
 It is the **Debug** config (unoptimized `/Od`, `STU_DEBUG` on → verbose logging, asserts)
 but linked against the **redistributable release CRT (`/MD`)**, so it runs on a machine
 **without Visual Studio** — a normal `/MDd` Debug build can't, because Microsoft forbids
@@ -89,7 +79,7 @@ How it's built and bundled (see `release.yml`):
   `ReMoM_diagnostic.exe` (the Debug config already carries `STU_DEBUG` + `/Od`;
   `REMOM_DIAGNOSTIC` forces the release CRT so it ships, and renames the Debug exe).
 - The `package` step (CPack, Release) **folds the Debug exe + its PDB into the one package**
-  — a flat bundle, not a CPack component. Both exes share the package's SDL2 + release-CRT
+  — a flat bundle, not a CPack component. Both exes share the package's SDL3 + release-CRT
   DLLs. (`REMOM_DIAGNOSTIC` off = normal player-only package; the Release player exe is
   identical either way.)
 - Both PDBs (`ReMoM.pdb` and `ReMoM_diagnostic.pdb`) ship next to their exes so STU_BRAK
@@ -113,16 +103,13 @@ and the `.deb` is deliberately lintian-clean and engine-only.
 
 The zip contains:
 
-- **`remom_video_probe`** (Release build) — the graphics-stack probe: driver matrix +
-  `--timing` (refresh rate / vsync jitter). See [Devel-Graphics.md](doc/@Devel/Devel-Graphics.md).
 - **`ReMoM_diagnostic`** — the Linux diagnostic build. On Linux this is simply a **Debug**
   build (`STU_DEBUG`, `/Od`, asserts, verbose logging, symbols); unlike MSVC there is no
   debug-CRT redistribution restriction, so a Debug binary ships freely — no `REMOM_DIAGNOSTIC`
   trick needed.
 - `README.md` (from `packaging/diagnostics-README.md`), `collect_report.py`, `PLAYING.md`.
 
-Built in the `linux` job of `release.yml`: the probe comes from the existing `clang-release`
-build; a `clang-debug` configure builds just the `ReMoM` Debug target; both are staged with
+Built in the `linux` job of `release.yml`: a `clang-debug` configure builds just the `ReMoM` Debug target, which is staged with
 the docs and zipped. The zip is uploaded into the `ReMoM-linux-x86_64` artifact, so it flows
 to the draft release alongside the AppImage and archives. **No `ReMoM.ini` is bundled** — an
 end-user without one gets logs in the per-user dir (`~/.local/state/ReMoM/`) the README points
@@ -192,14 +179,12 @@ Contents are asserted in CI (`Verify package contents and metadata`) as exactly:
 ```
 
 `Depends:` is **derived** by `dpkg-shlibdeps` from the built ELF, never typed —
-CI fails the job if SDL2 or SDL2_mixer drops out of it. The desktop entry and
+CI fails the job if SDL3 drops out of it. The desktop entry and
 icon come from `packaging/`, the same two files `linuxdeploy` feeds the AppImage,
 so the two artifacts cannot drift.
 
-The `deb` job is pinned to **`ubuntu-22.04` for the glibc floor, not for
-recency** — a package built on a newer runner silently refuses to install on
-older distros, and nobody finds out until a user reports it. Don't bump it to
-`-latest`.
+The `deb` job runs in a **`debian:13`** container, the oldest Debian that has SDL3. Its
+glibc is the oldest the package installs on, so don't bump it needlessly.
 
 > **Tier 2 (deferred):** there is no APT repository, so `apt install remom` bare
 > does not work and `apt upgrade` won't update it — users re-download. Adding a
@@ -209,9 +194,7 @@ older distros, and nobody finds out until a user reports it. Don't bump it to
 > and [BRA-Linux-Package-Install.md](doc/%23AI_Plans/BRA-Linux-Package-Install.md).
 
 Known limitations carried intentionally (follow-ups, not blockers):
-- **Windows uses the SDL2 backend** (default), so the release has audio and bundles
-  `SDL2.dll` / `SDL2_mixer.dll`. A silent, self-contained native-Win32 build (no SDL)
-  is still available on demand via the `MSVC-win32-*` presets (`USE_WIN32=TRUE`).
+- **Music is Windows-only.** SDL3 has no MIDI synthesizer; on Windows ReMoM uses the system's.
 - **macOS is deferred — TBD.** The macOS jobs in `release.yml` and
   `release-check.yml` are gated off (`if: false`) and do **not** block releases.
   Reason: the reconstruction's `pack(2)` DOS structs (e.g. `s_UNIT_MUTATION` /
@@ -280,8 +263,8 @@ the default download stays dead-simple. The template already lives at
      version.
    - Sanity-check at least one artifact (e.g. run the Linux AppImage on a clean
      box to confirm SDL is bundled).
-   - For the `.deb`, the useful check is on a box **without** SDL2 installed:
-     `sudo apt install ./remom_<ver>_amd64.deb` should pull SDL2 in as part of
+   - For the `.deb`, the useful check is on a box **without** SDL3 installed:
+     `sudo apt install ./remom_<ver>_amd64.deb` should pull SDL3 in as part of
      the transaction, and `sudo apt remove remom` should clean up afterwards.
    - Edit the release notes.
 5. **Publish** the draft.

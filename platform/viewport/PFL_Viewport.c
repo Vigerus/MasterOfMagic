@@ -110,8 +110,8 @@ void Viewport_Compute(struct s_VIEWPORT * viewport, int window_width, int window
  * p = (w + 1/2) * drawable / window, and it maps to the game pixel p falls in:
  *     floor((p - rect_x) * game / rect_width)  =  floor(((2w + 1) * drawable - 2 * rect_x * window) * game / (2 * rect_width * window))
  * computed exactly in 64-bit integers, so nothing is lost to rounding window -> pixel first. With window = drawable this is the
- * game pixel under the drawable pixel's centre: what every renderer's nearest-neighbour scaling draws there (remom_video_probe
- * --row-check). A pixel centre exactly on a boundary between two game pixels goes to the later one, as Direct3D 11 does; other
+ * game pixel under the drawable pixel's centre: what every renderer's nearest-neighbour scaling draws there
+ * (remom_row_check_sdl3). A pixel centre exactly on a boundary between two game pixels goes to the later one, as Direct3D 11 does; other
  * renderers break that tie either way, so there the click can be one game pixel off for that one drawable pixel.
  */
 int Viewport_Window_To_Game(const struct s_VIEWPORT * viewport, int window_x, int window_y, int * game_x, int * game_y)

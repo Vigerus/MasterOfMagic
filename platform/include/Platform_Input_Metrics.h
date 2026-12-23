@@ -15,9 +15,8 @@
  *     REMOM_INPUT_METRICS=/path/x.fwv  -> writes that path
  * When disabled, every hook is a single Input_Metrics_Active() branch with no I/O and no allocation.
  *
- * Backend-agnostic: it touches neither SDL nor engine globals.  Each windowed backend feeds it from
- * its event-handler tick, its cursor-position poll, and a bracket around its present call.  The SDL3
- * and win32 backends can adopt the same three hooks unchanged.
+ * Backend-agnostic: it touches neither SDL nor engine globals.  The windowed backend feeds it from
+ * its event-handler tick, its cursor-position poll, and a bracket around its present call.
  *
  * Crash-safe: rows are written to a buffered stream and flushed every ~0.5 s, so a SIGSEGV, kill, or
  * force-quit (none of which reach atexit) loses at most the last half second -- essential for a tool
@@ -43,7 +42,7 @@ extern "C" {
  * the REMOM_INPUT_METRICS gate is set.  Registers an atexit() flush for clean exits; the periodic
  * mid-run flush covers the crash/kill paths that never reach atexit.
  * @param out_path      Destination .fwv path.
- * @param backend       "SDL2" / "SDL3" / "win32" -- recorded in the file header.
+ * @param backend       "SDL3" -- recorded in the file header.
  * @param video_driver  e.g. SDL_GetCurrentVideoDriver() ("x11" / "wayland") -- header, and itself a
  *                      variance source the reports may hinge on.
  * @param scale         Integer window/screen scale.

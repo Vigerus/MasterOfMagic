@@ -127,48 +127,8 @@ target_link_libraries(lbx_image_export PRIVATE
 set_target_properties(lbx_image_export PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 
-# --- remom_video_probe: process-per-attempt SDL2 graphics-stack probe ---
-#  Diagnoses "crash on startup in SDL_CreateRenderer" reports (GLX-over-XWayland on Linux,
-#  a faulting D3D/OpenGL ICD on Windows) by testing every video x render driver combo in
-#  its own child process, so a fatal exit can't take the probe down.  Also measures
-#  present-cadence jitter for "choppy framerate" reports (--timing).
-#  See doc/@Devel/Devel-Graphics.md.
-#
-#  Isolation is fork() on UNIX and spawn-self on Windows, so the only hard requirement is
-#  SDL2 itself.  Skipped under SDL3 (USE_SDL3=ON): the probe is deliberately written
-#  against the SDL2 API that ReMoM's shipping backend uses.
-if(TARGET SDL2::SDL2)
-    add_executable(remom_video_probe remom_video_probe.c)
-    target_link_libraries(remom_video_probe PRIVATE SDL2::SDL2)
-    if(UNIX)
-        target_link_libraries(remom_video_probe PRIVATE m)  # m: sqrt() in the timing stats
-    endif()
-    if(WIN32)
-        # dxgi/dxguid: adapter enumeration (which GPU is faulting -- SDL2 exposes none of it).
-        # winmm: timeBeginPeriod, so the paced --timing rows measure the display rather than
-        # Windows' default ~15.6 ms sleep granularity.
-        target_link_libraries(remom_video_probe PRIVATE dxgi dxguid winmm)
-    endif()
-    set_target_properties(remom_video_probe PROPERTIES POSITION_INDEPENDENT_CODE ON)
-
-    # Windows ships the probe INSIDE the normal package: the ZIP/NSIS already carries
-    # ReMoM_diagnostic.exe and SDL2.dll (see the root CMakeLists), so folding in a ~100 KB
-    # probe costs nothing and spares Windows testers a separate download.  Linux keeps its
-    # own diagnostics zip instead, because its diagnostic build is NOT in the main package.
-    if(MSVC)
-        install(TARGETS remom_video_probe RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-    endif()
-endif()
-
-
-# --- row checks: does a backend's nearest-neighbour scaling draw each row/column where the Viewport's mouse mapping counts it? ---
-#  PLAN-Aspect-Ratio.md phases 11, 13 and 14. The SDL2 check is remom_video_probe --row-check; these two cover SDL3's render
-#  drivers and the Win32 backend's GDI present. Dev/QA tools: not installed.
-if(TARGET SDL3::SDL3)
-    add_executable(remom_row_check_sdl3 remom_row_check_sdl3.c)
-    target_link_libraries(remom_row_check_sdl3 PRIVATE SDL3::SDL3)
-endif()
-if(WIN32)
-    add_executable(remom_row_check_gdi remom_row_check_gdi.c)
-    target_link_libraries(remom_row_check_gdi PRIVATE gdi32)
-endif()
+# --- row check: does SDL3's nearest-neighbour scaling draw each row/column where the Viewport's mouse mapping counts it? ---
+#  PLAN-Aspect-Ratio.md phase 13. Dev/QA tool: not installed.
+add_executable(remom_row_check_sdl3 remom_row_check_sdl3.c)
+target_link_libraries(remom_row_check_sdl3 PRIVATE SDL3::SDL3)
+add_dependencies(remom_row_check_sdl3 copy_sdl3)

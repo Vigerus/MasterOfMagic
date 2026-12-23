@@ -755,7 +755,7 @@ TEST(Viewport, AspectRatio4_3UnevenRowsAreMonotonicAndCoverEveryGameRow)
 
 TEST(Viewport, RowRuleIsThePixelCentreAsEveryRendererDraws)
 {
-    /* Measured with remom_video_probe --row-check on Direct3D 11, Direct3D 9, OpenGL, OpenGL ES 2 and the software renderer:
+    /* Measured on Direct3D 11, Direct3D 9, OpenGL, OpenGL ES 2 and the software renderer:
        nearest-neighbour scaling draws, in each drawable row, the game row that the drawable row's centre falls in. */
     int game_x = -1;
     int game_y = -1;
@@ -899,7 +899,7 @@ TEST(Viewport, AspectRatio4_3CursorIsTallerThanWideByTheImageRatio)
 
 TEST(Viewport, RelativeMouseStepAtSpeed100IsTheOldScalingExactly)
 {
-    /* Before mouse_speed, sdl2_PFL.c moved the captured cursor by remainder += motion * game_size; step = remainder / image_size;
+    /* Before mouse_speed, the backend moved the captured cursor by remainder += motion * game_size; step = remainder / image_size;
        remainder -= step * image_size. At 100 the steps must be the same, move for move. */
     const int motions[] = { 1, 1, 1, 3, -2, 7, 40, -1, -1, -55, 2, 0, 5, -9, 300, -300, 1, 1, 1, 1 };
     const int image_sizes[] = { 1280, 1000, 1366, 640, 320, 2560 };

@@ -28,7 +28,7 @@ env:
 
 jobs:
 
-  # ── Windows (MSVC, native Win32 backend, ZIP + NSIS) ──────────────────
+  # ── Windows (MSVC, SDL3, ZIP + NSIS) ──────────────────
   windows:
     name: Windows x64
     # Pinned: windows-latest now ships VS2026, but the MSVC-release preset uses the
@@ -54,28 +54,20 @@ jobs:
           echo "version=${RAW#v}" >> "$GITHUB_OUTPUT"
           echo "Building version: ${RAW#v}"
 
-      - name: Fetch SDL2 + SDL2_mixer (VC dev libraries)
-        # MSVC-release is now the SDL2 backend; the runner has no SDL2, so fetch the
-        # official VC dev packages to the exact paths CMakeLists.txt looks for.
+      - name: Fetch SDL3 (VC dev library)
+        shell: bash
         run: |
           set -euo pipefail
           mkdir -p /c/devellib && cd /c/devellib
-          curl -fSL -o SDL2.zip       https://github.com/libsdl-org/SDL/releases/download/release-2.32.2/SDL2-devel-2.32.2-VC.zip
-          curl -fSL -o SDL2_mixer.zip https://github.com/libsdl-org/SDL_mixer/releases/download/release-2.8.1/SDL2_mixer-devel-2.8.1-VC.zip
-          unzip -q SDL2.zip
-          unzip -q SDL2_mixer.zip
-          ls -d SDL2-2.32.2 SDL2_mixer-2.8.1   # fail early if the extracted names differ
+          curl -fSL -o SDL3.zip https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-devel-3.4.22-VC.zip
+          unzip -q SDL3.zip
+          sed -i 's#<SDL3Dir>.*</SDL3Dir>#<SDL3Dir>C:/devellib/SDL3-3.4.22</SDL3Dir>#' "$GITHUB_WORKSPACE/SDL3.props"
 
       # One configure yields both exes. REMOM_DIAGNOSTIC=ON makes this tree's Debug config a
       # SHIPPABLE step-debuggable build (STU_DEBUG, /Od, asserts, but the redistributable
       # release CRT so it runs without Visual Studio), built as ReMoM_diagnostic.exe. The
       # package step folds that Debug exe in alongside the Release player exe -- one
       # installer/ZIP, both exes. CMAKE_INSTALL_BINDIR=. keeps the flat package layout.
-      #
-      # remom_video_probe.exe (the graphics-stack probe) also lands in the package, from a
-      # plain install(TARGETS) in tools/CMakeLists.txt -- no step of its own. Windows can do
-      # that because the package already carries SDL2.dll; Linux instead builds a separate
-      # ReMoM-<ver>-linux-diagnostics.zip below. See doc/@Devel/Devel-Graphics.md.
       - name: Configure (MSVC-release preset, + diagnostic exe)
         run: cmake --preset MSVC-release -DREMOM_VERSION=${{ steps.ver.outputs.version }} -DCMAKE_INSTALL_BINDIR=. -DREMOM_DIAGNOSTIC=ON
 
@@ -91,7 +83,7 @@ jobs:
       - name: Install NSIS
         run: choco install nsis -y --no-progress
 
-      - name: Package (ZIP + NSIS installer, incl. diagnostic exe + video probe)
+      - name: Package (ZIP + NSIS installer, incl. diagnostic exe)
         run: cmake --build out/build/MSVC-release --config Release --target package
 
       - name: Upload artifact
@@ -102,7 +94,7 @@ jobs:
             out/build/MSVC-release/ReMoM-*.zip
             out/build/MSVC-release/ReMoM-*.exe
 
-  # ── Linux (Clang, SDL2, self-contained AppImage via linuxdeploy) ───────
+  # ── Linux (Clang, SDL3, self-contained AppImage via linuxdeploy) ───────
   linux:
     name: Linux x86_64
     runs-on: ubuntu-24.04
@@ -119,10 +111,12 @@ jobs:
           echo "version=${RAW#v}" >> "$GITHUB_OUTPUT"
           echo "Building version: ${RAW#v}"
 
-      - name: Install build tools and SDL2
+      - name: Install build tools and SDL3
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build clang pkg-config file libsdl2-dev libsdl2-mixer-dev
+          sudo apt-get install -y build-essential cmake ninja-build clang pkg-config file \
+                                  libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libegl1-mesa-dev libgl1-mesa-dev libpulse-dev libpipewire-0.3-dev libasound2-dev
+          ./scripts/install-sdl3-linux.sh 3.4.22
 
       - name: Configure (clang-release preset)
         # CMAKE_INSTALL_BINDIR=. keeps the portable ZIP / TGZ layout flat
@@ -135,7 +129,7 @@ jobs:
       - name: Test (release gate)
         run: ctest --test-dir out/build/clang-release ${{ env.CTEST_ARGS }}
 
-      - name: Build AppImage (linuxdeploy bundles SDL2)
+      - name: Build AppImage (linuxdeploy bundles SDL3)
         env:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
@@ -158,20 +152,15 @@ jobs:
             --custom-apprun "$GITHUB_WORKSPACE/packaging/AppRun"
           cp assets/REMOMART.LBX AppDir/usr/bin/
 
-          # Use the desktop's GLib, not a bundled one.  SDL2_mixer's MIDI libraries (libfluidsynth, libinstpatch) pull the
-          # build machine's GLib into the bundle; on a newer desktop, libdecor's GTK plugin (window title bars under Wayland)
-          # then loads the system GTK and GIO against that older GLib and fails ("undefined symbol: g_variant_builder_init_static"),
-          # so a window had no title bar and could not be moved.  Every desktop that runs this has GLib.
-          rm -fv AppDir/usr/lib/libglib-2.0.so* AppDir/usr/lib/libgobject-2.0.so* AppDir/usr/lib/libgmodule-2.0.so* AppDir/usr/lib/libgio-2.0.so* AppDir/usr/lib/libgthread-2.0.so*
           ./linuxdeploy-plugin-appimage --appdir AppDir
 
       - name: Package binaries (ZIP + TGZ, engine-only)
         run: cmake --build out/build/clang-release --target package
 
       # Optional support asset (not part of the normal downloads): a small zip with the
-      # graphics probe + a verbose Debug build of ReMoM, for testers chasing a "won't
-      # start" / "choppy" report.  See packaging/diagnostics-README.md and RELEASES.md.
-      - name: Build Linux diagnostics bundle (probe + verbose Debug build)
+      # verbose Debug build of ReMoM, for testers chasing a "won't start" / "choppy"
+      # report.  See packaging/diagnostics-README.md and RELEASES.md.
+      - name: Build Linux diagnostics bundle (verbose Debug build)
         env:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
@@ -182,19 +171,16 @@ jobs:
           cmake --preset clang-debug -DREMOM_VERSION="${VERSION}"
           cmake --build out/build/clang-debug --config Debug --target ReMoM
 
-          # Probe from the RELEASE build (representative timing); ReMoM from the Debug build.
-          PROBE="$(find out/build/clang-release/bin -type f -name remom_video_probe | head -1)"
-          DIAG="$(find out/build/clang-debug/bin   -type f -name ReMoM             | head -1)"
-          test -n "$PROBE" && test -n "$DIAG"
+          DIAG="$(find out/build/clang-debug/bin -type f -name ReMoM | head -1)"
+          test -n "$DIAG"
 
           STAGE="ReMoM-${VERSION}-linux-diagnostics"
           mkdir -p "$STAGE"
-          cp "$PROBE" "$STAGE/remom_video_probe"
           cp "$DIAG"  "$STAGE/ReMoM_diagnostic"           # rename so it's obviously the diag build
           cp packaging/diagnostics-README.md "$STAGE/README.md"
           cp tools/collect_report.py         "$STAGE/collect_report.py"
           cp PLAYING.md                      "$STAGE/PLAYING.md"
-          chmod +x "$STAGE/remom_video_probe" "$STAGE/ReMoM_diagnostic"
+          chmod +x "$STAGE/ReMoM_diagnostic"
           # No ReMoM.ini on purpose: without one, logs go to the per-user dir the README
           # points at (~/.local/state/ReMoM/); a bundled ini would redirect them to CWD.
           zip -r "${STAGE}.zip" "$STAGE"
@@ -210,7 +196,7 @@ jobs:
             out/build/clang-release/ReMoM-*-Linux-*.tar.gz
             ReMoM-*-linux-diagnostics.zip
 
-  # ── Linux .deb (native distro package; depends on the distro's SDL2) ───
+  # ── Linux .deb (native distro package; depends on the distro's SDL3) ───
   #
   # Separate from the `linux` job on purpose: that one builds the FLAT layout
   # (CMAKE_INSTALL_BINDIR=.) for the portable ZIP/TGZ + AppImage, while a .deb
@@ -218,10 +204,14 @@ jobs:
   # linux-package-release preset gets its own. See PRD-Linux-Package-Install.md.
   deb:
     name: Linux .deb (amd64)
-    # Pinned for the GLIBC FLOOR, not for recency: a package built on a newer
-    # runner silently refuses to install on older distros. ubuntu-22.04 (glibc
-    # 2.35) covers Ubuntu 22.04+ and Debian 12+. Do not bump to -latest.
-    runs-on: ubuntu-22.04
+    # The oldest Debian with SDL3. A package built on a newer one refuses to
+    # install on older distros (glibc), so do not bump it needlessly.
+    runs-on: ubuntu-24.04
+    container: debian:13
+
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - uses: actions/checkout@v6
@@ -235,11 +225,11 @@ jobs:
           echo "version=${RAW#v}" >> "$GITHUB_OUTPUT"
           echo "Building version: ${RAW#v}"
 
-      - name: Install build tools and SDL2
+      - name: Install build tools and SDL3
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build clang pkg-config file \
-                                  libsdl2-dev libsdl2-mixer-dev dpkg-dev lintian
+          apt-get update
+          apt-get install -y build-essential cmake ninja-build clang pkg-config \
+                                  libsdl3-dev git ca-certificates curl dpkg-dev lintian file
 
       - name: Configure (linux-package-release preset, FHS layout)
         run: cmake --preset linux-package-release -DREMOM_VERSION=${{ steps.ver.outputs.version }}
@@ -261,7 +251,7 @@ jobs:
           echo "::group::dpkg -c"; dpkg -c "$DEB"; echo "::endgroup::"
 
           # Engine-only: exactly these files, nothing else. No original .LBX, no saves, no
-          # test fixtures, no bundled libSDL2.
+          # test fixtures, no bundled libSDL3.
           ACTUAL="$(dpkg -c "$DEB" | awk '$1 !~ /^d/ {print $6}' | sed 's|^\./|/|' | sort)"
           EXPECTED="$(printf '%s\n' \
             /usr/bin/REMOMART.LBX \
@@ -283,12 +273,10 @@ jobs:
           file /tmp/ReMoM.bin | grep -q 'not stripped' \
             && { echo "::error::shipped binary is not stripped"; exit 1; } || true
 
-          # Dependencies must be DERIVED and must include SDL2 -- a package that
-          # bundles SDL2, or that lost the dependency, is a packaging bug.
-          dpkg -I "$DEB" | grep -q 'Depends:.*libsdl2-2\.0-0' \
-            || { echo "::error::no libsdl2 dependency -- shlibdeps did not run?"; exit 1; }
-          dpkg -I "$DEB" | grep -q 'Depends:.*libsdl2-mixer' \
-            || { echo "::error::no libsdl2-mixer dependency -- was audio disabled?"; exit 1; }
+          # Dependencies must be DERIVED and must include SDL3 -- a package that
+          # bundles SDL3, or that lost the dependency, is a packaging bug.
+          dpkg -I "$DEB" | grep -q 'Depends:.*libsdl3-0' \
+            || { echo "::error::no libsdl3 dependency -- shlibdeps did not run?"; exit 1; }
 
           # Record the glibc floor in the log so a bump is visible in the diff of
           # a CI run rather than discovered by a user on an older distro.
@@ -304,7 +292,7 @@ jobs:
           name: ReMoM-linux-deb
           path: out/build/linux-package-release/remom_*_*.deb
 
-  # ── macOS (AppleClang, SDL2, self-contained ZIP via dylibbundler) ──────
+  # ── macOS (AppleClang, SDL3, self-contained ZIP via dylibbundler) ──────
   macos:
     name: macOS arm64
     runs-on: macos-latest
@@ -326,8 +314,8 @@ jobs:
           echo "version=${RAW#v}" >> "$GITHUB_OUTPUT"
           echo "Building version: ${RAW#v}"
 
-      - name: Install SDL2 and tools
-        run: brew install sdl2 sdl2_mixer dylibbundler ninja
+      - name: Install SDL3 and tools
+        run: brew install sdl3 dylibbundler ninja
 
       - name: Configure (macos-release preset)
         run: cmake --preset macos-release -DREMOM_VERSION=${{ steps.ver.outputs.version }} -DCMAKE_PREFIX_PATH="$(brew --prefix)"

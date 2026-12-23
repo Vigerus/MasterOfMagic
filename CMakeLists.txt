@@ -77,15 +77,23 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
-# Custom Find modules for SDL2 (from chocolate-doom)
+# cmake/ holds NSIS.template.in, our override of CPack's template
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
-# SDL backend: SDL2, which every release uses. USE_SDL3 builds the SDL3 backend, in development for developers only: no sound or music
-# yet (see BUILDING.md, "SDL3 (in development)"); it is not an alternative to SDL2.
-# https://wiki.libsdl.org/SDL3/README/cmake
-option(USE_SDL3 "SDL3 backend: in development, for developers only, no sound (default: SDL2)" OFF)
-
-option(USE_WIN32 "Use native Win32 backend instead of SDL (no SDL dependency)" OFF)
+# SDL3 does the graphics, input and audio. On Windows its location comes from SDL3.props, elsewhere it is the installed one.
+if(WIN32)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/SDL3.props")
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/SDL3.props" _sdl3_props)
+    if(NOT _sdl3_props MATCHES "<SDL3Dir>([^<]+)</SDL3Dir>")
+        message(FATAL_ERROR "SDL3.props has no <SDL3Dir>")
+    endif()
+    file(TO_CMAKE_PATH "${CMAKE_MATCH_1}" _sdl3_dir)
+    if(NOT EXISTS "${_sdl3_dir}/cmake/SDL3Config.cmake")
+        message(FATAL_ERROR "SDL3 is not in ${_sdl3_dir} -- set SDL3Dir in SDL3.props to the unpacked SDL3-devel-<version>-VC.zip")
+    endif()
+    set(SDL3_DIR "${_sdl3_dir}/cmake" CACHE PATH "Set by SDL3.props" FORCE)
+endif()
+find_package(SDL3 REQUIRED CONFIG)
 
 # Diagnostic build: Debug diagnostics (STU_DEBUG, /Od step-debuggable, asserts, verbose
 # logging, the debug screens) with the REDISTRIBUTABLE release CRT, so testers can run it
@@ -97,38 +105,6 @@ option(REMOM_DIAGNOSTIC "Ship-able step-debuggable diagnostic build (release CRT
 if(REMOM_DIAGNOSTIC AND MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL" CACHE STRING "" FORCE)
     message(STATUS "REMOM_DIAGNOSTIC: release CRT (/MD) forced; build --config Debug for step-debuggable diagnostics that run without Visual Studio")
-endif()
-
-if(USE_WIN32)
-    add_compile_definitions(NO_SOUND_LIBRARY)
-elseif(USE_SDL3)
-    if(WIN32)
-        list(APPEND CMAKE_PREFIX_PATH "C:/devellib/SDL3-3.4.2")
-    endif()
-    find_package(SDL3 REQUIRED)
-    if(NOT DISABLE_AUDIO)
-        if(WIN32)
-            list(APPEND CMAKE_PREFIX_PATH "C:/devellib/SDL3_mixer-3.2.0")
-        endif()
-        find_package(SDL3_mixer REQUIRED)
-    else()
-        add_compile_definitions(NO_SOUND_LIBRARY)
-    endif()
-else()
-    if(WIN32)
-        list(APPEND CMAKE_PREFIX_PATH "C:/devellib/SDL2-2.32.2")
-        set(SDL2_DIR "C:/devellib/SDL2-2.32.2" CACHE PATH "" FORCE)
-    endif()
-    find_package(SDL2 REQUIRED)
-    if(NOT DISABLE_AUDIO)
-        if(WIN32)
-            list(APPEND CMAKE_PREFIX_PATH "C:/devellib/SDL2_mixer-2.8.1")
-            set(SDL2_MIXER_DIR "C:/devellib/SDL2_mixer-2.8.1" CACHE PATH "" FORCE)
-        endif()
-        find_package(SDL2_mixer REQUIRED)
-    else()
-        add_compile_definitions(NO_SOUND_LIBRARY)
-    endif()
 endif()
 
 # All executables and DLLs go to one directory (per-config on multi-config generators).
@@ -160,54 +136,14 @@ add_custom_target(copy_remomart
 )
 add_dependencies(copy_assets copy_remomart)
 
-# Copy SDL runtime DLLs to both Debug and Release output dirs at configure time.
-if(WIN32 AND NOT USE_WIN32)
-    if(USE_SDL3)
-        set(_sdl_target SDL3::SDL3)
-        set(_mixer_target SDL3_mixer::SDL3_mixer)
-    else()
-        set(_sdl_target SDL2::SDL2)
-        set(_mixer_target SDL2_mixer::SDL2_mixer)
-    endif()
-    get_target_property(_sdl_imported_loc ${_sdl_target} IMPORTED_LOCATION)
-    if(NOT _sdl_imported_loc)
-        get_target_property(_sdl_imported_loc ${_sdl_target} IMPORTED_LOCATION_RELEASE)
-    endif()
-    # On MSVC the imported target's IMPORTED_LOCATION is the .lib import library;
-    # the runtime .dll lives beside it. Resolve the DLL so we bundle SDL2.dll (what
-    # the exe needs to launch), not SDL2.lib (link-only).
-    if(_sdl_imported_loc MATCHES "\\.lib$")
-        get_filename_component(_sdl_dir "${_sdl_imported_loc}" DIRECTORY)
-        get_filename_component(_sdl_we "${_sdl_imported_loc}" NAME_WE)
-        unset(_sdl_dll CACHE)
-        find_file(_sdl_dll NAMES "${_sdl_we}.dll" HINTS "${_sdl_dir}" NO_DEFAULT_PATH)
-        if(_sdl_dll)
-            set(_sdl_imported_loc "${_sdl_dll}")
-        endif()
-    endif()
-    if(_sdl_imported_loc)
-        file(COPY "${_sdl_imported_loc}" DESTINATION "${CMAKE_BINARY_DIR}/bin/Debug")
-        file(COPY "${_sdl_imported_loc}" DESTINATION "${CMAKE_BINARY_DIR}/bin/Release")
-    endif()
-    if(NOT DISABLE_AUDIO AND TARGET ${_mixer_target})
-        get_target_property(_mixer_imported_loc ${_mixer_target} IMPORTED_LOCATION)
-        if(NOT _mixer_imported_loc)
-            get_target_property(_mixer_imported_loc ${_mixer_target} IMPORTED_LOCATION_RELEASE)
-        endif()
-        if(_mixer_imported_loc MATCHES "\\.lib$")
-            get_filename_component(_mixer_dir "${_mixer_imported_loc}" DIRECTORY)
-            get_filename_component(_mixer_we "${_mixer_imported_loc}" NAME_WE)
-            unset(_mixer_dll CACHE)
-            find_file(_mixer_dll NAMES "${_mixer_we}.dll" HINTS "${_mixer_dir}" NO_DEFAULT_PATH)
-            if(_mixer_dll)
-                set(_mixer_imported_loc "${_mixer_dll}")
-            endif()
-        endif()
-        if(_mixer_imported_loc)
-            file(COPY "${_mixer_imported_loc}" DESTINATION "${CMAKE_BINARY_DIR}/bin/Debug")
-            file(COPY "${_mixer_imported_loc}" DESTINATION "${CMAKE_BINARY_DIR}/bin/Release")
-        endif()
-    endif()
+# SDL3.dll next to the executables.
+add_custom_target(copy_sdl3)
+if(WIN32)
+    add_custom_command(TARGET copy_sdl3 POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:SDL3::SDL3>" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
+        VERBATIM
+    )
 endif()
 
 add_compile_definitions($<$<CONFIG:Debug>:STU_DEBUG>)
@@ -429,7 +365,7 @@ install(TARGETS ReMoM
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-add_dependencies(ReMoM copy_remomart)
+add_dependencies(ReMoM copy_remomart copy_sdl3)
 add_dependencies(DeMoM copy_remomart)
 
 # ReMoM's own art; the game looks for it next to the executable.
@@ -476,16 +412,9 @@ else()
     set(REMOM_INSTALL_DOCDIR "${CMAKE_INSTALL_DATAROOTDIR}/doc/remom")
 endif()
 
-# Bundle SDL DLLs on Windows so the player doesn't need them installed.
-# No-op for the MSVC-release preset (native Win32 backend, links no SDL); this
-# only matters for SDL-based Windows packaging.
-if(WIN32 AND NOT USE_WIN32)
-    if(_sdl_imported_loc)
-        install(FILES "${_sdl_imported_loc}" DESTINATION ${CMAKE_INSTALL_BINDIR})
-    endif()
-    if(NOT DISABLE_AUDIO AND _mixer_imported_loc)
-        install(FILES "${_mixer_imported_loc}" DESTINATION ${CMAKE_INSTALL_BINDIR})
-    endif()
+# The player doesn't need SDL3 installed.
+if(WIN32)
+    install(FILES "$<TARGET_FILE:SDL3::SDL3>" DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
 # Player-facing docs only.  No game data, saves, test fixtures, or dev/modder
@@ -635,8 +564,8 @@ else()
     # `linux-package-release` preset.  See doc/@AI_Plans/PRD-Linux-Package-Install.md.
     #
     # This is the counterpart to the AppImage, not a replacement: the AppImage
-    # BUNDLES SDL2 so it runs on any distro, while the .deb DEPENDS on the distro's
-    # SDL2 -- which is the whole point of a system package.  Nothing is bundled here.
+    # BUNDLES SDL3 so it runs on any distro, while the .deb DEPENDS on the distro's
+    # SDL3 -- which is the whole point of a system package.  Nothing is bundled here.
     set(CPACK_GENERATOR "DEB")
     set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
 
@@ -653,7 +582,7 @@ else()
     set(CPACK_STRIP_FILES TRUE)
     # Architecture is left unset so CPackDeb derives it from `dpkg --print-architecture`.
 
-    # Derive Depends: (libsdl2, libsdl2-mixer, libc6, ...) from the built ELF via
+    # Derive Depends: (libsdl3-0, libc6, ...) from the built ELF via
     # dpkg-shlibdeps.  Hand-written dependency lists desynchronise silently when a
     # library is added or dropped; a derived one cannot.
     set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)

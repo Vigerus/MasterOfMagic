@@ -193,7 +193,7 @@ def encode_scene(args, capture_dir, output_path):
     if have_audio:
         cmd += ["-c:a", "aac", "-b:a", "192k", "-shortest"]
     else:
-        print("(no audio captured -- the win32 backend is silent; see the PRD)")
+        print("(no audio captured)")
     cmd += [output_path]
 
     if run(cmd) != 0:

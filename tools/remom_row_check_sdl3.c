@@ -9,7 +9,7 @@
         remom_row_check_sdl3          # every render driver SDL3 offers
         remom_row_check_sdl3 RD       # just render driver RD (e.g. direct3d11, opengl, software)
 
-    Dev/QA tool, SDL3 builds only (USE_SDL3=ON). The SDL2 equivalent is remom_video_probe --row-check.
+    Dev/QA tool.
 */
 
 #define SDL_MAIN_HANDLED

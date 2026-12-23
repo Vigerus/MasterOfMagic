@@ -58,10 +58,3 @@ target_include_directories(MOX PRIVATE
 target_include_directories(MOX PUBLIC
     ${PROJECT_SOURCE_DIR}/platform/include
 )
-
-# When the windowed backend is win32, MoX uses Pump_Events()/Pump_Paints()
-# under #ifdef _STU_WIN.  The windowless backend provides stubs for these so
-# DeMoM still links cleanly.
-if(USE_WIN32)
-    target_compile_definitions(MOX PUBLIC _STU_WIN)
-endif()

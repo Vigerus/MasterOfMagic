@@ -440,8 +440,7 @@ int Platform_Video_Monitor(void);
 /**
  * The [Mouse] mouse_speed setting from ReMoM.ini, in percent (VIEWPORT_MOUSE_SPEED_* in Platform_Viewport.h; a value out of
  * range is taken as the default, 100). Set by the application before Startup_Platform(). At 100 nothing changes. At any other
- * speed the backend moves the captured cursor itself, from the mouse's raw movement: SDL2 and SDL3 from relative mouse mode,
- * drawing the cursor over the picture; Win32 from WM_INPUT, holding the OS pointer with a 1x1 ClipCursor. All of them capture the
+ * speed the backend moves the captured cursor itself, from relative mouse mode, drawing the cursor over the picture. It captures the
  * mouse in a window too, on a click (a middle-click releases it), so the speed applies there as well.
  */
 void Platform_Set_Mouse_Speed(int speed_percent);
@@ -475,7 +474,7 @@ uint64_t Platform_Get_Millies(void);
  * Return the number of MICROseconds since platform startup, from the highest-resolution monotonic
  * counter the backend has (QueryPerformanceCounter / clock_gettime / SDL_GetPerformanceCounter).
  *
- * Why this exists alongside Platform_Get_Millies(): the windowless and Win32 backends implement
+ * Why this exists alongside Platform_Get_Millies(): the windowless backend implements
  * Platform_Get_Millies() with GetTickCount64(), whose resolution is the system timer interval
  * (~15.6 ms by default).  That is adequate for pacing a 55 ms frame but useless for timing a
  * sub-frame perf zone -- a 3 ms stage reads as 0 or 15 ms.  Perf instrumentation therefore
@@ -525,19 +524,6 @@ int16_t Platform_Audio_Play_Sound(void *sound_buffer, uint32_t sound_buffer_size
  * @param callback  Function to call each frame, or NULL to unregister.
  */
 void Platform_Register_Frame_Callback(void (*callback)(void));
-
-
-
-/* ========================================================================= */
-/*  Win32 Legacy                                                             */
-/* ========================================================================= */
-
-#ifdef _STU_WIN
-void Pump_Events(void);
-void Pump_Paints(void);
-void MWA_Set_Mouse_Position(int16_t x, int16_t y);
-void MWA_Exit_With_Message(char *string);
-#endif
 
 
 

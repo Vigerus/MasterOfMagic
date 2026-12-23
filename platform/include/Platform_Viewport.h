@@ -73,7 +73,7 @@ void Viewport_Compute(struct s_VIEWPORT * viewport, int window_width, int window
  * Window coordinates -> game coordinates. The outputs are clamped to the game area (a point in a black bar or outside the
  * window maps to the nearest edge pixel). Returns 1 if the point is on the game image, 0 if it was clamped.
  * The row rule: a window coordinate maps to the game pixel its centre falls in, which is how every renderer's nearest-neighbour
- * scaling picks the game pixel it draws (measured with `remom_video_probe --row-check`; PLAN-Aspect-Ratio.md phase 11), so what
+ * scaling picks the game pixel it draws (measured with `remom_row_check_sdl3`; PLAN-Aspect-Ratio.md phase 11), so what
  * is clicked is what is drawn under the cursor even where game pixels are uneven (fit modes, and 4:3 rows).
  */
 int Viewport_Window_To_Game(const struct s_VIEWPORT * viewport, int window_x, int window_y, int * game_x, int * game_y);

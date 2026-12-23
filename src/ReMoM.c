@@ -1,9 +1,5 @@
 // I AM A CHANGE!!!!
 
-// #ifndef _STU_SDL2
-// #define _STU_SDL2
-// #endif
-
 // #ifndef STU_DEBUG
 // #define STU_DEBUG
 // #endif
@@ -78,28 +74,10 @@
 #include "ReMoM_Init.h"
 #include "Automation_Driver.h"  /* Automation_Driver_Frame() */
 
-/* COPILOT */ /* SDL_main.h redefines main() on some platforms (macOS, iOS, Android).
-                      We handle our own main(), so tell SDL not to intercept it.
-                      Skip SDL headers entirely for the native Win32 backend. */
-/* #ifdef _WIN32 */
-/* #define SDL_MAIN_HANDLED */
-/* #ifdef USE_SDL3 */
-/* #include <SDL3/SDL_main.h> */
-/* #else */
-/* #include <SDL.h> */
-/* #endif */
-/* #endif */
-#if defined(_WIN32) && !defined(_STU_WIN)
+/* We have our own main(). */
+#ifdef _WIN32
 #define SDL_MAIN_HANDLED
-#ifdef USE_SDL3
-#if __has_include(<SDL3/SDL_main.h>)
 #include <SDL3/SDL_main.h>
-#endif
-#else
-#if __has_include(<SDL.h>)
-#include <SDL.h>
-#endif
-#endif
 #endif
 
 /* <direct.h> replaced by stu_compat.h */
@@ -287,16 +265,9 @@ int main(int argc, char * argv[])
     /* CLAUDE: performance capture.  Must come AFTER STU_Log_Startup() so the .fwv header can record
        the severity/CALL_TRACE state the capture ran under -- numbers taken with tracing on measure
        the logger, not the game.  No-ops unless REMOM_PERF (or the REMOM_INPUT_METRICS alias) is
-       set, and records nothing unless the build has PERF_INSTRUMENT.  Shutdown runs via atexit().
-       The backend string is the compile-time backend selection, matching PLATFORM_DEFINES. */
+       set, and records nothing unless the build has PERF_INSTRUMENT.  Shutdown runs via atexit(). */
     Perf_Init(
-#if defined(_STU_WIN)
-              "win32",
-#elif defined(USE_SDL3)
               "SDL3",
-#else
-              "SDL2",
-#endif
 #ifdef STU_DEBUG
               "Debug"
 #else
@@ -385,11 +356,7 @@ int main(int argc, char * argv[])
         {
             if((stu_strcmp(argv[argi], "--offscreen") == 0) || (stu_strcmp(argv[argi], "--headless") == 0))
             {
-#ifdef USE_SDL3
                 stu_putenv("SDL_VIDEODRIVER=offscreen");
-#else
-                stu_putenv("SDL_VIDEODRIVER=dummy");
-#endif
                 LOG_INFO(LOG_CAT_REMOM, "[offscreen] SDL video driver set to offscreen");
                 break;
             }

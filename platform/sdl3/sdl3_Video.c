@@ -21,7 +21,7 @@
 
 
 /* Where the game image is shown. Starts as the default 1280x800 window at 4x so mouse mapping is valid before
-   Startup_Platform() refreshes it from the real window. PLAN-Fullscreen.md phase 7 (the SDL2 backend's phases 1-6). */
+   Startup_Platform() refreshes it from the real window. */
 struct s_VIEWPORT sdl3_viewport = {
     PLATFORM_SCREEN_WIDTH * 4, PLATFORM_SCREEN_HEIGHT * 4,  /* window */
     PLATFORM_SCREEN_WIDTH * 4, PLATFORM_SCREEN_HEIGHT * 4,  /* drawable */
@@ -72,7 +72,6 @@ void sdl3_Viewport_Log(void)
     sdl3_Viewport_Note_Metrics();  /* CLAUDE */
 }
 
-/* CLAUDE: as sdl2_Viewport_Note_Metrics() */
 void sdl3_Viewport_Note_Metrics(void)
 {
     Input_Metrics_Note_Viewport(sdl3_viewport.window_width, sdl3_viewport.window_height, sdl3_viewport.drawable_width, sdl3_viewport.drawable_height, Viewport_Scale_Mode_Name(sdl3_viewport.scale_mode), Viewport_Aspect_Ratio_Name(sdl3_viewport.pixel_aspect), sdl3_viewport.scale, sdl3_viewport.rect_x, sdl3_viewport.rect_y, sdl3_viewport.rect_width, sdl3_viewport.rect_height);
@@ -272,11 +271,9 @@ void Platform_Video_Update(void)
     {
         SDL_Palette *pal = SDL_GetSurfacePalette(sdl3_surface_RGB666);
         assert(pal != NULL && "8-bit surface must have a palette");
-        // assert(SDL_SetPaletteColors(pal, (SDL_Color *)platform_palette_buffer, 0, 256));
-        /* CLAUDE */ sdl3_Video_Check(SDL_SetPaletteColors(pal, (SDL_Color *)platform_palette_buffer, 0, 256), SDL3_VIDEO_CALL_SET_PALETTE_COLORS);
+            /* CLAUDE */ sdl3_Video_Check(SDL_SetPaletteColors(pal, (SDL_Color *)platform_palette_buffer, 0, 256), SDL3_VIDEO_CALL_SET_PALETTE_COLORS);
     }
 
-    // assert(SDL_LockSurface(sdl3_surface_RGB666));
     /* BEGIN:   CLAUDE */
     if(sdl3_Video_Check(SDL_LockSurface(sdl3_surface_RGB666), SDL3_VIDEO_CALL_LOCK_SURFACE) == false)
     {
@@ -299,7 +296,6 @@ void Platform_Video_Update(void)
 
     SDL_UnlockSurface(sdl3_surface_RGB666);
 
-    // assert(SDL_LockTexture(sdl3_texture, &sdl3_blit_rect, &sdl3_surface_ARGB8888->pixels, &sdl3_surface_ARGB8888->pitch));
     /* BEGIN:   CLAUDE */
     if(sdl3_Video_Check(SDL_LockTexture(sdl3_texture, &sdl3_blit_rect, &sdl3_surface_ARGB8888->pixels, &sdl3_surface_ARGB8888->pitch), SDL3_VIDEO_CALL_LOCK_TEXTURE) == false)
     {
@@ -311,22 +307,17 @@ void Platform_Video_Update(void)
     sdl3_surface_ARGB8888->w = sdl3_blit_rect.w;
     sdl3_surface_ARGB8888->h = sdl3_blit_rect.h;
 
-    // assert(SDL_BlitSurface(sdl3_surface_RGB666, &sdl3_blit_rect, sdl3_surface_ARGB8888, NULL));
     /* CLAUDE */ sdl3_Video_Check(SDL_BlitSurface(sdl3_surface_RGB666, &sdl3_blit_rect, sdl3_surface_ARGB8888, NULL), SDL3_VIDEO_CALL_BLIT_SURFACE);
 
     SDL_UnlockTexture(sdl3_texture);
 
-    // assert(SDL_RenderTexture(sdl3_renderer, sdl3_texture, NULL, NULL));
     /* PLAN-Fullscreen.md phase 7: the image in the viewport's rect, black bars around it. Cleared every frame so the bars never keep
        stale pixels after a resize. */
     sdl3_Viewport_Refresh();
     sdl3_Present_Image();
     sdl3_Cursor_Overlay_Draw();  /* CLAUDE: captured with the cursor drawn by ReMoM (the Linux default) -- no-op otherwise */
 
-    // assert(SDL_RenderPresent(sdl3_renderer));
-    // /* CLAUDE */ sdl3_Video_Check(SDL_RenderPresent(sdl3_renderer), SDL3_VIDEO_CALL_RENDER_PRESENT);
-    /* CLAUDE: metrics -- bracket the present so block time (vsync stall) and inter-present interval are both measured, as in
-       sdl2_Video.c. Off path is one branch; the two SDL_GetTicks() only run when enabled. */
+    /* CLAUDE: metrics -- bracket the present so block time (vsync stall) and inter-present interval are both measured. Off path is one branch; the two SDL_GetTicks() only run when enabled. */
     if(Input_Metrics_Active())
     {
         uint64_t im_t0 = (uint64_t)SDL_GetTicks();

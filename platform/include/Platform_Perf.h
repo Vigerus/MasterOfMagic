@@ -62,7 +62,7 @@ extern "C" {
  * leaves the layer inactive.  Call once, early, after STU_Log_Startup() so the header can record
  * the active log severity.
  *
- * @param backend  "SDL2" / "SDL3" / "win32" / "windowless" -- recorded in the header.
+ * @param backend  "SDL3" / "windowless" -- recorded in the header.
  * @param build    "Debug" / "Release" -- recorded in the header.  Numbers from a Debug build do
  *                 not transfer to a Release build and the header must say which one this was.
  * @return 0 if recording is now active, non-zero if it is not (gate unset, or the path failed).

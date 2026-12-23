@@ -2,8 +2,8 @@
 # install-sdl3-linux.sh — Build and install SDL3 from source on Linux
 #
 # Usage:
-#   ./scripts/install-sdl3-linux.sh              # install v3.4.2 (project default)
-#   ./scripts/install-sdl3-linux.sh 3.4.2        # install specific version
+#   ./scripts/install-sdl3-linux.sh              # install v3.4.22 (project default)
+#   ./scripts/install-sdl3-linux.sh 3.4.22        # install specific version
 #   INSTALL_DIR=/usr/local ./scripts/install-sdl3-linux.sh  # custom prefix
 #
 # After install, CMake will find SDL3 automatically if installed to /usr/local (default).
@@ -12,7 +12,7 @@
 
 set -euo pipefail
 
-SDL3_VERSION="${1:-3.4.2}"
+SDL3_VERSION="${1:-3.4.22}"
 INSTALL_DIR="${INSTALL_DIR:-/usr/local}"
 JOBS="${JOBS:-$(nproc)}"
 

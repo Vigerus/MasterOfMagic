@@ -105,13 +105,9 @@ static const char * const log_cat_str[] = {
     "AIDUDES                ",
     "WINDOWLESS_PFL         ",
     "REPLAY                 ",
-    "SDL2_AUDIO             ",
-    "SDL2_INIT              ",
-    "SDL2_PFL               ",
     "SDL3_AUDIO             ",
     "SDL3_INIT              ",
     "SDL3_PFL               ",
-    "WIN_PFL                ",
     "DEMOM                  ",
     "REMOM                  ",
     "AUTOMATION_DRIVER      ",
@@ -144,7 +140,7 @@ static const char * const log_cat_str[] = {
     "CALL_TRACE             ",
     "STU_GRAF               ",
     "OGBUG                  ",
-    "COMBAT_TEST            ",  /* CLAUDE: was missing -- LOG_CAT_COMBAT_TEST (49) indexed one past the end of this table */
+    "COMBAT_TEST            ",  /* CLAUDE: was missing -- LOG_CAT_COMBAT_TEST indexed one past the end of this table */
     "INTEGRITY              "};
 
 static const char * const log_cat_ini_key[] = {
@@ -158,13 +154,9 @@ static const char * const log_cat_ini_key[] = {
     "AIDUDES",
     "WINDOWLESS_PFL",
     "REPLAY",
-    "SDL2_AUDIO",
-    "SDL2_INIT",
-    "SDL2_PFL",
     "SDL3_AUDIO",
     "SDL3_INIT",
     "SDL3_PFL",
-    "WIN_PFL",
     "DEMOM",
     "REMOM",
     "AUTOMATION_DRIVER",

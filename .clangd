@@ -2,8 +2,7 @@
 # Fragment common to C and C++ source files
 CompileFlags:
     Add:
-        - "--include-directory=C:/devellib/SDL2-2.32.2/include"
-        - "--include-directory=C:/devellib/SDL2_mixer-2.8.1/include"
+        - "--include-directory=F:/progs/libs/SDL3-3.4.22/include"
         - "-D"
         - "SOME_MACRO_TO_DEFINE"
         - "-include"

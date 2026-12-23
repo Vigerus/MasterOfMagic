@@ -14,14 +14,11 @@ working directory at runtime.
 ## Dependencies
 
 - C compiler (gcc, clang, or MSVC)
-- **SDL2** development libraries (default backend)
-- **SDL2_mixer** development libraries (optional, for audio)
+- **SDL3** development libraries (graphics, input and audio)
 - autoconf, automake, pkg-config (for ./configure builds)
 
-**SDL3** is a future feature, in development for developers only. It is not an
-alternative to the SDL2 backend (or, on Windows, to the native Win32 backend): no
-release is built with it, and it has no sound or music yet. See
-[SDL3 (in development)](#sdl3-in-development) below.
+Sound effects play through SDL3 on every platform. The music is MIDI, which SDL3 cannot play: on Windows it goes to the
+built-in synthesizer (`platform/sdl3/sdl3_Music.c`), elsewhere there is no music.
 
 
 ## Installing Dependencies
@@ -30,20 +27,22 @@ release is built with it, and it has no sound or music yet. See
 
 ```sh
 sudo apt install build-essential autoconf automake pkg-config \
-    libsdl2-dev libsdl2-mixer-dev
+    libsdl3-dev
 ```
+
+If your release has no `libsdl3-dev`, `scripts/install-sdl3-linux.sh` builds and installs SDL3.
 
 ### Linux (Fedora)
 
 ```sh
 sudo dnf install gcc make autoconf automake pkg-config \
-    SDL2-devel SDL2_mixer-devel
+    SDL3-devel
 ```
 
 ### macOS
 
 ```sh
-brew install autoconf automake pkg-config sdl2 sdl2_mixer
+brew install autoconf automake pkg-config sdl3
 ```
 
 ### Windows (MSYS2 / MinGW64)
@@ -51,7 +50,7 @@ brew install autoconf automake pkg-config sdl2 sdl2_mixer
 ```sh
 pacman -S base-devel mingw-w64-x86_64-toolchain \
     mingw-w64-x86_64-autotools mingw-w64-x86_64-pkg-config \
-    mingw-w64-x86_64-SDL2 mingw-w64-x86_64-SDL2_mixer
+    mingw-w64-x86_64-SDL3
 ```
 
 
@@ -86,14 +85,9 @@ output automatically.
 
 You need Visual Studio 2022 with the x64 C++ tools.
 
-The `MSVC-*` presets use the **SDL2** backend. CMake looks for SDL under `C:\devellib\`:
-
-- SDL2: `C:\devellib\SDL2-2.32.2\` (from `SDL2-devel-2.32.2-VC.zip` on the
-  [SDL releases page](https://github.com/libsdl-org/SDL/releases))
-- SDL2_mixer: `C:\devellib\SDL2_mixer-2.8.1\` (from `SDL2_mixer-devel-2.8.1-VC.zip` on the
-  [SDL_mixer releases page](https://github.com/libsdl-org/SDL_mixer/releases))
-
-Pass `-DCMAKE_PREFIX_PATH=C:\your\path` to use a different location.
+Unpack `SDL3-devel-<version>-VC.zip` from the [SDL releases page](https://github.com/libsdl-org/SDL/releases) and set `SDL3Dir`
+in **`SDL3.props`** (in the repo root) to that folder. CMake reads the path from there, and runs again on the next build when
+it changes. `SDL3.dll` is copied next to the executables.
 
 Configure, build, test and package in one command:
 
@@ -109,21 +103,15 @@ cmake --build --preset MSVC-debug
 ctest --preset MSVC-debug
 ```
 
-Other Windows presets:
-
-| Preset | Backend |
-|--------|---------|
-| `MSVC-nosound-debug` | SDL2, no audio |
-| `MSVC-win32-debug`, `MSVC-win32-release` | the native **Win32** (GDI) backend: no SDL, no audio, self-contained |
-| `MSVC-sdl3-nosound-debug`, `MSVC-sdl3-nosound-release` | SDL3, **in development, for developers only**: no sound or music (see [SDL3 (in development)](#sdl3-in-development)) |
+`MSVC-release` is the Release build, `MSVC-perf` Release with the performance zones compiled in.
 
 ### Linux (Ubuntu / Debian / Kubuntu)
 
-Install the build tools and SDL2:
+Install the build tools and SDL3:
 
 ```sh
 sudo apt install build-essential cmake ninja-build curl pkg-config clang
-sudo apt install libsdl2-dev libsdl2-mixer-dev
+sudo apt install libsdl3-dev
 ```
 
 If your distro's CMake is older than 3.25, install the latest from Kitware:
@@ -146,7 +134,7 @@ cmake --build --preset clang-debug
 ctest --preset clang-debug
 ```
 
-To build without audio, use the `clang-nosound-debug` preset. `clang-release` has a configure preset but
+`clang-release` has a configure preset but
 no build or test preset: build it with `cmake --build out/build/clang-release`.
 
 ### macOS (CMake)
@@ -158,88 +146,7 @@ game's packed DOS structures, so macOS doesn't build yet. See RELEASES.md, "Know
 
 | Option                | Default | Description                              |
 |-----------------------|---------|------------------------------------------|
-| `--with-sdl3`        | no      | SDL3 backend, in development, for developers only; no sound (see [SDL3 (in development)](#sdl3-in-development)) |
 | `--enable-static-sdl` | no      | Link SDL statically (no DLLs at runtime) |
-| `--disable-audio`     | enabled | Build without SDL_mixer / sound support  |
-
-
-## Build Without Audio
-
-```sh
-./configure --disable-audio
-make
-```
-
-
-## SDL3 (in development)
-
-The SDL3 backend is a future feature, kept building for developers. It is not an
-alternative to the SDL2 backend, which every release uses, or to the native Win32
-backend on Windows. Graphics, input, fullscreen and the mouse work on Windows and Linux;
-**it has no sound and no music**, for two reasons:
-
-1. **The mixer API changed.** `platform/sdl3/sdl3_Audio.c` was written against the
-   pre-release SDL3_mixer API (`Mix_*` functions, like SDL2_mixer's). The released
-   SDL3_mixer 3.x is a rewrite with a different API (`MIX_Mixer`, `MIX_Audio`,
-   `MIX_Track`, `MIX_*` functions), so SDL3 with sound does not compile.
-2. **MIDI.** Master of Magic's music is XMIDI, which ReMoM converts to standard MIDI
-   and hands to the mixer. Porting to the `MIX_*` API would give sound effects, not
-   music:
-   - SDL3_mixer 3.2.0 has **no native-MIDI decoder**. The released Windows build plays
-     its music through Windows' own built-in synthesizer, SDL2_mixer's `NATIVEMIDI`
-     decoder, with nothing extra shipped. SDL3_mixer cannot do that.
-   - Its MIDI decoders are **FluidSynth** and **TiMidity**: software synthesizers that
-     need a soundfont (FluidSynth) or a patch set (TiMidity). FluidSynth takes the
-     soundfont per file (`MIX_PROP_DECODER_FLUIDSYNTH_SOUNDFONT_PATH_STRING`) and, on
-     Linux, falls back to `/usr/share/sounds/sf2/default-GM.sf2`; TiMidity reads
-     `TIMIDITY_CFG` or `/etc/timidity*.cfg`. Both are on by default in SDL3_mixer's own
-     CMake build, but FluidSynth is left out of its vendored builds.
-   - The prebuilt Windows SDL3_mixer 3.2.0 (`C:\devellib\SDL3_mixer-3.2.0`) has neither:
-     its decoders are WAV, STBVORBIS, DRFLAC, VOC, AIFF, AU, DRMP3, SINEWAVE and RAW.
-   - Ubuntu 25.10 packages SDL3, SDL3_image and SDL3_ttf, but **not SDL3_mixer**.
-
-   So SDL3 music needs SDL3_mixer built from source with FluidSynth; and on Windows
-   either a FluidSynth DLL and a General MIDI soundfont shipped with the game, or a
-   separate path to Windows' built-in synthesizer. That choice is still open.
-
-Build it with the SDL3 presets, which turn sound off:
-
-```sh
-cmake --preset MSVC-sdl3-nosound-debug          # Windows: SDL3 from C:\devellib\SDL3-3.4.2
-cmake --build --preset MSVC-sdl3-nosound-debug
-cmake --preset clang-sdl3-nosound-debug         # Linux: SDL3 from your distro (libsdl3-dev)
-cmake --build --preset clang-sdl3-nosound-debug
-```
-
-`MSVC-sdl3-nosound-release` is the Windows Release build. With autotools, use
-`./configure --with-sdl3 --disable-audio`: without `--disable-audio`, an installed SDL3_mixer is
-picked up and the old audio code fails to compile.
-
-On Linux, test SDL3 changes in a throwaway login session, never on a desktop with work
-open: on GNOME 49 / mutter 49.0 an SDL3 pointer warp crashed GNOME Shell and the whole
-session (see `MUTTER-49.0-CRASH` in `platform/sdl3/sdl3_MD.c`).
-
-SDL3 packages may need to be built from source if not available in your
-distro. Source tarballs and build instructions are at:
-
-- https://github.com/libsdl-org/SDL/releases
-- https://github.com/libsdl-org/SDL_mixer/releases
-
-Building SDL3 itself from source on Linux needs these packages (from the
-[SDL3 Linux README](https://wiki.libsdl.org/SDL3/README-linux#build-dependencies)):
-
-```sh
-sudo apt-get install build-essential git make     pkg-config cmake ninja-build gnome-desktop-testing libasound2-dev libpulse-dev     libaudio-dev libfribidi-dev libjack-dev libsndio-dev libx11-dev libxext-dev     libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev     libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev     libegl1-mesa-dev libdbus-1-dev libibus-1.0-dev libudev-dev libthai-dev     libpipewire-0.3-dev libwayland-dev libdecor-0-dev liburing-dev
-```
-
-`scripts/install-sdl3-linux.sh` automates the SDL3 build.
-
-### SDL3 dependency packages (if available)
-
-**Debian / Ubuntu:** `libsdl3-dev` (Ubuntu 25.10 has no SDL3_mixer package)
-**Fedora:** `SDL3-devel SDL3_mixer-devel`
-**macOS:** `brew install sdl3 sdl3_mixer`
-**MSYS2:** `mingw-w64-x86_64-SDL3 mingw-w64-x86_64-SDL3_mixer`
 
 
 ## Building with Valgrind
