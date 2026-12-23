@@ -8,10 +8,10 @@ It started from [ReMoM](https://github.com/jbalcomb/ReMoM) by Jim Balcomb, a rec
 
 1. Install Visual Studio 2022 with the C++ workload and its CMake tools.
 2. Unpack SDL3 (`SDL3-devel-<version>-VC.zip`) and set its folder in `props/SDL3.props`.
-3. Copy the `.LBX` files from your own copy of Master of Magic 1.31 to `assets`. They are not in the repository.
+3. Copy your original Master of Magic 1.31, with all its files, to `Original`. Git ignores them.
 4. Run `GenerateSolution.bat`, open `Magic.sln` and press F5.
 
-The game is built to `bin\Debug` or `bin\Release`.
+The game is built to `bin\Debug` or `bin\Release`. `Magic.ini` next to it says where `Original` (`original_dir`) and `Data` (`data_dir`, Magic's own files) are; new copies come from `config\Magic.ini`.
 
 ## Licence
 

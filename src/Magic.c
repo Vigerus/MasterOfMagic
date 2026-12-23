@@ -277,7 +277,7 @@ int main(int argc, char * argv[])
 
     /* Resolve the game-data search path (env -> exe-dir -> CWD) before any
        asset load, so the installed / portable player boots without a manual cd. */
-    STU_GRAF_Set_Settings_Ini(settings_ini_path);  /* CLAUDE: [Paths] game_data from the Magic.ini in effect */
+    STU_GRAF_Set_Settings_Ini(settings_ini_path);
     STU_GRAF_Init(STU_GRAF_PLAYER);
 
     /* CLAUDE: Magic.ini [Paths] save_dir overrides the per-user *data* dir (saves, MAGIC.SET).

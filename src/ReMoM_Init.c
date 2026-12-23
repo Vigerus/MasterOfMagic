@@ -91,11 +91,9 @@ int ReMoM_Preflight_Game_Data(void)
     snprintf(message, sizeof(message),
              "Magic could not find your Master of Magic game data.\n\n"
              "Missing: %s\n\n"
-             "Copy every .LBX file from your original\n"
-             "Master of Magic v1.31 installation into the same folder as\n"
-             "the Magic executable (or set the REMOM_DATA_DIR environment\n"
-             "variable to point at them).\n\n"
-             "See PLAYING.md for details.",
+             "Copy your original Master of Magic v1.31, with all its files,\n"
+             "to the Original folder, or set original_dir in Magic.ini\n"
+             "to the folder where it is.",
              missing_list);
 
     LOG_ERROR(LOG_CAT_GENERAL, "Preflight: missing game data: %s", missing_list);

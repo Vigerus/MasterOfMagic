@@ -83,7 +83,6 @@ frozen/asm-mom-v131
 frozen/bin-mom-v131
 
 # The Fat Man
-assets/__FAT
 FAT.AD
 FAT.CAT
 FAT.MT
@@ -98,14 +97,14 @@ FATV10.BNK
 *.gam
 *.LBX
 *.lbx
-!assets/REMOMART.LBX
+!/Data/*.LBX
 *.MOM
 *.mom
 *.SET
 *.set
 *.TMP
 *.tmp
-!assets/CONFIG.MOM
+!/Data/CONFIG.MOM
 
 
 # STU
@@ -143,3 +142,7 @@ stdout.txt
 /generated/
 *.slnx
 CMakeUserPresets.json
+
+# The original game
+/Original/*
+!/Original/README.md

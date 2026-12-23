@@ -12,7 +12,7 @@
 
     Two path families live here, and must not be conflated:
       - the read-only asset search path (REMOM_DATA_DIR -> cache -> [Paths]
-        game_data -> exe-dir -> CWD) via STU_GRAF_Open_Asset(); and
+        data_dir -> original_dir -> exe-dir -> CWD) via STU_GRAF_Open_Asset(); and
       - the writable per-user family (STU_GRAF_User_Data_Dir / _Open_User /
         _User_DIR / _User_LOF / _Seed_User_File) rooted at XDG_DATA_HOME, which
         holds the mutable CONFIG.MOM/MAGIC.SET/save copies seeded on first run.
@@ -91,7 +91,7 @@ void STU_GRAF_Set_User_Data_Dir(const char * dir);
    the log directory has to be known before the log file is opened. */
 int STU_GRAF_Read_Ini_Value(const char * ini_path, const char * section, const char * key, char * out, size_t cap);
 
-/* The settings file the player build uses (doc/@AI_Plans/PLAN-ReMoM-Ini.md): [Paths] game_data is read from it.  Set before
+/* The settings file the player build uses (doc/@AI_Plans/PLAN-ReMoM-Ini.md): data_dir and original_dir are read from it.  Set before
    STU_GRAF_Init().  NULL or "" restores the default, <config dir>/Magic.ini. */
 void STU_GRAF_Set_Settings_Ini(const char * ini_path);
 
@@ -145,10 +145,9 @@ int STU_GRAF_Seed_User_File(const char * name);
    0 if there was no original (existing copy left as-is).  No-op under WINDOWLESS. */
 int STU_GRAF_Backup_And_Reseed_User_File(const char * name, const char * backup_subdir);
 
-/* Read the [Paths] game_data value from the given INI file.  Returns 1 and
-   fills out on success, 0 otherwise (missing file/section/key).  Section and
-   key match case-insensitively.  Exposed for testing. */
-int STU_GRAF_Read_Game_Data_From_Ini(const char * ini_path, char * out, size_t cap);
+/* Read a folder from [Paths] in the given ini file. A relative one is relative to the ini file.
+   Returns 1 on success, 0 when it isn't there. */
+int STU_GRAF_Read_Ini_Dir(const char * ini_path, const char * key, char * out, size_t cap);
 
 /* Return the first directory in the NULL-terminated `candidates` list that looks
    like a Master of Magic install (contains FONTS.LBX), or NULL if none do.  The

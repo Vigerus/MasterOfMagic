@@ -58,7 +58,7 @@ static STU_GRAF_Profile g_profile = STU_GRAF_WINDOWLESS;
    default.  See STU_GRAF_Set_User_Data_Dir(). */
 static char g_user_data_dir_override[STU_GRAF_PATH_MAX] = { 0 };
 
-/* The settings file [Paths] game_data is read from.  Empty = <config dir>/Magic.ini.  See STU_GRAF_Set_Settings_Ini(). */
+/* The settings file [Paths] is read from.  Empty = <config dir>/Magic.ini.  See STU_GRAF_Set_Settings_Ini(). */
 static char g_settings_ini_path[STU_GRAF_PATH_MAX] = { 0 };
 
 /* True if the name is already a path (absolute or contains a separator), in
@@ -896,7 +896,30 @@ int STU_GRAF_Backup_And_Reseed_User_File(const char * name, const char * backup_
     return 1;
 }
 
-int STU_GRAF_Read_Game_Data_From_Ini(const char * ini_path, char * out, size_t cap)
+static int graf_path_is_absolute(const char * path)
+{
+    return (path[0] == '/' || path[0] == '\\' || (isalpha((unsigned char)path[0]) && path[1] == ':'));
+}
+
+/* A relative path in an ini file is relative to that file, whatever the current directory is. */
+static int graf_resolve_ini_path(const char * ini_path, const char * value, char * out, size_t cap)
+{
+    size_t dir_len = strlen(ini_path);
+    int n;
+
+    while(dir_len > 0 && ini_path[dir_len - 1] != '/' && ini_path[dir_len - 1] != '\\')
+    {
+        dir_len--;
+    }
+    if(graf_path_is_absolute(value))
+    {
+        dir_len = 0;
+    }
+    n = snprintf(out, cap, "%.*s%s", (int)dir_len, ini_path, value);
+    return (n > 0 && (size_t)n < cap) ? 1 : 0;
+}
+
+int STU_GRAF_Read_Ini_Dir(const char * ini_path, const char * key, char * out, size_t cap)
 {
     FILE * fp;
     char line[STU_GRAF_PATH_MAX];
@@ -948,7 +971,7 @@ int STU_GRAF_Read_Game_Data_From_Ini(const char * ini_path, char * out, size_t c
         {
             key_end--;
         }
-        if(!graf_key_is(p, (size_t)(key_end - p), "game_data"))
+        if(!graf_key_is(p, (size_t)(key_end - p), key))
         {
             continue;
         }
@@ -972,10 +995,9 @@ int STU_GRAF_Read_Game_Data_From_Ini(const char * ini_path, char * out, size_t c
             val++;
         }
 
-        if(val[0] != '\0' && strlen(val) + 1 <= cap)
+        if(val[0] != '\0')
         {
-            stu_strcpy(out, val);
-            found = 1;
+            found = graf_resolve_ini_path(ini_path, val, out, cap);
         }
         break;
     }
@@ -989,29 +1011,35 @@ void STU_GRAF_Set_Settings_Ini(const char * ini_path)
     snprintf(g_settings_ini_path, sizeof(g_settings_ini_path), "%s", (ini_path != NULL) ? ini_path : "");
 }
 
-/* Add the user's configured game-data dir (from the settings file, else <config>/Magic.ini) if present. */
-static void graf_add_config_game_data(void)
+/* Add the data_dir and original_dir folders from Magic.ini. Magic's own files come first, so they can replace original ones. */
+static void graf_add_config_dirs(void)
 {
+    static const char * const keys[] = { "data_dir", "original_dir" };
     char cfg_dir[STU_GRAF_PATH_MAX];
     char ini_path[STU_GRAF_PATH_MAX];
-    char game_data[STU_GRAF_PATH_MAX];
+    char dir[STU_GRAF_PATH_MAX];
+    size_t i;
 
     if(g_settings_ini_path[0] != '\0')
     {
-        if(STU_GRAF_Read_Game_Data_From_Ini(g_settings_ini_path, game_data, sizeof(game_data)))
+        snprintf(ini_path, sizeof(ini_path), "%s", g_settings_ini_path);
+    }
+    else if(STU_GRAF_User_Config_Dir(cfg_dir, sizeof(cfg_dir)))
+    {
+        graf_join(ini_path, sizeof(ini_path), cfg_dir, "Magic.ini");
+    }
+    else
+    {
+        return;
+    }
+
+    for(i = 0; i < sizeof(keys) / sizeof(keys[0]); i++)
+    {
+        if(STU_GRAF_Read_Ini_Dir(ini_path, keys[i], dir, sizeof(dir)))
         {
-            STU_GRAF_Add_Search_Dir(game_data);
+            LOG_INFO(LOG_CAT_GENERAL, "STU_GRAF: %s is '%s'", keys[i], dir);
+            STU_GRAF_Add_Search_Dir(dir);
         }
-        return;
-    }
-    if(!STU_GRAF_User_Config_Dir(cfg_dir, sizeof(cfg_dir)))
-    {
-        return;
-    }
-    graf_join(ini_path, sizeof(ini_path), cfg_dir, "Magic.ini");
-    if(STU_GRAF_Read_Game_Data_From_Ini(ini_path, game_data, sizeof(game_data)))
-    {
-        STU_GRAF_Add_Search_Dir(game_data);
     }
 }
 
@@ -1062,20 +1090,11 @@ const char * STU_GRAF_First_Game_Data_Dir(const char * const * candidates)
 }
 
 /* Best-effort: probe well-known install locations and add the first real one to
-   the search path, so a standard install (or a dev's repo checkout) is found
-   with zero configuration.  Non-standard installs use REMOM_DATA_DIR or the
-   Magic.ini game_data path.  PLAYER only (see STU_GRAF_Init). */
+   the search path, so a standard install is found with zero configuration.  Non-standard installs use REMOM_DATA_DIR or the
+   Magic.ini original_dir path.  PLAYER only (see STU_GRAF_Init). */
 static void graf_add_autodetected_game_data(void)
 {
     const char * hit;
-
-    /* Developer convenience, checked first: a repo checkout keeps the game data
-       in ./assets (which also matches the checksum manifest exactly).  Relative
-       to the CWD, so it works on every OS. */
-    static const char * const dev_cands[] =
-    {
-        "assets", "../assets", "../../assets", NULL
-    };
 
 #if defined(_WIN32)
     /* Separate buffers: cands[] stores POINTERS, so each snprintf'd candidate needs its
@@ -1142,13 +1161,7 @@ static void graf_add_autodetected_game_data(void)
     cands[n] = NULL;
 #endif
 
-    /* Prefer a dev repo checkout (./assets) over an installed copy, then fall
-       back to the OS install locations. */
-    hit = STU_GRAF_First_Game_Data_Dir(dev_cands);
-    if(hit == NULL)
-    {
-        hit = STU_GRAF_First_Game_Data_Dir(cands);
-    }
+    hit = STU_GRAF_First_Game_Data_Dir(cands);
     if(hit != NULL)
     {
         LOG_INFO(LOG_CAT_GENERAL, "STU_GRAF: auto-detected game data at '%s'", hit);
@@ -1177,7 +1190,7 @@ void STU_GRAF_Init(STU_GRAF_Profile profile)
     if(profile == STU_GRAF_PLAYER)
     {
         graf_add_cache_dir();          /* 2. XDG_CACHE_HOME/Magic (modified copies) */
-        graf_add_config_game_data();   /* 3. [Paths] game_data (user's MoM install) */
+        graf_add_config_dirs();        /* 3. [Paths] data_dir, original_dir */
         if(STU_GRAF_Executable_Dir(exe_dir, sizeof(exe_dir)))
         {
             STU_GRAF_Add_Search_Dir(exe_dir);  /* 4. beside the executable */

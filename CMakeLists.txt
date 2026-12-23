@@ -36,12 +36,12 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin/$<CONFIG>")
 # Visual Studio: F5 runs the game instead of ALL_BUILD.
 set_property(DIRECTORY ${CMAKE_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT Magic)
 
-# Game data and settings next to the executable.
-add_custom_target(copy_assets
+# Magic.ini next to the executable, it says where Original and Data are. An existing one is kept, it can have local changes.
+add_custom_target(copy_config
     COMMAND "${CMAKE_COMMAND}"
-        "-DSRC=${PROJECT_SOURCE_DIR}/assets"
+        "-DSRC=${PROJECT_SOURCE_DIR}/config/Magic.ini"
         "-DDST=${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
-        -P "${PROJECT_SOURCE_DIR}/cmake/stage_assets.cmake"
+        -P "${PROJECT_SOURCE_DIR}/cmake/copy_config.cmake"
     VERBATIM
 )
 
@@ -160,5 +160,5 @@ add_subdirectory(MoX)
 add_subdirectory(MoM)
 add_subdirectory(src)
 
-add_dependencies(Magic copy_assets copy_sdl3)
-set_target_properties(copy_assets copy_sdl3 PROPERTIES FOLDER "Build steps")
+add_dependencies(Magic copy_config copy_sdl3)
+set_target_properties(copy_config copy_sdl3 PROPERTIES FOLDER "Build steps")

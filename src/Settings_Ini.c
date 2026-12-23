@@ -19,21 +19,27 @@
 #define SETTINGS_PATH_CAPACITY      1024
 
 #if defined(_WIN32)
-#define SETTINGS_GAME_DATA_EXAMPLE  "C:\\GOG Games\\Master of Magic"
+#define SETTINGS_ORIGINAL_DIR_EXAMPLE  "C:\\GOG Games\\Master of Magic"
 #else
-#define SETTINGS_GAME_DATA_EXAMPLE  "/home/you/Games/Master of Magic"
+#define SETTINGS_ORIGINAL_DIR_EXAMPLE  "/home/you/Games/Master of Magic"
 #endif
 
 /* The player settings: what a new Magic.ini holds, what is added to an older one, and what Magic_example.ini shows. Only the
-   settings documented for players (README.md, PLAYING.md); the developer keys in assets/Magic.ini are never added to a player's
+   settings documented for players (README.md, PLAYING.md); the developer keys in config/Magic.ini are never added to a player's
    file. The defaults here must match the code's: [Video] and [Mouse] in src/Magic.c. A setting added here reaches every player's file on
    their next start. */
 static const STU_INI_Setting settings_ini_settings[] =
 {
     {
-        "Paths", "game_data", SETTINGS_GAME_DATA_EXAMPLE,
-        "game_data: the folder with your Master of Magic files (FONTS.LBX and the other .LBX files).\n"
-        "Only needed if Magic didn't find them by itself.",
+        "Paths", "original_dir", SETTINGS_ORIGINAL_DIR_EXAMPLE,
+        "original_dir: the folder with your original Master of Magic (FONTS.LBX and the other files).\n"
+        "Only needed if Magic didn't find it by itself.",
+        1
+    },
+    {
+        "Paths", "data_dir", "Data",
+        "data_dir: the folder with Magic's own files (REMOMART.LBX), if they are not next to the program.\n"
+        "A folder without a drive or a leading slash is relative to this file.",
         1
     },
     {
