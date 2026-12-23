@@ -175,8 +175,8 @@ void TST_Patch_Game_Data(void)
 
     // _CITIES[0].enchantments[FLYING_FORTRESS] = ST_TRUE;
     // _CITIES[0].enchantments[CHAOS_WARD] = ST_TRUE;
-    // _players[0].Globals[DETECT_MAGIC     ] = (0 + 1);  // 206  Spell::DetectMagic
-    // _players[1].Globals[AWARENESS        ] = (1 + 1);  // 209  Spell::Awareness
+    // _players[0].Globals[OverlandEnchantment::DetectMagic     ] = (0 + 1);  // 206  Spell::DetectMagic
+    // _players[1].Globals[OverlandEnchantment::Awareness        ] = (1 + 1);  // 209  Spell::Awareness
 
 
 

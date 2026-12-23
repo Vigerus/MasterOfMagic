@@ -213,7 +213,7 @@ void Cast_Summon_Hero(int16_t player_idx, int16_t type)
                 if(
                     (magic_set.enemy_spells == ST_TRUE)
                     &&
-                    (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] > 0)
+                    (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
                     &&
                     (_players[HUMAN_PLAYER_IDX].Dipl.Contacted[player_idx] == ST_TRUE)
                 )
@@ -1042,7 +1042,7 @@ int16_t Cast_Plane_Shift(int16_t player_idx)
     for(itr = 0; itr < _num_players; itr++)
     {
 
-        if(_players[itr].Globals[PLANAR_SEAL] > ST_FALSE)
+        if(_players[itr].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] > ST_FALSE)
         {
 
             if(player_idx == HUMAN_PLAYER_IDX)
@@ -1995,7 +1995,7 @@ int16_t Cast_Wall_Of_Stone(int16_t player_idx)
                 &&
                 (SQUARE_EXPLORED(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) != ST_FALSE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] > ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > ST_FALSE)
             )
         )
         {
@@ -2014,7 +2014,7 @@ int16_t Cast_Wall_Of_Stone(int16_t player_idx)
                 &&
                 (SQUARE_EXPLORED(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) != ST_FALSE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] > ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > ST_FALSE)
             )
         )
         {

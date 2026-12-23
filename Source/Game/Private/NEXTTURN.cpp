@@ -624,7 +624,7 @@ void All_AI_Players_Contacted(void)
         /* Mark self as contacted. (Why?)*/
         _players[itr_players].Dipl.Contacted[itr_players] = ST_TRUE;
 
-        if(_players[itr_players].Globals[NATURES_AWARENESS] != ST_FALSE)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] != ST_FALSE)
         {
 
             for(itr_units = 0; itr_units < _units; itr_units++)
@@ -710,7 +710,7 @@ void Next_Turn_Calc(void)
 /* CLAUDE */ PERF_CALL(Initialize_Reports());
 
     /* CLAUDE */  /* REBUG */  // branch order 1:1 with ovr119/Next_Turn_Calc.asm 29-31 ('cmp g_timestop_player_num, 0 / jz loc_9EC56 / jmp loc_9ED9A'): the normal turn is the then-block, the Time Stop turn (asm 147-178) the else-block
-//    /* OGBUG  tests g_timestop_player_num, not the caster's Globals[TIME_STOP]: an AI whose mana_reserve was 0 had all its globals, Time Stop included, cleared by AI_Sanity_Check_Overland_Enchantments() inside AI_Next_Turn() above, yet this turn still runs as a Time Stop turn */
+//    /* OGBUG  tests g_timestop_player_num, not the caster's Globals[OverlandEnchantment::TimeStop]: an AI whose mana_reserve was 0 had all its globals, Time Stop included, cleared by AI_Sanity_Check_Overland_Enchantments() inside AI_Next_Turn() above, yet this turn still runs as a Time Stop turn */
 //    if(g_timestop_player_num != 0)
 //    {
 //
@@ -721,7 +721,7 @@ void Next_Turn_Calc(void)
 //
 //            _players[PLAYER_IDX(g_timestop_player_num)].mana_reserve = 0;
 //
-//            _players[PLAYER_IDX(g_timestop_player_num)].Globals[TIME_STOP] = 0;
+//            _players[PLAYER_IDX(g_timestop_player_num)].Globals[OverlandEnchantment::TimeStop] = 0;
 //
 //            if(PLAYER_IDX(g_timestop_player_num) == HUMAN_PLAYER_IDX)
 //            {
@@ -737,7 +737,7 @@ void Next_Turn_Calc(void)
 //    }
 //    else
 //    {
-    /* OGBUG  tests g_timestop_player_num, not the caster's Globals[TIME_STOP]: an AI whose mana_reserve was 0 had all its globals, Time Stop included, cleared by AI_Sanity_Check_Overland_Enchantments() inside AI_Next_Turn() above, yet this turn still runs as a Time Stop turn */
+    /* OGBUG  tests g_timestop_player_num, not the caster's Globals[OverlandEnchantment::TimeStop]: an AI whose mana_reserve was 0 had all its globals, Time Stop included, cleared by AI_Sanity_Check_Overland_Enchantments() inside AI_Next_Turn() above, yet this turn still runs as a Time Stop turn */
     if(g_timestop_player_num == 0)
     {
 
@@ -903,7 +903,7 @@ void Next_Turn_Calc(void)
 
             _players[PLAYER_IDX(g_timestop_player_num)].mana_reserve = 0;
 
-            _players[PLAYER_IDX(g_timestop_player_num)].Globals[TIME_STOP] = 0;
+            _players[PLAYER_IDX(g_timestop_player_num)].Globals[ToIndex(OverlandEnchantment::TimeStop)] = 0;
 
             if(PLAYER_IDX(g_timestop_player_num) == HUMAN_PLAYER_IDX)
             {
@@ -1223,7 +1223,7 @@ int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy
             _UNITS[_units].mutations = wq_Magic;                        
         }
         if(
-            (_players[owner_idx].Globals[CHAOS_SURGE] > 0)
+            (_players[owner_idx].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] > 0)
             &&
             ((_unit_type_table[unit_type].Abilities & UA_FANTASTIC) == 0)
         )
@@ -1329,7 +1329,7 @@ int16_t Casting_Cost(int16_t player_idx, int16_t spell_idx, int16_t combat_flag)
         /* OGBUG  scans every player, the caster included: any wizard's Evil Omens (even the caster's own) makes this caster's Nature / Life spells cost x 3 / 2 */
         for(itr_players = 0; itr_players < _num_players; itr_players++)
         {
-            if(_players[itr_players].Globals[EVIL_OMENS] > 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EvilOmens)] > 0)
             {
                 Evil_Omens_Up = ST_TRUE;
             }
@@ -1691,7 +1691,7 @@ int16_t Unit_Moves2(int16_t unit_idx)
         wind_mastery = 0;
         for(itr_players = 0; itr_players < _num_players; itr_players++)
         {
-            if(_players[itr_players].Globals[WIND_MASTERY] > 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::WindMastery)] > 0)
             {
                 if(_UNITS[unit_idx].owner_idx == itr_players)
                 {
@@ -1786,7 +1786,7 @@ void Cheat_Power(void)
         }
     }
 
-    _players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] = ST_TRUE;
+    _players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] = ST_TRUE;
 
     _players[HUMAN_PLAYER_IDX].researching_spell_idx = ToIndex(Spell::None);
 
@@ -4644,9 +4644,9 @@ void Heal_All_Units(void)
  *   each active global enchantment flag in @c _players[itr_players].Globals.
  * - Executing side-effect handlers for specific globals before relation
  *   adjustment:
- *   - @c GREAT_WASTING -> @c Apply_Great_Wasting()
- *   - @c METEOR_STORMS -> @c Apply_Meteor_Storm()
- *   - @c ARMAGEDDON -> @c Apply_Armageddon()
+ *   - @c OverlandEnchantment::GreatWasting -> @c Apply_Great_Wasting()
+ *   - @c OverlandEnchantment::MeteorStorms -> @c Apply_Meteor_Storm()
+ *   - @c OverlandEnchantment::Armageddon -> @c Apply_Armageddon()
  *
  * Relation-change calls use per-enchantment divisors matching legacy behavior
  * (commonly @c 10, with @c Spell::SpellOfMastery using @c 2).
@@ -4675,88 +4675,88 @@ void Diplomacy_Growth_For_Enchantments(void)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::SpellOfMastery), 2);
         }
-        if(_players[itr_players].Globals[ETERNAL_NIGHT] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EternalNight)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::EternalNight), 10);
         }
-        if(_players[itr_players].Globals[EVIL_OMENS] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EvilOmens)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::EvilOmens), 10);
         }
-        if(_players[itr_players].Globals[ZOMBIE_MASTERY] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::ZombieMastery), 10);
         }
-        if(_players[itr_players].Globals[AURA_OF_MAJESTY] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::AuraOfMajesty), 10);
         }
-        if(_players[itr_players].Globals[WIND_MASTERY] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::WindMastery)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::WindMastery), 10);
         }
-        if(_players[itr_players].Globals[SUPPRESS_MAGIC] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::SuppressMagic), 10);
         }
-        if(_players[itr_players].Globals[TIME_STOP] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::TimeStop)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::TimeStop), 10);
         }
-        if(_players[itr_players].Globals[NATURES_AWARENESS] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::NaturesAwareness), 10);
         }
-        if(_players[itr_players].Globals[NATURES_WRATH] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::NaturesWrath), 10);
         }
-        if(_players[itr_players].Globals[HERB_MASTERY] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::HerbMastery)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::HerbMastery), 10);
         }
-        if(_players[itr_players].Globals[CHAOS_SURGE] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::ChaosSurge), 10);
         }
-        if(_players[itr_players].Globals[DOOM_MASTERY] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::DoomMastery)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::DoomMastery), 10);
         }
 
-        if(_players[itr_players].Globals[GREAT_WASTING] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::GreatWasting)] > 0)
         {
             Apply_Great_Wasting(itr_players);
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::GreatWasting), 10);
         }
-        if(_players[itr_players].Globals[METEOR_STORMS] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] > 0)
         {
             Apply_Meteor_Storm(itr_players);
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::MeteorStorms), 10);
         }
-        if(_players[itr_players].Globals[ARMAGEDDON] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Armageddon)] > 0)
         {
             Apply_Armageddon(itr_players);
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::Armageddon), 10);
         }
 
-        if(_players[itr_players].Globals[TRANQUILITY] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Tranquility)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::Tranquility), 10);
         }
-        if(_players[itr_players].Globals[LIFE_FORCE] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::LifeForce)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::LifeForce), 10);
         }
-        if(_players[itr_players].Globals[CRUSADE] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Crusade)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::Crusade), 10);
         }
-        if(_players[itr_players].Globals[JUST_CAUSE] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::JustCause)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::JustCause), 10);
         }
-        if(_players[itr_players].Globals[HOLY_ARMS] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::HolyArms)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::HolyArms), 10);
         }
@@ -4817,7 +4817,7 @@ void Do_All_Units_XP_Check(void)
         // Herb Mastery:  Nature. Global Enchantment;  Casting Cost: 1000 mana;  Upkeep: 10 mana/turn. Very Rare.
         // Completely heals all of a wizard’s damaged units every game turn.
         if(
-            (_players[_UNITS[itr_units].owner_idx].Globals[HERB_MASTERY] > 0)
+            (_players[_UNITS[itr_units].owner_idx].Globals[ToIndex(OverlandEnchantment::HerbMastery)] > 0)
             &&
             (_unit_type_table[_UNITS[itr_units].type].race_type != ToIndex(Race::Death))
             &&

@@ -514,8 +514,8 @@ void Combat_Cast_Dispel(int16_t cgx, int16_t cgy, int16_t caster_idx, int16_t st
                         if(
                             (enchantment_bit == UE_HOLY_WEAPON)
                             &&
-                            // (_players[player_idx].Globals[HOLY_ARMS] > 0)
-                            /* HACK */  ((((player_idx < 0) || (player_idx >= NUM_PLAYERS)) ? Stack_Garbage() : _players[player_idx].Globals[HOLY_ARMS]) > 0)  /* CLAUDE */  /* OG: _players[player_idx] with the garbage player_idx reads past _players */
+                            // (_players[player_idx].Globals[OverlandEnchantment::HolyArms] > 0)
+                            /* HACK */  ((((player_idx < 0) || (player_idx >= NUM_PLAYERS)) ? Stack_Garbage() : _players[player_idx].Globals[ToIndex(OverlandEnchantment::HolyArms)]) > 0)  /* CLAUDE */  /* OG: _players[player_idx] with the garbage player_idx reads past _players */
                         )
                         {
                             continue;

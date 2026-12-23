@@ -970,77 +970,77 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
                 continue;
             }
 
-            if(_players[player_idx].Prim_Realm != sbr_Death && _players[itr].Globals[ETERNAL_NIGHT] != 0)
+            if(_players[player_idx].Prim_Realm != sbr_Death && _players[itr].Globals[ToIndex(OverlandEnchantment::EternalNight)] != 0)
             {
                 modifiers[5] += 100;
             }
-            if(_players[itr].Globals[EVIL_OMENS] != 0)
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != 0)
             {
                 if(_players[itr].Prim_Realm == sbr_Life || _players[itr].Prim_Realm == sbr_Nature)
                 {
                     modifiers[5] += 300;
                 }
             }
-            if(_players[itr].Globals[EVIL_OMENS] != 0)
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != 0)
             {
                 if(_players[itr].Sec_Realm == sbr_Life || _players[itr].Sec_Realm == sbr_Nature)
                 {
                     modifiers[5] += 150;
                 }
             }
-            if(_players[itr].Globals[ZOMBIE_MASTERY] != 0) modifiers[5] += 100;
-            if(_players[itr].Globals[AURA_OF_MAJESTY] != 0) modifiers[5] += 25;
-            if(_players[itr].Globals[WIND_MASTERY] != 0) modifiers[5] += 25;
-            if(_players[itr].Globals[SUPPRESS_MAGIC] != 0) modifiers[5] += 2000;
-            if(_players[itr].Globals[AURA_OF_MAJESTY] != 0) modifiers[5] += 25;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] != 0) modifiers[5] += 100;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] != 0) modifiers[5] += 25;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::WindMastery)] != 0) modifiers[5] += 25;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] != 0) modifiers[5] += 2000;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] != 0) modifiers[5] += 25;
             
-            if(_players[itr].Globals[NATURES_WRATH] != 0) {
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] != 0) {
                 if(_players[itr].Prim_Realm == sbr_Death || _players[itr].Prim_Realm == sbr_Chaos) {
                     modifiers[5] += 400;
                 }
             }
-            if(_players[itr].Globals[NATURES_WRATH] != 0) {
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] != 0) {
                 if(_players[itr].Sec_Realm == sbr_Death || _players[itr].Sec_Realm == sbr_Chaos) {
                     modifiers[5] += 200;
                 }
             }
             
-            if(_players[itr].Globals[HERB_MASTERY] != 0) modifiers[5] += 50;
-            if(_players[itr].Globals[CHAOS_SURGE] != 0) {
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::HerbMastery)] != 0) modifiers[5] += 50;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] != 0) {
                 if(_players[itr].Prim_Realm != sbr_Chaos && _players[itr].Sec_Realm != sbr_Chaos) {
                     modifiers[5] += 100;
                 }
             }
-            if(_players[itr].Globals[DOOM_MASTERY] != 0) modifiers[5] += 200;
-            if(_players[itr].Globals[GREAT_WASTING] != 0) modifiers[5] += 50;
-            if(_players[itr].Globals[METEOR_STORMS] != 0) modifiers[5] += 100;
-            if(_players[itr].Globals[ARMAGEDDON] != 0) modifiers[5] += 200;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::DoomMastery)] != 0) modifiers[5] += 200;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::GreatWasting)] != 0) modifiers[5] += 50;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] != 0) modifiers[5] += 100;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::Armageddon)] != 0) modifiers[5] += 200;
             
-            if(_players[itr].Globals[TRANQUILITY] != 0) {
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::Tranquility)] != 0) {
                 if(_players[itr].Prim_Realm == sbr_Chaos) modifiers[5] += 500;
             }
-            if(_players[itr].Globals[TRANQUILITY] != 0) {
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::Tranquility)] != 0) {
                 if(_players[itr].Sec_Realm == sbr_Chaos) modifiers[5] += 250;
             }
-            if(_players[itr].Globals[LIFE_FORCE] != 0) {
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::LifeForce)] != 0) {
                 if(_players[itr].Prim_Realm == sbr_Death) modifiers[5] += 500;
             }
-            if(_players[itr].Globals[LIFE_FORCE] != 0) {
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::LifeForce)] != 0) {
                 if(_players[itr].Sec_Realm == sbr_Death) modifiers[5] += 250;
             }
             
-            if(_players[itr].Globals[CRUSADE] != 0) modifiers[5] += 100;
-            if(_players[itr].Globals[JUST_CAUSE] != 0) modifiers[5] += 10;
-            if(_players[itr].Globals[HOLY_ARMS] != 0) modifiers[5] += 100;
-            if(_players[itr].Globals[PLANAR_SEAL] != 0)
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::Crusade)] != 0) modifiers[5] += 100;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::JustCause)] != 0) modifiers[5] += 10;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::HolyArms)] != 0) modifiers[5] += 100;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] != 0)
             {
                 if(itr == 0 || Random(5) == 1)
                 {
                     modifiers[5] += 200;
                 }
             }
-            if(_players[itr].Globals[PLANAR_SEAL] != 0) modifiers[5] += 25;
-            if(_players[itr].Globals[CHARM_OF_LIFE] != 0) modifiers[5] += 200;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] != 0) modifiers[5] += 25;
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] != 0) modifiers[5] += 200;
         }
     }
 
@@ -1157,9 +1157,9 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::HerbMastery)] == sls_Known && _players[player_idx].Globals[HERB_MASTERY] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(Spell::HerbMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::HerbMastery)] == 0) modifiers[9] += 100;
 
-    if(players_spell_list[ToIndex(Spell::NaturesWrath)] == sls_Known && _players[player_idx].Globals[NATURES_WRATH] == 0)
+    if(players_spell_list[ToIndex(Spell::NaturesWrath)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] == 0)
     {
         /* Assembly checks against human player's realms (player 0) */
         if(_players[0].Prim_Realm == sbr_Death || _players[0].Sec_Realm == sbr_Death ||
@@ -1168,47 +1168,47 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::WindMastery)] == sls_Known && _players[player_idx].Globals[WIND_MASTERY] == 0) modifiers[9] += 75;
-    if(players_spell_list[ToIndex(Spell::Awareness)] == sls_Known && _players[player_idx].Globals[AWARENESS] == 0) modifiers[9] += 500;
-    if(players_spell_list[ToIndex(Spell::AuraOfMajesty)] == sls_Known && _players[player_idx].Globals[AURA_OF_MAJESTY] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(Spell::WindMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::WindMastery)] == 0) modifiers[9] += 75;
+    if(players_spell_list[ToIndex(Spell::Awareness)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Awareness)] == 0) modifiers[9] += 500;
+    if(players_spell_list[ToIndex(Spell::AuraOfMajesty)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] == 0) modifiers[9] += 100;
     /* OGBUG  Suppress Magic's weight goes into category 8 (AI_Select_Spell_Group_Suppression()), which only picks Nature's Wrath / Life Force / Tranquility / Evil Omens: the +100 raises the chance of one of those, never of Suppress Magic */
-    if(players_spell_list[ToIndex(Spell::SuppressMagic)] == sls_Known && _players[player_idx].Globals[SUPPRESS_MAGIC] == 0) modifiers[8] += 100;
+    if(players_spell_list[ToIndex(Spell::SuppressMagic)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] == 0) modifiers[8] += 100;
     if(players_spell_list[ToIndex(Spell::SpellBinding)] == sls_Known) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::GreatWasting)] == sls_Known && _players[player_idx].Globals[GREAT_WASTING] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::ChaosSurge)] == sls_Known && _players[player_idx].Globals[CHAOS_SURGE] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::DoomMastery)] == sls_Known && _players[player_idx].Globals[DOOM_MASTERY] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::MeteorStorms)] == sls_Known && _players[player_idx].Globals[METEOR_STORMS] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::Armageddon)] == sls_Known && _players[player_idx].Globals[ARMAGEDDON] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::JustCause)] == sls_Known && _players[player_idx].Globals[JUST_CAUSE] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::HolyArms)] == sls_Known && _players[player_idx].Globals[HOLY_ARMS] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::CharmOfLife)] == sls_Known && _players[player_idx].Globals[CHARM_OF_LIFE] == 0) modifiers[9] += 100;
-    if(players_spell_list[ToIndex(Spell::Crusade)] == sls_Known && _players[player_idx].Globals[CRUSADE] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(Spell::GreatWasting)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::GreatWasting)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(Spell::ChaosSurge)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(Spell::DoomMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::DoomMastery)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(Spell::MeteorStorms)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(Spell::Armageddon)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Armageddon)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(Spell::JustCause)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::JustCause)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(Spell::HolyArms)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::HolyArms)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(Spell::CharmOfLife)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(Spell::Crusade)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Crusade)] == 0) modifiers[9] += 100;
     if(players_spell_list[ToIndex(Spell::GreatUnsummoning)] == sls_Known) modifiers[9] += 100;
     if(players_spell_list[ToIndex(Spell::DeathWish)] == sls_Known) modifiers[9] += 100;
 
-    if(players_spell_list[ToIndex(Spell::LifeForce)] == sls_Known && _players[player_idx].Globals[LIFE_FORCE] == 0)
+    if(players_spell_list[ToIndex(Spell::LifeForce)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::LifeForce)] == 0)
     {
         if(_players[0].Prim_Realm == sbr_Death || _players[0].Sec_Realm == sbr_Death) modifiers[8] += 100;
     }
-    if(players_spell_list[ToIndex(Spell::Tranquility)] == sls_Known && _players[player_idx].Globals[TRANQUILITY] == 0)
+    if(players_spell_list[ToIndex(Spell::Tranquility)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Tranquility)] == 0)
     {
         if(_players[0].Prim_Realm == sbr_Chaos || _players[0].Sec_Realm == sbr_Chaos) modifiers[8] += 100;
     }
 
-    if(players_spell_list[ToIndex(Spell::EternalNight)] == sls_Known && _players[player_idx].Globals[ETERNAL_NIGHT] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(Spell::EternalNight)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::EternalNight)] == 0) modifiers[9] += 100;
 
-    if(players_spell_list[ToIndex(Spell::EvilOmens)] == sls_Known && _players[player_idx].Globals[EVIL_OMENS] == 0) {
+    if(players_spell_list[ToIndex(Spell::EvilOmens)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::EvilOmens)] == 0) {
         if(_players[0].Prim_Realm == sbr_Life || _players[0].Sec_Realm == sbr_Life ||
             _players[0].Prim_Realm == sbr_Nature || _players[0].Sec_Realm == sbr_Nature) {
             modifiers[8] += 100;
         }
     }
 
-    if(players_spell_list[ToIndex(Spell::ZombieMastery)] == sls_Known && _players[player_idx].Globals[ZOMBIE_MASTERY] == 0) modifiers[9] += 100;
+    if(players_spell_list[ToIndex(Spell::ZombieMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] == 0) modifiers[9] += 100;
 
     if(modifiers[9] > 400) modifiers[9] = 300;
 
-    if(players_spell_list[ToIndex(Spell::PlanarSeal)] == sls_Known && _players[player_idx].Globals[PLANAR_SEAL] == 0)
+    if(players_spell_list[ToIndex(Spell::PlanarSeal)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] == 0)
     {
         if(AI_Has_More_Myrror_Cities(player_idx) == 1) modifiers[9] += 50;
     }
@@ -1820,10 +1820,10 @@ int16_t AI_Select_Spell_Group_Unit_Enchantment(int16_t player_idx)
     }
     /* OGBUG: fails to check all wizards, should iter over _num_players */
     if(players_spell_list[ToIndex(Spell::PlaneShift)] == sls_Known &&
-        _players[0].Globals[PLANAR_SEAL] == 0 &&
-        _players[1].Globals[PLANAR_SEAL] == 0 &&
-        _players[2].Globals[PLANAR_SEAL] == 0 &&
-        _players[3].Globals[PLANAR_SEAL] == 0) {
+        _players[0].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] == 0 &&
+        _players[1].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] == 0 &&
+        _players[2].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] == 0 &&
+        _players[3].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] == 0) {
         AI_OVL_SplPriorities[30] = 20;
     }
     if(players_spell_list[ToIndex(Spell::PlanarTravel)] == sls_Known) {
@@ -1842,11 +1842,11 @@ int16_t AI_Select_Spell_Group_Unit_Enchantment(int16_t player_idx)
         AI_OVL_SplPriorities[35] = 40;
     }
     if(players_spell_list[ToIndex(Spell::ChaosChannels)] == sls_Known &&
-        _players[player_idx].Globals[DOOM_MASTERY] == 0) {
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::DoomMastery)] == 0) {
         AI_OVL_SplPriorities[36] = 25;
     }
     if(players_spell_list[ToIndex(Spell::Lycanthropy)] == sls_Known &&
-        _players[player_idx].Globals[ZOMBIE_MASTERY] == 0) {
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] == 0) {
         AI_OVL_SplPriorities[37] = 25;
     }
     if(players_spell_list[ToIndex(Spell::BlackChannels)] == sls_Known) {
@@ -2123,17 +2123,17 @@ int16_t AI_Select_Spell_Group_Global(int16_t player_idx)
         AI_OVL_SplPriorities[itr] = 0;
     }
 
-    if(players_spell_list[ToIndex(Spell::HerbMastery)] == sls_Known && _players[player_idx].Globals[HERB_MASTERY] == 0)
+    if(players_spell_list[ToIndex(Spell::HerbMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::HerbMastery)] == 0)
     {
         AI_OVL_SplPriorities[1] = spell_data_table[ToIndex(Spell::HerbMastery)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::WindMastery)] == sls_Known && _players[player_idx].Globals[WIND_MASTERY] == 0)
+    if(players_spell_list[ToIndex(Spell::WindMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::WindMastery)] == 0)
     {
         AI_OVL_SplPriorities[2] = spell_data_table[ToIndex(Spell::WindMastery)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::AuraOfMajesty)] == sls_Known && _players[player_idx].Globals[AURA_OF_MAJESTY] == 0)
+    if(players_spell_list[ToIndex(Spell::AuraOfMajesty)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] == 0)
     {
         AI_OVL_SplPriorities[3] = spell_data_table[ToIndex(Spell::AuraOfMajesty)].casting_cost / 10;
     }
@@ -2143,7 +2143,7 @@ int16_t AI_Select_Spell_Group_Global(int16_t player_idx)
         AI_OVL_SplPriorities[4] = spell_data_table[ToIndex(Spell::GreatUnsummoning)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::SuppressMagic)] == sls_Known && _players[player_idx].Globals[SUPPRESS_MAGIC] == 0)
+    if(players_spell_list[ToIndex(Spell::SuppressMagic)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] == 0)
     {
         AI_OVL_SplPriorities[5] = spell_data_table[ToIndex(Spell::SuppressMagic)].casting_cost / 10;
     }
@@ -2153,59 +2153,59 @@ int16_t AI_Select_Spell_Group_Global(int16_t player_idx)
         AI_OVL_SplPriorities[6] = spell_data_table[ToIndex(Spell::SpellBinding)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::GreatWasting)] == sls_Known && _players[player_idx].Globals[GREAT_WASTING] == 0)
+    if(players_spell_list[ToIndex(Spell::GreatWasting)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::GreatWasting)] == 0)
     {
         AI_OVL_SplPriorities[7] = spell_data_table[ToIndex(Spell::GreatWasting)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::ChaosSurge)] == sls_Known && _players[player_idx].Globals[CHAOS_SURGE] == 0)
+    if(players_spell_list[ToIndex(Spell::ChaosSurge)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] == 0)
     {
         AI_OVL_SplPriorities[8] = spell_data_table[ToIndex(Spell::ChaosSurge)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::DoomMastery)] == sls_Known && _players[player_idx].Globals[DOOM_MASTERY] == 0)
+    if(players_spell_list[ToIndex(Spell::DoomMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::DoomMastery)] == 0)
     {
         AI_OVL_SplPriorities[9] = spell_data_table[ToIndex(Spell::DoomMastery)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::MeteorStorms)] == sls_Known && _players[player_idx].Globals[METEOR_STORMS] == 0)
+    if(players_spell_list[ToIndex(Spell::MeteorStorms)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] == 0)
     {
         AI_OVL_SplPriorities[10] = spell_data_table[ToIndex(Spell::MeteorStorms)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::Armageddon)] == sls_Known && _players[player_idx].Globals[ARMAGEDDON] == 0)
+    if(players_spell_list[ToIndex(Spell::Armageddon)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Armageddon)] == 0)
     {
         AI_OVL_SplPriorities[11] = spell_data_table[ToIndex(Spell::Armageddon)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::JustCause)] == sls_Known && _players[player_idx].Globals[JUST_CAUSE] == 0)
+    if(players_spell_list[ToIndex(Spell::JustCause)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::JustCause)] == 0)
     {
         AI_OVL_SplPriorities[12] = spell_data_table[ToIndex(Spell::JustCause)].casting_cost / 10;
     }
 
     if(players_spell_list[ToIndex(Spell::PlanarSeal)] == sls_Known &&
-        _players[player_idx].Globals[PLANAR_SEAL] == 0 &&
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] == 0 &&
         AI_Has_More_Myrror_Cities(player_idx) != 0)
     {
         AI_OVL_SplPriorities[13] = spell_data_table[ToIndex(Spell::PlanarSeal)].casting_cost / 20;
     }
 
-    if(players_spell_list[ToIndex(Spell::HolyArms)] == sls_Known && _players[player_idx].Globals[HOLY_ARMS] == 0)
+    if(players_spell_list[ToIndex(Spell::HolyArms)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::HolyArms)] == 0)
     {
         AI_OVL_SplPriorities[14] = spell_data_table[ToIndex(Spell::HolyArms)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::CharmOfLife)] == sls_Known && _players[player_idx].Globals[CHARM_OF_LIFE] == 0)
+    if(players_spell_list[ToIndex(Spell::CharmOfLife)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] == 0)
     {
         AI_OVL_SplPriorities[15] = spell_data_table[ToIndex(Spell::CharmOfLife)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::Crusade)] == sls_Known && _players[player_idx].Globals[CRUSADE] == 0)
+    if(players_spell_list[ToIndex(Spell::Crusade)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Crusade)] == 0)
     {
         AI_OVL_SplPriorities[16] = spell_data_table[ToIndex(Spell::Crusade)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::EternalNight)] == sls_Known && _players[player_idx].Globals[ETERNAL_NIGHT] == 0)
+    if(players_spell_list[ToIndex(Spell::EternalNight)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::EternalNight)] == 0)
     {
         AI_OVL_SplPriorities[17] = spell_data_table[ToIndex(Spell::EternalNight)].casting_cost / 10;
     }
@@ -2215,12 +2215,12 @@ int16_t AI_Select_Spell_Group_Global(int16_t player_idx)
         AI_OVL_SplPriorities[18] = spell_data_table[ToIndex(Spell::DeathWish)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::ZombieMastery)] == sls_Known && _players[player_idx].Globals[ZOMBIE_MASTERY] == 0)
+    if(players_spell_list[ToIndex(Spell::ZombieMastery)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] == 0)
     {
         AI_OVL_SplPriorities[19] = spell_data_table[ToIndex(Spell::ZombieMastery)].casting_cost / 10;
     }
 
-    if(players_spell_list[ToIndex(Spell::Awareness)] == sls_Known && _players[player_idx].Globals[AWARENESS] == 0)
+    if(players_spell_list[ToIndex(Spell::Awareness)] == sls_Known && _players[player_idx].Globals[ToIndex(OverlandEnchantment::Awareness)] == 0)
     {
         AI_OVL_SplPriorities[20] = spell_data_table[ToIndex(Spell::Awareness)].casting_cost / 10;
     }
@@ -2357,7 +2357,7 @@ int16_t AI_Select_Spell_Group_Global(int16_t player_idx)
  * Priority weights are derived from spell casting costs via division (lower divisor
  * = higher weight). City-targeting spells are nullified if the player has no
  * targetable cities. Special conditions apply: Time Stop requires sufficient mana
- * reserve (3000+), and Raise Volcano is blocked if ARMAGEDDON global is active.
+ * reserve (3000+), and Raise Volcano is blocked if OverlandEnchantment::Armageddon global is active.
  *
  * Realm suppression modifiers reduce weights:
  *   - Nature suppression: Ice Storm and Earthquake (2/3 reduction)
@@ -2382,8 +2382,8 @@ int16_t AI_Select_Spell_Group_Global(int16_t player_idx)
  *       Call The Void, and Warp Node.
  * @note Time Stop is only available if mana_reserve >= 3000; without sufficient
  *       mana, its priority remains 0.
- * @note Raise Volcano is only available if _players[player_idx].Globals[ARMAGEDDON] == 0;
- *       if ARMAGEDDON is active, Raise Volcano's priority remains 0.
+ * @note Raise Volcano is only available if _players[player_idx].Globals[OverlandEnchantment::Armageddon] == 0;
+ *       if OverlandEnchantment::Armageddon is active, Raise Volcano's priority remains 0.
  * @note Death suppression (tiered reduction) applies only to spells with priority >= 1;
  *       spells with priority < 20 are zeroed, 20-49 are divided by 3, >= 50 divided by 2.
  * @note Chaos suppression uses the same tiered reduction pattern as Death suppression
@@ -2430,7 +2430,7 @@ int16_t AI_Select_Spell_Group_Attack(int16_t player_idx)
     }
 
     /* 5. Time Stop */
-    /* OGBUG  Time Stop is weighted whenever it is known and mana_reserve >= 3000, without testing the AI's own Globals[TIME_STOP]: the AI can pick Time Stop while its own Time Stop is running (the only own-global test in this picker is Raise Volcano's Armageddon) */
+    /* OGBUG  Time Stop is weighted whenever it is known and mana_reserve >= 3000, without testing the AI's own Globals[OverlandEnchantment::TimeStop]: the AI can pick Time Stop while its own Time Stop is running (the only own-global test in this picker is Raise Volcano's Armageddon) */
     if(players_spell_list[ToIndex(Spell::TimeStop)] == sls_Known)
     {
         /* CLAUDE */  // if(_players[player_idx].mana_reserve >= 3000)
@@ -2457,7 +2457,7 @@ int16_t AI_Select_Spell_Group_Attack(int16_t player_idx)
     /* 8. Raise Volcano */
     if(players_spell_list[ToIndex(Spell::RaiseVolcano)] == sls_Known)
     {
-        if(_players[player_idx].Globals[ARMAGEDDON] == 0)
+        if(_players[player_idx].Globals[ToIndex(OverlandEnchantment::Armageddon)] == 0)
         {
             AI_OVL_SplPriorities[8] = spell_data_table[ToIndex(Spell::RaiseVolcano)].casting_cost / 10;
         }
@@ -2906,7 +2906,7 @@ int16_t SPL_IsLifeSupressed(void)
     int16_t itr_players = 0;
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].Globals[EVIL_OMENS] != ST_FALSE)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != ST_FALSE)
         {
             return ST_TRUE;
         }
@@ -2920,7 +2920,7 @@ int16_t SPL_IsChsSuppressed(void)
     int16_t itr_players = 0;
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].Globals[NATURES_WRATH] != ST_FALSE)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] != ST_FALSE)
         {
             return ST_TRUE;
         }
@@ -2935,11 +2935,11 @@ int16_t SPL_IsDthSuppressed(void)
     int16_t itr_players = 0;
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].Globals[LIFE_FORCE] != ST_FALSE)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::LifeForce)] != ST_FALSE)
         {
             return ST_TRUE;
         }
-        if(_players[itr_players].Globals[NATURES_WRATH] != ST_FALSE)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] != ST_FALSE)
         {
             return ST_TRUE;
         }
@@ -2954,7 +2954,7 @@ int16_t CRP_SPL_IsNatSuppressed(void)
     int16_t itr_players = 0;
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].Globals[EVIL_OMENS] != ST_FALSE)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != ST_FALSE)
         {
             return ST_TRUE;
         }
@@ -4487,7 +4487,7 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
 
     /* OGBUG  the AI's spell pickers choose these globals on 'known' alone (AI_Select_Spell_Group_Suppression(): Nature's Wrath / Life Force / Tranquility / Evil Omens, no test of the caster's realms), but the tests below cancel the AI's own Eternal Night unless Death is a main realm, Evil Omens when Life / Nature is, Chaos Surge unless Chaos is, Tranquility when Chaos is, Life Force when Death is: e.g. a Life / Chaos wizard can spend a whole cast on Tranquility and lose it on the next pass */
     if(
-        (_players[player_idx].Globals[ETERNAL_NIGHT] != 0)
+        (_players[player_idx].Globals[ToIndex(OverlandEnchantment::EternalNight)] != 0)
         &&
         (_players[player_idx].Prim_Realm != sbr_Death)
         &&
@@ -4495,12 +4495,12 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
     )
     {
 
-        _players[player_idx].Globals[ETERNAL_NIGHT] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::EternalNight)] = 0;
 
     }
 
     if(
-        (_players[player_idx].Globals[EVIL_OMENS] != 0)
+        (_players[player_idx].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != 0)
         &&
         (
             (_players[player_idx].Prim_Realm == sbr_Life)
@@ -4514,12 +4514,12 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
     )
     {
 
-        _players[player_idx].Globals[EVIL_OMENS] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::EvilOmens)] = 0;
 
     }
 
     if(
-        (_players[player_idx].Globals[CHAOS_SURGE] != 0)
+        (_players[player_idx].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] != 0)
         &&
         (_players[player_idx].Prim_Realm != sbr_Chaos)
         &&
@@ -4527,12 +4527,12 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
     )
     {
 
-        _players[player_idx].Globals[CHAOS_SURGE] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] = 0;
 
     }
 
     if(
-        (_players[player_idx].Globals[TRANQUILITY] != 0)
+        (_players[player_idx].Globals[ToIndex(OverlandEnchantment::Tranquility)] != 0)
         &&
         (
             (_players[player_idx].Prim_Realm == sbr_Chaos)
@@ -4542,12 +4542,12 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
     )
     {
 
-        _players[player_idx].Globals[TRANQUILITY] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::Tranquility)] = 0;
 
     }
 
     if(
-        (_players[player_idx].Globals[LIFE_FORCE] != 0)
+        (_players[player_idx].Globals[ToIndex(OverlandEnchantment::LifeForce)] != 0)
         &&
         (
             (_players[player_idx].Prim_Realm == sbr_Death)
@@ -4557,7 +4557,7 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
     )
     {
 
-        _players[player_idx].Globals[LIFE_FORCE] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::LifeForce)] = 0;
 
     }
 
@@ -4565,31 +4565,31 @@ void AI_Sanity_Check_Overland_Enchantments(int16_t player_idx)
     if(_players[player_idx].mana_reserve == 0)
     {
 
-        _players[player_idx].Globals[ETERNAL_NIGHT] = 0;
-        _players[player_idx].Globals[EVIL_OMENS] = 0;
-        _players[player_idx].Globals[ZOMBIE_MASTERY] = 0;
-        _players[player_idx].Globals[AURA_OF_MAJESTY] = 0;
-        _players[player_idx].Globals[WIND_MASTERY] = 0;
-        _players[player_idx].Globals[SUPPRESS_MAGIC] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::EternalNight)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::EvilOmens)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::WindMastery)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] = 0;
         /* OGBUG  clears the AI's Time Stop global but not g_timestop_player_num: Next_Turn_Calc() (which called AI_Next_Turn()) still runs this turn as a Time Stop turn, skipping income, upkeep and diplomacy, and only then clears g_timestop_player_num because 0 - 200 < 0 */
-        _players[player_idx].Globals[TIME_STOP] = 0;
-        _players[player_idx].Globals[NATURES_AWARENESS] = 0;
-        _players[player_idx].Globals[NATURES_WRATH] = 0;
-        _players[player_idx].Globals[HERB_MASTERY] = 0;
-        _players[player_idx].Globals[CHAOS_SURGE] = 0;
-        _players[player_idx].Globals[DOOM_MASTERY] = 0;
-        _players[player_idx].Globals[GREAT_WASTING] = 0;
-        _players[player_idx].Globals[METEOR_STORMS] = 0;
-        _players[player_idx].Globals[ARMAGEDDON] = 0;
-        _players[player_idx].Globals[TRANQUILITY] = 0;
-        _players[player_idx].Globals[LIFE_FORCE] = 0;
-        _players[player_idx].Globals[CRUSADE] = 0;
-        _players[player_idx].Globals[JUST_CAUSE] = 0;
-        _players[player_idx].Globals[HOLY_ARMS] = 0;
-        _players[player_idx].Globals[PLANAR_SEAL] = 0;
-        _players[player_idx].Globals[CHARM_OF_LIFE] = 0;
-        _players[player_idx].Globals[DETECT_MAGIC] = 0;
-        _players[player_idx].Globals[AWARENESS] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::TimeStop)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::HerbMastery)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::DoomMastery)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::GreatWasting)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::Armageddon)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::Tranquility)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::LifeForce)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::Crusade)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::JustCause)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::HolyArms)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::DetectMagic)] = 0;
+        _players[player_idx].Globals[ToIndex(OverlandEnchantment::Awareness)] = 0;
     }
 
 }
@@ -5136,21 +5136,21 @@ int16_t AITP_Node(int16_t * targeted_node_idx, int16_t spell_idx)
  *
  * **Spell::SpellBinding** — scores all opponents' globals with fixed threat weights, with two realm-sensitive
  * adjustments:
- *   - ETERNAL_NIGHT: score 30 if the caster is Death realm (i.e., it helps them), else 100.
- *   - CHAOS_SURGE: score 30 if the caster is Chaos realm, else 100.
+ *   - OverlandEnchantment::EternalNight: score 30 if the caster is Death realm (i.e., it helps them), else 100.
+ *   - OverlandEnchantment::ChaosSurge: score 30 if the caster is Chaos realm, else 100.
  *
  * **Spell::Disjunction / Spell::DisjunctionTrue** — scores with higher, realm-reactive weights:
- *   - ETERNAL_NIGHT: 200 if caster is Life realm, else 50.
- *   - EVIL_OMENS: 200 if caster is Life or Nature realm, else 0 (irrelevant to remove).
- *   - NATURES_WRATH: 200 if caster is Death or Chaos realm, else 0.
- *   - HERB_MASTERY: 0 if caster is Death realm, else 50.
- *   - CHAOS_SURGE: 0 if caster is Chaos realm, else 100.
- *   - TRANQUILITY: 200 if caster is Chaos realm, else 0.
- *   - LIFE_FORCE: 200 if caster is Chaos realm, else 0.
- *   - SUPPRESS_MAGIC: always 250 (highest fixed weight).
+ *   - OverlandEnchantment::EternalNight: 200 if caster is Life realm, else 50.
+ *   - OverlandEnchantment::EvilOmens: 200 if caster is Life or Nature realm, else 0 (irrelevant to remove).
+ *   - OverlandEnchantment::NaturesWrath: 200 if caster is Death or Chaos realm, else 0.
+ *   - OverlandEnchantment::HerbMastery: 0 if caster is Death realm, else 50.
+ *   - OverlandEnchantment::ChaosSurge: 0 if caster is Chaos realm, else 100.
+ *   - OverlandEnchantment::Tranquility: 200 if caster is Chaos realm, else 0.
+ *   - OverlandEnchantment::LifeForce: 200 if caster is Chaos realm, else 0.
+ *   - OverlandEnchantment::SuppressMagic: always 250 (highest fixed weight).
  *
- * Both branches share a common set of non-realm-sensitive scores (e.g., ZOMBIE_MASTERY = 50,
- * DOOM_MASTERY = 50, CHARM_OF_LIFE = 60, ARMAGEDDON = 40, METEOR_STORMS = 30).
+ * Both branches share a common set of non-realm-sensitive scores (e.g., OverlandEnchantment::ZombieMastery = 50,
+ * OverlandEnchantment::DoomMastery = 50, OverlandEnchantment::CharmOfLife = 60, OverlandEnchantment::Armageddon = 40, OverlandEnchantment::MeteorStorms = 30).
  *
  * After scoring, the function finds the single (opponent, global) pair with the maximum score and writes
  * the results to the output pointers. If no opponent has any scoreable global active, the outputs are
@@ -5160,7 +5160,7 @@ int16_t AITP_Node(int16_t * targeted_node_idx, int16_t spell_idx)
  *
  * @param[out] targeted_player_idx  Receives the index of the opponent whose overland enchantment was chosen.
  *                                  Set to ST_UNDEFINED on entry; written only when a valid target is found.
- * @param[out] targeted_spell_idx   Receives the Globals[] slot index (e.g., SUPPRESS_MAGIC, ETERNAL_NIGHT)
+ * @param[out] targeted_spell_idx   Receives the Globals[] slot index (e.g., OverlandEnchantment::SuppressMagic, OverlandEnchantment::EternalNight)
  *                                  of the chosen enchantment. Set to ST_UNDEFINED on entry.
  * @param[in]  spell_idx            The spell being resolved: Spell::SpellBinding, Spell::Disjunction, or
  *                                  Spell::DisjunctionTrue. Any other value triggers Cast_Spell_Target_Error().
@@ -5219,163 +5219,163 @@ int16_t AITP_Disjunction(int16_t * targeted_player_idx, int16_t * targeted_spell
 
             itr_players = itr;
 
-            /* ETERNAL_NIGHT */
-            if(_players[itr_players].Globals[ETERNAL_NIGHT] != 0)
+            /* OverlandEnchantment::EternalNight */
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EternalNight)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Death || _players[player_idx].Sec_Realm == sbr_Death)
                 {
-                    target_spell_scores[itr_players][ETERNAL_NIGHT] = 30;
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EternalNight)] = 30;
                 }
                 else
                 {
-                    target_spell_scores[itr_players][ETERNAL_NIGHT] = 100;
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EternalNight)] = 100;
                 }
             }
 
-            /* EVIL_OMENS */
-            if(_players[itr_players].Globals[EVIL_OMENS] != 0)
+            /* OverlandEnchantment::EvilOmens */
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != 0)
             {
-                target_spell_scores[itr_players][EVIL_OMENS] = 10;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EvilOmens)] = 10;
             }
 
             /* Zombie Mastery */
-            if(_players[itr_players].Globals[ZOMBIE_MASTERY] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] != 0)
             {
-                target_spell_scores[itr_players][ZOMBIE_MASTERY] = 50;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::ZombieMastery)] = 50;
             }
 
             /* Aura of Majesty */
-            if(_players[itr_players].Globals[AURA_OF_MAJESTY] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] != 0)
             {
-                target_spell_scores[itr_players][AURA_OF_MAJESTY] = 20;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::AuraOfMajesty)] = 20;
             }
 
             /* Wind Mastery */
-            if(_players[itr_players].Globals[WIND_MASTERY] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::WindMastery)] != 0)
             {
-                target_spell_scores[itr_players][WIND_MASTERY] = 15;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::WindMastery)] = 15;
             }
 
             /* Suppress Magic */
-            if(_players[itr_players].Globals[SUPPRESS_MAGIC] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] != 0)
             {
-                target_spell_scores[itr_players][SUPPRESS_MAGIC] = 100;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::SuppressMagic)] = 100;
             }
 
             /* Time Stop */
-            if(_players[itr_players].Globals[TIME_STOP] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::TimeStop)] != 0)
             {
-                target_spell_scores[itr_players][TIME_STOP] = 10;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::TimeStop)] = 10;
             }
 
             /* Nature's Awareness */
-            if(_players[itr_players].Globals[NATURES_AWARENESS] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] != 0)
             {
-                target_spell_scores[itr_players][NATURES_AWARENESS] = 10;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::NaturesAwareness)] = 10;
             }
 
             /* Nature's Wrath */
-            if(_players[itr_players].Globals[NATURES_WRATH] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] != 0)
             {
-                target_spell_scores[itr_players][NATURES_WRATH] = 20;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::NaturesWrath)] = 20;
             }
 
             /* Herb Mastery */
-            if(_players[itr_players].Globals[HERB_MASTERY] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::HerbMastery)] != 0)
             {
-                target_spell_scores[itr_players][HERB_MASTERY] = 20;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::HerbMastery)] = 20;
             }
 
             /* Chaos Surge */
-            if(_players[itr_players].Globals[CHAOS_SURGE] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Chaos || _players[player_idx].Sec_Realm == sbr_Chaos)
                 {
-                    target_spell_scores[itr_players][CHAOS_SURGE] = 30;
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::ChaosSurge)] = 30;
                 }
                 else
                 {
-                    target_spell_scores[itr_players][CHAOS_SURGE] = 100;
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::ChaosSurge)] = 100;
                 }
             }
 
             /* Doom Mastery */
-            if(_players[itr_players].Globals[DOOM_MASTERY] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::DoomMastery)] != 0)
             {
-                target_spell_scores[itr_players][DOOM_MASTERY] = 50;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::DoomMastery)] = 50;
             }
 
             /* Great Wasting */
-            if(_players[itr_players].Globals[GREAT_WASTING] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::GreatWasting)] != 0)
             {
-                target_spell_scores[itr_players][GREAT_WASTING] = 20;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::GreatWasting)] = 20;
             }
 
             /* Meteor Storm */
-            if(_players[itr_players].Globals[METEOR_STORMS] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] != 0)
             {
-                target_spell_scores[itr_players][METEOR_STORMS] = 30;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::MeteorStorms)] = 30;
             }
 
             /* Armageddon */
-            if(_players[itr_players].Globals[ARMAGEDDON] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Armageddon)] != 0)
             {
-                target_spell_scores[itr_players][ARMAGEDDON] = 40;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Armageddon)] = 40;
             }
 
             /* Tranquility */
-            if(_players[itr_players].Globals[TRANQUILITY] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Tranquility)] != 0)
             {
-                target_spell_scores[itr_players][TRANQUILITY] = 30;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Tranquility)] = 30;
             }
 
             /* Life Force */
-            if(_players[itr_players].Globals[LIFE_FORCE] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::LifeForce)] != 0)
             {
-                target_spell_scores[itr_players][LIFE_FORCE] = 30;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::LifeForce)] = 30;
             }
 
             /* Crusade */
-            if(_players[itr_players].Globals[CRUSADE] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Crusade)] != 0)
             {
-                target_spell_scores[itr_players][CRUSADE] = 20;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Crusade)] = 20;
             }
 
             /* Just Cause */
-            if(_players[itr_players].Globals[JUST_CAUSE] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::JustCause)] != 0)
             {
-                target_spell_scores[itr_players][JUST_CAUSE] = 15;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::JustCause)] = 15;
             }
 
             /* Holy Arms */
-            if(_players[itr_players].Globals[HOLY_ARMS] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::HolyArms)] != 0)
             {
-                target_spell_scores[itr_players][HOLY_ARMS] = 30;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::HolyArms)] = 30;
             }
 
             /* Planar Seal */
-            if(_players[itr_players].Globals[PLANAR_SEAL] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] != 0)
             {
-                target_spell_scores[itr_players][PLANAR_SEAL] = 10;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::PlanarSeal)] = 10;
             }
 
             /* Charm of Life */
-            if(_players[itr_players].Globals[CHARM_OF_LIFE] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] != 0)
             {
-                // target_spell_scores[itr_players][CHARM_OF_LIFE] = WORLD_WIDTH;
-                /* CLAUDE */  /* REBUG */  target_spell_scores[itr_players][CHARM_OF_LIFE] = 60;  /* a score, not the map width */
+                // target_spell_scores[itr_players][OverlandEnchantment::CharmOfLife] = WORLD_WIDTH;
+                /* CLAUDE */  /* REBUG */  target_spell_scores[itr_players][ToIndex(OverlandEnchantment::CharmOfLife)] = 60;  /* a score, not the map width */
             }
 
             /* Detect Magic */
-            if(_players[itr_players].Globals[DETECT_MAGIC] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::DetectMagic)] != 0)
             {
-                target_spell_scores[itr_players][DETECT_MAGIC] = 1;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::DetectMagic)] = 1;
             }
 
             /* Awareness */
-            if(_players[itr_players].Globals[AWARENESS] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Awareness)] != 0)
             {
-                target_spell_scores[itr_players][AWARENESS] = 1;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Awareness)] = 1;
             }
         }
 
@@ -5419,200 +5419,200 @@ int16_t AITP_Disjunction(int16_t * targeted_player_idx, int16_t * targeted_spell
 
             itr_players = itr;
 
-            /* ETERNAL_NIGHT */
-            if(_players[itr_players].Globals[ETERNAL_NIGHT] != 0)
+            /* OverlandEnchantment::EternalNight */
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EternalNight)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Life || _players[player_idx].Sec_Realm == sbr_Life)
                 {
-                    target_spell_scores[itr_players][ETERNAL_NIGHT] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EternalNight)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
                 }
                 else
                 {
-                    target_spell_scores[itr_players][ETERNAL_NIGHT] = 50;
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EternalNight)] = 50;
                 }
             }
 
-            /* EVIL_OMENS */
-            if(_players[itr_players].Globals[EVIL_OMENS] != 0)
+            /* OverlandEnchantment::EvilOmens */
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EvilOmens)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Life || _players[player_idx].Sec_Realm == sbr_Life ||
                     _players[player_idx].Prim_Realm == sbr_Nature || _players[player_idx].Sec_Realm == sbr_Nature)
                 {
-                    target_spell_scores[itr_players][EVIL_OMENS] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EvilOmens)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
                 }
                 else
                 {
-                    target_spell_scores[itr_players][EVIL_OMENS] = 0;
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::EvilOmens)] = 0;
                 }
             }
 
             /* Zombie Mastery */
-            if(_players[itr_players].Globals[ZOMBIE_MASTERY] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] != 0)
             {
-                target_spell_scores[itr_players][ZOMBIE_MASTERY] = 50;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::ZombieMastery)] = 50;
             }
 
             /* Aura of Majesty */
-            if(_players[itr_players].Globals[AURA_OF_MAJESTY] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::AuraOfMajesty)] != 0)
             {
-                target_spell_scores[itr_players][AURA_OF_MAJESTY] = 20;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::AuraOfMajesty)] = 20;
             }
 
             /* Wind Mastery */
-            if(_players[itr_players].Globals[WIND_MASTERY] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::WindMastery)] != 0)
             {
-                target_spell_scores[itr_players][WIND_MASTERY] = 15;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::WindMastery)] = 15;
             }
 
             /* Suppress Magic */
-            if(_players[itr_players].Globals[SUPPRESS_MAGIC] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] != 0)
             {
-                target_spell_scores[itr_players][SUPPRESS_MAGIC] = (int8_t)250;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::SuppressMagic)] = (int8_t)250;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
             }
 
             /* Time Stop */
-            if(_players[itr_players].Globals[TIME_STOP] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::TimeStop)] != 0)
             {
-                target_spell_scores[itr_players][TIME_STOP] = 10;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::TimeStop)] = 10;
             }
 
             /* Nature's Awareness */
-            if(_players[itr_players].Globals[NATURES_AWARENESS] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] != 0)
             {
-                target_spell_scores[itr_players][NATURES_AWARENESS] = 10;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::NaturesAwareness)] = 10;
             }
 
             /* Nature's Wrath */
-            if(_players[itr_players].Globals[NATURES_WRATH] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Death || _players[player_idx].Sec_Realm == sbr_Death ||
                     _players[player_idx].Prim_Realm == sbr_Chaos || _players[player_idx].Sec_Realm == sbr_Chaos)
                 {
-                    target_spell_scores[itr_players][NATURES_WRATH] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::NaturesWrath)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
                 }
                 else
                 {
-                    target_spell_scores[itr_players][NATURES_WRATH] = 0;
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::NaturesWrath)] = 0;
                 }
             }
 
             /* Herb Mastery */
-            if(_players[itr_players].Globals[HERB_MASTERY] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::HerbMastery)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Death)
                 {
-                    target_spell_scores[itr_players][HERB_MASTERY] = 0;
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::HerbMastery)] = 0;
                 }
                 else
                 {
-                    target_spell_scores[itr_players][HERB_MASTERY] = 50;
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::HerbMastery)] = 50;
                 }
             }
 
             /* Chaos Surge */
-            if(_players[itr_players].Globals[CHAOS_SURGE] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Chaos || _players[player_idx].Sec_Realm == sbr_Chaos)
                 {
-                    target_spell_scores[itr_players][CHAOS_SURGE] = 0;
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::ChaosSurge)] = 0;
                 }
                 else
                 {
-                    target_spell_scores[itr_players][CHAOS_SURGE] = 100;
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::ChaosSurge)] = 100;
                 }
             }
 
             /* Doom Mastery */
-            if(_players[itr_players].Globals[DOOM_MASTERY] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::DoomMastery)] != 0)
             {
-                target_spell_scores[itr_players][DOOM_MASTERY] = 50;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::DoomMastery)] = 50;
             }
 
             /* Great Wasting */
-            if(_players[itr_players].Globals[GREAT_WASTING] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::GreatWasting)] != 0)
             {
-                target_spell_scores[itr_players][GREAT_WASTING] = 20;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::GreatWasting)] = 20;
             }
 
             /* Meteor Storm */
-            if(_players[itr_players].Globals[METEOR_STORMS] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::MeteorStorms)] != 0)
             {
-                target_spell_scores[itr_players][METEOR_STORMS] = 30;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::MeteorStorms)] = 30;
             }
 
             /* Armageddon */
-            if(_players[itr_players].Globals[ARMAGEDDON] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Armageddon)] != 0)
             {
-                target_spell_scores[itr_players][ARMAGEDDON] = 40;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Armageddon)] = 40;
             }
 
             /* Tranquility */
-            if(_players[itr_players].Globals[TRANQUILITY] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Tranquility)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Chaos || _players[player_idx].Sec_Realm == sbr_Chaos)
                 {
-                    target_spell_scores[itr_players][TRANQUILITY] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Tranquility)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
                 }
                 else
                 {
-                    target_spell_scores[itr_players][TRANQUILITY] = 0;
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Tranquility)] = 0;
                 }
             }
 
             /* Life Force */
-            if(_players[itr_players].Globals[LIFE_FORCE] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::LifeForce)] != 0)
             {
                 if(_players[player_idx].Prim_Realm == sbr_Chaos || _players[player_idx].Sec_Realm == sbr_Chaos)
                 {
-                    target_spell_scores[itr_players][LIFE_FORCE] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::LifeForce)] = (int8_t)200;  /* OGBUG: target_spell_scores should be uint8_t, not int8_t */
                 }
                 else
                 {
-                    target_spell_scores[itr_players][LIFE_FORCE] = 0;
+                    target_spell_scores[itr_players][ToIndex(OverlandEnchantment::LifeForce)] = 0;
                 }
             }
 
             /* Crusade */
-            if(_players[itr_players].Globals[CRUSADE] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Crusade)] != 0)
             {
-                target_spell_scores[itr_players][CRUSADE] = 20;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Crusade)] = 20;
             }
 
             /* Just Cause */
-            if(_players[itr_players].Globals[JUST_CAUSE] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::JustCause)] != 0)
             {
-                target_spell_scores[itr_players][JUST_CAUSE] = 15;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::JustCause)] = 15;
             }
 
             /* Holy Arms */
-            if(_players[itr_players].Globals[HOLY_ARMS] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::HolyArms)] != 0)
             {
-                target_spell_scores[itr_players][HOLY_ARMS] = 30;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::HolyArms)] = 30;
             }
 
             /* Planar Seal */
-            if(_players[itr_players].Globals[PLANAR_SEAL] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] != 0)
             {
-                target_spell_scores[itr_players][PLANAR_SEAL] = 10;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::PlanarSeal)] = 10;
             }
 
             /* Charm of Life */
-            if(_players[itr_players].Globals[CHARM_OF_LIFE] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] != 0)
             {
-                // target_spell_scores[itr_players][CHARM_OF_LIFE] = WORLD_WIDTH;
-                /* CLAUDE */  /* REBUG */  target_spell_scores[itr_players][CHARM_OF_LIFE] = 60;  /* a score, not the map width */
+                // target_spell_scores[itr_players][OverlandEnchantment::CharmOfLife] = WORLD_WIDTH;
+                /* CLAUDE */  /* REBUG */  target_spell_scores[itr_players][ToIndex(OverlandEnchantment::CharmOfLife)] = 60;  /* a score, not the map width */
             }
 
             /* Detect Magic */
-            if(_players[itr_players].Globals[DETECT_MAGIC] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::DetectMagic)] != 0)
             {
-                target_spell_scores[itr_players][DETECT_MAGIC] = 1;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::DetectMagic)] = 1;
             }
 
             /* Awareness */
-            if(_players[itr_players].Globals[AWARENESS] != 0)
+            if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Awareness)] != 0)
             {
-                target_spell_scores[itr_players][AWARENESS] = 1;
+                target_spell_scores[itr_players][ToIndex(OverlandEnchantment::Awareness)] = 1;
             }
         }
 

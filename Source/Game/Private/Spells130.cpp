@@ -1382,7 +1382,7 @@ int16_t Cast_Transmute(int16_t player_idx)
                 (
                     (magic_set.enemy_spells == ST_TRUE)
                     &&
-                    (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] > ST_FALSE)
+                    (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > ST_FALSE)
                     &&
                     (SQUARE_EXPLORED(scsv1, scsv2, scsv3) != ST_FALSE)
                 )
@@ -1648,7 +1648,7 @@ int16_t Cast_Corruption(int16_t player_idx)
             (
                 (magic_set.enemy_spells == ST_TRUE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] > ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > ST_FALSE)
                 &&
                 (SQUARE_EXPLORED(scsv1, scsv2, scsv3) != ST_FALSE)
             )
@@ -2171,7 +2171,7 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
                 &&
                 (SQUARE_EXPLORED(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) != ST_FALSE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] != ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] != ST_FALSE)
             )
         )
         {
@@ -2194,7 +2194,7 @@ int16_t Cast_Spell_Ward(int16_t player_idx)
                 &&
                 (SQUARE_EXPLORED(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp) != ST_FALSE)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] != ST_FALSE)
+                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] != ST_FALSE)
             )
         )
         {

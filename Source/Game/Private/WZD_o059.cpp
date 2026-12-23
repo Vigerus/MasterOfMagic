@@ -558,7 +558,7 @@ void Cheat_Reveal(void)
         }
     }
 
-    _players[_current_player_idx].Globals[NATURES_AWARENESS] = ST_TRUE;
+    _players[_current_player_idx].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] = ST_TRUE;
 
     Update_Scouted_And_Contacted();
 

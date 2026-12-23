@@ -159,7 +159,7 @@ int16_t Create_Outpost(int16_t outpost_wx, int16_t outpost_wy, int16_t outpost_w
 
             for(itr_players = 0; itr_players < _num_players; itr_players++)
             {
-                if(_players[itr_players].Globals[AWARENESS] > 0)
+                if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::Awareness)] > 0)
                 {
                     if(itr_players == _current_player_idx)
                     {

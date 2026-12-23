@@ -6148,7 +6148,7 @@ void Combat_Info_Effects(void)
     {
         if(player_idx < NEUTRAL_PLAYER_IDX)
         {
-            if(_players[player_idx].Globals[CRUSADE] > 0)
+            if(_players[player_idx].Globals[ToIndex(OverlandEnchantment::Crusade)] > 0)
             {
                 _combat_info_effects[info_common_count]->icon_seg = _combat_info_effect_icon_segs[0];
                 _combat_info_effects[info_common_count]->help_idx = HLP_CRUSADE;
@@ -6156,7 +6156,7 @@ void Combat_Info_Effects(void)
                 _combat_total_battle_effect_count++;
                 info_common_count += 2;
             }
-            if(_players[player_idx].Globals[HOLY_ARMS] > 0)
+            if(_players[player_idx].Globals[ToIndex(OverlandEnchantment::HolyArms)] > 0)
             {
                 _combat_info_effects[info_common_count]->icon_seg = _combat_info_effect_icon_segs[1];
                 _combat_info_effects[info_common_count]->help_idx = HLP_HOLY_ARMS;
@@ -6164,7 +6164,7 @@ void Combat_Info_Effects(void)
                 _combat_total_battle_effect_count++;
                 info_common_count += 2;
             }
-            if(_players[player_idx].Globals[CHARM_OF_LIFE] > 0)
+            if(_players[player_idx].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] > 0)
             {
                 _combat_info_effects[info_common_count]->icon_seg = _combat_info_effect_icon_segs[3];
                 _combat_info_effects[info_common_count]->help_idx = HLP_CHARM_OF_LIFE;
@@ -6172,7 +6172,7 @@ void Combat_Info_Effects(void)
                 _combat_total_battle_effect_count++;
                 info_common_count += 2;
             }
-            if(_players[player_idx].Globals[ZOMBIE_MASTERY] > 0)
+            if(_players[player_idx].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] > 0)
             {
                 _combat_info_effects[info_common_count]->icon_seg = _combat_info_effect_icon_segs[9];
                 _combat_info_effects[info_common_count]->help_idx = HLP_ZOMBIE_MASTERY;
@@ -6278,7 +6278,7 @@ void Combat_Info_Effects_Base(void)
     }
     for(itr = 0; itr < NUM_PLAYERS; itr++)
     {
-        if(_players[itr].Globals[CHAOS_SURGE] > 0)
+        if(_players[itr].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] > 0)
         {
             _combat_info_effects[idx]->icon_seg = _combat_info_effect_icon_segs[4];
             _combat_info_effects[idx]->help_idx = HLP_CHAOS_SURGE;
@@ -6289,7 +6289,7 @@ void Combat_Info_Effects_Base(void)
     }
     for(itr = 0; itr < NUM_PLAYERS; itr++)
     {
-        if(_players[itr].Globals[ETERNAL_NIGHT] > 0)
+        if(_players[itr].Globals[ToIndex(OverlandEnchantment::EternalNight)] > 0)
         {
             _combat_info_effects[idx]->icon_seg = _combat_info_effect_icon_segs[7];
             _combat_info_effects[idx]->help_idx = HLP_ETERNAL_NIGHT;
@@ -6321,19 +6321,19 @@ int16_t Combat_Info_Effects_Count(void)
     {
         if(player_idx < NEUTRAL_PLAYER_IDX)
         {
-            if(_players[player_idx].Globals[CRUSADE] > 0)
+            if(_players[player_idx].Globals[ToIndex(OverlandEnchantment::Crusade)] > 0)
             {
                 battle_effects_count++;
             }
-            if(_players[player_idx].Globals[HOLY_ARMS] > 0)
+            if(_players[player_idx].Globals[ToIndex(OverlandEnchantment::HolyArms)] > 0)
             {
                 battle_effects_count++;
             }
-            if(_players[player_idx].Globals[CHARM_OF_LIFE] > 0)
+            if(_players[player_idx].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] > 0)
             {
                 battle_effects_count++;
             }
-            if(_players[player_idx].Globals[ZOMBIE_MASTERY] > 0)
+            if(_players[player_idx].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] > 0)
             {
                 battle_effects_count++;
             }
@@ -6373,7 +6373,7 @@ int16_t Combat_Info_Effects_Count(void)
     }
     for(itr_players = 0; itr_players < NUM_PLAYERS; itr_players++)
     {
-        if(_players[itr_players].Globals[CHAOS_SURGE] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] > 0)
         {
             battle_effects_count++;
             break;
@@ -6381,7 +6381,7 @@ int16_t Combat_Info_Effects_Count(void)
     }
     for(itr_players = 0; itr_players < NUM_PLAYERS; itr_players++)
     {
-        if(_players[itr_players].Globals[ETERNAL_NIGHT] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EternalNight)] > 0)
         {
             battle_effects_count++;
             break;
@@ -14668,7 +14668,7 @@ void Calc_Battlefield_Bonuses(int16_t combat_structure)
     */
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].Globals[ETERNAL_NIGHT] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::EternalNight)] > 0)
         {
             if(combat_enchantments[TRUE_LIGHT_DFNDR] != 2)
             {
@@ -16021,8 +16021,8 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
         // Zombies
         /* OGBUG  winner_player_idx can be Strategic_Combat()'s uninitialized value (out of 0..5): the OG reads _players[] out of bounds here and at the other HACKs in this function */
         if(
-            // (_players[winner_player_idx].Globals[ZOMBIE_MASTERY] > 0)
-            /* HACK */  (((winner_player_idx >= HUMAN_PLAYER_IDX) && (winner_player_idx <= NEUTRAL_PLAYER_IDX)) && (_players[winner_player_idx].Globals[ZOMBIE_MASTERY] > 0))
+            // (_players[winner_player_idx].Globals[OverlandEnchantment::ZombieMastery] > 0)
+            /* HACK */  (((winner_player_idx >= HUMAN_PLAYER_IDX) && (winner_player_idx <= NEUTRAL_PLAYER_IDX)) && (_players[winner_player_idx].Globals[ToIndex(OverlandEnchantment::ZombieMastery)] > 0))
             &&
             (battle_units[itr_battle_units].status == bus_Dead)
             &&
@@ -18151,7 +18151,7 @@ int16_t Battle_Unit_Moves2(int16_t battle_unit_idx)
         wind_mastery = 0;
         for(itr = 0; itr < _num_players; itr++)
         {
-            if(_players[itr].Globals[WIND_MASTERY] > 0)
+            if(_players[itr].Globals[ToIndex(OverlandEnchantment::WindMastery)] > 0)
             {
                 if(battle_units[battle_unit_idx].controller_idx == itr)
                 {
@@ -20090,7 +20090,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 {
                     /* Holy Arms exemption: a lone free Holy Weapon from the global enchantment is not worth a disenchant */
                     if(
-                        (_players[battle_units[battle_unit_idx].controller_idx].Globals[HOLY_ARMS] != 0)
+                        (_players[battle_units[battle_unit_idx].controller_idx].Globals[ToIndex(OverlandEnchantment::HolyArms)] != 0)
                         &&
                         (battle_units[battle_unit_idx].enchantments == UE_HOLY_WEAPON)
                         &&

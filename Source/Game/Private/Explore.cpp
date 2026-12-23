@@ -256,7 +256,7 @@ void Clear_Square_Scouted(int16_t wx, int16_t wy, int16_t wp)
  * - Iterates over all world planes.
  * - Clears the plane's transient scouted bitfield with
  *   `Clear_Square_Scouted_Flags()`.
- * - If the human player does not have `NATURES_AWARENESS`, rebuilds scouting
+ * - If the human player does not have `OverlandEnchantment::NaturesAwareness`, rebuilds scouting
  *   from visible human-owned units and cities.
  * - For human-owned units on the current plane, or units in towers, derives a
  *   scouting radius from `Sight_Range` and increases it by one when the unit is
@@ -285,7 +285,7 @@ void Clear_Square_Scouted(int16_t wx, int16_t wy, int16_t wp)
  * No return value. Updates global scouting state and diplomatic contact flags
  * in place.
  *
- * @note The branch for `NATURES_AWARENESS` is currently unimplemented, and the
+ * @note The branch for `OverlandEnchantment::NaturesAwareness` is currently unimplemented, and the
  *       comment in the city logic indicates an existing bug where `ORACLE`
  *       overrides the larger `NATURES_EYE` scouting radius.
  */
@@ -306,7 +306,7 @@ void Update_Scouted_And_Contacted(void)
 
         Clear_Square_Scouted_Flags(itr_wp);  // ¿ MoO2  Clear_Planet_Explored_Flags_() ?
 
-        if(_players[_current_player_idx].Globals[NATURES_AWARENESS] != ST_FALSE)
+        if(_players[_current_player_idx].Globals[ToIndex(OverlandEnchantment::NaturesAwareness)] != ST_FALSE)
         {
 
             for(itr_wy = 0; itr_wy < WORLD_HEIGHT; itr_wy++)

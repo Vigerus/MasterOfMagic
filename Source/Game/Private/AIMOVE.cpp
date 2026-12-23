@@ -3418,7 +3418,7 @@ void AI_Shift_Off_Home_Plane(int16_t player_idx)
     int16_t itr2 = 0;
     for(itr = 0; itr < _num_players; itr++)
     {
-        if(_players[itr].Globals[PLANAR_SEAL] != 0)
+        if(_players[itr].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] != 0)
         {
             return;
         }
@@ -5030,7 +5030,7 @@ int16_t AI_Find_Tower_To_Settle_Elsewhere(int16_t player_idx, int16_t unit_idx, 
 
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].Globals[PLANAR_SEAL] != 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] != 0)
         {
             return ST_FALSE;
         }

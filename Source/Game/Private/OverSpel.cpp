@@ -689,7 +689,7 @@ void Cast_Spell_Overland(int16_t player_idx)
         {
 
             if(
-                (_players[itr_players].Globals[SUPPRESS_MAGIC] > 0)
+                (_players[itr_players].Globals[ToIndex(OverlandEnchantment::SuppressMagic)] > 0)
                 &&
                 (itr_players != player_idx)
             )
@@ -732,7 +732,7 @@ void Cast_Spell_Overland(int16_t player_idx)
             {
 
                 if(
-                    (_players[itr_players].Globals[TRANQUILITY] > 0)
+                    (_players[itr_players].Globals[ToIndex(OverlandEnchantment::Tranquility)] > 0)
                     &&
                     (itr_players != player_idx)
                 )
@@ -778,7 +778,7 @@ void Cast_Spell_Overland(int16_t player_idx)
             {
 
                 if(
-                    (_players[itr_players].Globals[LIFE_FORCE] > 0)
+                    (_players[itr_players].Globals[ToIndex(OverlandEnchantment::LifeForce)] > 0)
                     &&
                     (itr_players != player_idx)
                 )
@@ -872,7 +872,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                     // (_players[player_idx].Dipl.Contacted[HUMAN_PLAYER_IDX] == ST_TRUE)
                                     (_players[HUMAN_PLAYER_IDX].Dipl.Contacted[player_idx] == ST_TRUE)  /* CLAUDE */  /* REBUG */  /* asm: mov bx, [bp+player_idx] / cmp [_players.Dipl.Contacted+bx], e_ST_TRUE */
                                     &&
-                                    (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] > 0)
+                                    (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
                                 )
                             )
                             {
@@ -1298,7 +1298,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 &&
                                 (SQUARE_EXPLORED(_CITIES[spell_target_idx].wx, _CITIES[spell_target_idx].wy, _CITIES[spell_target_idx].wp))
                                 &&
-                                (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] > 0)
+                                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
                             )
                         )
                         {
@@ -1327,7 +1327,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 &&
                                 (SQUARE_EXPLORED(_CITIES[spell_target_idx].wx, _CITIES[spell_target_idx].wy, _CITIES[spell_target_idx].wp))
                                 &&
-                                (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] > 0)
+                                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
                             )
                         )
                         {
@@ -1446,7 +1446,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 &&
                                 (SQUARE_EXPLORED(_CITIES[spell_target_idx].wx, _CITIES[spell_target_idx].wy, _CITIES[spell_target_idx].wp))
                                 &&
-                                (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] > 0)
+                                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
                             )
                         )
                         {
@@ -1468,7 +1468,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 &&
                                 (SQUARE_EXPLORED(_CITIES[spell_target_idx].wx, _CITIES[spell_target_idx].wy, _CITIES[spell_target_idx].wp))
                                 &&
-                                (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] > 0)
+                                (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
                             )
                         )
                         {
@@ -1904,7 +1904,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                             // (SQUARE_EXPLORED(_CITIES[itr_units].wx, _CITIES[itr_units].wy, _CITIES[itr_units].wp) != ST_FALSE)
                                             (SQUARE_EXPLORED(_CITIES[itr_cities].wx, _CITIES[itr_cities].wy, _CITIES[itr_cities].wp) != ST_FALSE)  /* CLAUDE */  /* REBUG */  /* asm: indexes _CITIES by [bp+itr], the city loop counter */
                                             &&
-                                            (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] > 0)
+                                            (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
                                         )
                                     )
                                     {
@@ -1947,7 +1947,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                                         &&
                                         (magic_set.enemy_spells == ST_TRUE)
                                         &&
-                                        (_players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] > 0)
+                                        (_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::DetectMagic)] > 0)
                                     )
                                 )
                                 {
@@ -2085,7 +2085,7 @@ void Cast_Spell_Overland(int16_t player_idx)
         {
 
             if(
-                (_players[itr_players].Globals[NATURES_WRATH] > 0)
+                (_players[itr_players].Globals[ToIndex(OverlandEnchantment::NaturesWrath)] > 0)
                 &&
                 (itr_players != player_idx)
             )
@@ -2129,8 +2129,8 @@ void Cast_Spell_Overland(int16_t player_idx)
  *
  * @details
  * The game stores each wizard's active overland enchantments in @c _players[].Globals[], a
- * fixed-size array whose slots are identified by named constants (e.g., @c ETERNAL_NIGHT,
- * @c SUPPRESS_MAGIC). This function is the reverse lookup: given one of those slot indices it
+ * fixed-size array whose slots are identified by named constants (e.g., @c OverlandEnchantment::EternalNight,
+ * @c OverlandEnchantment::SuppressMagic). This function is the reverse lookup: given one of those slot indices it
  * returns the @c spl_* spell index that represents the same enchantment in @c spell_data_table[].
  *
  * The primary caller is the AI disjunction path in @c Cast_Spell_Overland() (case
@@ -2138,7 +2138,7 @@ void Cast_Spell_Overland(int16_t player_idx)
  * the full spell record so it can compute dispel difficulty and perform the Fizzle notification.
  *
  * @param oe_idx  A @c Globals[] slot index (0–23) identifying the target overland enchantment.
- *                Valid values are the named constants ETERNAL_NIGHT through AWARENESS.
+ *                Valid values are the named constants OverlandEnchantment::EternalNight through OverlandEnchantment::Awareness.
  *
  * @return The @c spl_* spell index corresponding to @p oe_idx, or 0 if @p oe_idx does
  *         not match any recognised slot.
@@ -2154,30 +2154,30 @@ int16_t Overland_Enchantment_Spell_Index(int16_t oe_idx)
 
     switch(oe_idx)
     {
-        case ETERNAL_NIGHT:     return ToIndex(Spell::EternalNight);
-        case EVIL_OMENS:        return ToIndex(Spell::EvilOmens);
-        case ZOMBIE_MASTERY:    return ToIndex(Spell::ZombieMastery);
-        case AURA_OF_MAJESTY:   return ToIndex(Spell::AuraOfMajesty);
-        case WIND_MASTERY:      return ToIndex(Spell::WindMastery);
-        case SUPPRESS_MAGIC:    return ToIndex(Spell::SuppressMagic);
-        case TIME_STOP:         return ToIndex(Spell::TimeStop);
-        case NATURES_AWARENESS: return ToIndex(Spell::NaturesAwareness);
-        case NATURES_WRATH:     return ToIndex(Spell::NaturesWrath);
-        case HERB_MASTERY:      return ToIndex(Spell::HerbMastery);
-        case CHAOS_SURGE:       return ToIndex(Spell::ChaosSurge);
-        case DOOM_MASTERY:      return ToIndex(Spell::DoomMastery);
-        case GREAT_WASTING:     return ToIndex(Spell::GreatWasting);
-        case METEOR_STORMS:     return ToIndex(Spell::MeteorStorms);
-        case ARMAGEDDON:        return ToIndex(Spell::Armageddon);
-        case TRANQUILITY:       return ToIndex(Spell::Tranquility);
-        case LIFE_FORCE:        return ToIndex(Spell::LifeForce);
-        case CRUSADE:           return ToIndex(Spell::Crusade);
-        case JUST_CAUSE:        return ToIndex(Spell::JustCause);
-        case HOLY_ARMS:         return ToIndex(Spell::HolyArms);
-        case PLANAR_SEAL:       return ToIndex(Spell::PlanarSeal);
-        case CHARM_OF_LIFE:     return ToIndex(Spell::CharmOfLife);
-        case DETECT_MAGIC:      return ToIndex(Spell::DetectMagic);
-        case AWARENESS:         return ToIndex(Spell::Awareness);
+        case ToIndex(OverlandEnchantment::EternalNight):     return ToIndex(Spell::EternalNight);
+        case ToIndex(OverlandEnchantment::EvilOmens):        return ToIndex(Spell::EvilOmens);
+        case ToIndex(OverlandEnchantment::ZombieMastery):    return ToIndex(Spell::ZombieMastery);
+        case ToIndex(OverlandEnchantment::AuraOfMajesty):   return ToIndex(Spell::AuraOfMajesty);
+        case ToIndex(OverlandEnchantment::WindMastery):      return ToIndex(Spell::WindMastery);
+        case ToIndex(OverlandEnchantment::SuppressMagic):    return ToIndex(Spell::SuppressMagic);
+        case ToIndex(OverlandEnchantment::TimeStop):         return ToIndex(Spell::TimeStop);
+        case ToIndex(OverlandEnchantment::NaturesAwareness): return ToIndex(Spell::NaturesAwareness);
+        case ToIndex(OverlandEnchantment::NaturesWrath):     return ToIndex(Spell::NaturesWrath);
+        case ToIndex(OverlandEnchantment::HerbMastery):      return ToIndex(Spell::HerbMastery);
+        case ToIndex(OverlandEnchantment::ChaosSurge):       return ToIndex(Spell::ChaosSurge);
+        case ToIndex(OverlandEnchantment::DoomMastery):      return ToIndex(Spell::DoomMastery);
+        case ToIndex(OverlandEnchantment::GreatWasting):     return ToIndex(Spell::GreatWasting);
+        case ToIndex(OverlandEnchantment::MeteorStorms):     return ToIndex(Spell::MeteorStorms);
+        case ToIndex(OverlandEnchantment::Armageddon):        return ToIndex(Spell::Armageddon);
+        case ToIndex(OverlandEnchantment::Tranquility):       return ToIndex(Spell::Tranquility);
+        case ToIndex(OverlandEnchantment::LifeForce):        return ToIndex(Spell::LifeForce);
+        case ToIndex(OverlandEnchantment::Crusade):           return ToIndex(Spell::Crusade);
+        case ToIndex(OverlandEnchantment::JustCause):        return ToIndex(Spell::JustCause);
+        case ToIndex(OverlandEnchantment::HolyArms):         return ToIndex(Spell::HolyArms);
+        case ToIndex(OverlandEnchantment::PlanarSeal):       return ToIndex(Spell::PlanarSeal);
+        case ToIndex(OverlandEnchantment::CharmOfLife):     return ToIndex(Spell::CharmOfLife);
+        case ToIndex(OverlandEnchantment::DetectMagic):      return ToIndex(Spell::DetectMagic);
+        case ToIndex(OverlandEnchantment::Awareness):         return ToIndex(Spell::Awareness);
         default:
             /* ¿ OGBUG: If oe_idx > 23, the assembly jumps directly to @@Done, returning the value of DX on entry (uninitialized/undefined). ? */
             return 0;

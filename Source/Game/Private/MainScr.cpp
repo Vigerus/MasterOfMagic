@@ -4916,7 +4916,7 @@ int16_t Check_Planar_Seal(void)
 
     for(itr_players = 0; ((itr_players < _num_players) && (planar_seal == ST_FALSE)); itr_players++)
     {
-        if(_players[itr_players].Globals[PLANAR_SEAL] > 0)
+        if(_players[itr_players].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] > 0)
         {
             planar_seal = ST_TRUE;
         }

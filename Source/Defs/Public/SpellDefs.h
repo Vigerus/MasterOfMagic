@@ -3,6 +3,7 @@
 #ifndef DEFS_SPELL_DEFS_H
 #define DEFS_SPELL_DEFS_H
 
+#include "OverlandEnchantments.h"
 #include "Spells.h"
 
 // Limits
@@ -110,29 +111,7 @@ enum RETORTS
 
 // Overland enchantments
 #define NUM_OVERLAND_ENCHANTMENTS  24
-#define ETERNAL_NIGHT              0x00
-#define EVIL_OMENS                 0x01
-#define ZOMBIE_MASTERY             0x02
-#define AURA_OF_MAJESTY            0x03
-#define WIND_MASTERY               0x04
-#define SUPPRESS_MAGIC             0x05
-#define TIME_STOP                  0x06
-#define NATURES_AWARENESS          0x07
-#define NATURES_WRATH              0x08
-#define HERB_MASTERY               0x09
-#define CHAOS_SURGE                0x0A
-#define DOOM_MASTERY               0x0B
-#define GREAT_WASTING              0x0C
-#define METEOR_STORMS              0x0D
-#define ARMAGEDDON                 0x0E
-#define TRANQUILITY                0x0F
-#define LIFE_FORCE                 0x10
-#define CRUSADE                    0x11
-#define JUST_CAUSE                 0x12
-#define HOLY_ARMS                  0x13
-#define PLANAR_SEAL                0x14
-#define CHARM_OF_LIFE              0x15
-#define DETECT_MAGIC               0x16
-#define AWARENESS                  0x17
+
+static_assert(ToIndex(OverlandEnchantment::Count) == NUM_OVERLAND_ENCHANTMENTS);
 
 #endif // DEFS_SPELL_DEFS_H

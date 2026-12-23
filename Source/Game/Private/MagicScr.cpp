@@ -620,11 +620,11 @@ void Magic_Screen(void)
                 {
                     players_globals = &_players[HUMAN_PLAYER_IDX].Globals[0];
                     players_globals[spell_data_table[ovl_ench_list_spells[(magic_ovl_ench_list_first_item + itr)]].Param0] = 0;
-                    if(spell_data_table[ovl_ench_list_spells[(magic_ovl_ench_list_first_item + itr)]].Param0 == NATURES_AWARENESS)
+                    if(spell_data_table[ovl_ench_list_spells[(magic_ovl_ench_list_first_item + itr)]].Param0 == ToIndex(OverlandEnchantment::NaturesAwareness))
                     {
                         Update_Scouted_And_Contacted();
                     }
-                    if(spell_data_table[ovl_ench_list_spells[(magic_ovl_ench_list_first_item + itr)]].Param0 == TIME_STOP)
+                    if(spell_data_table[ovl_ench_list_spells[(magic_ovl_ench_list_first_item + itr)]].Param0 == ToIndex(OverlandEnchantment::TimeStop))
                     {
                         g_timestop_player_num = 0;  // NONE
                     }
@@ -1304,7 +1304,7 @@ void Magic_Screen_Draw(void)
                 }
             }
 
-            if(_players[_current_player_idx].Globals[DETECT_MAGIC] != ST_FALSE)
+            if(_players[_current_player_idx].Globals[ToIndex(OverlandEnchantment::DetectMagic)] != ST_FALSE)
             {
                 colors2[0] = 182;
                 colors2[1] = 177;

@@ -11,7 +11,7 @@
 #include <string.h>                  /* memcpy() */
 
 #include "MOM_DAT.h"   /* _UNITS, _ITEMS, _HEROES2, _num_players, global_battle_unit, spell_data_table, cnt_* */
-#include "MOM_DEF.h"   /* UE_*, USA_*, UA_*, MV_*, IP_*, ip_*, Att_*, UM_*, CC_*, it_*, NUM_HERO_ITEMS, CHAOS_SURGE, HOLY_ARMS, CHARM_OF_LIFE, CRUSADE */
+#include "MOM_DEF.h"   /* UE_*, USA_*, UA_*, MV_*, IP_*, ip_*, Att_*, UM_*, CC_*, it_*, NUM_HERO_ITEMS, OverlandEnchantment::ChaosSurge, OverlandEnchantment::HolyArms, OverlandEnchantment::CharmOfLife, OverlandEnchantment::Crusade */
 #include "MOX_BASE.h"  /* ST_TRUE, ST_FALSE, ST_UNDEFINED */
 #include "MOX_BITS.h"  /* GET_4B_OFS(), which MOX_DEF.h's ITEM_POWER() expands to */
 #include "MOX_DAT.h"   /* _players */
@@ -345,9 +345,9 @@ int16_t Unit_Hit_Points(int16_t unit_idx)
     {
         hit_points += 1;
     }
-    /* OGBUG  dead unit (owner_idx -1): the OG reads _players[-1].Globals[CHARM_OF_LIFE], the byte sizeof(s_WIZARD) below _players[0].Globals[CHARM_OF_LIFE] */
-    // if(_players[_UNITS[unit_idx].owner_idx].Globals[CHARM_OF_LIFE] > 0)
-    /* HACK */  if(((_UNITS[unit_idx].owner_idx == ST_UNDEFINED) ? Stack_Garbage() : _players[_UNITS[unit_idx].owner_idx].Globals[CHARM_OF_LIFE]) > 0)
+    /* OGBUG  dead unit (owner_idx -1): the OG reads _players[-1].Globals[OverlandEnchantment::CharmOfLife], the byte sizeof(s_WIZARD) below _players[0].Globals[OverlandEnchantment::CharmOfLife] */
+    // if(_players[_UNITS[unit_idx].owner_idx].Globals[OverlandEnchantment::CharmOfLife] > 0)
+    /* HACK */  if(((_UNITS[unit_idx].owner_idx == ST_UNDEFINED) ? Stack_Garbage() : _players[_UNITS[unit_idx].owner_idx].Globals[ToIndex(OverlandEnchantment::CharmOfLife)]) > 0)
     {
         charm_of_life_bonus = hit_points / 4;
         if(charm_of_life_bonus < 1)
@@ -380,7 +380,7 @@ int16_t Battle_Unit_Hit_Points(struct s_BATTLE_UNIT * battle_unit)
     }
     /* OGBUG  Crusade's +1 level is added a second time: _UNITS[].Level already holds Calc_Unit_Level() (stored each turn), which includes Crusade for normal living units, so those units get +2 levels of hit points here (a unit at the level cap only gets this one) */
     if(
-        (_players[battle_unit->controller_idx].Globals[CRUSADE] > 0)
+        (_players[battle_unit->controller_idx].Globals[ToIndex(OverlandEnchantment::Crusade)] > 0)
         &&
         ((_unit_type_table[_UNITS[unit_idx].type].Abilities & UA_FANTASTIC) == 0)
     )
@@ -441,7 +441,7 @@ int16_t Battle_Unit_Hit_Points(struct s_BATTLE_UNIT * battle_unit)
     {
         hit_points += 1;
     }
-    if(_players[_UNITS[unit_idx].owner_idx].Globals[CHARM_OF_LIFE] > 0)
+    if(_players[_UNITS[unit_idx].owner_idx].Globals[ToIndex(OverlandEnchantment::CharmOfLife)] > 0)
     {
         charm_of_life_bonus = (hit_points / 4);
         SETMIN(charm_of_life_bonus, 1);
@@ -640,7 +640,7 @@ void Battle_Unit_Regular_Stats(struct s_BATTLE_UNIT * battle_unit)
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
         /* OGBUG  tests _players[0] (the human) on every pass instead of _players[itr_players], so a Chaos Surge cast by an AI wizard never gives Chaos units +2 melee / ranged, and the human's gives it to every Chaos unit in the battle */
-        if(_players[HUMAN_PLAYER_IDX].Globals[CHAOS_SURGE] > 0)
+        if(_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::ChaosSurge)] > 0)
         {
             chaos_surge = ST_TRUE;
         }
@@ -663,11 +663,11 @@ void Battle_Unit_Regular_Stats(struct s_BATTLE_UNIT * battle_unit)
     }
     /* OGBUG  Holy Weapon is tested only in battle_unit_enchantments (item | overland enchantments), not in battle_unit->enchantments, where a combat-cast Holy Weapon goes, and */
     /* OGBUG  Apply_Enchantment_And_Mutation_Effects() has no Holy Weapon case, so a Holy Weapon cast during the battle gives no +1 melee / ranged to-hit */
-    /* OGBUG  dead unit (owner_idx -1): the OG reads _players[-1].Globals[HOLY_ARMS], the byte sizeof(s_WIZARD) below _players[0].Globals[HOLY_ARMS] */
+    /* OGBUG  dead unit (owner_idx -1): the OG reads _players[-1].Globals[OverlandEnchantment::HolyArms], the byte sizeof(s_WIZARD) below _players[0].Globals[OverlandEnchantment::HolyArms] */
     if(
         (
-            // (_players[_UNITS[unit_idx].owner_idx].Globals[HOLY_ARMS] > 0)
-            /* HACK */  (((_UNITS[unit_idx].owner_idx == ST_UNDEFINED) ? Stack_Garbage() : _players[_UNITS[unit_idx].owner_idx].Globals[HOLY_ARMS]) > 0)
+            // (_players[_UNITS[unit_idx].owner_idx].Globals[OverlandEnchantment::HolyArms] > 0)
+            /* HACK */  (((_UNITS[unit_idx].owner_idx == ST_UNDEFINED) ? Stack_Garbage() : _players[_UNITS[unit_idx].owner_idx].Globals[ToIndex(OverlandEnchantment::HolyArms)]) > 0)
             &&
             !(battle_unit->Abilities & UA_FANTASTIC)
             &&

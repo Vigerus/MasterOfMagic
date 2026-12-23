@@ -668,7 +668,7 @@ void Questionable_Spell_Cast(int16_t spell_idx, int16_t * confirm_result)
         has_target = ST_FALSE;
         for(i = 0; i < _num_players; i++)
         {
-            if(_players[i].Globals[PLANAR_SEAL] > 0)
+            if(_players[i].Globals[ToIndex(OverlandEnchantment::PlanarSeal)] > 0)
             {
                 has_target = ST_TRUE;
             }
@@ -743,7 +743,7 @@ void Questionable_Spell_Cast(int16_t spell_idx, int16_t * confirm_result)
     /* Check 6: Holy Weapon, when Holy Arms is already active */
     if(spell_idx == ToIndex(Spell::HolyWeapon))
     {
-        if(_players[HUMAN_PLAYER_IDX].Globals[HOLY_ARMS] > 0)
+        if(_players[HUMAN_PLAYER_IDX].Globals[ToIndex(OverlandEnchantment::HolyArms)] > 0)
         {
             LBX_Load_Data_Static(message_lbx_file__ovr134, 0, (SAMB_ptr)GUI_NearMsgString, 17, 1, 150);
             Warn0(GUI_NearMsgString);

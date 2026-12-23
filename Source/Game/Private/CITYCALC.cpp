@@ -1175,7 +1175,7 @@ int16_t Player_Fame(int16_t player_idx)
 // ~== ((address of _players + (offset to .Globals.Just_Cause)) + (player_idx * sizeof(s_WIZARD)
     // if(_players[player_idx].Globals.Just_Cause > 0)
     // if(_players[player_idx].Globals[0x12] > 0)  /* Just_Cause */
-    if(_players[player_idx].Globals[JUST_CAUSE] > 0)  /* Just_Cause */
+    if(_players[player_idx].Globals[ToIndex(OverlandEnchantment::JustCause)] > 0)  /* Just_Cause */
     {
         fame_points += 10;
     }
@@ -1297,7 +1297,7 @@ int16_t Calc_Unit_Level(int16_t unit_idx)
             level += 1;
         }
         if(
-            (_players[_UNITS[unit_idx].owner_idx].Globals[CRUSADE] > 0)
+            (_players[_UNITS[unit_idx].owner_idx].Globals[ToIndex(OverlandEnchantment::Crusade)] > 0)
             &&
             (_UNITS[unit_idx].type < FST_FANT) &&
             ((_UNITS[unit_idx].mutations & UM_UNDEAD) == 0)
@@ -3745,7 +3745,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
         if(itr_num_players != city_owner_idx)
         {
 
-            if(_players[itr_num_players].Globals[GREAT_WASTING] != ST_FALSE)
+            if(_players[itr_num_players].Globals[ToIndex(OverlandEnchantment::GreatWasting)] != ST_FALSE)
             {
 
                 // BUG: ¿ 'Great Wasting' was only supposed to do -1, not be -1 ?
@@ -3763,7 +3763,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
         if(itr_num_players != city_owner_idx)
         {
 
-            if(_players[itr_num_players].Globals[ARMAGEDDON] != ST_FALSE)
+            if(_players[itr_num_players].Globals[ToIndex(OverlandEnchantment::Armageddon)] != ST_FALSE)
             {
 
                 // BUG: ¿ 'Great Wasting' was only supposed to do -2, not be -2 ?
@@ -3798,7 +3798,7 @@ int16_t City_Rebel_Count(int16_t city_idx)
 
     }
 
-    if(_players[city_owner_idx].Globals[JUST_CAUSE] != ST_FALSE)
+    if(_players[city_owner_idx].Globals[ToIndex(OverlandEnchantment::JustCause)] != ST_FALSE)
     {
 
         Pacify += 1;
