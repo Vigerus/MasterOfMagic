@@ -15,6 +15,7 @@ Module: INITGAME
 #include "../../STU/src/STU_LOG.h"  /* Init_Heroes Spells write trace */
 #include "../../STU/src/STU_GD_MoM.h"  /* STU_GD_ONCE(), STU_GD_DO(), STU_GD_Dump_*() */  /* CLAUDE */
 
+#include "MAPGEN.h"
 #include "NewGame.h"
 #include "Spellbook.h"
 #include "UNITTYPE.h"
@@ -48,8 +49,6 @@ extern struct S_HERO_TEMPLATE _hero_premade_table[NUM_HERO_TYPES];
 // ...needed by INITGAME.c, so defn in NewGame.h
 extern struct s_Init_Base_Realms _player_start_spells[PLAYER_COUNT_MAX];
 
-// MGC o51p36
-void Draw_Building_The_Worlds(int16_t percent);
 
 
 

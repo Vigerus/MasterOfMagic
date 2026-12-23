@@ -2420,6 +2420,10 @@ struct s_MSG_UNIT_KILLED
 
 // WZD dseg:0162
 // drake178: STR_MagicBuildings@
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern char * _magic_building_names[7];
 
 // WZD dseg:0170 8C 00 00 00 82 00 05 00 78 00 0A 00 6E 00 0F 00+UU_UnknownValuePairs dw 140, 0, 130, 5, 120, 10, 110, 15, 100, 20, 90, 25, 80, 30, 70, 35, 60, 40, 50, 45, 40, 50
@@ -4844,9 +4848,6 @@ extern int16_t RAM_MinKbytes;
 
 
 
-#ifdef __cplusplus
-extern "C" {
-#endif
     /* C and Asm Function Prototypes */
 
 

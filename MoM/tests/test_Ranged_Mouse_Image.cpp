@@ -15,7 +15,7 @@ int16_t Ranged_Mouse_Image(int16_t attacker_idx, int16_t defender_idx);
 #include <cstring>
 
 // Private global in Combat.c used by Ranged_Mouse_Image().
-extern "C" int16_t _attacker_sees_illusions;
+extern int16_t _attacker_sees_illusions;
 
 class Ranged_Mouse_Image_test : public ::testing::Test
 {

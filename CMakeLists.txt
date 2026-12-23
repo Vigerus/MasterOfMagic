@@ -307,11 +307,13 @@ if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
         "/wd4206"  # nonstandard extension used: translation unit is empty
         "/wd4244"  # integer type is converted to a smaller integer type, possible loss of data
         "/wd4245"  # '=': conversion from 'type1' to 'type2', signed/unsigned mismatch
+        "/wd4309"  # truncation of constant value
         "/wd4310"  # cast truncates constant value
         "/wd4389"  # '!=': signed/unsigned mismatch
         # DONT  "/wd4456"  # declaration of 'identifier' hides previous local declaration
         # DONT  "/wd4457"  # declaration of 'identifier' hides function parameter
         "/wd4459"  # declaration of 'identifier' hides global declaration
+        "/wd4505"  # unreferenced function with internal linkage has been removed
         "/wd4701"  # potentially uninitialized local variable
         "/wd4702"  # unreachable code
         "/wd4996"  # 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
@@ -319,6 +321,15 @@ if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
         # "/wd4365"
         # "/wd4820"
     )
+endif()
+
+# The game code passes string literals as char *.
+if(MSVC)
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/Zc:strictStrings->")
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-Wno-writable-strings>")
+else()
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-Wno-write-strings>")
 endif()
 
 if(CMAKE_C_COMPILER_ID STREQUAL "Clang")

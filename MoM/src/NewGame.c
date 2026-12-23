@@ -14,6 +14,7 @@
 #include "../../MoX/src/Fields.h"
 #include "../../MoX/src/FLIC_Draw.h"
 #include "../../MoX/src/Fonts.h"
+#include "../../MoX/src/GENDRAW.h"
 #include "../../MoX/src/Graphics.h"
 #include "../../MoX/src/Help.h"
 #include "../../MoX/src/LBX_Load.h"
@@ -21,6 +22,7 @@
 #include "../../MoX/src/MOX_T4.h"
 #include "../../MoX/src/MOM_DAT.h"  /* _difficulty, _magic, _landsize, _num_players */
 #include "../../MoX/src/Mouse.h"
+#include "../../MoX/src/paragrph.h"
 #include "../../MoX/src/MOX_DAT.h"
 #include "../../MoX/src/MOX_DEF.h"
 #include "../../MoX/src/MOX_SET.h"
@@ -28,6 +30,7 @@
 #include "../../MoX/src/random.h"
 #include "../../MoX/src/Timer.h"
 
+#include "MAPGEN.h"
 #include "MOM_SCR.h"
 #include "RACETYPE.h"
 #include "Settings.h"
@@ -53,13 +56,7 @@ extern SAMB_ptr m_warning_box_bottom_seg;
 // WZD dseg:CB08
 extern SAMB_ptr m_warning_box_top_seg;
 
-// WZD o149p04
-// drake178: GUI_WarningType0()
-void Warn0(char * msg);
 
-// paragrph.c
-// WZD s19p01
-void Print_Paragraph(int16_t x, int16_t y, int16_t max_width, char * string, int16_t print_type);
 
 
 
@@ -131,10 +128,6 @@ cnst_Artificer__NEWGAME
 
 
 
-// MGC o51p01
-void Init_New_Game(void);
-// MGC o56p2
-void Init_Runtime(void);
 // MGC o56p11
 void Initialize_Events(void);
 
@@ -272,7 +265,7 @@ struct S_HERO_TEMPLATE _hero_premade_table[NUM_HERO_TYPES] = {
     /*  */  {      1,   0, 0,                             0, 0, 0, 0, 0 },
     /*  */  {      1,   1, 0x40000000, 2, 125, 0, 0, 0 },
     /*  */  {      1,   0, 0x40000040, 0, 0, 0, 0, 0 },
-    /*  */  {      0,   0, 0xD0000000, 0, 0, 0, 0, 0 },
+    /*  */  {      0,   0, (int32_t)0xD0000000, 0, 0, 0, 0, 0 },
     /*  */  {      0,   0, 0, 2, 13, 22, 5, 0 },
     /*  */  {      1,   0, 0x4000000, 0, 0, 0, 0, 0 },
     /*  */  {      1,   2, 0, 1, 86, 88, 94, 0 },

@@ -82,6 +82,7 @@ set(LIBMOM_SOURCES
     WZD_o146.c
 )
     
+set_source_files_properties(${LIBMOM_SOURCES} PROPERTIES LANGUAGE CXX)
 add_library(momlib STATIC ${LIBMOM_SOURCES})
 
 target_link_libraries(momlib PUBLIC

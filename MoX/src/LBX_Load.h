@@ -52,6 +52,10 @@ enum e_LBX_ERROR
 // #define LBX_GET_ENTRY_LENGTH(_lbx_header_,_entry_num_) ( LBX_GET_ENTRY_END( (_lbx_header_), (_entry_num_) ) - LBX_GET_ENTRY_START( (_lbx_header_), (_entry_num_) ) )
 
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern int16_t lbxload_lbx_header_flag;
 extern FILE * lbxload_fptr;
 extern char lbxload_lbx_file_extension[];
@@ -62,9 +66,6 @@ extern char lbxload_file_name[];
 
 
 
-#ifdef __cplusplus
-extern "C" {
-#endif
     /* C and Asm Function Prototypes */
 
 

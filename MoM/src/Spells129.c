@@ -26,6 +26,7 @@
 
 #include "CITYCALC.h"
 #include "City_ovr55.h"
+#include "CMBMAGIC.h"
 #include "CMBTDEF.h"
 #include "COMBINIT.h"
 #include "MainScr.h"
@@ -53,7 +54,6 @@
 
 #include "Spells129.h"
 
-extern int16_t * _battlefield_holybonus;
 
 
 

@@ -12,6 +12,8 @@ MoO2
 
 #include "DOS.h"
 #include "EXIT.h"
+#include "FLIC_Draw.h"
+#include "Fonts.h"
 #include "MOX_DEF.h"
 #include "MOX_TYPE.h"
 #include "random.h"  /* g_random_call_count for CALL_TRACE */
@@ -26,8 +28,6 @@ MoO2
 
 #include "capture.h"
 
-/* COPILOT */ extern uint8_t * current_palette;
-/* COPILOT */ extern void Create_Picture(int16_t width, int16_t height, byte_ptr pict_seg);
 
 static void VGA_GetDACBlock(int dac_block, uint8_t *buffer);
 static void VGA_ReadScreenLine(int line, char *scanline_buffer);

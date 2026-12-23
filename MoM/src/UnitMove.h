@@ -33,6 +33,10 @@ struct s_AI_MOVE_PATH
 
 // WZD  dseg:6F76
 // ; an index into OvlMovePaths_EMS@
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern int16_t _ai_move_path_idx;
 
 // WZD  dseg:6F76                                                 END:  ovr148 - Initialized Data
@@ -61,11 +65,6 @@ extern int16_t _ai_move_path_idx;
 // 00000020 M_Forester  = 20h
 // 00000040 M_Mntnr  = 40h
 // 00000080 M_Merging  = 80h
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 
 /*

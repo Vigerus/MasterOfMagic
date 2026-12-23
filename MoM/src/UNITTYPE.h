@@ -320,10 +320,18 @@ struct s_UNIT_TYPE
     BEGIN: STU-MoXer :: Generate_Unit_Type_Data()
 
 */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern char * _unit_type_names[NUM_UNIT_TYPE_NAMES];
 extern struct s_UNIT_TYPE _unit_type_table[NUM_UNIT_TYPES];
 
 
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  /* UNITTYPE_H */
 /*

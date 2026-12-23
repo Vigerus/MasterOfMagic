@@ -16,6 +16,7 @@
 
 #include "../platform/include/Platform.h"
 #include "../platform/include/Platform_Keys.h"
+#include "../MoX/src/MOM_DAT.h"
 #include "../MoX/src/Mouse.h"  /* Set_Pointer_Position — warps the SDL cursor so HMS clicks survive the next SDL_GetMouseState poll */
 #include "../MoX/src/MOX_T4.h"  /* current_screen — so we can log WHICH screen each injected input lands on */
 #include "../MoX/src/Fields.h"  /* p_fields / fields_count — which field a click hits */
@@ -85,9 +86,6 @@ static int      driver_active = 0;
 static int      driver_quit_phase = 0;     /* for act_QUIT: 0=first ESC, 1=wait, 2=second ESC */
 static int      driver_poll_active = 0;    /* nonzero while a state-aware wait is polling */
 static uint64_t driver_poll_deadline_ms = 0; /* Platform_Get_Millies() deadline for the polling wait */
-
-/* Game-state globals polled by state-aware waits. */
-extern int16_t _turn;  /* MoX/src/MOM_DAT.h — current strategic turn */
 
 /* Cap for a state-aware wait with no explicit timeout — so a never-satisfied
    condition advances (logged) instead of hanging a CI run. */

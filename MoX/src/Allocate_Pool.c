@@ -9,7 +9,13 @@
 #include "Allocate_Pool.h"
 
 /* Declared in Allocate.h; forward-declared here so this module stays free of MoX/MoM headers (the isolated unit-test target links a stub instead). Fatal: ends in Exit_With_Message(). */
+#ifdef __cplusplus
+extern "C" {
+#endif
 void Allocation_Error(uint16_t error_num, uint16_t blocks);
+#ifdef __cplusplus
+}
+#endif
 
 /* Compile-time check (C89-portable negative-array idiom; these .c files build as C90, so _Static_assert is unavailable): the capacity must cover the enumerated in-scope Allocate_Space footprint. A shrink below POOL_MIN_ARENA_BYTES makes this array size negative and fails the build. See Allocate_Pool.h. */
 typedef char pool_capacity_covers_enumerated_minimum[(POOL_ARENA_CAPACITY >= POOL_MIN_ARENA_BYTES) ? 1 : -1];

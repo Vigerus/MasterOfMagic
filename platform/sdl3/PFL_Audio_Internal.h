@@ -51,7 +51,13 @@
 /* ========================================================================= */
 
 /** Report an audio subsystem error.  Defined in MoX SOUND module. */
+#ifdef __cplusplus
+extern "C" {
+#endif
 void Audio_Error__STUB(int16_t error);
+#ifdef __cplusplus
+}
+#endif
 
 
 

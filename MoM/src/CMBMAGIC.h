@@ -19,6 +19,10 @@
 // WZD dseg:C896                                                 ¿ BEGIN:  ovr112 ?
 
 // WZD dseg:C896
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern int16_t * _battlefield_leadership;
 extern int16_t * _battlefield_resistall;
 extern int16_t * _battlefield_holybonus;
@@ -35,12 +39,6 @@ extern int16_t _combat_spell_target_type;
 // uint16_t _combat_caster_idx;
 
 // WZD dseg:C8AC                                                 ¿ END:  ovr112 ?
-
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 
 

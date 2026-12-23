@@ -189,8 +189,16 @@ struct s_KEYBOARD_BUFFER
 };
 
 /** The global keyboard buffer — defined in platform KD, used by engine Keyboard.c */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern struct s_KEYBOARD_BUFFER platform_keyboard_buffer;
 
 
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* PLATFORM_KEYS_H */

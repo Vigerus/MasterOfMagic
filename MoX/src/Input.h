@@ -110,6 +110,10 @@ struct s_HELP_DATA
 
 // WZD dseg:8296
 // AKA have_help
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern int16_t help_list_active;
 
 // WZD dseg:8298
@@ -148,9 +152,6 @@ extern int16_t * help_struct_pointer;
 
 
 
-#ifdef __cplusplus
-extern "C" {
-#endif
     /* C and Asm Function Prototypes */
 
 

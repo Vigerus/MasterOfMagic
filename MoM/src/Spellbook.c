@@ -1992,7 +1992,7 @@ void BigBook_PageTurn(int16_t direction)
         Draw_Picture_Windowed(25, -20, pict_seg);
         if(page_index != 0 && g_spellbook_mode > 1)
         {
-            Draw(15, 9, (void *)_spellbook_big_left_corner_seg);
+            Draw(15, 9, (SAMB_ptr)_spellbook_big_left_corner_seg);
         }
         /* Determine background page index (Right Side) */
         if(direction == 1)
@@ -2016,7 +2016,7 @@ void BigBook_PageTurn(int16_t direction)
         Draw_Picture_Windowed(173, -20, pict_seg);
         if(m_spellbook_page_count - 2 > page_index && g_spellbook_mode > 1)
         {
-            Draw(289, 9, (void *)_spellbook_big_right_corner_seg);
+            Draw(289, 9, (SAMB_ptr)_spellbook_big_right_corner_seg);
         }
         /* Determine which page is "on top" (turning) */
         if(direction != 0)

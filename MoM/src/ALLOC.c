@@ -15,6 +15,7 @@
 
 #include "../../ext/stu_compat.h"  /* CLAUDE 2026-06-24: snprintf in the [connectivity_grids] byte-dump (via transitive <stdio.h>) */
 
+#include "ALLOC.h"
 #include "Combat.h"
 
 #include <stdio.h>
@@ -49,9 +50,9 @@ void Allocate_Data_Space(int16_t gfx_buff_nparas)
     // TODO  EmmHndl_FIGUREX = EMM_GetHandle(28, EmmHndlNm_FIGUREX, 1);
     // TODO  EmmHndl_TILEXXX = EMM_GetHandle( 3, EmmHndlNm_TILEXXX, 1);
     // 28 * 16384 EMM Page Size = 458752 B / 16 = 28672 PR
-    EmmHndl_FIGUREX = malloc(28672 * 16);
+    EmmHndl_FIGUREX = (SAMB_ptr)malloc(28672 * 16);
     //  3 * 16384 EMM Page Size =  49152 B / 16 =  3072 PR
-    EmmHndl_TILEXXX = malloc(3072 * 16);
+    EmmHndl_TILEXXX = (SAMB_ptr)malloc(3072 * 16);
 
     // MGC: 6100
     // WZD: 4600
@@ -66,7 +67,7 @@ void Allocate_Data_Space(int16_t gfx_buff_nparas)
     // lair_confirm_pict: 41 x 43 = 1763
     // ¿ MoO2  Module: MOX  data (0 bytes) _global_bitmap_seg  Address: 02:0018B2D0 ?
     // 150 PR  2400 B  ~ 48 x 48 = 2304 B w/ 6 headers ... 50 x 48 = 2400
-    scratch_bitmap_seg = malloc(150 * 16);
+    scratch_bitmap_seg = (SAMB_ptr)malloc(150 * 16);
 
 // World_Data
 // ¿ everything from a SAVE_GAM ? also, COMBAT.TMP ? 

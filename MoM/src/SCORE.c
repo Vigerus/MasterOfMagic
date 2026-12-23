@@ -37,6 +37,7 @@
 
 #include "CITYCALC.h"
 #include "Spellbook.h"
+#include "SPLMASTR.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -49,7 +50,6 @@
 // SPLMASTR.c
 // WZD dseg:CA56                                                 BEGIN: ovr138 - Uninitialized Data
 // WZD dseg:CA56
-extern int16_t m_magic_winner_idx;
 
 
 
@@ -431,7 +431,7 @@ void End_Of_Game_Score(void)
     Set_Page_Off();
     // HALOFAM, 000  "HALOFAM"  "hof background"
     hof_flic = LBX_Reload(halofam_lbx_file__ovr107, 0, _screen_seg);
-    Draw(0, 0, hof_flic);
+    Draw(0, 0, (SAMB_ptr)hof_flic);
     Apply_Palette();
     Clear_Palette_Changes(0, 255);
     Set_Palette_Changes(0, 255);

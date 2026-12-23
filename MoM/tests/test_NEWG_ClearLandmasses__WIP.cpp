@@ -7,10 +7,11 @@ extern "C" {
 #include "../../MoX/src/MOM_DEF.h"
 #include "../../MoX/src/MOX_DEF.h"
 #include "../src/MAPGEN.h"
-extern int16_t m_landmasses_ctr;
 #ifdef __cplusplus
 }
 #endif
+
+extern int16_t m_landmasses_ctr;
 
 #include <cstring>
 #include <cstdlib>

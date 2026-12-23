@@ -34,6 +34,7 @@ set(LIBSTU_SOURCES
     ${PROJECT_SOURCE_DIR}/ext/stu_compat.c
 )
 
+set_source_files_properties(${LIBSTU_SOURCES} PROPERTIES LANGUAGE CXX)
 add_library(STU STATIC ${LIBSTU_SOURCES})
 
 # STU_BRAK.c symbolizes crash stacks via DbgHelp on Windows.  PUBLIC so every consumer of STU

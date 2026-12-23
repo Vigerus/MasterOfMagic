@@ -64,10 +64,18 @@ struct s_RACE_TYPE
 // HOUSES   mound
 
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern char * _race_type_names[21];
 
 extern struct s_RACE_TYPE _race_type_table[14];
 
 
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  /* RACETYPE_H */

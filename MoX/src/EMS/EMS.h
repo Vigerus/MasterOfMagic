@@ -29,6 +29,10 @@ struct s_EMM_L2P_MAP_RECORD
 // WZD dseg:760C                                                 BEGIN:  seg012 - Initialized Data
 
 // WZD dseg:760C
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern SAMB_ptr EMS_PFBA;
 
 // WZD dseg:760E 45 4D 4D 58 58 58 58 30 00                      EMM_DevName db 'EMMXXXX0',0             ; DATA XREF: EMM_DetectDevice:loc_16AA0^o
@@ -104,12 +108,6 @@ extern struct s_EMM_RECORD EMM_Table[40];
 // WZD dseg:E7DC                                                 END:  seg013 - Unitialized Data
 
 
-
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 
 

@@ -65,6 +65,7 @@
 #include "../MoM/src/LOADER.h"   /* Load_WZD_Resources */
 #include "../MoM/src/CREDITS.h"  /* Init_Credits() */
 #include "../MoM/src/MOM_SCR.h"
+#include "../MoM/src/MainScr.h"
 #include "../MoM/src/Settings.h"
 #include "../STU/src/STU_DBG_MoM.h"  /* DBG_Print_MAGIC_SET(), DBG_Compare_MAGIC_SET() */
 #include "../MoM/src/UNITTYPE.h"
@@ -120,7 +121,6 @@ extern SAMB_ptr newgame_BUILDWOR_map_build_bar_seg;
 // MainScr.c
 // WZD dseg:2E14
 // MoO2  _given_chance_to_rename_home_star
-extern int16_t _given_chance_to_rename_home_city;
 
 
 

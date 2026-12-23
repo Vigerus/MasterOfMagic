@@ -21,6 +21,10 @@
 
 
 // WZD dseg:2E12
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern int16_t DBG_Alt_A_State;
 // WZD dseg:2E14
 extern int16_t _given_chance_to_rename_home_city;
@@ -271,9 +275,6 @@ extern SAMB_ptr unexplored_mask_seg[15];
 
 
 
-#ifdef __cplusplus
-extern "C" {
-#endif
     /* C and Asm Function Prototypes */
 
 

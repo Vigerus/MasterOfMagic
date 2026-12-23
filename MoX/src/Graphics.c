@@ -464,8 +464,8 @@ static void ui_draw_line_limit_do(int x1, int y1, int x2, int y2, uint8_t color,
 /* COPILOT */
 void UU_Interlaced_Fill(int x1, int y1, int x2, int y2, int Color1, int Color2)
 {
-    register int _SI_x1;
-    register int _DI_y1;
+    int _SI_x1;
+    int _DI_y1;
 
     _SI_x1 = x1;
     _DI_y1 = y1;

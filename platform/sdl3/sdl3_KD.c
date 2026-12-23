@@ -405,7 +405,7 @@ static int sdl3_Window_Hotkey(SDL_Keycode key_code, SDL_Keymod key_modifiers)
 
 void Platform_Keyboard_Event(SDL_Event * sdl3_event)
 {
-    SDL_Scancode sdl3_scancode = 0;
+    SDL_Scancode sdl3_scancode = SDL_SCANCODE_UNKNOWN;
     SDL_Keycode sdl3_key_code = 0;
     SDL_Keymod sdl3_key_modifiers = 0;
     int mox_key = 0;

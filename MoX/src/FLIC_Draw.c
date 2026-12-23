@@ -40,6 +40,13 @@ MoO2 Module: shear
 /* Forward Declare Static Functions, because out-of-order */
 static void Clipped_Draw_Animated_Sprite(int16_t x1, int16_t y1, int16_t width, int16_t height, int16_t skip_x, int16_t skip_y, SAMB_ptr frame_data);
 
+static TextureRenderParams Texture_Params(uint16_t start_x, uint16_t start_y, uint16_t width, uint16_t col1_hgt, uint16_t ch_slope, uint16_t ch_incr, uint16_t up_slope, uint16_t nl, uint16_t read_off, SAMB_ptr pict_data, uint16_t h_rskip, uint16_t x_vslope, uint16_t x_down, uint16_t x_hslope, uint16_t x_left, uint16_t v_rskip, uint16_t y_vslope, uint16_t y_down, uint16_t y_hslope, uint16_t y_left, uint16_t skip_width, uint16_t min_off, uint16_t max_off)
+{
+    TextureRenderParams params = { start_x, start_y, width, col1_hgt, ch_slope, ch_incr, up_slope, nl, read_off, pict_data, h_rskip, x_vslope, x_down, x_hslope, x_left, v_rskip, y_vslope, y_down, y_hslope, y_left, skip_width, min_off, max_off };
+
+    return params;
+}
+
 
 
 /*
@@ -1563,12 +1570,14 @@ int16_t Draw_Bitmap_Animation_Block(int16_t tl_x, int16_t tl_y, int16_t tr_x, in
             if(replacement_colors == 0)
             {
                 // Texture_Map_Block(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 1), horizontal_read_skip, horizontal_left_slope, y_down, horizontal_x_slope, y_left, vertical_read_skip, vertical_y_slope, y_down, vertical_x_slope, y_left, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
-                Texture_Map_Block(&(TextureRenderParams){ draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, y_down, horizontal_x_slope, y_left, vertical_read_skip, vertical_y_slope, y_down, vertical_x_slope, y_left, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80) });  /* CLAUDE */
+                TextureRenderParams params = Texture_Params(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, y_down, horizontal_x_slope, y_left, vertical_read_skip, vertical_y_slope, y_down, vertical_x_slope, y_left, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
+                Texture_Map_Block(&params);
             }
             else
             {
                 // Remap_Texture_Map_Block(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 1), horizontal_read_skip, horizontal_left_slope, y_down, horizontal_x_slope, y_left, vertical_read_skip, vertical_y_slope, y_down, vertical_x_slope, y_left, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
-                Remap_Texture_Map_Block(&(TextureRenderParams){ draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, y_down, horizontal_x_slope, y_left, vertical_read_skip, vertical_y_slope, y_down, vertical_x_slope, y_left, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80) });  /* CLAUDE */
+                TextureRenderParams params = Texture_Params(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, y_down, horizontal_x_slope, y_left, vertical_read_skip, vertical_y_slope, y_down, vertical_x_slope, y_left, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
+                Remap_Texture_Map_Block(&params);
             }
         }
     }
@@ -1760,12 +1769,14 @@ int16_t Draw_Bitmap_Animation_Block(int16_t tl_x, int16_t tl_y, int16_t tr_x, in
             if(replacement_colors == 0)
             {
                 // Texture_Map_Block(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 1), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
-                Texture_Map_Block(&(TextureRenderParams){ draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80) });  /* CLAUDE */
+                TextureRenderParams params = Texture_Params(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
+                Texture_Map_Block(&params);
             }
             else
             {
                 // Remap_Texture_Map_Block(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 1), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
-                Remap_Texture_Map_Block(&(TextureRenderParams){ draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80) });  /* CLAUDE */
+                TextureRenderParams params = Texture_Params(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
+                Remap_Texture_Map_Block(&params);
             }
         }
 
@@ -1885,12 +1896,14 @@ int16_t Draw_Bitmap_Animation_Block(int16_t tl_x, int16_t tl_y, int16_t tr_x, in
             if(replacement_colors == 0)
             {
                 // Texture_Map_Block(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 1), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
-                Texture_Map_Block(&(TextureRenderParams){ draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80) });  /* CLAUDE */
+                TextureRenderParams params = Texture_Params(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
+                Texture_Map_Block(&params);
             }
             else
             {
                 // Remap_Texture_Map_Block(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 1), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
-                Remap_Texture_Map_Block(&(TextureRenderParams){ draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80) });  /* CLAUDE */
+                TextureRenderParams params = Texture_Params(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
+                Remap_Texture_Map_Block(&params);
             }
         }
 
@@ -2010,12 +2023,14 @@ int16_t Draw_Bitmap_Animation_Block(int16_t tl_x, int16_t tl_y, int16_t tr_x, in
             if(replacement_colors == 0)
             {
                 // Texture_Map_Block(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 1), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
-                Texture_Map_Block(&(TextureRenderParams){ draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80) });  /* CLAUDE */
+                TextureRenderParams params = Texture_Params(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
+                Texture_Map_Block(&params);
             }
             else
             {
                 // Remap_Texture_Map_Block(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 1), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
-                Remap_Texture_Map_Block(&(TextureRenderParams){ draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80) });  /* CLAUDE */
+                TextureRenderParams params = Texture_Params(draw_left, draw_top, draw_width, col1_hgt, col_height_incr, nl_constant, up_slope, next_draw_line, read_offset, (pict_seg + 16), horizontal_read_skip, horizontal_left_slope, horizontal_left_pixel, horizontal_x_slope, horizontal_down_pixel, vertical_read_skip, vertical_y_slope, vertical_down_pixel, vertical_x_slope, vertical_left_pixel, skip_width, (screen_window_x1 * 80), ((screen_window_x2 + 1) * 80));
+                Remap_Texture_Map_Block(&params);
             }
         }
     }

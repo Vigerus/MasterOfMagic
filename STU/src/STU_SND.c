@@ -351,7 +351,7 @@ int STU_Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, uint8_t **
     // Bits per sample             2       16-bit unsigned integer     (the size in bits of a single sample (not a sample frame, but a single sample))
     uint8_t * wav_buffer = NULL;
 
-    wav_buffer = malloc(WAV_BUFFER_SIZE);
+    wav_buffer = (uint8_t *)malloc(WAV_BUFFER_SIZE);
 
     memset(wav_buffer, 0, WAV_BUFFER_SIZE);
 
@@ -513,6 +513,21 @@ int FUU_Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, int16_t **
     uint32_t voc_block_size;
     uint8_t sample_8bit_unsigned;
     int16_t sample_16bit_signed;
+    uint8_t wav_header[LEN_WAV_HDR] = {
+        /*00*/ 'R', 'I', 'F', 'F',
+        /*04*/ 0, 0, 0, 0,  /* filesize - 8 */
+        /*08*/ 'W', 'A', 'V', 'E',
+        /*0c*/ 'f', 'm', 't', ' ',
+        /*10*/ 16, 0, 0, 0, /* length of fmt chunk */
+        /*14*/ 1, 0,        /* format */
+        /*16*/ 2, 0,        /* channels */
+        /*18*/ 0, 0, 0, 0,  /* Hz */
+        /*1c*/ 0, 0, 0, 0,  /* Hz * 2B/sample * stereo */
+        /*20*/ 4, 0,        /* block align */
+        /*22*/ 16, 0,       /* bits per sample */
+        /*24*/ 'd', 'a', 't', 'a',
+        /*28*/ 0, 0, 0, 0   /* sample data size in bytes */
+    };
 
 #ifdef STU_DEBUG
     LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: BEGIN: Convert_VOC_To_WAV()", __FILE__, __LINE__);
@@ -538,7 +553,7 @@ int FUU_Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, int16_t **
     // estimated size of output wav buffer - LBX entry size, in bytes, times 2, for 8 to 16-bit, times 2, for mono to stereo
     curr_wav_buf_size = (voc_len * 2 * 2);
     
-    wav_data = (void *)malloc(curr_wav_buf_size);
+    wav_data = (int16_t *)malloc(curr_wav_buf_size);
     if(wav_data == NULL)
     {
         STU_DEBUG_BREAK();
@@ -590,7 +605,7 @@ int FUU_Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, int16_t **
                 {
                     new_wav_buf_size = curr_wav_buf_size + ((voc_block_size * 2 * 2) | 0xff) + 1;
                     // wav_data = realloc(wav_data, new_wav_buf_size);
-                    tmp_wav_data = realloc(wav_data, new_wav_buf_size);
+                    tmp_wav_data = (int16_t *)realloc(wav_data, new_wav_buf_size);
                     if(tmp_wav_data == NULL)
                     {
                         STU_DEBUG_BREAK();
@@ -644,7 +659,7 @@ int FUU_Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, int16_t **
                     new_wav_buf_size = curr_wav_buf_size + ((len_silence * 4) | 0xff) + 1;
                     
                     // wav_data = realloc(wav_data, new_wav_buf_size);
-                    tmp_wav_data = realloc(wav_data, new_wav_buf_size);
+                    tmp_wav_data = (int16_t *)realloc(wav_data, new_wav_buf_size);
                     if(tmp_wav_data == NULL)
                     {
                         STU_DEBUG_BREAK();
@@ -684,22 +699,6 @@ success:
     wav_data_size = wav_sample_count * 2 * 2;
 
     // https://wavefilegem.com/how_wave_files_work.html
-    uint8_t wav_header[LEN_WAV_HDR] = {
-        /*00*/ 'R', 'I', 'F', 'F',
-        /*04*/ 0, 0, 0, 0,  /* filesize - 8 */
-        /*08*/ 'W', 'A', 'V', 'E',
-        /*0c*/ 'f', 'm', 't', ' ',
-        /*10*/ 16, 0, 0, 0, /* length of fmt chunk */
-        /*14*/ 1, 0,        /* format */
-        /*16*/ 2, 0,        /* channels */
-        /*18*/ 0, 0, 0, 0,  /* Hz */
-        /*1c*/ 0, 0, 0, 0,  /* Hz * 2B/sample * stereo */
-        /*20*/ 4, 0,        /* block align */
-        /*22*/ 16, 0,       /* bits per sample */
-        /*24*/ 'd', 'a', 't', 'a',
-        /*28*/ 0, 0, 0, 0   /* sample data size in bytes */
-    };
-
     SET_4B_OFS(&wav_header[0], 0x04, ((LEN_WAV_HDR + wav_data_size) - 8));  /* File size (integer)  (total file size - 8 bytes), in bytes (32-bit integer) */
     SET_4B_OFS(&wav_header[0], 0x18, audiorate);                            /* Sample Rate - 32 bit integer. Common values are 44100 (CD), 48000 (DAT). Sample Rate = Number of Samples per second, or Hertz */
     SET_4B_OFS(&wav_header[0], 0x1C, ((audiorate * 16 * 2) / 8));           /* (Sample Rate * BitsPerSample * Channels) / 8 */
@@ -707,7 +706,7 @@ success:
     
     // wav_data = realloc(conv_data, (LEN_WAV_HDR + wav_data_size));
     new_wav_buf_size = (LEN_WAV_HDR + wav_data_size);
-    tmp_wav_data = realloc(wav_data, new_wav_buf_size);
+    tmp_wav_data = (int16_t *)realloc(wav_data, new_wav_buf_size);
     if(tmp_wav_data == NULL)
     {
         STU_DEBUG_BREAK();

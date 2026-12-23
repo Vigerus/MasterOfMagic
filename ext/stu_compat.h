@@ -702,7 +702,7 @@ char *stu_strchr(const char *str, int ch)
     {
         return NULL;
     }
-    return strchr(str, ch);
+    return (char *)strchr(str, ch);
 }
 
 /* --------------------------------------------------------------------------

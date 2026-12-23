@@ -33,6 +33,7 @@
 #include "Lair.h"
 #include "MainScr.h"
 #include "MainScr_Maps.h"
+#include "ProdScr.h"
 #include "UnitView.h"
 #include "City_ovr55.h"
 #include "ItemView.h"
@@ -53,7 +54,6 @@
     used for Thing_View(); CalledFromFlag == 0, thing_idx < 100, view_type == 0
 */
 extern char * building_description;
-void Building_Allows_List(int16_t bldg_idx, int16_t * allows_list_count, int16_t allows_list[]);
 
 
 

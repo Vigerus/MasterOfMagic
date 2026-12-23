@@ -5,6 +5,10 @@
 
 
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern char mainscrn_lbx_file[];
 extern char vortex_lbx_file[];
 
@@ -18,9 +22,6 @@ extern SAMB_ptr mainmenu_q;
 
 
 
-#ifdef __cplusplus
-extern "C" {
-#endif
     /* C and Asm Function Prototypes */
 
 

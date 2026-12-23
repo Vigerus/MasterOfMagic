@@ -6,6 +6,10 @@
 
 
 // WZD  dseg:9414
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern SAMB_ptr snd_left_button_click;
 /* HACK */  extern uint32_t snd_left_button_click_size;
 
@@ -17,12 +21,6 @@ extern SAMB_ptr snd_left_button_click;
 // WZD  dseg:941A
 extern SAMB_ptr snd_standard_button_click;
 /* HACK */  extern uint32_t snd_standard_button_click_size;
-
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 
 

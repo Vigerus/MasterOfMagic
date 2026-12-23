@@ -266,7 +266,7 @@ static void far *load_global_timbre(FILE *GTL, unsigned bank, unsigned patch)
 
     // timb_ptr = farmalloc(len);      // allocate memory for timbre ..
     // C6011 Dereferencing NULL pointer 'timb_ptr'. 
-    timb_ptr = malloc(len);
+    timb_ptr = (unsigned int *)malloc(len);
     if(timb_ptr == NULL)
     {
         STU_DEBUG_BREAK();

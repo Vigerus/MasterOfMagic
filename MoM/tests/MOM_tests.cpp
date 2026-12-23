@@ -73,12 +73,13 @@ extern "C" {
 */
 // Spells132.c
 // WZD dseg:68A8
-extern char names_lbx_file__ovr132[];
-extern char DEFAULT_FONT_FILE[];
 
 #ifdef __cplusplus
 }
 #endif
+
+extern char names_lbx_file__ovr132[];
+extern char DEFAULT_FONT_FILE[];
 
 class MyClassTestFixture : public ::testing::Test {
 protected:

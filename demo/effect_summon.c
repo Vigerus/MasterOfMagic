@@ -31,6 +31,7 @@
 #include "../MoX/src/MOX_SET.h"    /* magic_set */
 #include "../MoX/src/MOX_DEF.h"    /* HUMAN_PLAYER_IDX, ST_TRUE */
 
+#include "../MoM/src/SPLMASTR.h"  /* _osc_anim_ctr, _temp_sint_4 */
 #include "../MoM/src/Spells137.h"  /* Summon_Animation_Draw */
 
 #include "../platform/include/Platform.h"
@@ -49,8 +50,6 @@ extern SAMB_ptr spell_caster_figure_seg;
 
 /* Animation state (Spells137.c aliases: _osc_summon_unit_type -> _temp_sint_4,
    _osc_player_idx -> _temp_sint_1). */
-extern int16_t _osc_anim_ctr;
-extern int16_t _temp_sint_4;
 extern int16_t _temp_sint_1;
 
 /* SPELLSCR.LBX entries used by Summon_Animation_Load. */

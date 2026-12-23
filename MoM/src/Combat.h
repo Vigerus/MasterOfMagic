@@ -118,6 +118,10 @@ struct s_COMBAT_ENCHANTMENT_ICON
 // #pragma pack(pop)
 
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern SAMB_ptr DBG_EmmHndl_FIGUREX;
 extern SAMB_ptr DBG_figure_pict_base_seg;
 
@@ -1312,12 +1316,6 @@ extern SAMB_ptr CMB_RangedAtx_GFX[15][8];
 extern SAMB_ptr CMB_Damage_GFX;
 
 
-
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 
 

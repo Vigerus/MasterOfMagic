@@ -84,7 +84,7 @@ static int sdl2_Window_Hotkey(SDL_Keycode key_code, uint16_t key_modifiers)
 
 void Platform_Keyboard_Event(SDL_Event * sdl2_event)
 {
-    SDL_Scancode sdl2_scan_code = 0;
+    SDL_Scancode sdl2_scan_code = SDL_SCANCODE_UNKNOWN;
     int32_t sdl2_key_code = 0;
     uint16_t sdl2_key_modifiers = 0;
     int mox_key = 0;

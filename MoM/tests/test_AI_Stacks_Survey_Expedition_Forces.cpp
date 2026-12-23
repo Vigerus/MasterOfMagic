@@ -24,19 +24,20 @@ extern "C" {
 extern "C"
 {
     extern int16_t _turn;
-    extern int16_t cp_drafted_unit_count;
-    extern int16_t G_Seafaring_Count;
-    extern int16_t G_Pushout_Lowest_Value;
-    extern int16_t G_Seafaring_Lowest_Value;
-    extern int16_t G_Pushout_UL_Indices[MAX_STACK];
-    extern int16_t G_Pushout_CX_IDs[MAX_STACK];
-    extern int16_t G_Pushout_Values[MAX_STACK];
-    extern int16_t G_Pushout_Unit_Indices[MAX_STACK];
-    extern int16_t G_Seafaring_UL_Indices[MAX_STACK];
-    extern int16_t G_Seafaring_CX_IDs[MAX_STACK];
-    extern int16_t G_Seafaring_Values[MAX_STACK];
-    extern int16_t G_Seafaring_Unit_Indices[MAX_STACK];
 }
+
+extern int16_t cp_drafted_unit_count;
+extern int16_t G_Seafaring_Count;
+extern int16_t G_Pushout_Lowest_Value;
+extern int16_t G_Seafaring_Lowest_Value;
+extern int16_t G_Pushout_UL_Indices[MAX_STACK];
+extern int16_t G_Pushout_CX_IDs[MAX_STACK];
+extern int16_t G_Pushout_Values[MAX_STACK];
+extern int16_t G_Pushout_Unit_Indices[MAX_STACK];
+extern int16_t G_Seafaring_UL_Indices[MAX_STACK];
+extern int16_t G_Seafaring_CX_IDs[MAX_STACK];
+extern int16_t G_Seafaring_Values[MAX_STACK];
+extern int16_t G_Seafaring_Unit_Indices[MAX_STACK];
 
 class AIStacksSurveyExpeditionForcesTest : public ::testing::Test
 {

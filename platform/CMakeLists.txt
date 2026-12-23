@@ -20,7 +20,7 @@ option(MOUSE_DEBUG "Enable verbose mouse input debug logging to stderr" OFF)
 #  Platform_Windowless — always built, no external dependencies.
 # =========================================================================
 
-add_library(Platform_Windowless STATIC
+set(PLATFORM_WINDOWLESS_SOURCES
     windowless/windowless_PFL.c
     windowless/windowless_KD.c
     windowless/windowless_Timer.c
@@ -32,6 +32,8 @@ add_library(Platform_Windowless STATIC
     viewport/PFL_Viewport.c        # Replay.c writes the scale mode into the replay header (fullscreen PLAN phase 5)
     viewport/PFL_Video_Settings.c
 )
+set_source_files_properties(${PLATFORM_WINDOWLESS_SOURCES} PROPERTIES LANGUAGE CXX)
+add_library(Platform_Windowless STATIC ${PLATFORM_WINDOWLESS_SOURCES})
 
 target_include_directories(Platform_Windowless PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -130,6 +132,7 @@ list(APPEND PLATFORM_SOURCES viewport/PFL_Viewport.c)
 # [Video] settings from ReMoM.ini (fullscreen PLAN phase 3), shared by every windowed backend.
 list(APPEND PLATFORM_SOURCES viewport/PFL_Video_Settings.c)
 
+set_source_files_properties(${PLATFORM_SOURCES} PROPERTIES LANGUAGE CXX)
 add_library(Platform STATIC ${PLATFORM_SOURCES})
 
 if(PLATFORM_DEFINES)

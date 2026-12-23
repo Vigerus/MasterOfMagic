@@ -19,6 +19,10 @@
 
 
 // WZD dseg:998E
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern SAMB_ptr _screen_seg;
 // allocated in MoM_Init_Tables()
 
@@ -39,12 +43,6 @@ enum e_SCOUT_BITS
     SCT_TopRight     = 4,
     SCT_BottomRight  = 8
 };
-
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 
 

@@ -33,19 +33,20 @@ extern "C" {
 #include "../../MoX/src/MOX_DEF.h"
 #include "../src/EVENTS.h"
 
+
+extern int16_t lbxload_lbx_header_flag;
+extern FILE * lbxload_fptr;
+#ifdef __cplusplus
+}
+#endif
+
 extern int16_t m_current_event;
 extern int16_t m_event_message_type;
 extern int16_t EVNT_MsgDataValue;
 extern int16_t EVNT_LostPopulation;
 extern SAMB_ptr m_event_message_record;
 extern char * m_event_message;
-
-extern int16_t lbxload_lbx_header_flag;
-extern FILE * lbxload_fptr;
 extern int64_t DBG_lbxload_fptr;
-#ifdef __cplusplus
-}
-#endif
 
 static const char TEST_DIRECTORY[] = "test_Get_Event_Message";
 static const int TEST_EVENTMSG_RECORD_COUNT = 57;  // through record 56 = ((et_Donation - 1) * 7) + 0

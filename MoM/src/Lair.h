@@ -20,13 +20,11 @@ NOTE: IDGI, but the FanDom MoM Wiki uses the term "Encounter Zone"
 
 
 // WZD dseg:4AB4
-extern char * TBL_EZ_Names[];
-
-
-
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+extern char * TBL_EZ_Names[];
 
 
 

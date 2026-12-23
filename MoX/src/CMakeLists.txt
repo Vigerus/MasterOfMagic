@@ -41,6 +41,9 @@ set(LIBMOX_SOURCES
     Video2.c
 )
 
+set_source_files_properties(${LIBMOX_SOURCES} PROPERTIES LANGUAGE CXX)
+# generated data; its designated initializers need C++20
+set_source_files_properties(Init_Data/FONTS_LBX.c PROPERTIES LANGUAGE C)
 add_library(MOX STATIC ${LIBMOX_SOURCES})
 
 target_include_directories(MOX PRIVATE

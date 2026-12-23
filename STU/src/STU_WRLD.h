@@ -119,13 +119,13 @@ struct s_Simulation_Data
     struct s_Tower_Map_Square_Hit_Count    tower_stats[NUM_PLANES];
 };
 #pragma pack(pop)
-extern struct s_Simulation_Data * simulation_data;
-
-
-
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+extern struct s_Simulation_Data * simulation_data;
+
+
 
 void Simulate_World_Map_Generation(void);
 

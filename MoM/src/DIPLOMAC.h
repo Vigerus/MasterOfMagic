@@ -27,15 +27,13 @@ MoO2
 // WZD dseg:C308                                                 BEGIN:  ovr084 - Uninitialized Data
 
 // WZD dseg:C3FE
-extern int16_t m_diplomac_player_idx;
-
-// WZD dseg:C404                                                 END:  ovr086 - Uninitialized Data
-
-
-
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+extern int16_t m_diplomac_player_idx;
+
+// WZD dseg:C404                                                 END:  ovr086 - Uninitialized Data
 
 
 

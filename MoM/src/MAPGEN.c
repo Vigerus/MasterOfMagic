@@ -48,6 +48,7 @@ MoO2
 #include "../../MoX/src/special.h"
 
 #include "INITGAME.h"
+#include "NewGame.h"
 #include "NEXTTURN.h"
 #include "RACETYPE.h"
 #include "Terrain.h"
@@ -80,8 +81,6 @@ void Build_Connectivity_Graph(int8_t * move_map, uint8_t * result_map);
 
 
 
-// MGC  dseg:8EA4
-extern int16_t NEWG_Clicked_Race;
 
 // MGC  dseg:8DD6
 // drake78: IMG_NEWG_MapBuildBG

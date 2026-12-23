@@ -12,11 +12,12 @@ extern "C"
 #endif
 
     extern uint8_t *current_palette;
-    extern int16_t release_flag;
 
 #ifdef __cplusplus
 }
 #endif
+
+extern int16_t release_flag;
 
 class Screen_Flic_Capture_test : public ::testing::Test
 {

@@ -460,6 +460,10 @@ enum e_SimTex_Key_Codes
 
 
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern uint16_t Alt_Keycodes[26][2];
 
 /*
@@ -543,5 +547,9 @@ EKey_Ctrl_Num2  = 9100h
 EKey_Ctrl_Down  = 91E0h
 EKey_NumEnter  = 0E00Dh
 */
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  /* MOX_KEYS_H */

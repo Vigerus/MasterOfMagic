@@ -16,6 +16,10 @@
 // int16_t uv_combat;
 // int16_t uv_hero;
 // int16_t uv_fill_base;
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern SAMB_ptr unit_figure_seg;
 // int16_t unitview_dn_button;
 // int16_t unitview_up_button;
@@ -48,12 +52,6 @@ extern SAMB_ptr UV_item_icon_pict_seg;
 // WZD dseg:C1E8                                                 ¿ END:  ovr072  Unit View ?
 
 
-
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 
 

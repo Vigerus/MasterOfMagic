@@ -2860,13 +2860,6 @@ _ai_own_stack_unit_list[][] = ST_UNDEFINED
     AI_Stacks_Order_Meld()
     AI_Stacks_Order_Purify()
 */
-int16_t _ai_own_stack_count;
-int16_t * _ai_own_stack_unit_list[MAX_AI_STACKS];
-SAMB_ptr _ai_own_stack_unit_count;
-SAMB_ptr _ai_own_stack_type;    /* enum e_AI_OWN_STACK_TYPE */
-SAMB_ptr _ai_own_stack_wp;
-SAMB_ptr _ai_own_stack_wy;
-SAMB_ptr _ai_own_stack_wx;
 
 
 // WZD dseg:9EA0

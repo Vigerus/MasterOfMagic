@@ -431,7 +431,7 @@ int16_t Platform_Audio_Play_Sound(void *sound_buffer, uint32_t sound_buffer_size
             struct mus_s* m;
             // m = &mustbl[0];
             m = &mustbl;
-            fmt_mus_convert_xmid(sound_buffer, sound_buffer_size, &xmi_sound_buffer, &xmi_sound_buffer_size, &m->loops);
+            fmt_mus_convert_xmid((const uint8_t *)sound_buffer, sound_buffer_size, &xmi_sound_buffer, &xmi_sound_buffer_size, &m->loops);
             /* CLAUDE: renamed from sdl2_rw_ops -- it shadowed the function-level sdl2_rw_ops
                (MSVC /W4 C4456, fatal under /WX).  Latent until the SDL2 backend was first built
                with MSVC via the MSVC-sdl2-debug preset. */
@@ -445,14 +445,14 @@ int16_t Platform_Audio_Play_Sound(void *sound_buffer, uint32_t sound_buffer_size
             SDL_FreeRW(sdl2_rw_ops_xmi);
             free(xmi_sound_buffer);
             // ...
-            ui_data_mus = sound_buffer;
+            ui_data_mus = (uint8_t *)sound_buffer;
             ui_data_music_i = 0;
             hw_audio_music_play(0);
 
         } break;
         case 2:  /* VOC file */
         {
-            if (Convert_VOC_To_WAV(sound_buffer, sound_buffer_size, &wav_sound_buffer, &wav_sound_buffer_size))
+            if (Convert_VOC_To_WAV((const uint8_t *)sound_buffer, sound_buffer_size, &wav_sound_buffer, &wav_sound_buffer_size))
             {
                 LOG_DEBUG(LOG_CAT_PFL, "ERROR:  Convert_VOC_To_WAV()");
                 return 1;
@@ -581,7 +581,7 @@ int Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, uint8_t ** out
     {
         free(wav_buffers[wav_buffer_idx]);
     }
-    wav_buffers[wav_buffer_idx] = malloc(WAV_BUFFER_SIZE);
+    wav_buffers[wav_buffer_idx] = (uint8_t *)malloc(WAV_BUFFER_SIZE);
     if(wav_buffers[wav_buffer_idx] == NULL)
     {
         STU_DEBUG_BREAK();
@@ -1314,7 +1314,7 @@ bool fmt_mus_convert_xmid(const uint8_t *data_in, uint32_t len_in, uint8_t **dat
 
     /* max. len_out/len_in ratio for MOO1 data is about 1.8 */
     // 1oom  data = lib_malloc(HDR_MIDI_LEN + len_evnt * 2);
-    data = malloc(HDR_MIDI_LEN + len_evnt * 2);
+    data = (uint8_t *)malloc(HDR_MIDI_LEN + len_evnt * 2);
     if(data == NULL)
     {
         STU_DEBUG_BREAK();
@@ -1344,7 +1344,7 @@ bool fmt_mus_convert_xmid(const uint8_t *data_in, uint32_t len_in, uint8_t **dat
     // 1oom  data = lib_realloc(data, len);
     // data = realloc(data, len);
     // C6308 'realloc' might return null pointer: assigning null pointer to 'data', which is passed as an argument to 'realloc', will cause the original memory block to be leaked.
-    temp_data = realloc(data, len);
+    temp_data = (uint8_t *)realloc(data, len);
     if(data == NULL)
     {
         STU_DEBUG_BREAK();

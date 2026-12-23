@@ -1225,7 +1225,7 @@ void Magic_Screen_Draw(void)
     /* OGBUG  after Player_Gets_Spell() learns the spell being researched without the 'choose new research' prompt (e.g. Conquest_Spells passes New_Research 0), researching_spell_idx is left at -spell_idx: */
     /* OGBUG  the OG prints spell_data_table[negative].name, a string from before the table (the offset wraps inside its 64K segment) */
     // Print(156, 185, spell_data_table[_players[HUMAN_PLAYER_IDX].researching_spell_idx].name);
-    /* HACK */  Print(156, 185, ((_players[HUMAN_PLAYER_IDX].researching_spell_idx < 0) ? "" : spell_data_table[_players[HUMAN_PLAYER_IDX].researching_spell_idx].name));  /* bounded: no read before spell_data_table */
+    /* HACK */  Print(156, 185, ((_players[HUMAN_PLAYER_IDX].researching_spell_idx < 0) ? (char *)"" : spell_data_table[_players[HUMAN_PLAYER_IDX].researching_spell_idx].name));  /* bounded: no read before spell_data_table */
 
     /*
         "Summon To:"

@@ -32,6 +32,8 @@ add_executable(demo_vga
     effect_scast.c
     ${PROJECT_SOURCE_DIR}/src/ReMoM_Init.c   # full engine boot for the `score` / `mastery` effects
 )
+get_target_property(DEMO_SOURCES demo_vga SOURCES)
+set_source_files_properties(${DEMO_SOURCES} PROPERTIES LANGUAGE CXX)
 
 set_target_properties(demo_vga PROPERTIES POSITION_INDEPENDENT_CODE ON)
 

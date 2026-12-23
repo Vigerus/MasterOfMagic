@@ -31,6 +31,10 @@ Presently, it seems easier to me to just include STU_DBG.h everywhere and have i
 #include "STU_DEF.h"
 #include "STU_UTIL.h"   /* get_datetime() */
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 
 
 /*
@@ -67,13 +71,7 @@ extern int16_t DBG_TRACE_FIX_WX;
 extern int16_t DBG_TRACE_FIX_WY;
 extern int16_t DBG_TRACE_FIX_WP;
 extern int16_t DBG_TRACE_FIX_BUDGET;
-#ifdef __cplusplus
-extern "C" {
-#endif
 int16_t DBG_Trace_Fix_Match(int16_t wx, int16_t wy, int16_t wp);
-#ifdef __cplusplus
-}
-#endif
 
 
 
@@ -166,9 +164,6 @@ extern int16_t DBG_TST_entities_on_movement_map[];
 
 
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 // #define STU_DEBUG_BREAK() ;() (void)0
 // Expands to:

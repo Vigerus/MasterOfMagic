@@ -17,6 +17,10 @@
 // WZD dseg:7004                                                 ovr057
 // WZD dseg:7004                                                 ovr150
 // WZD dseg:7004
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern int16_t dbg_show_square_info;
 
 // WZD dseg:7006 00                                              db    0
@@ -112,9 +116,6 @@ extern int16_t reduced_map_mark_cycle;
 
 
 
-#ifdef __cplusplus
-extern "C" {
-#endif
     /* C and Asm Function Prototypes */
 
 

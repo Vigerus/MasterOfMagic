@@ -14,6 +14,10 @@
 
 
 // WZD dseg:9936
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern SAMB_ptr city_background_seg;                  // BACKGRND.LBX, 6
 
 // WZD dseg:9938
@@ -36,12 +40,6 @@ extern SAMB_ptr city_buy_button_seg;                  // BACKGRND.LBX,
 
 // WZD dseg:9944
 extern SAMB_ptr city_change_button_seg;                  // BACKGRND.LBX, 
-
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 
 

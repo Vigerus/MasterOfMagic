@@ -409,7 +409,7 @@ int Convert_VOC_To_WAV(const uint8_t * voc_buf, uint32_t voc_len, uint8_t ** out
     {
         free(wav_buffers[wav_buffer_idx]);
     }
-    wav_buffers[wav_buffer_idx] = malloc(WAV_BUFFER_SIZE);
+    wav_buffers[wav_buffer_idx] = (uint8_t *)malloc(WAV_BUFFER_SIZE);
     if(wav_buffers[wav_buffer_idx] == NULL)
     {
         STU_DEBUG_BREAK();
@@ -1130,7 +1130,7 @@ bool fmt_mus_convert_xmid(const uint8_t *data_in, uint32_t len_in, uint8_t **dat
 
     /* max. len_out/len_in ratio for MOO1 data is about 1.8 */
     // 1oom  data = lib_malloc(HDR_MIDI_LEN + len_evnt * 2);
-    data = malloc(HDR_MIDI_LEN + len_evnt * 2);
+    data = (uint8_t *)malloc(HDR_MIDI_LEN + len_evnt * 2);
     if(data == NULL)
     {
         STU_DEBUG_BREAK();
@@ -1160,7 +1160,7 @@ bool fmt_mus_convert_xmid(const uint8_t *data_in, uint32_t len_in, uint8_t **dat
     // 1oom  data = lib_realloc(data, len);
     // data = realloc(data, len);
     // C6308 'realloc' might return null pointer: assigning null pointer to 'data', which is passed as an argument to 'realloc', will cause the original memory block to be leaked.
-    temp_data = realloc(data, len);
+    temp_data = (uint8_t *)realloc(data, len);
     if(data == NULL)
     {
         STU_DEBUG_BREAK();
