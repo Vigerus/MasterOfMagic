@@ -19,10 +19,6 @@ extern "C" {
 #endif
 
 extern char MOM_FONT_FILE[];
-extern char * GAME_FONT_FILE;
-extern char CONFIG_FILE[];
-extern char soundfx_lbx__remom[];
-extern char introsfx_lbx__remom[];
 
 /* Find, create and update the settings files. Runs before logging starts (the file says where the log goes), so it logs
    nothing itself; call Settings_Ini_Log() once STU_LOG is running. */

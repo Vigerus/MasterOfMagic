@@ -19,10 +19,6 @@
 #define SETTINGS_PATH_CAPACITY      1024
 
 char MOM_FONT_FILE[] = "FONTS.LBX";
-char * GAME_FONT_FILE = MOM_FONT_FILE;
-char CONFIG_FILE[] = "CONFIG.MOM";
-char soundfx_lbx__remom[] = "SOUNDFX";
-char introsfx_lbx__remom[] = "INTROSFX";
 
 #if defined(_WIN32)
 #define SETTINGS_ORIGINAL_DIR_EXAMPLE  "C:\\GOG Games\\Master of Magic"
