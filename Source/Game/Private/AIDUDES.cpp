@@ -907,9 +907,8 @@ sets values for own and enemy cities, stacks, garrisons
  *         @c ai_transport_count.
  *
  * @note The function preserves several documented original-game bugs noted in
- *       the local comments, including the human-city iterator mix-up, the
- *       Troll-race check using @c Race::Any, and the late-pass stack and
- *       garrison adjustments that use inconsistent indexes.
+ *       the local comments, including the human-city iterator mix-up and the
+ *       late-pass stack and garrison adjustments that use inconsistent indexes.
  * @note Neutral cities are always considered valid enemy-city targets, even
  *       when no hostility relationship exists.
  */
