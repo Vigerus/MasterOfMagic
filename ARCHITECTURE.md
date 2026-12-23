@@ -5,7 +5,7 @@ The target, and the rules on the way there. It is being worked out in rounds of 
 | Round | Topic | State |
 |---|---|---|
 | 1 | Session and turns | decided |
-| 2 | Data and contexts | open |
+| 2 | Data and contexts | decided |
 | 3 | Rules API: actions, events, random numbers, errors | open |
 | 4 | UI and drawing | open |
 | 5 | AI | open |
@@ -32,3 +32,37 @@ The target, and the rules on the way there. It is being worked out in rounds of 
 - A server runs each session on its own thread, because the session waits.
 - **A player gets only what that player may see.** The AI, the UI and the network use the same view. Nothing outside the rules can read the whole world.
 - Features become classes, for example `LairSubsystem`.
+
+## 2. Data and contexts
+
+- **Each subsystem owns its data, privately.** `LairSubsystem` has a `std::vector<Lair>` that nobody else can write to. Others ask it or tell it through its interface (`ILairs`).
+- A subsystem saves and loads its own data.
+- The session owns the subsystems as `std::unique_ptr` and hands them out as interface references.
+- **Dependencies come through the constructor:** `LairSubsystem(IUnits & units, IWizards & wizards, IRandom & random, ...)`. Methods take only their own arguments. The constructor shows everything the class depends on.
+- There is no single context with everything in it. A class asks only for the interfaces it uses.
+- **Objects have IDs of their own type that never change:** `UnitId`, `CityId`, `LairId`. They cannot be mixed up, can be saved and sent, and one that no longer exists is simply not found. No raw indexes or pointers between subsystems.
+- **Questions go through an interface, news through delegates.**
+  - `IPlayerDecisions` has every question the rules can ask, one object per player. The UI, the AI and the network each implement all of it, or the program does not compile.
+  - Delegates have no return value and any number of listeners. They only tell what has happened.
+
+```cpp
+class LairSubsystem : public ILairs
+{
+public:
+    LairSubsystem(IUnits & units, IWizards & wizards, IBattles & battles, IRandom & random);
+
+    std::optional<LairId> FindAt(MapPosition position) const override;
+    LairResult Enter(LairId lair, WizardId wizard, IPlayerDecisions & decisions) override;
+
+    Delegate<const LairExplored &> OnExplored;
+
+private:
+    std::vector<Lair> lairs;
+};
+```
+
+**Assumed, not asked** (say so if you disagree):
+
+- Data that never changes during a game (unit types, spells, buildings, races) is loaded once, is `const` for everyone, and is passed in like any other dependency.
+
+**To solve:** exploration is stored for one player only today, so there is nothing yet to build the views of the others from.
