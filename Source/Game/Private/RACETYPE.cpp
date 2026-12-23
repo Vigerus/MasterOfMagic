@@ -81,15 +81,15 @@ struct s_RACE_TYPE _race_type_table[NUM_RACES] =
     /*                B3 26   01 00  0B 00  00 00  00 00  00 00  00 00  00 00  00 00  0A 00  00 00  00 00 */
     { &_race_type_names[ToIndex(Race::HighMan)], 1,    { ToIndex(Building::FantasticStable) },    10,     0,     0 },
     /*                BC 26   03 00  17 00  11 00  0D 00  00 00  00 00  00 00  00 00  05 00  FF FF  02 00 */
-    { &_race_type_names[ToIndex(Race::Klackon)], 3,    { ToIndex(Building::Temple), ToIndex(Building::FantasticStable), ToIndex(Building::Shipyard) },     5,    -1,     2 },
+    { &_race_type_names[ToIndex(Race::Klackon)], 3,    { ToIndex(Building::Temple), ToIndex(Building::SagesGuild), ToIndex(Building::Shipyard) },     5,    -1,     2 },
     /*                C4 26   07 00  07 00  0A 00  11 00  18 00  22 00  0C 00  0F 00  0A 00  01 00  02 00 */
-    { &_race_type_names[ToIndex(Race::Lizardman)], 7,    { ToIndex(Building::WarCollege), ToIndex(Building::AnimistsGuild), ToIndex(Building::SagesGuild), ToIndex(Building::Oracle), ToIndex(Building::MinersGuild), ToIndex(Building::ShipwrightsGuild), ToIndex(Building::Sawmill) },    10,     1,     2 },
+    { &_race_type_names[ToIndex(Race::Lizardman)], 7,    { ToIndex(Building::WarCollege), ToIndex(Building::AnimistsGuild), ToIndex(Building::SagesGuild), ToIndex(Building::Parthenon), ToIndex(Building::MinersGuild), ToIndex(Building::ShipwrightsGuild), ToIndex(Building::Sawmill) },    10,     1,     2 },
     /*                CE 26   02 00  0E 00  15 00  00 00  00 00  00 00  00 00  00 00  0A 00  FF FF  00 00 */
     { &_race_type_names[ToIndex(Race::Nomad)], 2,    { ToIndex(Building::MaritimeGuild), ToIndex(Building::WizardsGuild) },    10,    -1,     0 },
     /*                D4 26   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00  0A 00  00 00  00 00 */
     { &_race_type_names[ToIndex(Race::Orc)], 0,    { },    10,     0,     0 },
     /*                D8 26   04 00  0B 00  11 00  22 00  0D 00  00 00  00 00  00 00  03 00  FE FF  02 00 */
-    { &_race_type_names[ToIndex(Race::Troll)], 4,    { ToIndex(Building::FantasticStable), ToIndex(Building::SagesGuild), ToIndex(Building::MinersGuild), ToIndex(Building::Shipyard) },     3,    -2,     1 }
+    { &_race_type_names[ToIndex(Race::Troll)], 4,    { ToIndex(Building::FantasticStable), ToIndex(Building::SagesGuild), ToIndex(Building::MinersGuild), ToIndex(Building::Shipyard) },     3,    -2,     2 }
 };
 
 
