@@ -575,7 +575,7 @@ void Conquest_Animation_Draw(void)
                     &&
                     (
                         (m_conquest_anim_stage == 11)
-                        ||
+                        &&
                         (magic_set.sound_effects == ST_TRUE)
                     )
                 )
