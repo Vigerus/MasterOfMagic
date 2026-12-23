@@ -9,7 +9,7 @@ The target, and the rules on the way there. It is being worked out in rounds of 
 | 3 | Rules API: actions, events, random numbers, errors | decided |
 | 4 | UI and drawing | decided |
 | 5 | Combat | decided |
-| 6 | AI | open |
+| 6 | AI | decided |
 | 7 | Network, lobby, hotseat, saves | open |
 | 8 | Modules, code style, rules for each module | open |
 | 9 | The way there, step by step | open |
@@ -148,3 +148,18 @@ private:
 
 - It is calculated only from what the player can see. The setup is built from the player's view, unknown parts are estimated. The AI has to follow the same rule.
 - One standard battle AI plays both sides, so the number never reveals who the opponent is.
+
+## 6. AI
+
+- The AI is its own module. It has any number of implementations of one interface, `IAiPlayer`, and each is complete and independent.
+- The interface covers the whole game: `InitGame`, `TakeTurn`, `InitBattle`, `TakeBattleTurn`, answers to every question the rules can ask, and saving and loading its own data.
+- **An AI plays by the same rules as a person:** it gets the player's view and submits actions. It cannot reach the subsystems.
+- **Easy, Medium, Hard and Impossible are different AIs, not bonuses.** They get no extra gold, food, mana or knowledge.
+- **The AI is chosen for each computer player.** The strength of monsters, lairs and events is a separate setting for the world, the same for everyone.
+- **Each AI remembers by itself** what it has seen. The view shows only the present, for people too, as in the original. The AI's memory and plans are saved as a block of their own that only that AI understands.
+- **Personality and objective** (Ruthless, Militarist and so on) are given to every AI as traits, and it has to follow them. Difficulty decides how well an AI plays, personality how it behaves.
+
+**The original AI**
+
+- All its decision code moves from Game to the AI module and stays selectable, for each of the original difficulty levels.
+- It may see everything, through special methods in the interface and the implementation. These are marked `[[deprecated]]`. No new code may use them. Every compiler warning about them is one thing left to remove, and in the end they go, together with the original AI or the parts that need them.
