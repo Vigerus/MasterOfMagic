@@ -24,7 +24,7 @@
 #include "CMBTDEF.h"
 #include "CMBTMVPT.h"
 #include "Combat.h"
-#include "Spellbook.h"  /* spl_Doom_Bolt */
+#include "Spells.h"
 #include "Spells133.h"  /* Battle_Unit_Teleport, BU_Tunnel */
 #include "UNITTYPE.h"   /* rag_Missile */
 
@@ -432,13 +432,13 @@ void AI_Execute_Unit_Action(int16_t battle_unit_idx, int16_t rally_cgx, int16_t 
         case bua_DoomBolt:
         {
             battle_units[battle_unit_idx].Attribs_2 ^= USA_DOOMBOLT;
-            Combat_Cast_Apply_Spell_Effect(spl_Doom_Bolt, battle_units[battle_unit_idx].target_battle_unit_idx, battle_unit_idx, battle_units[battle_units[battle_unit_idx].target_battle_unit_idx].cgx, battle_units[battle_units[battle_unit_idx].target_battle_unit_idx].cgy, 0, 1, ST_NULL, ST_NULL);
+            Combat_Cast_Apply_Spell_Effect(ToIndex(Spell::DoomBolt), battle_units[battle_unit_idx].target_battle_unit_idx, battle_unit_idx, battle_units[battle_units[battle_unit_idx].target_battle_unit_idx].cgx, battle_units[battle_units[battle_unit_idx].target_battle_unit_idx].cgy, 0, 1, ST_NULL, ST_NULL);
             battle_units[battle_unit_idx].movement_points = 0;
         } break;
         case bua_Fireball:
         {
             battle_units[battle_unit_idx].Attribs_2 ^= USA_FIREBALL;
-            Combat_Cast_Apply_Spell_Effect(spl_Fireball, battle_units[battle_unit_idx].target_battle_unit_idx, battle_unit_idx, battle_units[battle_units[battle_unit_idx].target_battle_unit_idx].cgx, battle_units[battle_units[battle_unit_idx].target_battle_unit_idx].cgy, 0, 1, ST_NULL, ST_NULL);
+            Combat_Cast_Apply_Spell_Effect(ToIndex(Spell::Fireball), battle_units[battle_unit_idx].target_battle_unit_idx, battle_unit_idx, battle_units[battle_units[battle_unit_idx].target_battle_unit_idx].cgx, battle_units[battle_units[battle_unit_idx].target_battle_unit_idx].cgy, 0, 1, ST_NULL, ST_NULL);
             battle_units[battle_unit_idx].movement_points = 0;
         } break;
         case bua_SummonDemon:
@@ -449,7 +449,7 @@ void AI_Execute_Unit_Action(int16_t battle_unit_idx, int16_t rally_cgx, int16_t 
         case bua_WebSpell:
         {
             battle_units[battle_unit_idx].Attribs_2 ^= USA_WEB;
-            Combat_Cast_Apply_Spell_Effect(spl_Web, battle_units[battle_unit_idx].target_battle_unit_idx, battle_unit_idx, battle_units[battle_units[battle_unit_idx].target_battle_unit_idx].cgx, battle_units[battle_units[battle_unit_idx].target_battle_unit_idx].cgy, 0, 1, ST_NULL, ST_NULL);
+            Combat_Cast_Apply_Spell_Effect(ToIndex(Spell::Web), battle_units[battle_unit_idx].target_battle_unit_idx, battle_unit_idx, battle_units[battle_units[battle_unit_idx].target_battle_unit_idx].cgx, battle_units[battle_units[battle_unit_idx].target_battle_unit_idx].cgy, 0, 1, ST_NULL, ST_NULL);
             battle_units[battle_unit_idx].movement_points = 0;
         } break;
         case bua_UseItem:
@@ -697,14 +697,14 @@ void AI_Execute_Unit_Action(int16_t battle_unit_idx, int16_t rally_cgx, int16_t 
 //         {
 //             bu_ptr->Attribs_2 ^= USA_DOOMBOLT;
 //             target_ptr = &battle_units[bu_ptr->target_battle_unit_idx];
-//             Combat_Cast_Apply_Spell_Effect(spl_Doom_Bolt, bu_ptr->target_battle_unit_idx, battle_unit_idx, target_ptr->cgx, target_ptr->cgy, 0, 1, ST_NULL, ST_NULL);
+//             Combat_Cast_Apply_Spell_Effect(Spell::DoomBolt, bu_ptr->target_battle_unit_idx, battle_unit_idx, target_ptr->cgx, target_ptr->cgy, 0, 1, ST_NULL, ST_NULL);
 //             bu_ptr->movement_points = 0;
 //         } break;
 //         case bua_Fireball:
 //         {
 //             bu_ptr->Attribs_2 ^= USA_FIREBALL;
 //             target_ptr = &battle_units[bu_ptr->target_battle_unit_idx];
-//             Combat_Cast_Apply_Spell_Effect(spl_Fireball, bu_ptr->target_battle_unit_idx, battle_unit_idx, target_ptr->cgx, target_ptr->cgy, 0, 1, ST_NULL, ST_NULL);
+//             Combat_Cast_Apply_Spell_Effect(Spell::Fireball, bu_ptr->target_battle_unit_idx, battle_unit_idx, target_ptr->cgx, target_ptr->cgy, 0, 1, ST_NULL, ST_NULL);
 //             bu_ptr->movement_points = 0;
 //         } break;
 //         case bua_Healing:
@@ -767,7 +767,7 @@ void AI_Execute_Unit_Action(int16_t battle_unit_idx, int16_t rally_cgx, int16_t 
 //         {
 //             bu_ptr->Attribs_2 ^= USA_WEB;
 //             target_ptr = &battle_units[bu_ptr->target_battle_unit_idx];
-//             Combat_Cast_Apply_Spell_Effect(spl_Web, bu_ptr->target_battle_unit_idx, battle_unit_idx, target_ptr->cgx, target_ptr->cgy, 0, 1, ST_NULL, ST_NULL);
+//             Combat_Cast_Apply_Spell_Effect(Spell::Web, bu_ptr->target_battle_unit_idx, battle_unit_idx, target_ptr->cgx, target_ptr->cgy, 0, 1, ST_NULL, ST_NULL);
 //             bu_ptr->movement_points = 0;
 //         } break;
 //         default:
@@ -1371,7 +1371,7 @@ int16_t Choose_Target_And_Action(int16_t battle_unit_idx, int16_t * selected_act
         (ability_chosen == ST_FALSE)
     )
     {
-        spell_idx = spl_Doom_Bolt;
+        spell_idx = ToIndex(Spell::DoomBolt);
         target_idx = AITP_Combat_Spell(spell_idx, bu_ptr->controller_idx, &target_x, &target_y);
         if(target_idx > ST_UNDEFINED)
         {
@@ -1389,7 +1389,7 @@ int16_t Choose_Target_And_Action(int16_t battle_unit_idx, int16_t * selected_act
         (ability_chosen == ST_FALSE)
     )
     {
-        spell_idx = spl_Fireball;
+        spell_idx = ToIndex(Spell::Fireball);
         target_idx = AITP_Combat_Spell(spell_idx, bu_ptr->controller_idx, &target_x, &target_y);
         if(target_idx > ST_UNDEFINED)
         {
@@ -1404,7 +1404,7 @@ int16_t Choose_Target_And_Action(int16_t battle_unit_idx, int16_t * selected_act
         (ability_chosen == ST_FALSE)
     )
     {
-        spell_idx = spl_Healing;
+        spell_idx = ToIndex(Spell::Healing);
         target_idx = AITP_Combat_Spell(spell_idx, bu_ptr->controller_idx, &target_x, &target_y);
         if(target_idx > ST_UNDEFINED)
         {
@@ -1420,7 +1420,7 @@ int16_t Choose_Target_And_Action(int16_t battle_unit_idx, int16_t * selected_act
         (ability_chosen == ST_FALSE)
     )
     {
-        spell_idx = spl_Web;
+        spell_idx = ToIndex(Spell::Web);
         target_idx = AITP_Combat_Spell(spell_idx, bu_ptr->controller_idx, &target_x, &target_y);
         if(target_idx > ST_UNDEFINED)
         {
@@ -1443,7 +1443,7 @@ int16_t Choose_Target_And_Action(int16_t battle_unit_idx, int16_t * selected_act
         // item_spell_idx = _ITEMS[_players[bu_ptr->controller_idx].Heroes[hero_slot_idx].Items[0]].embed_spell_idx;
         /* HACK */  /* CLAUDE */  /* in-range stand-in for the stale byte, so ReMoM does not read before _ITEMS or index spell_data_table past its 215 records */
         /* CLAUDE */  /* REBUG */  /* asm: mov al, [es:bx+s_ITEM.embed_spell_idx] / mov ah, 0 - zero-extended, so spells 128..214 are not read as negative */
-        item_spell_idx = ((_players[bu_ptr->controller_idx].Heroes[hero_slot_idx].Items[0] == ST_UNDEFINED) ? Stack_Garbage_Range(0, spl_Spell_Of_Return) : (uint8_t)_ITEMS[_players[bu_ptr->controller_idx].Heroes[hero_slot_idx].Items[0]].embed_spell_idx);
+        item_spell_idx = ((_players[bu_ptr->controller_idx].Heroes[hero_slot_idx].Items[0] == ST_UNDEFINED) ? Stack_Garbage_Range(0, ToIndex(Spell::SpellOfReturn)) : (uint8_t)_ITEMS[_players[bu_ptr->controller_idx].Heroes[hero_slot_idx].Items[0]].embed_spell_idx);
         if(item_spell_idx > 0 && bu_ptr->item_charges > 0)
         {
             spell_idx = item_spell_idx;

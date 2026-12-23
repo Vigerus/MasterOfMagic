@@ -44,7 +44,7 @@
 #include "SBookScr.h"
 #include "SCORE.h"      // Hall Of Fame (HoF)
 #include "SPLMASTR.h"
-#include "Spellbook.h"  /* spl_NONE */
+#include "Spells.h"
 
 #include "stu_compat.h"
 

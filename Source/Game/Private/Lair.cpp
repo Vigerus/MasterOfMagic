@@ -904,7 +904,7 @@ void Lair_Generate_Treasure(int16_t player_idx, int16_t lair_idx, int16_t items[
             case 4:
             {
                 *spell = WIZ_RollSpellReward(player_idx, Spell_Or_Special);
-                if(*spell < spl_Earth_To_Mud)  /* First Spell Index (Earth_to_Mud) */
+                if(*spell < ToIndex(Spell::EarthToMud))  /* First Spell Index (Earth_to_Mud) */
                 {
                     Spell_Or_Special = 0;
                     *spell = -1;

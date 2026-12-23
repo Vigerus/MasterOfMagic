@@ -384,7 +384,7 @@ void Init_Summoning_Circle_And_Spell_Of_Mastery(void)
         _players[itr_players].summon_wx = _FORTRESSES[itr_players].wx;
         _players[itr_players].summon_wy = _FORTRESSES[itr_players].wy;
         
-        _players[itr_players].som_research_cost = spell_data_table[spl_Spell_Of_Mastery].research_cost;
+        _players[itr_players].som_research_cost = spell_data_table[ToIndex(Spell::SpellOfMastery)].research_cost;
 
         // if(
         //     (_players[itr_players].spellranks[0] == 11)
@@ -528,28 +528,28 @@ void Init_Magic_Personalities_Objectives(void)
             /* CLAUDE */  /* spells_list[] is indexed by (spell_idx - 1): asm spells_list+8 / +30h / +53h / +80h / +0A5h are Sprites, Nagas, Hell Hounds, Guardian Spirit, Ghouls (the same bytes as before; the old names were one spell low) */
             case sbr_Nature:
             {
-                // _players[itr_players].spells_list[spl_Water_Walking] = sls_Known;
-                _players[itr_players].spells_list[(spl_Sprites - 1)] = sls_Known;
+                // _players[itr_players].spells_list[Spell::WaterWalking] = sls_Known;
+                _players[itr_players].spells_list[(ToIndex(Spell::Sprites) - 1)] = sls_Known;
             } break;
             case sbr_Sorcery:
             {
-                // _players[itr_players].spells_list[spl_Counter_Magic] = sls_Known;
-                _players[itr_players].spells_list[(spl_Nagas - 1)] = sls_Known;
+                // _players[itr_players].spells_list[Spell::CounterMagic] = sls_Known;
+                _players[itr_players].spells_list[(ToIndex(Spell::Nagas) - 1)] = sls_Known;
             } break;
             case sbr_Chaos:
             {
-                // _players[itr_players].spells_list[spl_Fire_Bolt] = sls_Known;
-                _players[itr_players].spells_list[(spl_Hell_Hounds - 1)] = sls_Known;
+                // _players[itr_players].spells_list[Spell::FireBolt] = sls_Known;
+                _players[itr_players].spells_list[(ToIndex(Spell::HellHounds) - 1)] = sls_Known;
             } break;
             case sbr_Life:
             {
-                // _players[itr_players].spells_list[spl_True_Light] = sls_Known;
-                _players[itr_players].spells_list[(spl_Guardian_Spirit - 1)] = sls_Known;
+                // _players[itr_players].spells_list[Spell::TrueLight] = sls_Known;
+                _players[itr_players].spells_list[(ToIndex(Spell::GuardianSpirit) - 1)] = sls_Known;
             } break;
             case sbr_Death:
             {
-                // _players[itr_players].spells_list[spl_Black_Sleep] = sls_Known;
-                _players[itr_players].spells_list[(spl_Ghouls - 1)] = sls_Known;
+                // _players[itr_players].spells_list[Spell::BlackSleep] = sls_Known;
+                _players[itr_players].spells_list[(ToIndex(Spell::Ghouls) - 1)] = sls_Known;
             } break;
         }
 
@@ -560,37 +560,37 @@ void Init_Magic_Personalities_Objectives(void)
             {
                 case sbr_Nature:
                 {
-                    if(_players[itr_players].spells_list[spl_Basilisk] == sls_Unknown)
+                    if(_players[itr_players].spells_list[Spell::Basilisk] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[spl_Basilisk] = sls_Knowable;
+                        _players[itr_players].spells_list[Spell::Basilisk] = sls_Knowable;
                     }
                 } break;
                 case sbr_Sorcery:
                 {
-                    if(_players[itr_players].spells_list[spl_Basilisk] == sls_Unknown)
+                    if(_players[itr_players].spells_list[Spell::Basilisk] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[spl_Phantom_Beast] = sls_Knowable;
+                        _players[itr_players].spells_list[Spell::PhantomBeast] = sls_Knowable;
                     }
                 } break;
                 case sbr_Chaos:
                 {
-                    if(_players[itr_players].spells_list[spl_Basilisk] == sls_Unknown)
+                    if(_players[itr_players].spells_list[Spell::Basilisk] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[spl_Chimeras] = sls_Knowable;
+                        _players[itr_players].spells_list[Spell::Chimeras] = sls_Knowable;
                     }
                 } break;
                 case sbr_Life:
                 {
-                    if(_players[itr_players].spells_list[spl_Path_Finding] == sls_Unknown)
+                    if(_players[itr_players].spells_list[Spell::PathFinding] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[spl_Unicorns] = sls_Knowable;
+                        _players[itr_players].spells_list[Spell::Unicorns] = sls_Knowable;
                     }
                 } break;
                 case sbr_Death:
                 {
-                    if(_players[itr_players].spells_list[spl_Basilisk] == sls_Unknown)
+                    if(_players[itr_players].spells_list[Spell::Basilisk] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[spl_Shadow_Demons] = sls_Knowable;
+                        _players[itr_players].spells_list[Spell::ShadowDemons] = sls_Knowable;
                     }
                 } break;
             }
@@ -600,37 +600,37 @@ void Init_Magic_Personalities_Objectives(void)
             {
                 case sbr_Nature:
                 {
-                    if(_players[itr_players].spells_list[(spl_Basilisk - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(Spell::Basilisk) - 1)] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[(spl_Basilisk - 1)] = sls_Knowable;
+                        _players[itr_players].spells_list[(ToIndex(Spell::Basilisk) - 1)] = sls_Knowable;
                     }
                 } break;
                 case sbr_Sorcery:
                 {
-                    if(_players[itr_players].spells_list[(spl_Basilisk - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(Spell::Basilisk) - 1)] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[(spl_Phantom_Beast - 1)] = sls_Knowable;
+                        _players[itr_players].spells_list[(ToIndex(Spell::PhantomBeast) - 1)] = sls_Knowable;
                     }
                 } break;
                 case sbr_Chaos:
                 {
-                    if(_players[itr_players].spells_list[(spl_Basilisk - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(Spell::Basilisk) - 1)] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[(spl_Chimeras - 1)] = sls_Knowable;
+                        _players[itr_players].spells_list[(ToIndex(Spell::Chimeras) - 1)] = sls_Knowable;
                     }
                 } break;
                 case sbr_Life:
                 {
-                    if(_players[itr_players].spells_list[(spl_Path_Finding - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(Spell::PathFinding) - 1)] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[(spl_Unicorns - 1)] = sls_Knowable;
+                        _players[itr_players].spells_list[(ToIndex(Spell::Unicorns) - 1)] = sls_Knowable;
                     }
                 } break;
                 case sbr_Death:
                 {
-                    if(_players[itr_players].spells_list[(spl_Basilisk - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(Spell::Basilisk) - 1)] == sls_Unknown)
                     {
-                        _players[itr_players].spells_list[(spl_Shadow_Demons - 1)] = sls_Knowable;
+                        _players[itr_players].spells_list[(ToIndex(Spell::ShadowDemons) - 1)] = sls_Knowable;
                     }
                 } break;
             }
@@ -849,7 +849,7 @@ void Init_CP_Strategy(void)
  * @return void
  *
  * @note Mutates the global `_players[]` table in place.
- * @note Every player starts with `spl_Spell_Of_Mastery` marked with state `3`
+ * @note Every player starts with `Spell::SpellOfMastery` marked with state `3`
  *       and all hero slots initialized to `ST_UNDEFINED`.
  *
  * @see Player_Nominal_Skill
@@ -888,14 +888,14 @@ void Init_Players(void)
             _players[itr_players].spell_casting_skill += 1;
             _players[itr_players].Nominal_Skill = Player_Base_Casting_Skill(itr_players);
         }
-        _players[itr_players].researching_spell_idx = spl_NONE;
+        _players[itr_players].researching_spell_idx = ToIndex(Spell::None);
         _players[itr_players].mana_reserve = 0;
         _players[itr_players].research_cost_remaining = 0;
         _players[itr_players].skill_ratio = 33;
         _players[itr_players].mana_ratio = 33;
         _players[itr_players].research_ratio = 34;
-        _players[itr_players].spells_list[spl_Summon_Champion] = sls_Researchable;  /* OGBUG: should be 213 spl_Spell_Of_Mastery */
-        _players[itr_players].casting_spell_idx = spl_NONE;
+        _players[itr_players].spells_list[ToIndex(Spell::SummonChampion)] = sls_Researchable;  /* OGBUG: should be 213 Spell::SpellOfMastery */
+        _players[itr_players].casting_spell_idx = ToIndex(Spell::None);
         _players[itr_players].casting_cost_remaining = 0;
         _players[itr_players].Globals[ETERNAL_NIGHT] = 0;
         _players[itr_players].Globals[EVIL_OMENS] = 0;
@@ -1480,7 +1480,7 @@ void Init_Computer_Players_Spell_Library(void)
 
             if(sbr == sbr_Arcane)
             {
-                _players[itr].spells_list[((sbr * 40) +  0)] = sls_Knowable;  // spl_Demon_Lord
+                _players[itr].spells_list[((sbr * 40) +  0)] = sls_Knowable;  // Spell::DemonLord
                 _players[itr].spells_list[((sbr * 40) +  1)] = sls_Knowable;
                 _players[itr].spells_list[((sbr * 40) +  2)] = sls_Knowable;
                 _players[itr].spells_list[((sbr * 40) +  3)] = sls_Knowable;
@@ -1492,8 +1492,8 @@ void Init_Computer_Players_Spell_Library(void)
                 _players[itr].spells_list[((sbr * 40) +  9)] = sls_Knowable;
                 _players[itr].spells_list[((sbr * 40) + 10)] = sls_Knowable;
                 _players[itr].spells_list[((sbr * 40) + 11)] = sls_Knowable;
-                // WTF. Why not 0x0C?  ¿ spl_Summon_Champion ?  _players[itr].spells_list[((sbr * 40) + 12)] = 1;
-                _players[itr].spells_list[((sbr * 40) + 13)] = sls_Known;  // spl_Spell_Of_Mastery
+                // WTF. Why not 0x0C?  ¿ Spell::SummonChampion ?  _players[itr].spells_list[((sbr * 40) + 12)] = 1;
+                _players[itr].spells_list[((sbr * 40) + 13)] = sls_Known;  // Spell::SpellOfMastery
                 continue;
             }
 
@@ -1845,11 +1845,11 @@ END: Knowable - Very Rare
 
         }
 
-        _players[itr].spells_list[spl_Demon_Lord] = sls_Known;
+        _players[itr].spells_list[ToIndex(Spell::DemonLord)] = sls_Known;
         if(_players[itr].artificer != 0)
         {
-            _players[itr].spells_list[spl_Detect_Magic] = sls_Known;
-            _players[itr].spells_list[spl_Disjunction] = sls_Known;
+            _players[itr].spells_list[ToIndex(Spell::DetectMagic)] = sls_Known;
+            _players[itr].spells_list[ToIndex(Spell::Disjunction)] = sls_Known;
         }
 
     }

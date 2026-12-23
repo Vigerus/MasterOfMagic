@@ -880,20 +880,20 @@ void AI_Evaluate_Magic_Power_Strategy(int16_t player_idx)
     }
 
     if(
-        (Player_Knows_Spell(player_idx, spl_Spell_Blast) == ST_TRUE)
+        (Player_Knows_Spell(player_idx, ToIndex(Spell::SpellBlast)) == ST_TRUE)
         ||
-        (Player_Knows_Spell(player_idx, spl_Drain_Power) == ST_TRUE)
+        (Player_Knows_Spell(player_idx, ToIndex(Spell::DrainPower)) == ST_TRUE)
         ||
-        (Player_Knows_Spell(player_idx, spl_Cruel_Unminding) == ST_TRUE)
+        (Player_Knows_Spell(player_idx, ToIndex(Spell::CruelUnminding)) == ST_TRUE)
     )
     {
-        if(_players[HUMAN_PLAYER_IDX].casting_spell_idx == spl_Spell_Of_Mastery)
+        if(_players[HUMAN_PLAYER_IDX].casting_spell_idx == ToIndex(Spell::SpellOfMastery))
         {
             magic_power_strategy = 5;
         }
         if(_players[player_idx].Hostility[HUMAN_PLAYER_IDX] == 2)
         {
-            if(spell_data_table[_players[player_idx].casting_spell_idx].casting_cost >= spell_data_table[spl_Cruel_Unminding].casting_cost)
+            if(spell_data_table[_players[player_idx].casting_spell_idx].casting_cost >= spell_data_table[ToIndex(Spell::CruelUnminding)].casting_cost)
             {
                 magic_power_strategy = 5;
             }
@@ -977,11 +977,11 @@ void AI_Evaluate_Hostility(int16_t player_idx)
             continue;
         }
 
-        /* OGBUG  tests the AI's OWN casting_spell_idx against spell 90 (spl_Fire_Elemental) (the Spell of Mastery tests below use spl_Spell_Of_Mastery and the OTHER wizard's casting_spell_idx): while the AI's own casting_spell_idx is 90, every contacted wizard is set to hostility 3 */
+        /* OGBUG  tests the AI's OWN casting_spell_idx against spell 90 (Spell::FireElemental) (the Spell of Mastery tests below use Spell::SpellOfMastery and the OTHER wizard's casting_spell_idx): while the AI's own casting_spell_idx is 90, every contacted wizard is set to hostility 3 */
         if(
             (_players[player_idx].Dipl.Dipl_Status[itr_players] == DIPL_War)
             ||
-            (_players[player_idx].casting_spell_idx == spl_Fire_Elemental)  /* BUGBUG  should be Spell of Mastery */
+            (_players[player_idx].casting_spell_idx == ToIndex(Spell::FireElemental))  /* BUGBUG  should be Spell of Mastery */
         )
         {
 
@@ -1023,7 +1023,7 @@ void AI_Evaluate_Hostility(int16_t player_idx)
                 || 
                 _players[player_idx].peace_duration[itr_players] != 0)
             {
-                if(_players[itr_players].casting_spell_idx != spl_Spell_Of_Mastery)
+                if(_players[itr_players].casting_spell_idx != ToIndex(Spell::SpellOfMastery))
                 {
                     continue;
                 }
@@ -1055,7 +1055,7 @@ void AI_Evaluate_Hostility(int16_t player_idx)
             /* OGBUG  ADDS the hidden relation (a liked wizard is likelier to be set hostile, a disliked one less likely), and reads it as _players[player_idx].Hidden_Rel[other], the AI's row, where the diplomacy code keeps the other wizard's hidden opinion of the AI (Diplomacy_Break_Treaty() reads _players[0].Hidden_Rel[partner]) */
             hostility_percentage += _players[player_idx].Dipl.Hidden_Rel[itr_players];
 
-            if(_players[itr_players].casting_spell_idx == spl_Spell_Of_Mastery)
+            if(_players[itr_players].casting_spell_idx == ToIndex(Spell::SpellOfMastery))
             {
                 hostility_percentage += 50;
             }

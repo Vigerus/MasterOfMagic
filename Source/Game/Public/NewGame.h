@@ -88,10 +88,10 @@ struct S_HERO_TEMPLATE
     /* 02 */  int16_t pick_type;  // {warrior, mage, any/both/either} ; enum e_RANDOM_PICK_TYPES
     /* 04 */  int32_t abilities;
     /* 08 */  int16_t casting_skill;
-    /* 0A */  int16_t spell_1;  // ; enum Spells
-    /* 0C */  int16_t spell_2;  // ; enum Spells
-    /* 0E */  int16_t spell_3;  // ; enum Spells
-    /* 10 */  int16_t spell_4;  // ; enum Spells
+    /* 0A */  int16_t spell_1;  // ; enum Spell
+    /* 0C */  int16_t spell_2;  // ; enum Spell
+    /* 0E */  int16_t spell_3;  // ; enum Spell
+    /* 10 */  int16_t spell_4;  // ; enum Spell
     /* 12 */
 };
 enum e_RANDOM_PICK_TYPES

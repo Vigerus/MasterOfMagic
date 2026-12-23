@@ -613,7 +613,7 @@ void Build_Spellbook(int16_t spell_list_type, int16_t page_spell_count)
     Player_Magic_Power_Distribution(&bogus_placeholder, &bogus_placeholder, &research_points, HUMAN_PLAYER_IDX);
     for(itr_magic_realms = 0; itr_magic_realms < NUM_MAGIC_REALMS; itr_magic_realms++)
     {
-        /* OGBUG  the realm's rate is taken from its FIRST spell (spell_idx 1, 41, 81, 121, 161, 201); Player_Spell_Research_Bonus() adds Conjurer's +25% for a summoning spell, and the first Death (spl_Skeletons) and Arcane (spl_Magic_Spirit) spells are summons, so every Death and Arcane research estimate gets Conjurer's +25% */
+        /* OGBUG  the realm's rate is taken from its FIRST spell (spell_idx 1, 41, 81, 121, 161, 201); Player_Spell_Research_Bonus() adds Conjurer's +25% for a summoning spell, and the first Death (Spell::Skeletons) and Arcane (Spell::MagicSpirit) spells are summons, so every Death and Arcane research estimate gets Conjurer's +25% */
         research_bonus_percentage = Player_Spell_Research_Bonus(HUMAN_PLAYER_IDX, ((itr_magic_realms * NUM_SPELLS_PER_MAGIC_REALM) + 1));  // {1, 41, 81, 121, 161, 201}
         g_research_income_by_realm[itr_magic_realms] = research_points + ((research_points * research_bonus_percentage) / 100);
     }
@@ -871,7 +871,7 @@ int16_t Combat_Spellbook_Build(int16_t caster_idx)
                     )
                     &&
                     !(
-                        (m_spellbook_spell_list[itr1] == spl_Cracks_Call)  /* CLAUDE */  /* no abs() here (asm 370: cmp [word ptr es:bx], spl_Cracks_Call), unlike the tests above; harmless: the combat list never holds a negative id */
+                        (m_spellbook_spell_list[itr1] == ToIndex(Spell::CracksCall))  /* CLAUDE */  /* no abs() here (asm 370: cmp [word ptr es:bx], Spell::CracksCall), unlike the tests above; harmless: the combat list never holds a negative id */
                         &&
                         (_combat_structure == cs_OceanTerrainType)
                     )
@@ -908,7 +908,7 @@ int16_t Combat_Spellbook_Build(int16_t caster_idx)
                         )
                         &&
                         !(
-                            (m_spellbook_spell_list[itr1] == spl_Cracks_Call)  /* CLAUDE */  /* no abs() here (asm 468: cmp [word ptr es:bx], spl_Cracks_Call), unlike the tests above; harmless: the combat list never holds a negative id */
+                            (m_spellbook_spell_list[itr1] == ToIndex(Spell::CracksCall))  /* CLAUDE */  /* no abs() here (asm 468: cmp [word ptr es:bx], Spell::CracksCall), unlike the tests above; harmless: the combat list never holds a negative id */
                             &&
                             (_combat_structure == cs_OceanTerrainType)
                         )
@@ -938,7 +938,7 @@ int16_t Combat_Spellbook_Build(int16_t caster_idx)
     //                 )
     //                 &&
     //                 !(
-    //                     (m_spellbook_spell_list[itr1] == spl_Cracks_Call)  /* OGBUG: should be abs(spell_idx) */
+    //                     (m_spellbook_spell_list[itr1] == Spell::CracksCall)  /* OGBUG: should be abs(spell_idx) */
     //                     &&
     //                     (_combat_structure == cs_OceanTerrainType)
     //                 )
@@ -964,7 +964,7 @@ int16_t Combat_Spellbook_Build(int16_t caster_idx)
         stu_strcpy(m_spellbook_pages[itr1].title, str_empty_string__ovr117);
         for(index_on_page = 0; index_on_page < NUM_SPELLS_PER_PAGE_SML; index_on_page++)
         {
-            m_spellbook_pages[itr1].spell[index_on_page] = spl_NONE;
+            m_spellbook_pages[itr1].spell[index_on_page] = ToIndex(Spell::None);
         }
     }
     Spellbook_Add_Group_Pages(NUM_SPELLS_PER_PAGE_SML);
@@ -1294,7 +1294,7 @@ void Combat_Spellbook_Compose(struct s_SPELL_BOOK_PAGE spell_book_page, SAMB_ptr
                     (
                         (spell_data_table[abs(spell_idx)].type == scc_City_Enchantment_Positive)
                         ||
-                        (abs(spell_idx) == spl_Wall_Of_Stone)
+                        (abs(spell_idx) == ToIndex(Spell::WallOfStone))
                     )
                     &&
                     (
@@ -1319,7 +1319,7 @@ void Combat_Spellbook_Compose(struct s_SPELL_BOOK_PAGE spell_book_page, SAMB_ptr
                     Icon_Count = 0;
                 }
                 if(
-                    (spell_idx == spl_Cracks_Call)  /* OGBUG: should be `(abs(spell_idx) == spl_Cracks_Call)` */
+                    (spell_idx == ToIndex(Spell::CracksCall))  /* OGBUG: should be `(abs(spell_idx) == Spell::CracksCall)` */
                     &&
                     (_combat_structure == cs_OceanTerrainType)
                 )
@@ -2708,7 +2708,7 @@ void Apprentice_Screen(void)
                 (m_spellbook_pages[g_spellbook_left_page].spell[itr] > 0)
             )
             {
-                if(abs(m_spellbook_pages[g_spellbook_left_page].spell[itr]) == spl_Spell_Of_Return)
+                if(abs(m_spellbook_pages[g_spellbook_left_page].spell[itr]) == ToIndex(Spell::SpellOfReturn))
                 {
                     _help_entries[(2 + itr)].help_idx = HLP_SPELL_OF_RETURN;
                 }
@@ -2730,7 +2730,7 @@ void Apprentice_Screen(void)
                 (m_spellbook_pages[g_spellbook_left_page + 1].spell[itr] > 0)
             )
             {
-                if(abs(m_spellbook_pages[g_spellbook_left_page + 1].spell[itr]) == spl_Spell_Of_Return)
+                if(abs(m_spellbook_pages[g_spellbook_left_page + 1].spell[itr]) == ToIndex(Spell::SpellOfReturn))
                 {
                     _help_entries[(6 + itr)].help_idx = HLP_SPELL_OF_RETURN;
                 }
@@ -2900,7 +2900,7 @@ void BigBook_Compose(int16_t page, SAMB_ptr pict_seg, int16_t flag)
             {
                 research_cost = _players[HUMAN_PLAYER_IDX].research_cost_remaining;
             }
-            else if(abs(m_spellbook_pages[page].spell[itr]) == spl_Spell_Of_Mastery)
+            else if(abs(m_spellbook_pages[page].spell[itr]) == ToIndex(Spell::SpellOfMastery))
             {
                 research_cost = _players[HUMAN_PLAYER_IDX].som_research_cost;
             }
@@ -3062,7 +3062,7 @@ void Spell_Research_Select(void)
                 (m_spellbook_pages[(g_spellbook_left_page + 0)].spell[itr] > 0)
             )
             {
-                if(abs(m_spellbook_pages[(g_spellbook_left_page + 0)].spell[itr]) == spl_Spell_Of_Return)
+                if(abs(m_spellbook_pages[(g_spellbook_left_page + 0)].spell[itr]) == ToIndex(Spell::SpellOfReturn))
                 {
                     _help_entries[(2 + itr)].help_idx = HLP_SPELL_OF_RETURN;
                 }
@@ -3084,7 +3084,7 @@ void Spell_Research_Select(void)
                 (m_spellbook_pages[(g_spellbook_left_page + 1)].spell[itr] > 0)
             )
             {
-                if(abs(m_spellbook_pages[(g_spellbook_left_page + 1)].spell[itr]) == spl_Spell_Of_Return)
+                if(abs(m_spellbook_pages[(g_spellbook_left_page + 1)].spell[itr]) == ToIndex(Spell::SpellOfReturn))
                 {
                     _help_entries[(6 + itr)].help_idx = HLP_SPELL_OF_RETURN;
                 }
@@ -3161,7 +3161,7 @@ void Check_Research_Spell_Is_Known(int16_t fade)
 
         Spell_Research_Select();
         
-        if(_players[HUMAN_PLAYER_IDX].researching_spell_idx == spl_Spell_Of_Mastery)
+        if(_players[HUMAN_PLAYER_IDX].researching_spell_idx == ToIndex(Spell::SpellOfMastery))
         {
 
             _players[HUMAN_PLAYER_IDX].research_cost_remaining = _players[HUMAN_PLAYER_IDX].som_research_cost;

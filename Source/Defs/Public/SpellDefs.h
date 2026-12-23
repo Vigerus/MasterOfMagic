@@ -3,6 +3,8 @@
 #ifndef DEFS_SPELL_DEFS_H
 #define DEFS_SPELL_DEFS_H
 
+#include "Spells.h"
+
 // Limits
 #define NUM_MAGIC_TYPES              5
 #define NUM_MAGIC_REALMS             6
@@ -79,8 +81,6 @@ enum e_SPELL_LIST_TYPE
     slt_Combat    = 1,
     slt_Library   = 2
 };
-
-#define SPL_HYDRA  111
 
 // Retorts
 #define NUM_RETORTS                   18

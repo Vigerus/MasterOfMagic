@@ -302,7 +302,7 @@ void Summon_Animation_Load(int16_t type_or_other, int16_t player_idx)
         // ...
         // MONSTER.LBX, 043  "MONSTER4" "Nagas"
         // DEDU  WTF? (type_or_other - spell_data_table[201].Param0)?
-        spell_subject_figure_seg = LBX_Reload_Next(monster_lbx_file__ovr137, (type_or_other - spell_data_table[spl_Magic_Spirit].unit_type), _screen_seg);
+        spell_subject_figure_seg = LBX_Reload_Next(monster_lbx_file__ovr137, (type_or_other - spell_data_table[ToIndex(Spell::MagicSpirit)].unit_type), _screen_seg);
     }
     else
     {
@@ -668,14 +668,14 @@ void Draw_City_Enchantment_Anim(void)
     sw_spell_idx = spell_idx;
     switch(sw_spell_idx)
     {
-        case spl_Move_Fortress:    { _ce_bldg_idx = ToIndex(Building::Fortress);        } break;
-        case spl_Earth_Gate:       { _ce_bldg_idx = ToIndex(Building::EarthGate);       } break;
-        case spl_Stream_Of_Life:   { _ce_bldg_idx = ToIndex(Building::StreamOfLife);    } break;
-        case spl_Astral_Gate:      { _ce_bldg_idx = ToIndex(Building::AstralGate);      } break;
-        case spl_Summoning_Circle: { _ce_bldg_idx = ToIndex(Building::SummoningCircle); } break;
-        case spl_Dark_Rituals:     { _ce_bldg_idx = ToIndex(Building::DarkRituals);     } break;
-        case spl_Altar_Of_Battle:  { _ce_bldg_idx = ToIndex(Building::AltarOfBattle);   } break;
-        /* CLAUDE */ /* REBUG */ case spl_Spell_Of_Return:  { _ce_bldg_idx = ToIndex(Building::Fortress); } break;  /* asm: word_BF28F has 8 cases; 0D6h (214) jumps to loc_BF0C2, the same mov [_ce_bldg_idx], 104 as Move Fortress */
+        case ToIndex(Spell::MoveFortress):    { _ce_bldg_idx = ToIndex(Building::Fortress);        } break;
+        case ToIndex(Spell::EarthGate):       { _ce_bldg_idx = ToIndex(Building::EarthGate);       } break;
+        case ToIndex(Spell::StreamOfLife):   { _ce_bldg_idx = ToIndex(Building::StreamOfLife);    } break;
+        case ToIndex(Spell::AstralGate):      { _ce_bldg_idx = ToIndex(Building::AstralGate);      } break;
+        case ToIndex(Spell::SummoningCircle): { _ce_bldg_idx = ToIndex(Building::SummoningCircle); } break;
+        case ToIndex(Spell::DarkRituals):     { _ce_bldg_idx = ToIndex(Building::DarkRituals);     } break;
+        case ToIndex(Spell::AltarOfBattle):  { _ce_bldg_idx = ToIndex(Building::AltarOfBattle);   } break;
+        /* CLAUDE */ /* REBUG */ case ToIndex(Spell::SpellOfReturn):  { _ce_bldg_idx = ToIndex(Building::Fortress); } break;  /* asm: word_BF28F has 8 cases; 0D6h (214) jumps to loc_BF0C2, the same mov [_ce_bldg_idx], 104 as Move Fortress */
         default: { _ce_bldg_idx = ToIndex(Building::None); } break;
     }
     Load_City_Enchantment_Anim(spell_idx, player_idx);
@@ -707,7 +707,7 @@ void Draw_City_Enchantment_Anim(void)
         Copy_Page4_To_Off();
         Copy_Off_To_Back();
         PageFlip_FX();
-        if(spell_idx == spl_Earthquake)
+        if(spell_idx == ToIndex(Spell::Earthquake))
         {
             Spell_Animation_Load_Sound_Effect(spell_idx);
             Set_Page_Off();
@@ -757,7 +757,7 @@ void City_Enchantment_Anim_2(int16_t city_idx, int16_t spell_idx, int16_t player
     int16_t fullscreen_field = 0;
     int16_t itr = 0;  // _SI_
     _osc_city_idx = city_idx;
-    if(spell_idx != spl_Earthquake)
+    if(spell_idx != ToIndex(Spell::Earthquake))
     {
         Reset_First_Block(_screen_seg);
         Spell_Animation_Load_Sound_Effect(spell_idx);
@@ -768,7 +768,7 @@ void City_Enchantment_Anim_2(int16_t city_idx, int16_t spell_idx, int16_t player
     Draw_City_Enchantment_Anim();
     PageFlip_FX();
     if(
-        (spell_idx != spl_Earthquake)
+        (spell_idx != ToIndex(Spell::Earthquake))
         &&
         (SND_SpellCast != (SAMB_ptr)ST_UNDEFINED)  /* CLAUDE: asm: cmp [SND_SpellCast@], e_ST_UNDEFINED / jle -- a signed test on the segment; ReMoM's is a pointer, so != */
     )
@@ -856,15 +856,15 @@ void OVL_LoadGlobalAnim(int16_t spell_idx, int16_t player_idx)
     // BACKGRND.LBX, 018    "MIRROR"      "diplomacy mirror"
     diplomacy_mirror_seg = LBX_Reload_Next(backgrnd_lbx_file__ovr137, 18, _screen_seg);
 
-    if(spell_idx == spl_Death_Wish)
+    if(spell_idx == ToIndex(Spell::DeathWish))
     {
         specfx_entry_num = 23;
     }
-    else if(spell_idx == spl_Great_Unsummoning)
+    else if(spell_idx == ToIndex(Spell::GreatUnsummoning))
     {
         specfx_entry_num = 24;
     }
-    else if(spell_idx == spl_Awareness)
+    else if(spell_idx == ToIndex(Spell::Awareness))
     {
         specfx_entry_num = 41;
     }
@@ -1103,11 +1103,11 @@ void WIZ_GlobalSpellAnim(int16_t player_idx, int16_t spell_idx)
 
     // DOMSDOS  Stop_All_Sounds__STUB();
 
-    if(spell_idx == spl_Death_Wish)
+    if(spell_idx == ToIndex(Spell::DeathWish))
     {
         music_entry_number = MUSIC_Wind_Mastery;
     }
-    else if(spell_idx == spl_Great_Unsummoning)
+    else if(spell_idx == ToIndex(Spell::GreatUnsummoning))
     {
         music_entry_number = MUSIC_Suppress_Magic;
     }
@@ -1270,7 +1270,7 @@ static void Target_Wizard_Screen_Load(int16_t spell_idx)
 
     Allocate_Reduced_Map();
 
-    if(spell_idx != spl_Spell_Blast)
+    if(spell_idx != ToIndex(Spell::SpellBlast))
     {
         // SPELLSCR.LBX, 000  "WIZBACK"     ""
         IMG_OVL_TargetWizBG = LBX_Reload_Next(spellscr_lbx_file__ovr137__3, 0, _screen_seg);
@@ -1387,7 +1387,7 @@ static void Target_Wizard_Screen_Draw(void)
         )
         {
             
-            if(g_active_spell_idx != spl_Spell_Blast)
+            if(g_active_spell_idx != ToIndex(Spell::SpellBlast))
             {
 
                 var_14 = ((_players[itr].Dipl.Visible_Rel[(1 + _current_player_idx)] + 100) / 20);
@@ -1511,7 +1511,7 @@ int16_t Target_Wizard_Screen(int16_t spell_idx)
         {  \
             gem_player_nums[itr] = Add_Hidden_Field((x_start + 17 + ((itr % 2) * 77)), (y_start + 27 + ((itr / 2) * 61)), (x_start + 62 + ((itr % 2) * 77)), (y_start + 72 + ((itr / 2) * 61)), empty_string__ovr137, ST_UNDEFINED);  \
         }  \
-        if(spell_idx != spl_Spell_Blast)  \
+        if(spell_idx != ToIndex(Spell::SpellBlast))  \
         {  \
             G_Cancel_Button_Index = Add_Button_Field((x_start + 40), (y_start + 145), empty_string__ovr137, IMG_OVL_TrgtWizCncl, str_hotkey_ESC__ovr137, ST_UNDEFINED);  \
             _help_entries[1].help_idx = ST_UNDEFINED;  \
@@ -1527,7 +1527,7 @@ int16_t Target_Wizard_Screen(int16_t spell_idx)
             _help_entries[0].help_idx = ST_UNDEFINED;  \
             for(itr = 0; itr < 4; itr++)  \
             {  \
-                if(_players[(1 + itr)].casting_spell_idx == spl_NONE)  \
+                if(_players[(1 + itr)].casting_spell_idx == ToIndex(Spell::None))  \
                 {  \
                     _help_entries[(3 + itr)].help_idx = HLP_NONE;  \
                 }  \
@@ -1569,7 +1569,7 @@ int16_t Target_Wizard_Screen(int16_t spell_idx)
             {
                 Play_Left_Click();
                 player_idx = (itr + 1);
-                if(spell_idx == spl_Spell_Blast)
+                if(spell_idx == ToIndex(Spell::SpellBlast))
                 {
                     var_E = (_players[player_idx].casting_cost_original - _players[player_idx].casting_cost_remaining);
                     if(var_E > _players[HUMAN_PLAYER_IDX].mana_reserve)
@@ -1633,7 +1633,7 @@ int16_t Target_Wizard_Screen(int16_t spell_idx)
                 if(var_E <= _players[HUMAN_PLAYER_IDX].mana_reserve)
                 {
                     _players[HUMAN_PLAYER_IDX].mana_reserve -= var_E;
-                    if(_players[player_idx].casting_spell_idx != spl_Spell_Of_Return)
+                    if(_players[player_idx].casting_spell_idx != ToIndex(Spell::SpellOfReturn))
                     {
                         _players[player_idx].casting_spell_idx = 0;
                         _players[player_idx].casting_cost_remaining = 0;
@@ -1641,7 +1641,7 @@ int16_t Target_Wizard_Screen(int16_t spell_idx)
                     }
                     else
                     {
-                        _players[player_idx].casting_cost_remaining = Casting_Cost(player_idx, spl_Spell_Of_Return, ST_FALSE);
+                        _players[player_idx].casting_cost_remaining = Casting_Cost(player_idx, ToIndex(Spell::SpellOfReturn), ST_FALSE);
                     }
                 }
             } break;

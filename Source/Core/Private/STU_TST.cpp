@@ -108,7 +108,7 @@ const char * g_tst_patch_scenario = NULL;
 */
 static void TST_Scenario_Som_Ready(int16_t player_idx)
 {
-    TST_Learn_Spell(player_idx, spl_Spell_Of_Mastery);
+    TST_Learn_Spell(player_idx, ToIndex(Spell::SpellOfMastery));
     TST_Cheat_Power(player_idx);
 
     LOG_INFO(LOG_CAT_GENERAL, "[TST] scenario 'som_ready': player %d knows Spell of Mastery; mana=%d skill=%d skill_left=%d", player_idx, _players[player_idx].mana_reserve, _players[player_idx].spell_casting_skill, _players[player_idx].Skill_Left);
@@ -141,7 +141,7 @@ static void TST_Scenario_Som_Casting(int16_t player_idx)
     // When it hits next turn, the AI initiates combat with the human, so we need to patch the data so that doesn't happen. We need to delete the stack contain unit_idx 685 at 20,16
     TST_Delete_Stack(685, 20, 16, 0);
 
-    TST_Learn_Spell(player_idx, spl_Spell_Of_Mastery);
+    TST_Learn_Spell(player_idx, ToIndex(Spell::SpellOfMastery));
     TST_Cheat_Power(player_idx);
 
     /* Leave less than a single turn's casting to do, so the very next Next Turn completes it.
@@ -152,8 +152,8 @@ static void TST_Scenario_Som_Casting(int16_t player_idx)
         one_turn_of_casting = 1;
     }
 
-    _players[player_idx].casting_spell_idx = spl_Spell_Of_Mastery;
-    _players[player_idx].casting_cost_original = (uint16_t)spell_data_table[spl_Spell_Of_Mastery].casting_cost;
+    _players[player_idx].casting_spell_idx = ToIndex(Spell::SpellOfMastery);
+    _players[player_idx].casting_cost_original = (uint16_t)spell_data_table[ToIndex(Spell::SpellOfMastery)].casting_cost;
     _players[player_idx].casting_cost_remaining = (uint16_t)one_turn_of_casting;
 
     LOG_INFO(LOG_CAT_GENERAL, "[TST] scenario 'som_casting': player %d mid-cast on Spell of Mastery; cost_original=%d cost_remaining=%d nominal_skill=%d", player_idx, _players[player_idx].casting_cost_original, _players[player_idx].casting_cost_remaining, _players[player_idx].Nominal_Skill);
@@ -171,12 +171,12 @@ void TST_Patch_Game_Data(void)
 
     // TST_Cheat_Power(player_idx);
 
-    // TST_Learn_Spell(player_idx, spl_Earth_To_Mud);
+    // TST_Learn_Spell(player_idx, Spell::EarthToMud);
 
     // _CITIES[0].enchantments[FLYING_FORTRESS] = ST_TRUE;
     // _CITIES[0].enchantments[CHAOS_WARD] = ST_TRUE;
-    // _players[0].Globals[DETECT_MAGIC     ] = (0 + 1);  // 206  spl_Detect_Magic
-    // _players[1].Globals[AWARENESS        ] = (1 + 1);  // 209  spl_Awareness
+    // _players[0].Globals[DETECT_MAGIC     ] = (0 + 1);  // 206  Spell::DetectMagic
+    // _players[1].Globals[AWARENESS        ] = (1 + 1);  // 209  Spell::Awareness
 
 
 

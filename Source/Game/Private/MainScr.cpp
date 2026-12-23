@@ -1356,7 +1356,7 @@ g_clog_fields_trace = 1;
         if(input_field_idx == _spells_button)
         {
             Play_Left_Click();
-            if(_players[_current_player_idx].casting_spell_idx == spl_Spell_Of_Return)
+            if(_players[_current_player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
             {
                 // turns_til_return = (_players[HUMAN_PLAYER_IDX].casting_cost_remaining / _players[HUMAN_PLAYER_IDX].Nominal_Skill);
                 /* CLAUDE */  /* REBUG */  /* asm: mov ax, [_human_player_idx] / ... [_players.casting_cost_remaining+bx] ... idiv [_players.Nominal_Skill+bx] */

@@ -234,7 +234,7 @@ void AI_Next_Turn(void)
 
         /* Check if Wizard is active or returning */
         /* MoO2 ~ `s_PLAYER.eliminated == ST_FALSE` */
-        if(_FORTRESSES[player_idx].active != ST_TRUE && _players[player_idx].casting_spell_idx != spl_Spell_Of_Return)
+        if(_FORTRESSES[player_idx].active != ST_TRUE && _players[player_idx].casting_spell_idx != ToIndex(Spell::SpellOfReturn))
         {
             LOG_DEBUG(LOG_CAT_AIMOVE, "AI_TURN: Player %d (%s) SKIPPED (inactive)", player_idx, _players[player_idx].name);
             continue;
@@ -260,12 +260,12 @@ void AI_Next_Turn(void)
         PERF_CALL(AI_Choose_War_Landmass(player_idx));  /* populates _ai_landmass_war_targets[]; uses the arrays just populated in AI_Landmass_Values_And_Strengths() */
 
         /* Handle Overland Casting Completion */
-        if(_players[player_idx].casting_cost_remaining <= 0 && _players[player_idx].casting_spell_idx != spl_NONE)
+        if(_players[player_idx].casting_cost_remaining <= 0 && _players[player_idx].casting_spell_idx != ToIndex(Spell::None))
         {
             PERF_CALL(Cast_Spell_Overland(player_idx));
             /* EOG_HACK */  magic_master_idx = Get_Winner();
             PERF_CALL(EMMDATAH_Map());
-            _players[player_idx].casting_spell_idx = spl_NONE;
+            _players[player_idx].casting_spell_idx = ToIndex(Spell::None);
             if(g_ai_recompute_needed == ST_TRUE)
             {
                 PERF_CALL(Allocate_AI_Data());
@@ -273,14 +273,14 @@ void AI_Next_Turn(void)
                 PERF_CALL(AI_Player_Calculate_Target_Values(player_idx));
             }
             /* OGBUG: redundant - will be caught by the next block */
-            if(_players[player_idx].casting_spell_idx == spl_NONE)
+            if(_players[player_idx].casting_spell_idx == ToIndex(Spell::None))
             {
                 PERF_CALL(AI_Spell_Select(player_idx));
             }
         }
 
         /* Handle New Spell Selection if wasn't casting or finished casting */
-        if(_players[player_idx].casting_spell_idx == spl_NONE)
+        if(_players[player_idx].casting_spell_idx == ToIndex(Spell::None))
         {
             PERF_CALL(AI_Spell_Select(player_idx));
         }
@@ -343,7 +343,7 @@ void AI_Next_Turn(void)
         }
 
         /* Check if Wizard is active or returning */
-        if(_FORTRESSES[player_idx].active == ST_TRUE || _players[player_idx].casting_spell_idx == spl_Spell_Of_Return)
+        if(_FORTRESSES[player_idx].active == ST_TRUE || _players[player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
         {
             LOG_DEBUG(LOG_CAT_AIMOVE, "AI_TURN: Moving units for Player %d (%s)", player_idx, _players[player_idx].name);
             PERF_CALL(AI_Execute_Orders(player_idx));
@@ -757,16 +757,16 @@ void AI_Update_Magic_Power(int16_t player_idx)
 
         }
 
-        /* OGBUG  spell 90 (spl_Fire_Elemental) where the neighbouring tests use spl_Spell_Of_Mastery: while the AI researches Fire Elemental its power goes 70 % research / 10 skill / 20 mana */
-        /* OGBUG: should be spl_Spell_Of_Mastery, not spl_Fire_Elemental */
-        if(_players[player_idx].researching_spell_idx == spl_Fire_Elemental)
+        /* OGBUG  spell 90 (Spell::FireElemental) where the neighbouring tests use Spell::SpellOfMastery: while the AI researches Fire Elemental its power goes 70 % research / 10 skill / 20 mana */
+        /* OGBUG: should be Spell::SpellOfMastery, not Spell::FireElemental */
+        if(_players[player_idx].researching_spell_idx == ToIndex(Spell::FireElemental))
         {
             _players[player_idx].research_ratio = 70;
             _players[player_idx].skill_ratio = 10;
             _players[player_idx].mana_ratio = 20;
         }
 
-        if(_players[player_idx].casting_spell_idx == spl_Spell_Of_Mastery)
+        if(_players[player_idx].casting_spell_idx == ToIndex(Spell::SpellOfMastery))
         {
             _players[player_idx].research_ratio = 0;
             _players[player_idx].skill_ratio = 10;
@@ -1734,7 +1734,7 @@ void AI_Update_Gold_And_Mana_Reserves(int16_t player_idx)
     int32_t desired_gold = 0;
     int32_t resource_total = 0;
     /* OGBUG  every turn the AI is casting Spell of Return, mana_reserve is SET to gold_reserve (Alchemy) or gold_reserve / 2 and gold_reserve is zeroed: whatever mana the wizard held is discarded each turn, leaving only that turn's converted gold */
-    if(_players[player_idx].casting_spell_idx == spl_Spell_Of_Return)
+    if(_players[player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
     {
         if(_players[player_idx].alchemy == 1)
         {

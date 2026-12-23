@@ -725,7 +725,7 @@ void Magic_Screen(void)
         {
             if((magic_gem_fields[itr] == input_field_idx) && (gem_player_nums[itr] > 0))
             {
-                if(_players[_current_player_idx].casting_spell_idx == spl_Spell_Of_Return)
+                if(_players[_current_player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
                 {
                     Warn1(aYouMayNotContactOth);  // "You may not contact other wizards while you are banished."
                 }
@@ -1154,7 +1154,7 @@ void Magic_Screen_Draw(void)
     stu_strcat(GUI_String_1, cnst_Space_MP);
     Print_Right(54, 160, GUI_String_1);
 
-    if(_players[HUMAN_PLAYER_IDX].researching_spell_idx == spl_NONE)
+    if(_players[HUMAN_PLAYER_IDX].researching_spell_idx == ToIndex(Spell::None))
     {
         Print(67, 100, cnst_NoSpell);
     }
@@ -1482,7 +1482,7 @@ void Build_Overland_Enchantment_List(void)
             if(ptr_enchantments[itr] > 0)
             {
 
-                for(itr2 = spl_NONE; itr2 < spl_MAX_SPELL_COUNT; itr2++)
+                for(itr2 = ToIndex(Spell::None); itr2 < ToIndex(Spell::Count); itr2++)
                 {
 
                     if(

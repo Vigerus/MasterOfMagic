@@ -69,7 +69,7 @@
 #include "NEXTTURN.h"
 #include "RACETYPE.h"
 #include "SBookScr.h"
-#include "Spellbook.h"  /* spl_Doom_Bolt;  Combat_Spellbook_Build() */
+#include "Spellbook.h"  /* Combat_Spellbook_Build() */
 #include "SPELLDEF.h"
 #include "Spells131.h"
 #include "Spells133.h"
@@ -2425,7 +2425,7 @@ void Begin_Combat_Turn(void)
         )
         {
             /* OGBUG  _battlefield_resistall[] (Prayermaster / Resistance To All / Holy Bonus) is already added to the unit's resist by Battle_Unit_Special_Stats() above, so the aura is counted twice against Terror */
-            resist_fails = Combat_Resistance_Check(battle_units[itr], (_battlefield_resistall[battle_units[itr].controller_idx] + 1), spell_data_table[spl_Terror].magic_realm);
+            resist_fails = Combat_Resistance_Check(battle_units[itr], (_battlefield_resistall[battle_units[itr].controller_idx] + 1), spell_data_table[ToIndex(Spell::Terror)].magic_realm);
             if(resist_fails > 0)
             {
                 battle_units[itr].action = bua_Finished;
@@ -4941,7 +4941,7 @@ void Prepare_Battle_Unit(int16_t battle_unit_idx, int16_t player_idx, int16_t un
     Load_Battle_Unit(); Combat_Figure_Load(); Deploy_Battle_Units();
     inits battle units, load figure picts, sets position & orientation
 
-checks spl_Spell_Of_Return
+checks Spell::SpellOfReturn
 sets _players[].Cmbt_Skill_Left
 
 */
@@ -4958,7 +4958,7 @@ int16_t Prepare_All_Battle_Units(int16_t troop_count, int16_t troops[])
     for(itr = 0; itr < troop_count; itr++)
     {
         Load_Battle_Unit(troops[itr], &battle_units[_combat_total_unit_count]);
-        if(_UNITS[battle_units[_combat_total_unit_count].unit_idx].type == spell_data_table[spl_Floating_Island].unit_type)
+        if(_UNITS[battle_units[_combat_total_unit_count].unit_idx].type == spell_data_table[ToIndex(Spell::FloatingIsland)].unit_type)
         {
             attacker_on_floating_island = ST_TRUE;
             battle_units[_combat_total_unit_count].status = bus_Uninvolved;
@@ -4995,7 +4995,7 @@ int16_t Prepare_All_Battle_Units(int16_t troop_count, int16_t troops[])
                 _UNITS[itr].Status = us_Ready;
             }
             Load_Battle_Unit(itr, &battle_units[_combat_total_unit_count]);
-            if(_UNITS[battle_units[_combat_total_unit_count].unit_idx].type == spell_data_table[spl_Floating_Island].unit_type)
+            if(_UNITS[battle_units[_combat_total_unit_count].unit_idx].type == spell_data_table[ToIndex(Spell::FloatingIsland)].unit_type)
             {
                 defender_on_floating_island = ST_TRUE;
                 battle_units[_combat_total_unit_count].status = bus_Uninvolved;
@@ -5073,7 +5073,7 @@ int16_t Prepare_All_Battle_Units(int16_t troop_count, int16_t troops[])
     }
     Deploy_Battle_Units(_combat_attacker_player);
     Deploy_Battle_Units(_combat_defender_player);
-    if(_players[_combat_attacker_player].casting_spell_idx == spl_Spell_Of_Return)
+    if(_players[_combat_attacker_player].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
     {
         _players[_combat_attacker_player].Cmbt_Skill_Left = 0;
     }
@@ -5083,7 +5083,7 @@ int16_t Prepare_All_Battle_Units(int16_t troop_count, int16_t troops[])
     }
     if(_combat_defender_player != MOO_MONSTER_PLAYER_IDX)
     {
-        if(_players[_combat_defender_player].casting_spell_idx == spl_Spell_Of_Return)
+        if(_players[_combat_defender_player].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
         {
             _players[_combat_defender_player].Cmbt_Skill_Left = 0;
         }
@@ -5821,7 +5821,7 @@ void Combat_Grid_Entities(void)
         }
         unit_figure_count = battle_units[itr].figure_cnt;
         unit_figure_maximum = battle_units[itr].figure_max;
-        if(_UNITS[battle_units[itr].unit_idx].type == spell_data_table[SPL_HYDRA].unit_type)
+        if(_UNITS[battle_units[itr].unit_idx].type == spell_data_table[ToIndex(Spell::Hydra)].unit_type)
         {
             unit_figure_count = 1;
             unit_figure_maximum = 1;
@@ -6456,7 +6456,7 @@ void Battle_Unit_Compose_Bitmap(int16_t battle_unit_idx)
     // ~ Combat_Grid_Entities()
     fig_cnt = battle_units[battle_unit_idx].figure_cnt;
     fig_max = battle_units[battle_unit_idx].figure_max;
-    if(_UNITS[battle_units[battle_unit_idx].unit_idx].type == spell_data_table[spl_Hydra].unit_type)
+    if(_UNITS[battle_units[battle_unit_idx].unit_idx].type == spell_data_table[ToIndex(Spell::Hydra)].unit_type)
     {
         fig_cnt = 1;
         fig_max = 1;
@@ -7524,9 +7524,9 @@ void Battle_Unit_Set_Animation_Flags(int16_t battle_unit_idx)
         animate = Battle_Unit_Is_Airborne(battle_unit_idx);  /* OGBUG: calls Battle_Unit_Is_Airborne(battle_unit_idx, 0) */
     }
     if(
-        (_UNITS[battle_units[battle_unit_idx].unit_idx].type == spell_data_table[spl_Great_Wyrm].unit_type)
+        (_UNITS[battle_units[battle_unit_idx].unit_idx].type == spell_data_table[ToIndex(Spell::GreatWyrm)].unit_type)
         ||
-        (_UNITS[battle_units[battle_unit_idx].unit_idx].type == spell_data_table[spl_Fire_Elemental].unit_type)
+        (_UNITS[battle_units[battle_unit_idx].unit_idx].type == spell_data_table[ToIndex(Spell::FireElemental)].unit_type)
     )
     {
         animate = ST_TRUE;
@@ -9030,15 +9030,15 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             damage_types[dt_Doom] = 0;
     //             bu_ptr = &battle_units[battle_unit_idx];
     //             if(bu_ptr->Attribs_1 & USA_IMMUNITY_MAGIC) continue;
-    //             if(spell_idx == spl_Star_Fires)
+    //             if(spell_idx == Spell::StarFires)
     //             {
     //                 if(bu_ptr->race != Race::Death && bu_ptr->race != Race::Chaos) continue;
     //             }
-    //             if(spell_idx == spl_Psionic_Blast)
+    //             if(spell_idx == Spell::PsionicBlast)
     //             {
     //                 if(bu_ptr->Attribs_1 & USA_IMMUNITY_ILLUSION) continue;
     //             }
-    //             if(spell_idx == spl_Life_Drain)
+    //             if(spell_idx == Spell::LifeDrain)
     //             {
     //                 if(bu_ptr->race == Race::Death || (bu_ptr->Attribs_1 & USA_IMMUNITY_DEATH)) continue;
     //             }
@@ -9052,7 +9052,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             if(bu_ptr->controller_idx == player_idx) continue;
     //             if(bu_ptr->status != bus_Active) continue;
     //             if(!Target_Is_Visible(battle_unit_idx)) continue;
-    //             if(spell_idx == spl_Life_Drain)
+    //             if(spell_idx == Spell::LifeDrain)
     //             {
     //                 /* Manual effective resistance check for Life Drain */
     //                 unit_resistance = Combat_Effective_Resistance(battle_units[battle_unit_idx], sbr_Death);
@@ -9085,12 +9085,12 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             if(bu_ptr->controller_idx == player_idx) continue;
     //             if(bu_ptr->status != bus_Active) continue;
     //             if(bu_ptr->Attribs_1 & USA_IMMUNITY_MAGIC) continue;
-    //             if((bu_ptr->Attribs_1 & USA_IMMUNITY_STONING) && spell_idx == spl_Petrify) continue;
-    //             if(spell_idx == spl_Dispel_Evil)
+    //             if((bu_ptr->Attribs_1 & USA_IMMUNITY_STONING) && spell_idx == Spell::Petrify) continue;
+    //             if(spell_idx == Spell::DispelEvil)
     //             {
     //                 if(bu_ptr->race != Race::Death && bu_ptr->race != Race::Chaos) continue;
     //             }
-    //             if(spell_idx == spl_Banish)
+    //             if(spell_idx == Spell::Banish)
     //             {
     //                 if(bu_ptr->race < Race::Arcane) continue; /* Only Fantastic creatures */
     //             }
@@ -9106,7 +9106,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             unit_resistance = Combat_Effective_Resistance(battle_units[battle_unit_idx], spell_data_table[spell_idx].magic_realm);
     //             unit_resistance += spell_resistance_modifier;
     //             if(unit_resistance >= 10) continue;
-    //             if(spell_idx == spl_Disintegrate)
+    //             if(spell_idx == Spell::Disintegrate)
     //             {
     //                 target_value = Effective_Battle_Unit_Strength(battle_unit_idx);
     //             }
@@ -9133,11 +9133,11 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             enchantments |= bu_ptr->item_enchantments;
     //             /* Check if buff already exists or incompatible */
     //             if(enchantments & spell_data_table[spell_idx].enchantments) continue;
-    //             if(spell_idx == spl_Stone_Skin && (enchantments & UE_IRON_SKIN)) continue;
-    //             if(spell_idx == spl_Resist_Elements && (enchantments & UE_ELEMENTAL_ARMOR)) continue;
-    //             if(spell_idx == spl_Resist_Magic && (enchantments & UE_WRAITH_FORM)) continue;
-    //             if(spell_idx == spl_Flight && (bu_ptr->Move_Flags & MV_FLYING)) continue;
-    //             if(spell_idx == spl_Berserk)
+    //             if(spell_idx == Spell::StoneSkin && (enchantments & UE_IRON_SKIN)) continue;
+    //             if(spell_idx == Spell::ResistElements && (enchantments & UE_ELEMENTAL_ARMOR)) continue;
+    //             if(spell_idx == Spell::ResistMagic && (enchantments & UE_WRAITH_FORM)) continue;
+    //             if(spell_idx == Spell::Flight && (bu_ptr->Move_Flags & MV_FLYING)) continue;
+    //             if(spell_idx == Spell::Berserk)
     //             {
     //                 if(bu_ptr->target_battle_unit_idx == ST_UNDEFINED) continue;
     //                 if(bu_ptr->target_battle_unit_idx == battle_unit_idx) continue;
@@ -9165,7 +9165,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             enchantments |= bu_ptr->enchantments;
     //             enchantments |= bu_ptr->item_enchantments;
     //             if(enchantments & spell_data_table[spell_idx].enchantments) continue;
-    //             if(spell_idx == spl_Heroism && _UNITS[bu_ptr->unit_idx].Level > 2) continue;
+    //             if(spell_idx == Spell::Heroism && _UNITS[bu_ptr->unit_idx].Level > 2) continue;
     //             target_value = (bu_ptr->figure_cnt * 10) + bu_ptr->melee;
     //             if(target_value > highest_value)
     //             {
@@ -9191,8 +9191,8 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             {
     //                 if(spell_data_table[spell_idx].magic_realm == sbr_Chaos || spell_data_table[spell_idx].magic_realm == sbr_Death) continue;
     //             }
-    //             if(spell_idx == spl_Creature_Binding && bu_ptr->race < Race::Arcane) continue;
-    //             if(spell_idx == spl_Shatter)
+    //             if(spell_idx == Spell::CreatureBinding && bu_ptr->race < Race::Arcane) continue;
+    //             if(spell_idx == Spell::Shatter)
     //             {
     //                 if(bu_ptr->melee <= 1 && bu_ptr->ranged <= 1) continue;
     //             }
@@ -9244,7 +9244,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             bu_ptr = &battle_units[battle_unit_idx];
     //             if(bu_ptr->controller_idx == player_idx) continue;
     //             if(bu_ptr->status != bus_Active) continue;
-    //             if(spell_idx == spl_Web)
+    //             if(spell_idx == Spell::Web)
     //             {
     //                 if(bu_ptr->Abilities & UA_NONCORPOREAL) continue;
     //                 if(bu_ptr->Web_HP > 0) continue;
@@ -9270,7 +9270,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //             }
     //             if(!Target_Is_Visible(battle_unit_idx)) continue;
     //             target_value = Effective_Battle_Unit_Strength(battle_unit_idx);
-    //             if(spell_idx == spl_Web && (bu_ptr->Move_Flags & MV_FLYING))
+    //             if(spell_idx == Spell::Web && (bu_ptr->Move_Flags & MV_FLYING))
     //             {
     //                 target_value += 2000;
     //             }
@@ -9289,11 +9289,11 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //         {
     //             return ST_UNDEFINED;
     //         }
-    //         if(spell_idx == spl_True_Light || spell_idx == spl_Darkness)
+    //         if(spell_idx == Spell::TrueLight || spell_idx == Spell::Darkness)
     //         {
     //             selected_target_idx = AITP_DarknessLight(spell_idx);
     //         }
-    //         else if(spell_idx == spl_Holy_Word)
+    //         else if(spell_idx == Spell::HolyWord)
     //         {
     //             selected_target_idx = AITP_HolyWord(player_idx);
     //         }
@@ -9304,11 +9304,11 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //         break;
     //     case scc_Special_Spell: /* Special Target Pickers */
     //     {
-    //         if(spell_idx == spl_Healing)
+    //         if(spell_idx == Spell::Healing)
     //         {
     //             selected_target_idx = AITP_Healing(player_idx);
     //         }
-    //         if(spell_idx == spl_Mass_Healing)
+    //         if(spell_idx == Spell::MassHealing)
     //         {
     //             selected_target_idx = AITP_Healing(player_idx);
     //             if(selected_target_idx > ST_UNDEFINED)
@@ -9316,31 +9316,31 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
     //                 selected_target_idx = 99;
     //             }
     //         }
-    //         if(spell_idx == spl_Warp_Wood)
+    //         if(spell_idx == Spell::WarpWood)
     //         {
     //             selected_target_idx = AITP_WarpWood(player_idx);
     //         }
-    //         if(spell_idx == spl_Warp_Creature)
+    //         if(spell_idx == Spell::WarpCreature)
     //         {
     //             selected_target_idx = AITP_WarpCreature(player_idx);
     //         }
-    //         if(spell_idx == spl_Earth_To_Mud)
+    //         if(spell_idx == Spell::EarthToMud)
     //         {
     //             selected_target_idx = AITP_EarthToMud(player_idx, target_wx, target_wy);
     //         }
-    //         if(spell_idx == spl_Disrupt)
+    //         if(spell_idx == Spell::Disrupt)
     //         {
     //             selected_target_idx = AITP_Disrupt(player_idx, target_wx, target_wy);
     //         }
-    //         if(spell_idx == spl_Recall_Hero)
+    //         if(spell_idx == Spell::RecallHero)
     //         {
     //             selected_target_idx = AITP_RecallHero(player_idx);
     //         }
-    //         if(spell_idx == spl_Cracks_Call)
+    //         if(spell_idx == Spell::CracksCall)
     //         {
     //             selected_target_idx = AITP_CracksCall(player_idx, target_wx, target_wy);
     //         }
-    //         if(spell_idx == spl_Raise_Dead)
+    //         if(spell_idx == Spell::RaiseDead)
     //         {
     //             selected_target_idx = 99;
     //             *target_wx = 0;
@@ -9409,19 +9409,19 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                 damage_types[dt_Doom] = 0;
                 if((battle_units[battle_unit_idx].Attribs_1 & USA_IMMUNITY_MAGIC) != 0) continue;
                 if(
-                    (spell_idx == spl_Star_Fires)
+                    (spell_idx == ToIndex(Spell::StarFires))
                     &&
                     (battle_units[battle_unit_idx].race != ToIndex(Race::Death))
                     &&
                     (battle_units[battle_unit_idx].race != ToIndex(Race::Chaos))
                 ) continue;
                 if(
-                    (spell_idx == spl_Psionic_Blast)
+                    (spell_idx == ToIndex(Spell::PsionicBlast))
                     &&
                     ((battle_units[battle_unit_idx].Attribs_1 & USA_IMMUNITY_ILLUSION) != 0)
                 ) continue;
                 if(
-                    (spell_idx == spl_Life_Drain)
+                    (spell_idx == ToIndex(Spell::LifeDrain))
                     &&
                     (
                         (battle_units[battle_unit_idx].race == ToIndex(Race::Death))
@@ -9442,7 +9442,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                 if(battle_units[battle_unit_idx].controller_idx == player_idx) continue;
                 if(battle_units[battle_unit_idx].status != bus_Active) continue;
                 if(Target_Is_Visible(battle_unit_idx) == ST_FALSE) continue;
-                if(spell_idx == spl_Life_Drain)
+                if(spell_idx == ToIndex(Spell::LifeDrain))
                 {
                     damage_types[dt_Drain] = (13 - Combat_Effective_Resistance(battle_units[battle_unit_idx], sbr_Death));
                     if(damage_types[dt_Drain] < 0)
@@ -9477,17 +9477,17 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                 if(
                     ((battle_units[battle_unit_idx].Attribs_1 & USA_IMMUNITY_STONING) != 0)
                     &&
-                    (spell_idx == spl_Petrify)
+                    (spell_idx == ToIndex(Spell::Petrify))
                 ) continue;
                 if(
-                    (spell_idx == spl_Dispel_Evil)
+                    (spell_idx == ToIndex(Spell::DispelEvil))
                     &&
                     (battle_units[battle_unit_idx].race != ToIndex(Race::Death))
                     &&
                     (battle_units[battle_unit_idx].race != ToIndex(Race::Chaos))
                 ) continue;
                 if(
-                    (spell_idx == spl_Banish)
+                    (spell_idx == ToIndex(Spell::Banish))
                     &&
                     (battle_units[battle_unit_idx].race < ToIndex(Race::Arcane))
                 ) continue;
@@ -9506,7 +9506,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                 unit_resistance = Combat_Effective_Resistance(battle_units[battle_unit_idx], spell_data_table[spell_idx].magic_realm);
                 unit_resistance += spell_resistance_modifier;
                 if(unit_resistance >= 10) continue;
-                if(spell_idx == spl_Disintegrate)
+                if(spell_idx == ToIndex(Spell::Disintegrate))
                 {
                     target_value = Effective_Battle_Unit_Strength(battle_unit_idx);
                 }
@@ -9530,26 +9530,26 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                 enchantments = (_UNITS[battle_units[battle_unit_idx].unit_idx].enchantments | battle_units[battle_unit_idx].enchantments | battle_units[battle_unit_idx].item_enchantments);
                 if((enchantments & spell_data_table[spell_idx].enchantments) != 0) continue;
                 if(
-                    (spell_idx == spl_Stone_Skin)
+                    (spell_idx == ToIndex(Spell::StoneSkin))
                     &&
                     ((enchantments & UE_IRON_SKIN) != 0)
                 ) continue;
                 if(
-                    (spell_idx == spl_Resist_Elements)
+                    (spell_idx == ToIndex(Spell::ResistElements))
                     &&
                     ((enchantments & UE_ELEMENTAL_ARMOR) != 0)
                 ) continue;
                 if(
-                    (spell_idx == spl_Resist_Magic)
+                    (spell_idx == ToIndex(Spell::ResistMagic))
                     &&
                     ((enchantments & UE_WRAITH_FORM) != 0)
                 ) continue;
                 if(
-                    (spell_idx == spl_Flight)
+                    (spell_idx == ToIndex(Spell::Flight))
                     &&
                     ((battle_units[battle_unit_idx].Move_Flags & MV_FLYING) != 0)
                 ) continue;
-                if(spell_idx == spl_Berserk)
+                if(spell_idx == ToIndex(Spell::Berserk))
                 {
                     if(battle_units[battle_unit_idx].target_battle_unit_idx == ST_UNDEFINED) continue;
                     if(battle_units[battle_unit_idx].target_battle_unit_idx == battle_unit_idx) continue;
@@ -9574,7 +9574,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                 enchantments = (_UNITS[battle_units[battle_unit_idx].unit_idx].enchantments | battle_units[battle_unit_idx].enchantments | battle_units[battle_unit_idx].item_enchantments);
                 if((enchantments & spell_data_table[spell_idx].enchantments) != 0) continue;
                 if(
-                    (spell_idx == spl_Heroism)
+                    (spell_idx == ToIndex(Spell::Heroism))
                     &&
                     (_UNITS[battle_units[battle_unit_idx].unit_idx].Level > 2)
                 ) continue;
@@ -9616,12 +9616,12 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                     )
                 ) continue;
                 if(
-                    (spell_idx == spl_Creature_Binding)
+                    (spell_idx == ToIndex(Spell::CreatureBinding))
                     &&
                     (battle_units[battle_unit_idx].race < ToIndex(Race::Arcane))
                 ) continue;
                 if(
-                    (spell_idx == spl_Shatter)
+                    (spell_idx == ToIndex(Spell::Shatter))
                     &&
                     (battle_units[battle_unit_idx].melee <= 1)
                     &&
@@ -9682,7 +9682,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
             {
                 if(battle_units[battle_unit_idx].controller_idx == player_idx) continue;
                 if(battle_units[battle_unit_idx].status != bus_Active) continue;
-                if(spell_idx == spl_Web)
+                if(spell_idx == ToIndex(Spell::Web))
                 {
                     if((battle_units[battle_unit_idx].Abilities & UA_NONCORPOREAL) != 0) continue;
                     if(battle_units[battle_unit_idx].Web_HP > 0) continue;
@@ -9710,7 +9710,7 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                 if(Target_Is_Visible(battle_unit_idx) == ST_FALSE) continue;
                 target_value = Effective_Battle_Unit_Strength(battle_unit_idx);
                 if(
-                    (spell_idx == spl_Web)
+                    (spell_idx == ToIndex(Spell::Web))
                     &&
                     ((battle_units[battle_unit_idx].Move_Flags & MV_FLYING) != 0)
                 )
@@ -9742,14 +9742,14 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                 return ST_UNDEFINED;
             }
             if(
-                (spell_idx == spl_True_Light)
+                (spell_idx == ToIndex(Spell::TrueLight))
                 ||
-                (spell_idx == spl_Darkness)
+                (spell_idx == ToIndex(Spell::Darkness))
             )
             {
                 selected_target_idx = AITP_DarknessLight(spell_idx);
             }
-            else if(spell_idx == spl_Holy_Word)
+            else if(spell_idx == ToIndex(Spell::HolyWord))
             {
                 selected_target_idx = AITP_HolyWord(player_idx);
             }
@@ -9760,11 +9760,11 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
         } break;
         case scc_Special_Spell:
         {
-            if(spell_idx == spl_Healing)
+            if(spell_idx == ToIndex(Spell::Healing))
             {
                 selected_target_idx = AITP_Healing(player_idx);
             }
-            if(spell_idx == spl_Mass_Healing)
+            if(spell_idx == ToIndex(Spell::MassHealing))
             {
                 selected_target_idx = AITP_Healing(player_idx);
                 if(selected_target_idx > ST_UNDEFINED)
@@ -9772,31 +9772,31 @@ int16_t AITP_Combat_Spell(int16_t spell_idx, int16_t player_idx, int16_t * targe
                     selected_target_idx = 99;
                 }
             }
-            if(spell_idx == spl_Warp_Wood)
+            if(spell_idx == ToIndex(Spell::WarpWood))
             {
                 selected_target_idx = AITP_WarpWood(player_idx);
             }
-            if(spell_idx == spl_Warp_Creature)
+            if(spell_idx == ToIndex(Spell::WarpCreature))
             {
                 selected_target_idx = AITP_WarpCreature(player_idx);
             }
-            if(spell_idx == spl_Earth_To_Mud)
+            if(spell_idx == ToIndex(Spell::EarthToMud))
             {
                 selected_target_idx = AITP_EarthToMud(player_idx, target_wx, target_wy);
             }
-            if(spell_idx == spl_Disrupt)
+            if(spell_idx == ToIndex(Spell::Disrupt))
             {
                 selected_target_idx = AITP_Disrupt(player_idx, target_wx, target_wy);
             }
-            if(spell_idx == spl_Recall_Hero)
+            if(spell_idx == ToIndex(Spell::RecallHero))
             {
                 selected_target_idx = AITP_RecallHero(player_idx);
             }
-            if(spell_idx == spl_Cracks_Call)
+            if(spell_idx == ToIndex(Spell::CracksCall))
             {
                 selected_target_idx = AITP_CracksCall(player_idx, target_wx, target_wy);
             }
-            if(spell_idx == spl_Raise_Dead)
+            if(spell_idx == ToIndex(Spell::RaiseDead))
             {
                 selected_target_idx = 99;
                 *target_wx = 0;
@@ -9865,7 +9865,7 @@ int16_t AITP_DarknessLight(int16_t spell_idx)
     int16_t selected_target_idx = 0;
     int16_t itr = 0;
     selected_target_idx = ST_UNDEFINED;
-    if(spell_idx == spl_True_Light)
+    if(spell_idx == ToIndex(Spell::TrueLight))
     {
         niu_local_variable = ST_TRUE;
     }
@@ -9994,7 +9994,7 @@ int16_t AITP_WarpCreature(int16_t player_idx)
         if(bu_ptr->status != bus_Active) continue;
         if(bu_ptr->race >= ToIndex(Race::Arcane)) continue;  /* Fantastic creatures are exempt */
         if(!Target_Is_Visible(battle_unit_idx)) continue;
-        unit_resist = Combat_Effective_Resistance(battle_units[battle_unit_idx], spell_data_table[spl_Warp_Creature].magic_realm);
+        unit_resist = Combat_Effective_Resistance(battle_units[battle_unit_idx], spell_data_table[ToIndex(Spell::WarpCreature)].magic_realm);
         if(unit_resist >= 10) continue;
         /* attack value scaled by the failure chance of the resistance roll */
         target_value = (((((bu_ptr->melee + bu_ptr->ranged) * bu_ptr->figure_cnt) * (10 - unit_resist)) + 9) / 10);
@@ -10042,7 +10042,7 @@ int16_t AITP_Disintegrate(int16_t player_idx)
         {
             continue;
         }
-        effective_resist = Combat_Effective_Resistance(battle_units[unit_idx], spell_data_table[spl_Disintegrate].magic_realm);
+        effective_resist = Combat_Effective_Resistance(battle_units[unit_idx], spell_data_table[ToIndex(Spell::Disintegrate)].magic_realm);
         if(effective_resist > 10)
         {
             continue;
@@ -10433,17 +10433,17 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
         case scc_Direct_Damage_Variable:
         {
             Combat_Spell_Animation(target_cgx, target_cgy, spell_idx, player_idx, anims_on, caster_idx);
-            if(spell_idx == spl_Life_Drain)
+            if(spell_idx == ToIndex(Spell::LifeDrain))
             {
                 Apply_Life_Drain(target_idx, &damage_types[0], caster_idx, tscc);
             }
             // Fire Bolt, Ice Bolt, Lightning Bolt: +1 damage per extra mana spent
             if(
-                (spell_idx == spl_Fire_Bolt)
+                (spell_idx == ToIndex(Spell::FireBolt))
                 ||
-                (spell_idx == spl_Ice_Bolt)
+                (spell_idx == ToIndex(Spell::IceBolt))
                 ||
-                (spell_idx == spl_Lightning_Bolt)
+                (spell_idx == ToIndex(Spell::LightningBolt))
             )
             {
                 moves_left = spell_data_table[spell_idx].strength;
@@ -10454,7 +10454,7 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
                 Compute_Battle_Unit_Damage_From_Spell(spell_idx, target_idx, &damage_types[0], moves_left);
             }
             // Psionic_Blast: +1 damage per every 2 extra mana spent
-            if(spell_idx == spl_Psionic_Blast)
+            if(spell_idx == ToIndex(Spell::PsionicBlast))
             {
                 moves_left = spell_data_table[spell_idx].strength;
                 if(tscc > 0)
@@ -10464,7 +10464,7 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
                 Compute_Battle_Unit_Damage_From_Spell(spell_idx, target_idx, &damage_types[0], moves_left);
             }
             // Fireball: +1 damage per every 3 extra mana spent
-            if(spell_idx == spl_Fireball)
+            if(spell_idx == ToIndex(Spell::Fireball))
             {
                 moves_left = spell_data_table[spell_idx].strength;
                 if(tscc > 0)
@@ -10486,9 +10486,9 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
             if(
                 !(
                     (
-                        (spell_idx == spl_Banish)
+                        (spell_idx == ToIndex(Spell::Banish))
                         ||
-                        (spell_idx == spl_Dispel_Evil)
+                        (spell_idx == ToIndex(Spell::DispelEvil))
                     )
                     &&
                     ((enchantments & UE_SPELL_LOCK) != 0)
@@ -10496,7 +10496,7 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
             )
             {
                 Combat_Spell_Animation(target_cgx, target_cgy, spell_idx, player_idx, anims_on, caster_idx);
-                if(spell_idx == spl_Disintegrate)
+                if(spell_idx == ToIndex(Spell::Disintegrate))
                 {
                     if((Combat_Effective_Resistance(battle_units[target_idx], sbr_Chaos) + resistance_modifier) < 10)
                     {
@@ -10507,20 +10507,20 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
                 else
                 {
                     if(
-                        (spell_idx == spl_Dispel_Evil)
+                        (spell_idx == ToIndex(Spell::DispelEvil))
                         &&
                         ((_UNITS[battle_units[target_idx].unit_idx].mutations & UM_UNDEAD) != 0)
                     )
                     {
                         resistance_modifier -= 5;
                     }
-                    if(spell_idx == spl_Banish)
+                    if(spell_idx == ToIndex(Spell::Banish))
                     {
-                        resistance_modifier -= ((tscc - spell_data_table[spl_Banish].casting_cost) / 15);
+                        resistance_modifier -= ((tscc - spell_data_table[ToIndex(Spell::Banish)].casting_cost) / 15);
                     }
                     if(
                         !(
-                            (spell_idx == spl_Petrify)
+                            (spell_idx == ToIndex(Spell::Petrify))
                             &&
                             ((battle_units[target_idx].Attribs_1 & USA_IMMUNITY_STONING) != 0)
                         )
@@ -10560,9 +10560,9 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
             {
                 battle_units[target_idx].combat_effects |= spell_data_table[spell_idx].ce_idx;  // e.g., bue_Black_Sleep
                 if(
-                    (spell_idx == spl_Possession)
+                    (spell_idx == ToIndex(Spell::Possession))
                     ||
-                    (spell_idx == spl_Creature_Binding)
+                    (spell_idx == ToIndex(Spell::CreatureBinding))
                 )
                 {
                     if(battle_units[target_idx].controller_idx == _combat_attacker_player)
@@ -10578,7 +10578,7 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
                         battle_units[target_idx].action = bua_Ready;
                     }
                 }
-                if(spell_idx == spl_Black_Sleep)
+                if(spell_idx == ToIndex(Spell::BlackSleep))
                 {
                     battle_units[target_idx].action = bua_Finished;
                     battle_units[target_idx].movement_points = 0;
@@ -10622,7 +10622,7 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
                 (
                     ((battle_units[target_idx].Attribs_1 & USA_IMMUNITY_MAGIC) != 0)
                     &&
-                    (spell_idx != spl_Web)
+                    (spell_idx != ToIndex(Spell::Web))
                 )
                 ||
                 (
@@ -10654,7 +10654,7 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
                 // battle_units[target_idx].combat_effects |= spell_data_table[spell_idx].Param0;  // e.g., bue_Black_Sleep
                 /* CLAUDE */  /* REBUG */  /* asm 762: or ax, [word ptr Param0] - the 16-bit word, not the sign-extended low byte */
                 battle_units[target_idx].combat_effects |= *(int16_t *)&spell_data_table[spell_idx].Param0;
-                if(spell_idx == spl_Web)
+                if(spell_idx == ToIndex(Spell::Web))
                 {
                     battle_units[target_idx].Web_HP = 12;
                     battle_units[target_idx].action = bua_Finished;
@@ -10692,7 +10692,7 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
         {
             Combat_Spell_Animation(target_cgx, target_cgy, spell_idx, player_idx, anims_on, caster_idx);
             /* OGBUG  Haste's bue_Haste is set BEFORE the moves check, so Battle_Unit_Moves2() already returns the doubled allowance, which never equals the unit's current moves: the current (undoubled) moves are kept and written back below, and the doubling starts next turn */
-            if(spell_idx == spl_Haste)
+            if(spell_idx == ToIndex(Spell::Haste))
             {
                 battle_units[target_idx].combat_effects |= bue_Haste;
             }
@@ -10733,15 +10733,15 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
             Combat_Spell_Animation(target_cgx, target_cgy, spell_idx, player_idx, anims_on, caster_idx);
             // Combat Battlefield Enchantment  (NOT Combat Battlefield Instant)
             if(
-                (spell_idx != spl_Flame_Strike)
+                (spell_idx != ToIndex(Spell::FlameStrike))
                 &&
-                (spell_idx != spl_Holy_Word)
+                (spell_idx != ToIndex(Spell::HolyWord))
                 &&
-                (spell_idx != spl_Death_Spell)
+                (spell_idx != ToIndex(Spell::DeathSpell))
                 &&
-                (spell_idx != spl_Call_Chaos)
+                (spell_idx != ToIndex(Spell::CallChaos))
                 &&
-                (spell_idx != spl_Mass_Healing)
+                (spell_idx != ToIndex(Spell::MassHealing))
             )
             {
                 combat_enchantment_index = spell_data_table[spell_idx].ce_idx;
@@ -10749,7 +10749,7 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
                 {
                     combat_enchantment_index++;
                 }
-                if(spell_idx == spl_Counter_Magic)
+                if(spell_idx == ToIndex(Spell::CounterMagic))
                 {
                     combat_enchantments[combat_enchantment_index] = (int8_t)tscc;
                 }
@@ -10806,7 +10806,7 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
                 tscc *= 2;
             }
             /* OGBUG: should be if *3 else *2, in previous block */
-            if(spell_idx == spl_Disenchant_True)
+            if(spell_idx == ToIndex(Spell::DisenchantTrue))
             {
                 tscc *= 3;
             }
@@ -10859,7 +10859,7 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
             {
                 tscc *= 2;
             }
-            if(spell_idx == spl_Dispel_Magic_True)
+            if(spell_idx == ToIndex(Spell::DispelMagicTrue))
             {
                 tscc *= 3;
             }
@@ -10910,21 +10910,21 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
         case scc_Special_Spell:
         {
             if(
-                (spell_idx != spl_Wall_Of_Stone)
+                (spell_idx != ToIndex(Spell::WallOfStone))
                 &&
-                (spell_idx != spl_Raise_Dead)
+                (spell_idx != ToIndex(Spell::RaiseDead))
                 &&
-                (spell_idx != spl_Animate_Dead)
+                (spell_idx != ToIndex(Spell::AnimateDead))
             )
             {
                 Combat_Spell_Animation(target_cgx, target_cgy, spell_idx, player_idx, anims_on, caster_idx);
             }
             /* OGBUG: this was moved to scc_City_Enchantment_Positive */
-            if(spell_idx == spl_Wall_Of_Stone)
+            if(spell_idx == ToIndex(Spell::WallOfStone))
             {
-                Wall_Rise(spl_Wall_Of_Stone, caster_idx);
+                Wall_Rise(ToIndex(Spell::WallOfStone), caster_idx);
             }
-            if(spell_idx == spl_Warp_Wood)
+            if(spell_idx == ToIndex(Spell::WarpWood))
             {
                 battle_units[target_idx].ammo = 0;
                 battle_units[target_idx].ranged_type = rat_UNDEF;
@@ -10951,11 +10951,11 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
                     battle_units[target_idx].movement_points = (int8_t)moves_left;
                 }
             }
-            if(spell_idx == spl_Healing)
+            if(spell_idx == ToIndex(Spell::Healing))
             {
                 Battle_Unit_Heal(target_idx, 5, ST_FALSE);
             }
-            if(spell_idx == spl_Creature_Binding)
+            if(spell_idx == ToIndex(Spell::CreatureBinding))
             {
                 resist_fails = Combat_Resistance_Check(battle_units[target_idx], resistance_modifier, spell_data_table[spell_idx].magic_realm);
                 if(resist_fails > 0)
@@ -10971,7 +10971,7 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
                     }
                 }
             }
-            if(spell_idx == spl_Warp_Creature)
+            if(spell_idx == ToIndex(Spell::WarpCreature))
             {
                 resist_fails = Combat_Resistance_Check(battle_units[target_idx], resistance_modifier, spell_data_table[spell_idx].magic_realm);
                 if(resist_fails > 0)
@@ -11002,35 +11002,35 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
                 }
             }
             if(
-                (spell_idx == spl_Recall_Hero)
+                (spell_idx == ToIndex(Spell::RecallHero))
                 ||
-                (spell_idx == spl_Word_Of_Recall)
+                (spell_idx == ToIndex(Spell::WordOfRecall))
             )
             {
                 /* OGBUG  End_Of_Combat() sets every regenerating unit of the winning side whose status is <= bus_Dead back to bus_Active without excluding bus_Recalled, so a recalled regenerating unit (e.g. a hero with a Regeneration item) stays where the battle was */
                 battle_units[target_idx].status = bus_Recalled;
             }
-            if(spell_idx == spl_Magic_Vortex)
+            if(spell_idx == ToIndex(Spell::MagicVortex))
             {
                 Magic_Vortex_Create(player_idx, target_cgx, target_cgy);
             }
-            if(spell_idx == spl_Earth_To_Mud)
+            if(spell_idx == ToIndex(Spell::EarthToMud))
             {
                 Apply_Earth_To_Mud(target_cgx, target_cgy);
             }
-            if(spell_idx == spl_Cracks_Call)
+            if(spell_idx == ToIndex(Spell::CracksCall))
             {
                 Apply_Cracks_Call(target_cgx, target_cgy);
             }
-            if(spell_idx == spl_Disrupt)
+            if(spell_idx == ToIndex(Spell::Disrupt))
             {
                 battlefield->walls[(target_cgy - 10)][(target_cgx - 5)] = 2;
             }
-            if(spell_idx == spl_Raise_Dead)
+            if(spell_idx == ToIndex(Spell::RaiseDead))
             {
                 Cast_Raise_Dead(player_idx, caster_idx, target_cgx, target_cgy);
             }
-            if(spell_idx == spl_Animate_Dead)
+            if(spell_idx == ToIndex(Spell::AnimateDead))
             {
                 Cast_Animate_Dead(player_idx, caster_idx);
             }
@@ -11322,7 +11322,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
     /* HACK */  target_idx = Stack_Garbage();  /* CLAUDE */  /* OG: [bp+target_idx] is never initialized; a first-click wall pick returns it */
     Assign_Auto_Function(Combat_Spell_Target_Screen_Draw, 2);
     g_spellbook_anim_stage = 0;
-    if(spell_idx == spl_NONE)
+    if(spell_idx == ToIndex(Spell::None))
     {
         _combat_spell_target_type = cstt_Tile_NoUnit;
     }
@@ -11343,14 +11343,14 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
             } // FALL-THROUGH
             case scc_Special_Spell:
             {
-                if(spell_idx == spl_Healing)
+                if(spell_idx == ToIndex(Spell::Healing))
                 {
                     _combat_spell_target_type = cstt_FriendlyUnit;
                 }
                 if(
-                    (spell_idx == spl_Raise_Dead)
+                    (spell_idx == ToIndex(Spell::RaiseDead))
                     ||
-                    (spell_idx == spl_Animate_Dead)
+                    (spell_idx == ToIndex(Spell::AnimateDead))
                 )
                 {
                     if(_combat_attacker_player == HUMAN_PLAYER_IDX)
@@ -11363,36 +11363,36 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                     }
                 }
                 if(
-                    (spell_idx == spl_Warp_Creature)
+                    (spell_idx == ToIndex(Spell::WarpCreature))
                     ||
-                    (spell_idx == spl_Creature_Binding)
+                    (spell_idx == ToIndex(Spell::CreatureBinding))
                     ||
-                    (spell_idx == spl_Warp_Wood)
+                    (spell_idx == ToIndex(Spell::WarpWood))
                 )
                 {
                     _combat_spell_target_type = cstt_EnemyUnit;
                 }
                 if(
-                    (spell_idx == spl_Earth_To_Mud)
+                    (spell_idx == ToIndex(Spell::EarthToMud))
                     ||
-                    (spell_idx == spl_Cracks_Call)
+                    (spell_idx == ToIndex(Spell::CracksCall))
                 )
                 {
                     _combat_spell_target_type = cstt_Tile;
                 }
-                if(spell_idx == spl_Magic_Vortex)
+                if(spell_idx == ToIndex(Spell::MagicVortex))
                 {
                     _combat_spell_target_type = cstt_Tile_NoUnit;
                 }
-                if(spell_idx == spl_Disrupt)
+                if(spell_idx == ToIndex(Spell::Disrupt))
                 {
                     _combat_spell_target_type = cstt_Wall;
                 }
-                if(spell_idx == spl_Recall_Hero)
+                if(spell_idx == ToIndex(Spell::RecallHero))
                 {
                     _combat_spell_target_type = cstt_FriendlyHero;
                 }
-                if(spell_idx == spl_Word_Of_Recall)
+                if(spell_idx == ToIndex(Spell::WordOfRecall))
                 {
                     _combat_spell_target_type = cstt_FriendlyUnit;
                 }
@@ -11559,7 +11559,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                     {
                         leave_screen = ST_TRUE;
                     }
-                    if(spell_idx == spl_Creature_Binding)
+                    if(spell_idx == ToIndex(Spell::CreatureBinding))
                     {
                         if(battle_units[target_idx].race < ToIndex(Race::Arcane))
                         {
@@ -11570,7 +11570,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                             Warn1(GUI_NearMsgString);
                         }
                     }
-                    if(spell_idx == spl_Banish)
+                    if(spell_idx == ToIndex(Spell::Banish))
                     {
                         if(battle_units[target_idx].race < ToIndex(Race::Arcane))
                         {
@@ -11582,7 +11582,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                         }
                     }
                     /* OGBUG  the Chaos / Death creature test exists only for Star Fires: Dispel Evil has none, so the human can cast it on Nature, Sorcery and Life units; and there is no Life Drain test (the AI's target picker skips Race::Death and USA_IMMUNITY_DEATH), so the human can drain Death creatures and Death-immune units */
-                    if(spell_idx == spl_Star_Fires)
+                    if(spell_idx == ToIndex(Spell::StarFires))
                     {
                         if(
                             battle_units[target_idx].race != ToIndex(Race::Chaos)
@@ -11595,7 +11595,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                             Warn1(GUI_NearMsgString);
                         }
                     }
-                    if(spell_idx == spl_Web)
+                    if(spell_idx == ToIndex(Spell::Web))
                     {
                         if(battle_units[target_idx].Abilities & UA_NONCORPOREAL)
                         {
@@ -11604,7 +11604,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                             Warn1(GUI_NearMsgString);
                         }
                     }
-                    if(spell_idx == spl_Warp_Wood)
+                    if(spell_idx == ToIndex(Spell::WarpWood))
                     {
                         if((battle_units[target_idx].ranged_type / 10) != rag_Missile)
                         {
@@ -11621,7 +11621,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                         spell_data_table[spell_idx].type == scc_Unresistable_Spell
                     )
                     {
-                        if(spell_idx == spl_Web)
+                        if(spell_idx == ToIndex(Spell::Web))
                         {
                             if(battle_units[target_idx].Web_HP > 0)
                             {
@@ -11693,7 +11693,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                             leave_screen = 1;
                         }
                     }
-                    if(spell_idx == spl_Healing)
+                    if(spell_idx == ToIndex(Spell::Healing))
                     {
                         if(
                             battle_units[target_idx].race == ToIndex(Race::Death)
@@ -11712,7 +11712,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                         spell_data_table[spell_idx].type == scc_Unit_Enchantment_Normal_Only
                     )
                     {
-                        if(spell_idx == spl_Haste)
+                        if(spell_idx == ToIndex(Spell::Haste))
                         {
                             if(battle_units[target_idx].combat_effects & bue_Haste)
                             {
@@ -11735,7 +11735,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                         }
                         else
                         {
-                            if(spell_idx == spl_Immolation)
+                            if(spell_idx == ToIndex(Spell::Immolation))
                             {
                                 if((battle_units[target_idx].Attribs_2 & USA_IMMOLATION) != 0)
                                 {
@@ -11744,7 +11744,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                                     Warn1(GUI_NearMsgString);
                                 }
                             }
-                            if(spell_idx == spl_Cloak_Of_Fear)
+                            if(spell_idx == ToIndex(Spell::CloakOfFear))
                             {
                                 if((battle_units[target_idx].Attribs_2 & USA_CAUSEFEAR) != 0)
                                 {
@@ -11753,7 +11753,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                                     Warn1(GUI_NearMsgString);
                                 }
                             }
-                            if(spell_idx == spl_True_Sight)
+                            if(spell_idx == ToIndex(Spell::TrueSight))
                             {
                                 if(battle_units[target_idx].Attribs_1 & USA_IMMUNITY_ILLUSION)
                                 {
@@ -11762,7 +11762,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                                     Warn1(GUI_NearMsgString);
                                 }
                             }
-                            if(spell_idx == spl_Magic_Immunity)
+                            if(spell_idx == ToIndex(Spell::MagicImmunity))
                             {
                                 if(battle_units[target_idx].Attribs_1 & USA_IMMUNITY_MAGIC)
                                 {
@@ -11771,7 +11771,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                                     Warn1(GUI_NearMsgString);
                                 }
                             }
-                            if(spell_idx == spl_Planar_Travel)
+                            if(spell_idx == ToIndex(Spell::PlanarTravel))
                             {
                                 if((battle_units[target_idx].Abilities & UA_PLANARTRAVEL) != 0)
                                 {
@@ -11780,7 +11780,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                                     Warn1(GUI_NearMsgString);
                                 }
                             }
-                            if(spell_idx == spl_Invisibility)
+                            if(spell_idx == ToIndex(Spell::Invisibility))
                             {
                                 if(battle_units[target_idx].Abilities & UA_INVISIBILITY)
                                 {
@@ -11789,7 +11789,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                                     Warn1(GUI_NearMsgString);
                                 }
                             }
-                            if(spell_idx == spl_Wraith_Form)
+                            if(spell_idx == ToIndex(Spell::WraithForm))
                             {
                                 if(battle_units[target_idx].Abilities & UA_NONCORPOREAL)
                                 {
@@ -11798,7 +11798,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                                     Warn1(GUI_NearMsgString);
                                 }
                             }
-                            if(spell_idx == spl_Wind_Walking)
+                            if(spell_idx == ToIndex(Spell::WindWalking))
                             {
                                 if(battle_units[target_idx].Abilities & UA_WINDWALKING)
                                 {
@@ -11807,7 +11807,7 @@ int16_t Combat_Spell_Target_Screen(int16_t spell_idx, int16_t * target_cgx, int1
                                     Warn1(GUI_NearMsgString);
                                 }
                             }
-                            if(spell_idx == spl_Regeneration)
+                            if(spell_idx == ToIndex(Spell::Regeneration))
                             {
                                 if(battle_units[target_idx].Abilities & UA_REGENERATION)
                                 {
@@ -12705,7 +12705,7 @@ void Summon_Demon(int16_t caster_idx)
         cgy = (8 + Random(3));
     } while(g_combat_grid_action_map[cgy][cgx] >= 0);
     Prepare_Battle_Unit_Summons(battle_units[caster_idx].controller_idx, (_units - 1), cgx, cgy);
-    Battle_Unit_Summon_Animation((_combat_total_unit_count - 1), cgx, cgy, spl_NONE, caster_idx);
+    Battle_Unit_Summon_Animation((_combat_total_unit_count - 1), cgx, cgy, ToIndex(Spell::None), caster_idx);
 }
 
 
@@ -12951,7 +12951,7 @@ void Combat_Cast_Spell_Message(int16_t caster_idx, int16_t spell_idx)
             }
         }
     }
-    if(spell_idx != spl_NONE)
+    if(spell_idx != ToIndex(Spell::None))
     {
         String_Copy_Far(spell_name, spell_data_table[spell_idx].name);
         stu_strcat(GUI_NearMsgString, spell_name);
@@ -14042,7 +14042,7 @@ void Battle_Unit_Process_Attack(int16_t attacker_battle_unit_idx, int16_t figure
         {
             // sets damage_types[0]
 
-            Compute_Battle_Unit_Damage_From_Spell(spl_Fireball, defender_battle_unit_idx, &new_damage_array[0], 4);
+            Compute_Battle_Unit_Damage_From_Spell(ToIndex(Spell::Fireball), defender_battle_unit_idx, &new_damage_array[0], 4);
         }
         // Stonig Gaze - before melee combat
         if(
@@ -15510,7 +15510,7 @@ int16_t Target_Unit_Value(int16_t attacker_idx, int16_t target_idx, int16_t has_
     //         if(Battle_Unit_Is_Within_City(target_idx) == 1 && Battle_Unit_Is_Within_City(attacker_idx) == 0)
     //         {
     //             /* Predict damage from Fireball (used as proxy for Wall of Fire damage) */
-    //             Compute_Battle_Unit_Damage_From_Spell(spl_Fireball, attacker_idx, damage_array, 0);
+    //             Compute_Battle_Unit_Damage_From_Spell(Spell::Fireball, attacker_idx, damage_array, 0);
     //             if(damage_array[0] > 1)
     //             {
     //                 ship_value = -20;
@@ -15692,7 +15692,7 @@ int16_t Target_Unit_Value(int16_t attacker_idx, int16_t target_idx, int16_t has_
         (Battle_Unit_Is_Within_City(attacker_idx) == ST_FALSE)
     )
     {
-        Compute_Battle_Unit_Damage_From_Spell(spl_Fireball, attacker_idx, &damage_array[0], 0);
+        Compute_Battle_Unit_Damage_From_Spell(ToIndex(Spell::Fireball), attacker_idx, &damage_array[0], 0);
         if(damage_array[0] > 1)
         {
             ship_value = -20;
@@ -17691,7 +17691,7 @@ int16_t Undeployable_Battle_Units_On_Water(int16_t player_idx)
                     ||
                     ((_UNITS[battle_units[itr_battle_units].unit_idx].enchantments & UE_WIND_WALKING) != 0)
                     ||
-                    (_UNITS[battle_units[itr_battle_units].unit_idx].type == spell_data_table[spl_Floating_Island].unit_type)
+                    (_UNITS[battle_units[itr_battle_units].unit_idx].type == spell_data_table[ToIndex(Spell::FloatingIsland)].unit_type)
                 )
                 {
                     return 0;
@@ -17923,7 +17923,7 @@ void Check_Wall_Of_Fire_Attack(int16_t battle_unit_idx)
         (battle_units[battle_unit_idx].target_cgy <= MAX_CGY_CITY)
     )
     {
-        Compute_Battle_Unit_Damage_From_Spell(spl_Fireball, battle_unit_idx, &damage_array[0], 0);
+        Compute_Battle_Unit_Damage_From_Spell(ToIndex(Spell::Fireball), battle_unit_idx, &damage_array[0], 0);
         Battle_Unit_Commit_Damage(battle_unit_idx, &damage_array[0]);
     }
 }
@@ -18075,15 +18075,15 @@ int16_t Battle_Unit_Is_Summoned_Creature(int16_t battle_unit_idx)
     int16_t unit_type = 0;
     unit_type = _UNITS[battle_units[battle_unit_idx].unit_idx].type;
     if(
-        (spell_data_table[spl_Fire_Elemental].unit_type == unit_type)
+        (spell_data_table[ToIndex(Spell::FireElemental)].unit_type == unit_type)
         ||
-        (spell_data_table[spl_Earth_Elemental].unit_type == unit_type)
+        (spell_data_table[ToIndex(Spell::EarthElemental)].unit_type == unit_type)
         ||
-        (spell_data_table[spl_Phantom_Beast].unit_type == unit_type)
+        (spell_data_table[ToIndex(Spell::PhantomBeast)].unit_type == unit_type)
         ||
-        (spell_data_table[spl_Phantom_Warriors].unit_type == unit_type)
+        (spell_data_table[ToIndex(Spell::PhantomWarriors)].unit_type == unit_type)
         ||
-        (spell_data_table[spl_Air_Elemental].unit_type == unit_type)
+        (spell_data_table[ToIndex(Spell::AirElemental)].unit_type == unit_type)
         ||
         (unit_type == ToIndex(UnitType::Demon))
     )
@@ -18900,7 +18900,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
         loc_C2EF0 Dispel_Magic, loc_C2FDC Disenchant_True/Disenchant_Area, loc_C323E Recall_Hero; the cases were reordered to match (bodies moved intact) */
     switch(spell_idx)
     {
-        case spl_Resist_Elements:
+        case ToIndex(Spell::ResistElements):
             spell_value += ((opp_unit_realms[sbr_Nature] + opp_unit_realms[sbr_Chaos]) / 4);
             if(
                 ((opp_spell_realms & 0) != 0) || ((opp_spell_realms & 2) != 0)  /* OGBUG  off-by-one realm bit, see AI_Prepare_Combat_Realm_Threats() */
@@ -18917,21 +18917,21 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        case spl_Stone_Skin:
+        case ToIndex(Spell::StoneSkin):
             spell_value += group_4[player_mode_level];
             spell_value += 15;
             break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C191B: jmp loc_C2D90 - spl_Ice_Bolt has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Word_Of_Death group as its own case with that group's body */
-        case spl_Ice_Bolt:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C191B: jmp loc_C2D90 - Spell::IceBolt has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::WordOfDeath group as its own case with that group's body */
+        case ToIndex(Spell::IceBolt):
         {
             spell_value += group_5[player_mode_level];
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C191E: jmp loc_C2D90 - spl_Petrify has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Word_Of_Death group as its own case with that group's body */
-        case spl_Petrify:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C191E: jmp loc_C2D90 - Spell::Petrify has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::WordOfDeath group as its own case with that group's body */
+        case ToIndex(Spell::Petrify):
         {
             spell_value += group_5[player_mode_level];
         } break;
-        case spl_Wall_Of_Stone:
+        case ToIndex(Spell::WallOfStone):
             counter = 0;
             if(player_idx == _combat_defender_player)
             {
@@ -18951,7 +18951,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value = -100;
             }
             break;
-        case spl_Web:
+        case ToIndex(Spell::Web):
             spell_value += group_2[player_mode_level];
             counter = 0;
             for(battle_unit_idx = 0; ((battle_unit_idx < _combat_total_unit_count) && (counter == 0)); battle_unit_idx++)
@@ -18963,7 +18963,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             }
             spell_value += (counter * 10);
             break;
-        case spl_Earth_To_Mud:
+        case ToIndex(Spell::EarthToMud):
             counter = 0;
             local_var = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
@@ -18988,14 +18988,14 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        case spl_Call_Lightning:
+        case ToIndex(Spell::CallLightning):
             if(player_mode_level > 1)
             {
                 spell_value += (enemy_units * 4);
             }
             spell_value += group_5[player_mode_level];
             break;
-        case spl_Cracks_Call:
+        case ToIndex(Spell::CracksCall):
             if(_combat_structure != cs_OceanTerrainType)
             {
                 spell_value += group_5[player_mode_level];
@@ -19009,7 +19009,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value = -100;
             }
             break;
-        case spl_Elemental_Armor:
+        case ToIndex(Spell::ElementalArmor):
             spell_value += ((opp_unit_realms[sbr_Nature] + opp_unit_realms[sbr_Chaos]) / 2);
             if(((opp_spell_realms & 0) != 0) || ((opp_spell_realms & 2) != 0))  /* OGBUG  off-by-one realm bit, see AI_Prepare_Combat_Realm_Threats() */
             {
@@ -19024,11 +19024,11 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        case spl_Iron_Skin:
+        case ToIndex(Spell::IronSkin):
             spell_value += group_4[player_mode_level];
             spell_value += 35;
             break;
-        case spl_Earth_Elemental:
+        case ToIndex(Spell::EarthElemental):
         {
             if(_combat_structure == cs_OceanTerrainType)
             {
@@ -19039,12 +19039,12 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value += group_1[player_mode_level];
             }
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C1BB7 is the jump target of spl_Regeneration only; spl_Shatter, spl_Holy_Armor, spl_Cloak_Of_Fear, spl_Wraith_Form each have their own jump target (a jmp to a merged copy of this body: BCC merges identical case bodies), so the grouped case labels were split into separate cases, in their asm positions */
-        case spl_Regeneration:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C1BB7 is the jump target of Spell::Regeneration only; Spell::Shatter, Spell::HolyArmor, Spell::CloakOfFear, Spell::WraithForm each have their own jump target (a jmp to a merged copy of this body: BCC merges identical case bodies), so the grouped case labels were split into separate cases, in their asm positions */
+        case ToIndex(Spell::Regeneration):
         {
             spell_value += group_4[player_mode_level];
         } break;
-        case spl_Resist_Magic:
+        case ToIndex(Spell::ResistMagic):
             counter = 0;
             for(realm_idx = 0; realm_idx < 5; realm_idx++)
             {
@@ -19064,7 +19064,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        case spl_Dispel_Magic_True:
+        case ToIndex(Spell::DispelMagicTrue):
         {
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
@@ -19131,13 +19131,13 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C1CFA: jmp loc_C2D90 - spl_Psionic_Blast has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Word_Of_Death group as its own case with that group's body */
-        case spl_Psionic_Blast:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C1CFA: jmp loc_C2D90 - Spell::PsionicBlast has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::WordOfDeath group as its own case with that group's body */
+        case ToIndex(Spell::PsionicBlast):
         {
             spell_value += group_5[player_mode_level];
         } break;
-        case spl_Word_Of_Recall:
-            if(_players[player_idx].casting_spell_idx == spl_Spell_Of_Return)
+        case ToIndex(Spell::WordOfRecall):
+            if(_players[player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
             {
                 spell_value = -100;
             }
@@ -19177,7 +19177,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 }
             }
             break;
-        case spl_Phantom_Warriors:
+        case ToIndex(Spell::PhantomWarriors):
             if(_combat_structure == cs_OceanTerrainType)
             {
                 spell_value -= 100;
@@ -19191,7 +19191,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value = -100;
             }
             break;
-        case spl_Counter_Magic:
+        case ToIndex(Spell::CounterMagic):
             if(opp_spell_realms > 0)
             {
                 spell_value += ((rp_realm_threat_value * 4) + 30);
@@ -19202,12 +19202,12 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value = -100;
             }
             break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C1E1C: jmp loc_C29EB - spl_Vertigo has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Weakness group as its own case with that group's body */
-        case spl_Vertigo:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C1E1C: jmp loc_C29EB - Spell::Vertigo has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::Weakness group as its own case with that group's body */
+        case ToIndex(Spell::Vertigo):
         {
             spell_value += group_2[player_mode_level];
         } break;
-        case spl_Guardian_Wind:
+        case ToIndex(Spell::GuardianWind):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19222,7 +19222,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value += counter;
             }
             break;
-        case spl_Flight:
+        case ToIndex(Spell::Flight):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19238,27 +19238,27 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             }
             spell_value += (counter * 2);
             break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C1F08: jmp loc_C2D90 - spl_Banish has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Word_Of_Death group as its own case with that group's body */
-        case spl_Banish:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C1F08: jmp loc_C2D90 - Spell::Banish has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::WordOfDeath group as its own case with that group's body */
+        case ToIndex(Spell::Banish):
         {
             spell_value += group_5[player_mode_level];
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C1F0B: jmp loc_C2BAC - spl_Phantom_Beast and spl_Air_Elemental (loc_C1F11) each have their own jump target, both a jmp to the merged 'spell_value += group_1[]' tail of spl_Possession's body at loc_C2BAC (BCC merges identical code), so the grouped case labels were split into separate cases, in their asm positions */
-        case spl_Phantom_Beast:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C1F0B: jmp loc_C2BAC - Spell::PhantomBeast and Spell::AirElemental (loc_C1F11) each have their own jump target, both a jmp to the merged 'spell_value += group_1[]' tail of Spell::Possession's body at loc_C2BAC (BCC merges identical code), so the grouped case labels were split into separate cases, in their asm positions */
+        case ToIndex(Spell::PhantomBeast):
         {
             spell_value += group_1[player_mode_level];
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C1F0E: jmp loc_C29EB - spl_Confusion has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Weakness group as its own case with that group's body */
-        case spl_Confusion:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C1F0E: jmp loc_C29EB - Spell::Confusion has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::Weakness group as its own case with that group's body */
+        case ToIndex(Spell::Confusion):
         {
             spell_value += group_2[player_mode_level];
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C1F11: jmp loc_C2BAC - spl_Air_Elemental has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Phantom_Beast group as its own case with that group's body */
-        case spl_Air_Elemental:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C1F11: jmp loc_C2BAC - Spell::AirElemental has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::PhantomBeast group as its own case with that group's body */
+        case ToIndex(Spell::AirElemental):
         {
             spell_value += group_1[player_mode_level];
         } break;
-        case spl_Mass_Invisibility:
+        case ToIndex(Spell::MassInvisibility):
         {
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
@@ -19282,17 +19282,17 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C1FA9: jmp loc_C26D3 - spl_Haste has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Heroism group as its own case with that group's body */
-        case spl_Haste:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C1FA9: jmp loc_C26D3 - Spell::Haste has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::Heroism group as its own case with that group's body */
+        case ToIndex(Spell::Haste):
         {
             spell_value += group_3[player_mode_level];
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C1FAC: jmp loc_C29EB - spl_Mind_Storm has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Weakness group as its own case with that group's body */
-        case spl_Mind_Storm:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C1FAC: jmp loc_C29EB - Spell::MindStorm has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::Weakness group as its own case with that group's body */
+        case ToIndex(Spell::MindStorm):
         {
             spell_value += group_2[player_mode_level];
         } break;
-        case spl_Magic_Immunity:
+        case ToIndex(Spell::MagicImmunity):
             counter = 0;
             for(realm_idx = 0; realm_idx < 5; realm_idx++)
             {
@@ -19312,7 +19312,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        case spl_Creature_Binding:
+        case ToIndex(Spell::CreatureBinding):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19332,7 +19332,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value += 20;
             }
             break;
-        case spl_Invisibility:
+        case ToIndex(Spell::Invisibility):
         {
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
@@ -19359,12 +19359,12 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value = -100;
             }
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C2120: jmp loc_C2D90 - spl_Fire_Bolt has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Word_Of_Death group as its own case with that group's body */
-        case spl_Fire_Bolt:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C2120: jmp loc_C2D90 - Spell::FireBolt has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::WordOfDeath group as its own case with that group's body */
+        case ToIndex(Spell::FireBolt):
         {
             spell_value += group_5[player_mode_level];
         } break;
-        case spl_Flame_Blade:
+        case ToIndex(Spell::FlameBlade):
         {
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
@@ -19393,12 +19393,12 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             }
             spell_value += group_3[player_mode_level];
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C21D9: jmp loc_C2D90 - spl_Lightning_Bolt has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Word_Of_Death group as its own case with that group's body */
-        case spl_Lightning_Bolt:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C21D9: jmp loc_C2D90 - Spell::LightningBolt has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::WordOfDeath group as its own case with that group's body */
+        case ToIndex(Spell::LightningBolt):
         {
             spell_value += group_5[player_mode_level];
         } break;
-        case spl_Disrupt:
+        case ToIndex(Spell::Disrupt):
             if((player_idx == _combat_attacker_player) && (battlefield->walled > 0))
             {
                 spell_value += 20;
@@ -19408,12 +19408,12 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C21FE: jmp loc_C1BB7 - spl_Shatter has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Regeneration group as its own case with that group's body */
-        case spl_Shatter:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C21FE: jmp loc_C1BB7 - Spell::Shatter has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::Regeneration group as its own case with that group's body */
+        case ToIndex(Spell::Shatter):
         {
             spell_value += group_4[player_mode_level];
         } break;
-        case spl_Fireball:
+        case ToIndex(Spell::Fireball):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19430,7 +19430,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value += ((counter - 3) * 5);
             }
             break;
-        case spl_Wall_Of_Fire:
+        case ToIndex(Spell::WallOfFire):
             counter = 0;
             if(player_idx == _combat_defender_player)
             {
@@ -19450,7 +19450,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value = -100;
             }
             break;
-        case spl_Fire_Elemental:
+        case ToIndex(Spell::FireElemental):
         {
             if(_combat_structure == cs_OceanTerrainType)
             {
@@ -19461,12 +19461,12 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value += group_1[player_mode_level];
             }
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C234A: jmp loc_C29EB - spl_Warp_Creature has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Weakness group as its own case with that group's body */
-        case spl_Warp_Creature:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C234A: jmp loc_C29EB - Spell::WarpCreature has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::Weakness group as its own case with that group's body */
+        case ToIndex(Spell::WarpCreature):
         {
             spell_value += group_2[player_mode_level];
         } break;
-        case spl_Eldritch_Weapon:
+        case ToIndex(Spell::EldritchWeapon):
         {
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
@@ -19495,18 +19495,18 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             }
             spell_value += group_3[player_mode_level];
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C2403: jmp loc_C29EB - spl_Warp_Wood has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Weakness group as its own case with that group's body */
-        case spl_Warp_Wood:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C2403: jmp loc_C29EB - Spell::WarpWood has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::Weakness group as its own case with that group's body */
+        case ToIndex(Spell::WarpWood):
         {
             spell_value += group_2[player_mode_level];
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C2406 is the jump target of spl_Immolation only; spl_Berserk each have their own jump target (a jmp to a merged copy of this body: BCC merges identical case bodies), so the grouped case labels were split into separate cases, in their asm positions */
-        case spl_Immolation:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C2406 is the jump target of Spell::Immolation only; Spell::Berserk each have their own jump target (a jmp to a merged copy of this body: BCC merges identical case bodies), so the grouped case labels were split into separate cases, in their asm positions */
+        case ToIndex(Spell::Immolation):
         {
             spell_value += group_3[player_mode_level];
             spell_value += 10;
         } break;
-        case spl_Metal_Fires:
+        case ToIndex(Spell::MetalFires):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19525,32 +19525,32 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C2484: jmp loc_C2D90 - spl_Magic_Vortex has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Word_Of_Death group as its own case with that group's body */
-        case spl_Magic_Vortex:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C2484: jmp loc_C2D90 - Spell::MagicVortex has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::WordOfDeath group as its own case with that group's body */
+        case ToIndex(Spell::MagicVortex):
         {
             spell_value += group_5[player_mode_level];
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C2487: jmp loc_C2D90 - spl_Warp_Lightning has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Word_Of_Death group as its own case with that group's body */
-        case spl_Warp_Lightning:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C2487: jmp loc_C2D90 - Spell::WarpLightning has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::WordOfDeath group as its own case with that group's body */
+        case ToIndex(Spell::WarpLightning):
         {
             spell_value += group_5[player_mode_level];
         } break;
-        case spl_Disintegrate:
+        case ToIndex(Spell::Disintegrate):
         {
             spell_value += group_5[player_mode_level];
             spell_value += 25;
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C24A0: jmp loc_C2D90 - spl_Doom_Bolt has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Word_Of_Death group as its own case with that group's body */
-        case spl_Doom_Bolt:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C24A0: jmp loc_C2D90 - Spell::DoomBolt has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::WordOfDeath group as its own case with that group's body */
+        case ToIndex(Spell::DoomBolt):
         {
             spell_value += group_5[player_mode_level];
         } break;
-        case spl_Flame_Strike:
+        case ToIndex(Spell::FlameStrike):
         {
             spell_value += group_5[player_mode_level];
             spell_value += (enemy_units * 2);
         } break;
-        case spl_Warp_Reality:
+        case ToIndex(Spell::WarpReality):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19575,7 +19575,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        case spl_Holy_Weapon:
+        case ToIndex(Spell::HolyWeapon):
         {
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
@@ -19604,7 +19604,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             }
             spell_value += group_3[player_mode_level];
         } break;
-        case spl_Bless:
+        case ToIndex(Spell::Bless):
             spell_value += ((opp_unit_realms[sbr_Death] + opp_unit_realms[sbr_Chaos]) / 4);
             if(((opp_spell_realms & 8) != 0) || ((opp_spell_realms & 2) != 0))  /* OGBUG  off-by-one realm bit, see AI_Prepare_Combat_Realm_Threats() */
             {
@@ -19619,21 +19619,21 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C262B: jmp loc_C2D90 - spl_Star_Fires has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Word_Of_Death group as its own case with that group's body */
-        case spl_Star_Fires:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C262B: jmp loc_C2D90 - Spell::StarFires has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::WordOfDeath group as its own case with that group's body */
+        case ToIndex(Spell::StarFires):
         {
             spell_value += group_5[player_mode_level];
         } break;
-        case spl_Healing:
+        case ToIndex(Spell::Healing):
         {
             spell_value += (Effective_Battle_Unit_Strength(target_value) / 4);
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C2640: jmp loc_C1BB7 - spl_Holy_Armor has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Regeneration group as its own case with that group's body */
-        case spl_Holy_Armor:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C2640: jmp loc_C1BB7 - Spell::HolyArmor has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::Regeneration group as its own case with that group's body */
+        case ToIndex(Spell::HolyArmor):
         {
             spell_value += group_4[player_mode_level];
         } break;
-        case spl_True_Light:
+        case ToIndex(Spell::TrueLight):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19656,12 +19656,12 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value += (counter * 3);
             }
             break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C26D3 is the jump target of spl_Heroism only; spl_Haste each have their own jump target (a jmp to a merged copy of this body: BCC merges identical case bodies), so the grouped case labels were split into separate cases, in their asm positions */
-        case spl_Heroism:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C26D3 is the jump target of Spell::Heroism only; Spell::Haste each have their own jump target (a jmp to a merged copy of this body: BCC merges identical case bodies), so the grouped case labels were split into separate cases, in their asm positions */
+        case ToIndex(Spell::Heroism):
         {
             spell_value += group_3[player_mode_level];
         } break;
-        case spl_True_Sight:
+        case ToIndex(Spell::TrueSight):
         {
             spell_value += (opp_unit_realms[sbr_Sorcery] / 2);
             if((opp_spell_realms & 1) != 0)  /* OGBUG  off-by-one realm bit, see AI_Prepare_Combat_Realm_Threats() */
@@ -19677,7 +19677,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
         } break;
-        case spl_Prayer:
+        case ToIndex(Spell::Prayer):
         {
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
@@ -19689,12 +19689,12 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             spell_value += group_3[player_mode_level];
             spell_value += (counter * 2);
         } break;
-        case spl_Invulnerability:
+        case ToIndex(Spell::Invulnerability):
         {
             spell_value += group_4[player_mode_level];
             spell_value += 30;
         } break;
-        case spl_Mass_Healing:
+        case ToIndex(Spell::MassHealing):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19715,7 +19715,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value = -1000;
             }
             break;
-        case spl_Raise_Dead:
+        case ToIndex(Spell::RaiseDead):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19735,12 +19735,12 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C28AC: jmp loc_C2D90 - spl_Dispel_Evil has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Word_Of_Death group as its own case with that group's body */
-        case spl_Dispel_Evil:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C28AC: jmp loc_C2D90 - Spell::DispelEvil has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::WordOfDeath group as its own case with that group's body */
+        case ToIndex(Spell::DispelEvil):
         {
             spell_value += group_5[player_mode_level];
         } break;
-        case spl_Holy_Word:
+        case ToIndex(Spell::HolyWord):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19760,12 +19760,12 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        /* CLAUDE */  /* REBUG */  /* asm: jump-table entry 140 (spl_Lionheart) is its own label loc_C2967: jmp loc_C3306 - an empty case, between Holy_Word and High_Prayer */
-        case spl_Lionheart:
+        /* CLAUDE */  /* REBUG */  /* asm: jump-table entry 140 (Spell::Lionheart) is its own label loc_C2967: jmp loc_C3306 - an empty case, between Holy_Word and High_Prayer */
+        case ToIndex(Spell::Lionheart):
         {
 
         } break;
-        case spl_High_Prayer:
+        case ToIndex(Spell::HighPrayer):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19776,7 +19776,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             spell_value += group_3[player_mode_level];
             spell_value += (counter * 4);
             break;
-        case spl_Righteousness:
+        case ToIndex(Spell::Righteousness):
             spell_value += (opp_unit_realms[sbr_Death] + opp_unit_realms[sbr_Chaos]);
             if(((opp_spell_realms & 8) != 0) || ((opp_spell_realms & 2) != 0))  /* OGBUG  off-by-one realm bit, see AI_Prepare_Combat_Realm_Threats() */
             {
@@ -19787,22 +19787,22 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value += group_4[player_mode_level];
             }
             break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C29EB is the jump target of spl_Weakness only; spl_Confusion, spl_Vertigo, spl_Mind_Storm, spl_Warp_Wood, spl_Warp_Creature each have their own jump target (a jmp to a merged copy of this body: BCC merges identical case bodies), so the grouped case labels were split into separate cases, in their asm positions */
-        case spl_Weakness:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C29EB is the jump target of Spell::Weakness only; Spell::Confusion, Spell::Vertigo, Spell::MindStorm, Spell::WarpWood, Spell::WarpCreature each have their own jump target (a jmp to a merged copy of this body: BCC merges identical case bodies), so the grouped case labels were split into separate cases, in their asm positions */
+        case ToIndex(Spell::Weakness):
         {
             spell_value += group_2[player_mode_level];
         } break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C29F6: jmp loc_C1BB7 - spl_Cloak_Of_Fear has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Regeneration group as its own case with that group's body */
-        case spl_Cloak_Of_Fear:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C29F6: jmp loc_C1BB7 - Spell::CloakOfFear has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::Regeneration group as its own case with that group's body */
+        case ToIndex(Spell::CloakOfFear):
         {
             spell_value += group_4[player_mode_level];
         } break;
-        case spl_Black_Sleep:
+        case ToIndex(Spell::BlackSleep):
         {
             spell_value += group_2[player_mode_level];
             spell_value += group_5[player_mode_level];
         } break;
-        case spl_Darkness:
+        case ToIndex(Spell::Darkness):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19825,7 +19825,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value += (counter * 3);
             }
             break;
-        case spl_Black_Prayer:
+        case ToIndex(Spell::BlackPrayer):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19836,18 +19836,18 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             spell_value += group_4[player_mode_level];
             spell_value += (counter * 4);
             break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C2AEC: jmp loc_C2406 - spl_Berserk has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Immolation group as its own case with that group's body */
-        case spl_Berserk:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C2AEC: jmp loc_C2406 - Spell::Berserk has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::Immolation group as its own case with that group's body */
+        case ToIndex(Spell::Berserk):
         {
             spell_value += group_3[player_mode_level];
             spell_value += 10;
         } break;
-        case spl_Life_Drain:
+        case ToIndex(Spell::LifeDrain):
         {
             spell_value += group_5[player_mode_level];
             spell_value += 10;
         } break;
-        case spl_Mana_Leak:
+        case ToIndex(Spell::ManaLeak):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19867,12 +19867,12 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value = -100;
             }
             break;
-        case spl_Possession:
+        case ToIndex(Spell::Possession):
         {
             spell_value += group_5[player_mode_level];
             spell_value += group_1[player_mode_level];
         } break;
-        case spl_Terror:
+        case ToIndex(Spell::Terror):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19892,7 +19892,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        case spl_Wall_Of_Darkness:
+        case ToIndex(Spell::WallOfDarkness):
             counter = 0;
             if(player_idx == _combat_defender_player)
             {
@@ -19910,12 +19910,12 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value = -100;
             }
             break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C2CD6: jmp loc_C1BB7 - spl_Wraith_Form has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the spl_Regeneration group as its own case with that group's body */
-        case spl_Wraith_Form:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C2CD6: jmp loc_C1BB7 - Spell::WraithForm has its own jump target (BCC merges identical case bodies into one copy), so it was split out of the Spell::Regeneration group as its own case with that group's body */
+        case ToIndex(Spell::WraithForm):
         {
             spell_value += group_4[player_mode_level];
         } break;
-        case spl_Wrack:
+        case ToIndex(Spell::Wrack):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19935,12 +19935,12 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        /* CLAUDE */  /* REBUG */  /* asm: loc_C2D90 is the jump target of spl_Word_Of_Death only; spl_Ice_Bolt, spl_Petrify, spl_Psionic_Blast, spl_Banish, spl_Fire_Bolt, spl_Lightning_Bolt, spl_Warp_Lightning, spl_Doom_Bolt, spl_Magic_Vortex, spl_Star_Fires, spl_Dispel_Evil each have their own jump target (a jmp to a merged copy of this body: BCC merges identical case bodies), so the grouped case labels were split into separate cases, in their asm positions */
-        case spl_Word_Of_Death:
+        /* CLAUDE */  /* REBUG */  /* asm: loc_C2D90 is the jump target of Spell::WordOfDeath only; Spell::IceBolt, Spell::Petrify, Spell::PsionicBlast, Spell::Banish, Spell::FireBolt, Spell::LightningBolt, Spell::WarpLightning, Spell::DoomBolt, Spell::MagicVortex, Spell::StarFires, Spell::DispelEvil each have their own jump target (a jmp to a merged copy of this body: BCC merges identical case bodies), so the grouped case labels were split into separate cases, in their asm positions */
+        case ToIndex(Spell::WordOfDeath):
         {
             spell_value += group_5[player_mode_level];
         } break;
-        case spl_Death_Spell:
+        case ToIndex(Spell::DeathSpell):
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
             {
@@ -19960,7 +19960,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
             break;
-        case spl_Animate_Dead:
+        case ToIndex(Spell::AnimateDead):
             /* OGBUG: the counted total is never applied to the score - Dasm dead code, kept for fidelity */
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
@@ -19973,7 +19973,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 counter++;
             }
             break;
-        case spl_Dispel_Magic:
+        case ToIndex(Spell::DispelMagic):
         {
             counter = 0;
             for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
@@ -20040,8 +20040,8 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value -= 100;
             }
         } break;
-        case spl_Disenchant_True:
-        case spl_Disenchant_Area:
+        case ToIndex(Spell::DisenchantTrue):
+        case ToIndex(Spell::DisenchantArea):
             counter = 0;
             spell_value = 0;
             local_var = 0;
@@ -20137,10 +20137,10 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                 spell_value = -100;
             }
             break;
-        case spl_Recall_Hero:
-            if(_players[player_idx].casting_spell_idx == spl_Spell_Of_Return)
+        case ToIndex(Spell::RecallHero):
+            if(_players[player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
             {
-                spell_value = -100;  /* OGBUG: falls through to the checks below, unlike spl_Word_Of_Recall */
+                spell_value = -100;  /* OGBUG: falls through to the checks below, unlike Spell::WordOfRecall */
             }
             if(player_idx == HUMAN_PLAYER_IDX)
             {
@@ -20239,7 +20239,7 @@ void AI_Prepare_Combat_Realm_Threats(void)
             ||
             (spell_type == scc_Mundane_Curse)
             ||
-            (spell_list[list_idx] == spl_Creature_Binding)
+            (spell_list[list_idx] == ToIndex(Spell::CreatureBinding))
         )
         {
             /* OGBUG  realm flags are built as (1 << magic_realm) (Nature 1, Sorcery 2, Chaos 4, Life 8, Death 16), but AI_Score_Combat_Spell() and AITP_DispelMagic() test them as (1 << (magic_realm - 1)): & 0 / & 1 / & 2 / & 8 hit nothing / Nature / Sorcery / Life instead of Nature / Sorcery / Chaos / Death */
@@ -20262,9 +20262,9 @@ void AI_Prepare_Combat_Realm_Threats(void)
             ||
             (spell_type == scc_Mundane_Curse)
             ||
-            (spell_list[list_idx] == spl_Creature_Binding)
+            (spell_list[list_idx] == ToIndex(Spell::CreatureBinding))
             ||
-            (spell_list[list_idx] == spl_Chaos_Channels)  /* OGBUG: defender-pass extra - asymmetry; see AITP_DispelMagic() */
+            (spell_list[list_idx] == ToIndex(Spell::ChaosChannels))  /* OGBUG: defender-pass extra - asymmetry; see AITP_DispelMagic() */
         )
         {
             g_ai_combat_defender_realm_flags |= (1 << spell_data_table[spell_list[list_idx]].magic_realm);

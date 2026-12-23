@@ -1680,7 +1680,7 @@ void Army_Do_Meld(int16_t troop_count, int16_t troops[])
         {
             continue;
         }
-        if(_UNITS[unit_idx].type == spell_data_table[spl_Guardian_Spirit].unit_type)
+        if(_UNITS[unit_idx].type == spell_data_table[ToIndex(Spell::GuardianSpirit)].unit_type)
         {
             melder_unit_idx = unit_idx;
             node_has_garrison = ST_TRUE;

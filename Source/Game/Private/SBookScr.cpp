@@ -331,7 +331,7 @@ void Spellbook_Screen(void)
                             {
                                 _players[HUMAN_PLAYER_IDX].casting_cost_remaining = 0;
                                 _players[HUMAN_PLAYER_IDX].casting_cost_original = 0;
-                                _players[HUMAN_PLAYER_IDX].casting_spell_idx = spl_NONE;
+                                _players[HUMAN_PLAYER_IDX].casting_spell_idx = ToIndex(Spell::None);
                                 spell_idx = ST_UNDEFINED;
                                 leave_screen = ST_TRUE;
                             }
@@ -363,7 +363,7 @@ void Spellbook_Screen(void)
                             {
                                 _players[HUMAN_PLAYER_IDX].casting_cost_remaining = 0;
                                 _players[HUMAN_PLAYER_IDX].casting_cost_original = 0;
-                                _players[HUMAN_PLAYER_IDX].casting_spell_idx = spl_NONE;
+                                _players[HUMAN_PLAYER_IDX].casting_spell_idx = ToIndex(Spell::None);
                                 // spell_idx = ST_UNDEFINED;
                                 /* CLAUDE */  /* REBUG */  /* asm 639-642: the right page's abort sets remaining / original / casting_spell_idx and leave_screen only; spell_idx is already -1 (asm 596) */
                                 leave_screen = ST_TRUE;
@@ -378,7 +378,7 @@ void Spellbook_Screen(void)
                 }
                 if(spell_idx > ST_UNDEFINED)
                 {
-                    if(_players[HUMAN_PLAYER_IDX].casting_spell_idx > spl_NONE)
+                    if(_players[HUMAN_PLAYER_IDX].casting_spell_idx > ToIndex(Spell::None))
                     {
                         stu_strcpy(GUI_NearMsgString, _msg_abort_1);
                         stu_strcpy(temp_string, spell_data_table[_players[HUMAN_PLAYER_IDX].casting_spell_idx].name);
@@ -389,7 +389,7 @@ void Spellbook_Screen(void)
                         {
                             _players[HUMAN_PLAYER_IDX].casting_cost_remaining -= _players[HUMAN_PLAYER_IDX].casting_cost_original;
                             _players[HUMAN_PLAYER_IDX].casting_cost_original = 0;
-                            _players[HUMAN_PLAYER_IDX].casting_spell_idx = spl_NONE;
+                            _players[HUMAN_PLAYER_IDX].casting_spell_idx = ToIndex(Spell::None);
                         }
                         else
                         {
@@ -463,7 +463,7 @@ void Spellbook_Screen(void)
 ; UNEXPLORED SUBFUNCTIONS INSIDE, RE-EXPLORE!
 */
 /*
-handles spl_Enchant_Item, spl_Create_Artifact, spl_Spell_Of_Mastery
+handles Spell::EnchantItem, Spell::CreateArtifact, Spell::SpellOfMastery
 
 if "Instant", calls Cast_Spell_Overland()  (same as called from Next_Turn_Proc())
 
@@ -516,7 +516,7 @@ int16_t Cast_Spell_Overland_Do(int16_t player_idx, int16_t spell_idx, int16_t sp
     {
         if(spell_data_table[spell_idx].type == scc_Crafting_Spell)
         {
-            if(spell_idx == spl_Enchant_Item)
+            if(spell_idx == ToIndex(Spell::EnchantItem))
             {
                 if(player_idx == HUMAN_PLAYER_IDX)
                 {
@@ -536,7 +536,7 @@ int16_t Cast_Spell_Overland_Do(int16_t player_idx, int16_t spell_idx, int16_t sp
                     Remove_Item(item_idx);
                 }
             }
-            if(spell_idx == spl_Create_Artifact)
+            if(spell_idx == ToIndex(Spell::CreateArtifact))
             {
                 if(player_idx == HUMAN_PLAYER_IDX)
                 {
@@ -560,18 +560,18 @@ int16_t Cast_Spell_Overland_Do(int16_t player_idx, int16_t spell_idx, int16_t sp
             if(_players[player_idx].casting_cost_remaining == 0)
             {
                 _players[player_idx].casting_cost_original = 0;
-                _players[player_idx].casting_spell_idx = spl_NONE;
+                _players[player_idx].casting_spell_idx = ToIndex(Spell::None);
             }
         }
         else  /* (spell_data_table[spell_idx].type != scc_Crafting_Spell) */
         {
             
-            if(spell_idx == spl_Spell_Of_Mastery)
+            if(spell_idx == ToIndex(Spell::SpellOfMastery))
             {
 
                 Cast_Spell_Of_Mastery(player_idx);
 
-                Change_Relations_For_Enchantments(player_idx, spl_Spell_Of_Mastery, 1);
+                Change_Relations_For_Enchantments(player_idx, ToIndex(Spell::SpellOfMastery), 1);
 
             }
 
@@ -596,14 +596,14 @@ int16_t Cast_Spell_Overland_Do(int16_t player_idx, int16_t spell_idx, int16_t sp
     //     Spellbook_Mana_Adder_Screen(spell_idx, spellbook_page_spell_index);
     // }
 
-    // if(_players[player_idx].casting_spell_idx == spl_NONE)
+    // if(_players[player_idx].casting_spell_idx == Spell::None)
     // {
     //     _players[player_idx].casting_cost_original = 0;
     // }
     // else
     // {
-    /* CLAUDE */  /* REBUG */  // asm: cmp casting_spell_idx, spl_NONE; jz -> casting_cost_original = 0; fall-through the human instant-cast block
-    if(_players[player_idx].casting_spell_idx != spl_NONE)
+    /* CLAUDE */  /* REBUG */  // asm: cmp casting_spell_idx, Spell::None; jz -> casting_cost_original = 0; fall-through the human instant-cast block
+    if(_players[player_idx].casting_spell_idx != ToIndex(Spell::None))
     {
         if(player_idx == HUMAN_PLAYER_IDX)
         {
@@ -636,7 +636,7 @@ int16_t Cast_Spell_Overland_Do(int16_t player_idx, int16_t spell_idx, int16_t sp
         _players[player_idx].casting_cost_original = 0;
     }
 
-    if(spell_idx > spl_NONE)
+    if(spell_idx > ToIndex(Spell::None))
     {
         if(spell_data_table[spell_idx].type < scc_Crafting_Spell)
         {
@@ -663,7 +663,7 @@ void Questionable_Spell_Cast(int16_t spell_idx, int16_t * confirm_result)
     int16_t open_slot = 0;
     confirm = *confirm_result;
     /* Check 1: Plane Shift spell with Planar Seal active */
-    if(spell_idx == spl_Plane_Shift)
+    if(spell_idx == ToIndex(Spell::PlaneShift))
     {
         has_target = ST_FALSE;
         for(i = 0; i < _num_players; i++)
@@ -680,7 +680,7 @@ void Questionable_Spell_Cast(int16_t spell_idx, int16_t * confirm_result)
         }
     }
     /* Check 2: Hero / Champion summoning spells with no open hero slot */
-    if(spell_idx == spl_Incarnation || spell_idx == spl_Summon_Hero || spell_idx == spl_Summon_Champion)
+    if(spell_idx == ToIndex(Spell::Incarnation) || spell_idx == ToIndex(Spell::SummonHero) || spell_idx == ToIndex(Spell::SummonChampion))
     {
         open_slot = Hero_Slot_Open(HUMAN_PLAYER_IDX);
         if(open_slot == ST_UNDEFINED)
@@ -690,7 +690,7 @@ void Questionable_Spell_Cast(int16_t spell_idx, int16_t * confirm_result)
         }
     }
     /* Check 3: Disjunction / Spell Binding with no opponent overland enchantments active */
-    if(spell_idx == spl_Disjunction_True || spell_idx == spl_Disjunction || spell_idx == spl_Spell_Binding)
+    if(spell_idx == ToIndex(Spell::DisjunctionTrue) || spell_idx == ToIndex(Spell::Disjunction) || spell_idx == ToIndex(Spell::SpellBinding))
     {
         has_target = ST_FALSE;
         for(player_idx = 1; player_idx < _num_players && !has_target; player_idx++)
@@ -741,7 +741,7 @@ void Questionable_Spell_Cast(int16_t spell_idx, int16_t * confirm_result)
         }
     }
     /* Check 6: Holy Weapon, when Holy Arms is already active */
-    if(spell_idx == spl_Holy_Weapon)
+    if(spell_idx == ToIndex(Spell::HolyWeapon))
     {
         if(_players[HUMAN_PLAYER_IDX].Globals[HOLY_ARMS] > 0)
         {
@@ -1018,194 +1018,194 @@ int16_t Spell_Animation_Load_Graphics(int16_t spell_idx)
     sw_spell_idx = spell_idx;
     switch(sw_spell_idx)
     {
-        case spl_Earth_To_Mud:
+        case ToIndex(Spell::EarthToMud):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 14, _screen_seg);
             return_value = ST_TRUE;
         } break;
-        case spl_Web:
+        case ToIndex(Spell::Web):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 13, _screen_seg);
         } break;
-        case spl_Cracks_Call:
+        case ToIndex(Spell::CracksCall):
         {
             // CMBTFX.LBX, 015  "CRACK"     "Cracks Call"
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 15, _screen_seg);
         } break;
-        case spl_Ice_Bolt:
+        case ToIndex(Spell::IceBolt):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 11, _screen_seg);
         } break;
-        case spl_Change_Terrain:
+        case ToIndex(Spell::ChangeTerrain):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 8, _screen_seg);
         } break;
-        case spl_Petrify:
+        case ToIndex(Spell::Petrify):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 12, _screen_seg);
         } break;
-        case spl_Ice_Storm:
+        case ToIndex(Spell::IceStorm):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 10, _screen_seg);
         } break;
-        case spl_Call_Lightning:
+        case ToIndex(Spell::CallLightning):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__2of2, 24, _screen_seg);
         } break;
-        case spl_Dispel_Magic_True:
+        case ToIndex(Spell::DispelMagicTrue):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__2of2, 26, _screen_seg);
         } break;
-        case spl_Confusion:
+        case ToIndex(Spell::Confusion):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__2of2, 20, _screen_seg);
         } break;
-        case spl_Psionic_Blast:
+        case ToIndex(Spell::PsionicBlast):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__2of2, 16, _screen_seg);
         } break;
-        case spl_Disenchant_True:
+        case ToIndex(Spell::DisenchantTrue):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 13, _screen_seg);
         } break;
-        case spl_Vertigo:
+        case ToIndex(Spell::Vertigo):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__2of2, 17, _screen_seg);
         } break;
-        case spl_Spell_Blast:
+        case ToIndex(Spell::SpellBlast):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 40, _screen_seg);
         } break;
-        case spl_Disjunction_True:
+        case ToIndex(Spell::DisjunctionTrue):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 47, _screen_seg);
         } break;
-        case spl_Banish:
+        case ToIndex(Spell::Banish):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__2of2, 19, _screen_seg);
         } break;
-        case spl_Mind_Storm:
+        case ToIndex(Spell::MindStorm):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__2of2, 21, _screen_seg);
         } break;
-        case spl_Stasis:
+        case ToIndex(Spell::Stasis):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 53, _screen_seg);
         } break;
-        case spl_Spell_Binding:
+        case ToIndex(Spell::SpellBinding):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 44, _screen_seg);
         } break;
-        case spl_Warp_Wood:
+        case ToIndex(Spell::WarpWood):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 2, _screen_seg);
         } break;
-        case spl_Disrupt:
+        case ToIndex(Spell::Disrupt):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 1, _screen_seg);
         } break;
-        case spl_Fire_Bolt:
+        case ToIndex(Spell::FireBolt):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 0, _screen_seg);
         } break;
-        case spl_Corruption:
+        case ToIndex(Spell::Corruption):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 7, _screen_seg);
         } break;
-        case spl_Fireball:      /* 0x60  96*/
+        case ToIndex(Spell::Fireball):      /* 0x60  96*/
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 23, _screen_seg);
         } break;
-        case spl_Raise_Volcano: /* 0x62  98*/
+        case ToIndex(Spell::RaiseVolcano): /* 0x62  98*/
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__3of3, 11, _screen_seg);
         } break;
-        case spl_Warp_Lightning:
+        case ToIndex(Spell::WarpLightning):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 3, _screen_seg);
         } break;
-        case spl_Doom_Bolt:
+        case ToIndex(Spell::DoomBolt):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 5, _screen_seg);
         } break;
-        case spl_Magic_Vortex:
+        case ToIndex(Spell::MagicVortex):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 25, _screen_seg);
         } break;
-        case spl_Fire_Storm:
+        case ToIndex(Spell::FireStorm):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__3of3, 6, _screen_seg);
         } break;
-        case spl_Flame_Strike:
+        case ToIndex(Spell::FlameStrike):
         {
             // CMBTFX.LBX, 033  "FIREPILL"  "Fire Storm"
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 33, _screen_seg);
         } break;
-        case spl_Disintegrate:
+        case ToIndex(Spell::Disintegrate):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 4, _screen_seg);
         } break;
-        case spl_Call_The_Void:
+        case ToIndex(Spell::CallTheVoid):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 12, _screen_seg);
         } break;
-        case spl_Star_Fires:
+        case ToIndex(Spell::StarFires):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 9, _screen_seg);
         } break;
-        case spl_Dispel_Evil:
+        case ToIndex(Spell::DispelEvil):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 10, _screen_seg);
         } break;
-        case spl_Life_Drain:
+        case ToIndex(Spell::LifeDrain):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 6, _screen_seg);
         } break;
-        case spl_Drain_Power:
+        case ToIndex(Spell::DrainPower):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 42, _screen_seg);
         } break;
-        case spl_Possession:
+        case ToIndex(Spell::Possession):
         {
             spell_animation_seg = LBX_Reload_Next(cmbtfx_lbx_file__ovr134__1of2, 8, _screen_seg);
         } break;
-        case spl_Subversion:
+        case ToIndex(Spell::Subversion):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 13, _screen_seg);
         } break;
-        case spl_Warp_Node:
+        case ToIndex(Spell::WarpNode):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 13, _screen_seg);
         } break;
-        case spl_Black_Wind:
+        case ToIndex(Spell::BlackWind):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 14, _screen_seg);
             return_value = ST_TRUE;
         } break;
-        case spl_Cruel_Unminding:
+        case ToIndex(Spell::CruelUnminding):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 41, _screen_seg);
         } break;
-        case spl_Word_Of_Death:
+        case ToIndex(Spell::WordOfDeath):
         {
             // SPECFX.LBX, 013  "WARPNODE"  "Warp node"
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 13, _screen_seg);
         } break;
-        case spl_Death_Spell:
+        case ToIndex(Spell::DeathSpell):
         {
             // SPECFX.LBX, 013  "WARPNODE"  "Warp node"
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 13, _screen_seg);
         } break;
-        case spl_Dispel_Magic:
+        case ToIndex(Spell::DispelMagic):
         {
             // SPECFX.LBX, 013  "WARPNODE"  "Warp node"
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 13, _screen_seg);
         } break;
-        case spl_Disenchant_Area:
+        case ToIndex(Spell::DisenchantArea):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 9, _screen_seg);
         } break;
-        case spl_Disjunction:
+        case ToIndex(Spell::Disjunction):
         {
             spell_animation_seg = LBX_Reload_Next(specfx_lbx_file__ovr134__2of3, 48, _screen_seg);
         } break;
@@ -1215,12 +1215,12 @@ int16_t Spell_Animation_Load_Graphics(int16_t spell_idx)
                 (
                     (spell_data_table[spell_idx].type == scc_Summoning)
                     &&
-                    (spell_idx != spl_Floating_Island)
+                    (spell_idx != ToIndex(Spell::FloatingIsland))
                 )
                 ||
-                (spell_idx == spl_Raise_Dead)
+                (spell_idx == ToIndex(Spell::RaiseDead))
                 ||
-                (spell_idx == spl_Animate_Dead)
+                (spell_idx == ToIndex(Spell::AnimateDead))
             )
             {
                 // CMBTFX.LBX, 022  "SUMMON"    "Summoning"

@@ -453,7 +453,7 @@ void Next_Turn_Proc(void)
     if(
         (_players[_current_player_idx].casting_cost_remaining <= 0)
         &&
-        (_players[_current_player_idx].casting_spell_idx > spl_NONE))
+        (_players[_current_player_idx].casting_spell_idx > ToIndex(Spell::None)))
     {
 
         Cast_Spell_Overland(_current_player_idx);
@@ -1788,7 +1788,7 @@ void Cheat_Power(void)
 
     _players[HUMAN_PLAYER_IDX].Globals[DETECT_MAGIC] = ST_TRUE;
 
-    _players[HUMAN_PLAYER_IDX].researching_spell_idx = spl_NONE;
+    _players[HUMAN_PLAYER_IDX].researching_spell_idx = ToIndex(Spell::None);
 
 }
 
@@ -2699,7 +2699,7 @@ void Players_Apply_Magic_Power(void)
 
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].casting_spell_idx != spl_Spell_Of_Return)
+        if(_players[itr_players].casting_spell_idx != ToIndex(Spell::SpellOfReturn))
         {
             Player_Magic_Power_Income_Total(&mana_income, &research_income, &skill_income, itr_players);
         }
@@ -3818,7 +3818,7 @@ void All_Players_Apply_Spell_Casting(void)
                 if(
                     (itr_players == HUMAN_PLAYER_IDX)
                     ||
-                    (_players[itr_players].casting_spell_idx != spl_Spell_Of_Return)
+                    (_players[itr_players].casting_spell_idx != ToIndex(Spell::SpellOfReturn))
                 )
                 {
 
@@ -3832,7 +3832,7 @@ void All_Players_Apply_Spell_Casting(void)
                     /*
                         (itr_players != HUMAN_PLAYER_IDX)
                         &&
-                        (_players[itr_players].casting_spell_idx == spl_Spell_Of_Return)
+                        (_players[itr_players].casting_spell_idx == Spell::SpellOfReturn)
                     */
 
                     _players[itr_players].casting_cost_remaining -= _players[itr_players].Nominal_Skill;
@@ -3918,7 +3918,7 @@ void All_Players_Apply_Spell_Casting(void)
  * merchant item offers, mercenary offers, and hero-for-hire offers.
  *
  * High-level sequence per player:
- * 1. Skip players currently casting @c spl_Spell_Of_Return or with inactive fortress.
+ * 1. Skip players currently casting @c Spell::SpellOfReturn or with inactive fortress.
  * 2. Item offer branch (human player path):
  *    - Compute chance from fame/famous status.
  *    - Optionally force via debug trigger.
@@ -3979,7 +3979,7 @@ void Determine_Offer(void)
     }
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].casting_spell_idx == spl_Spell_Of_Return)
+        if(_players[itr_players].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
         {
             continue;
         }
@@ -4200,17 +4200,17 @@ void Players_Check_Spell_Research(void)
         if(
             (_players[itr_players].research_cost_remaining == 0)
             &&
-            (_players[itr_players].researching_spell_idx > spl_NONE)
+            (_players[itr_players].researching_spell_idx > ToIndex(Spell::None))
         )
         {
             Player_Gets_Spell(itr_players, _players[itr_players].researching_spell_idx, 1);  // learned from research
             did_learn_spell_anim = ST_TRUE;
         }
         if(
-            (_players[itr_players].researching_spell_idx < spl_NONE)
+            (_players[itr_players].researching_spell_idx < ToIndex(Spell::None))
             ||
             (
-                (_players[itr_players].researching_spell_idx == spl_NONE)
+                (_players[itr_players].researching_spell_idx == ToIndex(Spell::None))
                 &&
                 (_turn < 2)
             )
@@ -4231,7 +4231,7 @@ void Players_Check_Spell_Research(void)
             {
                 AI_Spell_Research_Select(itr_players);
             }
-            if(_players[itr_players].researching_spell_idx == spl_Spell_Of_Mastery)
+            if(_players[itr_players].researching_spell_idx == ToIndex(Spell::SpellOfMastery))
             {
                 _players[itr_players].research_cost_remaining = _players[itr_players].som_research_cost;
             }
@@ -4263,7 +4263,7 @@ void Players_Check_Spell_Research(void)
  *    - Removes the spell from @c research_spells.
  *    - Rebuilds available research options.
  *    - Zeros @c research_cost_remaining.
- *    - Sets @c researching_spell_idx to @c spl_NONE if no choices remain,
+ *    - Sets @c researching_spell_idx to @c Spell::None if no choices remain,
  *      otherwise stores the negated spell id as the legacy "needs new pick"
  *      marker.
  * 4. If the spell was not the active research target:
@@ -4327,7 +4327,7 @@ void Player_Gets_Spell(int16_t player_idx, int16_t spell_idx, int16_t New_Resear
         _players[player_idx].research_cost_remaining = 0;
         if(spells_cnt == 0)
         {
-            _players[player_idx].researching_spell_idx = spl_NONE;
+            _players[player_idx].researching_spell_idx = ToIndex(Spell::None);
         }
         else
         {
@@ -4343,7 +4343,7 @@ void Player_Gets_Spell(int16_t player_idx, int16_t spell_idx, int16_t New_Resear
             if(_players[player_idx].research_spells[itr] == spell_idx)
             {
                 Clear_Structure(itr, (uint8_t *)&_players[player_idx].research_spells[0], sizeof(_players[player_idx].research_spells[0]), NUM_RESEARCH_SPELLS);
-                _players[player_idx].research_spells[(NUM_RESEARCH_SPELLS - 1)] = spl_NONE;
+                _players[player_idx].research_spells[(NUM_RESEARCH_SPELLS - 1)] = ToIndex(Spell::None);
                 Player_Research_Spells(player_idx);
             }
         }
@@ -4368,7 +4368,7 @@ void Player_Gets_Spell(int16_t player_idx, int16_t spell_idx, int16_t New_Resear
     )
     {
         AI_Spell_Research_Select(player_idx);
-        if(_players[player_idx].researching_spell_idx == spl_Spell_Of_Mastery)
+        if(_players[player_idx].researching_spell_idx == ToIndex(Spell::SpellOfMastery))
         {
             _players[player_idx].research_cost_remaining = _players[player_idx].som_research_cost;
         }
@@ -4649,7 +4649,7 @@ void Heal_All_Units(void)
  *   - @c ARMAGEDDON -> @c Apply_Armageddon()
  *
  * Relation-change calls use per-enchantment divisors matching legacy behavior
- * (commonly @c 10, with @c spl_Spell_Of_Mastery using @c 2).
+ * (commonly @c 10, with @c Spell::SpellOfMastery using @c 2).
  *
  * @return This function returns no value.
  *
@@ -4667,98 +4667,98 @@ void Diplomacy_Growth_For_Enchantments(void)
     int16_t itr_players = 0;
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        if(_players[itr_players].casting_spell_idx == spl_NONE)
+        if(_players[itr_players].casting_spell_idx == ToIndex(Spell::None))
         {
             _players[itr_players].casting_cost_original = 0;
         }
-        if(_players[itr_players].casting_spell_idx == spl_Spell_Of_Mastery)
+        if(_players[itr_players].casting_spell_idx == ToIndex(Spell::SpellOfMastery))
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Spell_Of_Mastery, 2);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::SpellOfMastery), 2);
         }
         if(_players[itr_players].Globals[ETERNAL_NIGHT] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Eternal_Night, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::EternalNight), 10);
         }
         if(_players[itr_players].Globals[EVIL_OMENS] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Evil_Omens, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::EvilOmens), 10);
         }
         if(_players[itr_players].Globals[ZOMBIE_MASTERY] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Zombie_Mastery, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::ZombieMastery), 10);
         }
         if(_players[itr_players].Globals[AURA_OF_MAJESTY] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Aura_Of_Majesty, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::AuraOfMajesty), 10);
         }
         if(_players[itr_players].Globals[WIND_MASTERY] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Wind_Mastery, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::WindMastery), 10);
         }
         if(_players[itr_players].Globals[SUPPRESS_MAGIC] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Suppress_Magic, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::SuppressMagic), 10);
         }
         if(_players[itr_players].Globals[TIME_STOP] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Time_Stop, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::TimeStop), 10);
         }
         if(_players[itr_players].Globals[NATURES_AWARENESS] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Natures_Awareness, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::NaturesAwareness), 10);
         }
         if(_players[itr_players].Globals[NATURES_WRATH] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Natures_Wrath, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::NaturesWrath), 10);
         }
         if(_players[itr_players].Globals[HERB_MASTERY] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Herb_Mastery, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::HerbMastery), 10);
         }
         if(_players[itr_players].Globals[CHAOS_SURGE] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Chaos_Surge, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::ChaosSurge), 10);
         }
         if(_players[itr_players].Globals[DOOM_MASTERY] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Doom_Mastery, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::DoomMastery), 10);
         }
 
         if(_players[itr_players].Globals[GREAT_WASTING] > 0)
         {
             Apply_Great_Wasting(itr_players);
-            Change_Relations_For_Enchantments(itr_players, spl_Great_Wasting, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::GreatWasting), 10);
         }
         if(_players[itr_players].Globals[METEOR_STORMS] > 0)
         {
             Apply_Meteor_Storm(itr_players);
-            Change_Relations_For_Enchantments(itr_players, spl_Meteor_Storms, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::MeteorStorms), 10);
         }
         if(_players[itr_players].Globals[ARMAGEDDON] > 0)
         {
             Apply_Armageddon(itr_players);
-            Change_Relations_For_Enchantments(itr_players, spl_Armageddon, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::Armageddon), 10);
         }
 
         if(_players[itr_players].Globals[TRANQUILITY] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Tranquility, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::Tranquility), 10);
         }
         if(_players[itr_players].Globals[LIFE_FORCE] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Life_Force, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::LifeForce), 10);
         }
         if(_players[itr_players].Globals[CRUSADE] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Crusade, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::Crusade), 10);
         }
         if(_players[itr_players].Globals[JUST_CAUSE] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Just_Cause, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::JustCause), 10);
         }
         if(_players[itr_players].Globals[HOLY_ARMS] > 0)
         {
-            Change_Relations_For_Enchantments(itr_players, spl_Holy_Arms, 10);
+            Change_Relations_For_Enchantments(itr_players, ToIndex(Spell::HolyArms), 10);
         }
     }
 }

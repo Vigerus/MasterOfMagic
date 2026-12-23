@@ -232,7 +232,7 @@ void Players_Update_Magic_Power(void)
     /* Final Adjustments: Volcanoes and Special States */
     for(itr = 0; itr < _num_players; itr++)
     {
-        if(_players[itr].casting_spell_idx == spl_Spell_Of_Return)
+        if(_players[itr].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
         {
             _players[itr].Power_Base = 0;
         }
@@ -1021,7 +1021,7 @@ void Player_Magic_Power_Income_Total(int16_t * mana_total, int16_t * research_to
     int16_t mana_income;
     int16_t spell_research_bonus;
 
-    if(_players[player_idx].casting_spell_idx == 214 /* Spell_Of_Return */)
+    if(_players[player_idx].casting_spell_idx == ToIndex(Spell::SpellOfReturn))
     {
         *mana_total = 0;
         *research_total = 0;
@@ -1250,7 +1250,7 @@ int16_t Calc_Unit_Level(int16_t unit_idx)
     int16_t itr = 0;
     int16_t level = 0;
     level = _UNITS[unit_idx].Level;
-    if(_UNITS[unit_idx].type < spell_data_table[spl_Magic_Spirit].unit_type)  /* First Fantastic Unit (Magic Spirit) */
+    if(_UNITS[unit_idx].type < spell_data_table[ToIndex(Spell::MagicSpirit)].unit_type)  /* First Fantastic Unit (Magic Spirit) */
     {
         for(itr = 0; itr < 4; itr++)
         {
@@ -1317,7 +1317,7 @@ int16_t Unit_Base_Level(int16_t unit_idx)
     int16_t level = 0;
     int16_t itr = 0;
     level = _UNITS[unit_idx].Level;
-    if(_UNITS[unit_idx].type < spell_data_table[spl_Magic_Spirit].unit_type)
+    if(_UNITS[unit_idx].type < spell_data_table[ToIndex(Spell::MagicSpirit)].unit_type)
     {
         for(itr = 0; itr < 4; itr++)
         {

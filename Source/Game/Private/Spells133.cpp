@@ -171,7 +171,7 @@ void Apply_Wrack(int16_t player_idx)
         Damage_Per_Unit_Array[itr1] = 0;
     }
     Mark_Block(_screen_seg);
-    anim_size = Spell_Animation_Load_Graphics(spl_Wrack);
+    anim_size = Spell_Animation_Load_Graphics(ToIndex(Spell::Wrack));
     // perform a resistance check for each figure of every enemy unit, storing the results into the local arrays
     for(itr1 = 0; itr1 < _combat_total_unit_count; itr1++)
     {
@@ -287,8 +287,8 @@ void Apply_Call_Lightning(int16_t player_idx)
         damage_types[itr] = 0;
     }
     Mark_Block(_screen_seg);
-    Spell_Animation_Load_Graphics(spl_Call_Lightning);
-    Combat_Load_Spell_Sound_Effect(spl_Lightning_Bolt);
+    Spell_Animation_Load_Graphics(ToIndex(Spell::CallLightning));
+    Combat_Load_Spell_Sound_Effect(ToIndex(Spell::LightningBolt));
     bolts = (Random(3) + 2);
     tries = 0;
     /* OGBUG  each bolt picks Random(_combat_total_unit_count) up to 30 times and needs a living enemy plus Random(2) == 1, so with many dead or friendly entries in the battle list bolts are silently lost */
@@ -310,8 +310,8 @@ void Apply_Call_Lightning(int16_t player_idx)
         )
         {
             Mark_Time();
-            /* OGBUG  the bolt's damage comes from spell_data_table[spl_Wall_Of_Stone] (spell 3), not from Call Lightning's own record */
-            Compute_Battle_Unit_Damage_From_Spell(spl_Wall_Of_Stone, itr, &damage_types[0], 0);
+            /* OGBUG  the bolt's damage comes from spell_data_table[Spell::WallOfStone] (spell 3), not from Call Lightning's own record */
+            Compute_Battle_Unit_Damage_From_Spell(ToIndex(Spell::WallOfStone), itr, &damage_types[0], 0);
             Animate_Lightning_Bolt(battle_units[itr].cgx, battle_units[itr].cgy, ST_UNDEFINED);
             Battle_Unit_Commit_Damage(itr, &damage_types[0]);
             Release_Time((Random(10) + 3));
@@ -356,7 +356,7 @@ void Apply_Life_Drain(int16_t target_idx, int16_t damage_types[], int16_t caster
     {
         damage_types[itr] = 0;
     }
-    extra_save_bonus = ((mana - spell_data_table[spl_Life_Drain].casting_cost) / 5);
+    extra_save_bonus = ((mana - spell_data_table[ToIndex(Spell::LifeDrain)].casting_cost) / 5);
     if(extra_save_bonus < 0)
     {
         extra_save_bonus = 0;
@@ -387,11 +387,11 @@ void Wall_Rise(int16_t spell_idx, int16_t caster_idx)
     int16_t itr_cgy = 0;
     int16_t wall_type = 0;
     frame_count = 10;
-    if(spell_idx == spl_Wall_Of_Stone)
+    if(spell_idx == ToIndex(Spell::WallOfStone))
     {
         wall_type = 0;
     }
-    else if(spell_idx == spl_Wall_Of_Fire)
+    else if(spell_idx == ToIndex(Spell::WallOfFire))
     {
         wall_type = 1;
     }
@@ -595,7 +595,7 @@ void Animate_Cracks_Call(int16_t cgx, int16_t cgy, int16_t caster_idx)
         cmbt_cell_effect_frame = frame;
         Set_Page_Off();
         Combat_Screen_Draw();
-        Combat_Cast_Spell_Message(caster_idx, spl_Cracks_Call);
+        Combat_Cast_Spell_Message(caster_idx, ToIndex(Spell::CracksCall));
         PageFlip_FX();
     }
     cmbt_cell_effect_active = ST_FALSE;
@@ -604,7 +604,7 @@ void Animate_Cracks_Call(int16_t cgx, int16_t cgy, int16_t caster_idx)
 
 // WZD o133p09
 /*
-    spl_Ice_Bolt, spl_Fire_Bolt, spl_Fireball, spl_Doom_Bolt
+    Spell::IceBolt, Spell::FireBolt, Spell::Fireball, Spell::DoomBolt
 */
 void Combat_Spell_Animation_Bolt(int16_t cgx, int16_t cgy, int16_t spell_idx, int16_t caster_idx)
 {
@@ -619,7 +619,7 @@ void Combat_Spell_Animation_Bolt(int16_t cgx, int16_t cgy, int16_t spell_idx, in
     sw_spell_idx = spell_idx;
     switch(sw_spell_idx)
     {
-        case spl_Fire_Bolt:
+        case ToIndex(Spell::FireBolt):
         {
             screen_x -= 16;
             screen_y -= 20;
@@ -629,7 +629,7 @@ void Combat_Spell_Animation_Bolt(int16_t cgx, int16_t cgy, int16_t spell_idx, in
             cgy_add = 6;
             frame_count = 11;
         } break;
-        case spl_Fireball:
+        case ToIndex(Spell::Fireball):
         {
             screen_x -= 14;
             screen_y -= 21;
@@ -639,7 +639,7 @@ void Combat_Spell_Animation_Bolt(int16_t cgx, int16_t cgy, int16_t spell_idx, in
             cgy_add = 6;
             frame_count = 16;
         } break;
-        case spl_Ice_Bolt:
+        case ToIndex(Spell::IceBolt):
         {
             screen_x -= 17;
             screen_y -= 20;
@@ -649,7 +649,7 @@ void Combat_Spell_Animation_Bolt(int16_t cgx, int16_t cgy, int16_t spell_idx, in
             cgy_add = 10;
             frame_count = 11;
         } break;
-        case spl_Doom_Bolt:
+        case ToIndex(Spell::DoomBolt):
         {
             screen_x -= 14;
             screen_y -= 25;
@@ -677,11 +677,11 @@ void Combat_Spell_Animation_Bolt(int16_t cgx, int16_t cgy, int16_t spell_idx, in
     for(frame_num = 0; frame_num < frame_count; frame_num++)
     {
         Mark_Time();
-        if(spell_idx == spl_Fireball)
+        if(spell_idx == ToIndex(Spell::Fireball))
         {
             Set_Animation_Frame(spell_animation_seg, frame_num);
         }
-        else if(spell_idx == spl_Doom_Bolt)
+        else if(spell_idx == ToIndex(Spell::DoomBolt))
         {
             Set_Animation_Frame(spell_animation_seg, (frame_num / 4));
         }
@@ -723,14 +723,14 @@ void Combat_Spell_Animation_Bolt(int16_t cgx, int16_t cgy, int16_t spell_idx, in
 (spell_data_table[spell_idx].type != scc_Battlefield_Spell)
 (spell_data_table[spell_idx].type != scc_Combat_Counter_Magic)
 (spell_data_table[spell_idx].type != scc_Disenchants)
-(spell_idx != spl_Raise_Dead)
-(spell_idx != spl_Animate_Dead)
+(spell_idx != Spell::RaiseDead)
+(spell_idx != Spell::AnimateDead)
 ∴
 Fireball, Fire Bolt, Ice Bolt, Doom Bolt;  Lightning Bolt;  Cracks Call
 ...
-    spell_idx != spl_Fireball, spl_Fire_Bolt, spl_Ice_Bolt, spl_Doom_Bolt
-    spell_idx != spl_Lightning_Bolt
-    spell_idx != spl_Cracks_Call
+    spell_idx != Spell::Fireball, Spell::FireBolt, Spell::IceBolt, Spell::DoomBolt
+    spell_idx != Spell::LightningBolt
+    spell_idx != Spell::CracksCall
     ...
         ¿ ..., Magic Vortex, ... ?
 */
@@ -967,7 +967,7 @@ void Battle_Unit_Summon_Animation(int16_t battle_unit_idx, int16_t cgx, int16_t 
     screen_x -= 13;
     screen_y -= 27;
     Mark_Block(_screen_seg);
-    Spell_Animation_Load_Graphics(spl_Fire_Elemental);
+    Spell_Animation_Load_Graphics(ToIndex(Spell::FireElemental));
     cmbt_cell_effect_seg = spell_animation_seg;
     cmbt_cell_effect_active = ST_TRUE;
     Mark_Block(World_Data);
@@ -1045,7 +1045,7 @@ void Animate_Lightning_Bolt(int16_t cgx, int16_t cgy, int16_t caster_idx)
         Combat_Screen_Draw();
         if(caster_idx > ST_UNDEFINED)
         {
-            Combat_Cast_Spell_Message(caster_idx, spl_Lightning_Bolt);
+            Combat_Cast_Spell_Message(caster_idx, ToIndex(Spell::LightningBolt));
         }
         PageFlip_FX();
     }
@@ -1056,7 +1056,7 @@ void Animate_Lightning_Bolt(int16_t cgx, int16_t cgy, int16_t caster_idx)
         Combat_Screen_Draw();
         if(caster_idx > ST_UNDEFINED)
         {
-            Combat_Cast_Spell_Message(caster_idx, spl_Lightning_Bolt);
+            Combat_Cast_Spell_Message(caster_idx, ToIndex(Spell::LightningBolt));
         }
         Combat_Grid_Screen_Coordinates(cgx, cgy, 4, 4, &screen_x, &screen_y);
         if(itr == 0)
@@ -1075,7 +1075,7 @@ void Animate_Lightning_Bolt(int16_t cgx, int16_t cgy, int16_t caster_idx)
         Combat_Screen_Draw();
         if(caster_idx > ST_UNDEFINED)
         {
-            Combat_Cast_Spell_Message(caster_idx, spl_Lightning_Bolt);
+            Combat_Cast_Spell_Message(caster_idx, ToIndex(Spell::LightningBolt));
         }
         PageFlip_FX();
     }
@@ -1536,7 +1536,7 @@ void Vortex_Move_And_Attack(int vortex_idx, int next_cgx, int next_cgy)
         )
         {
 
-            Compute_Battle_Unit_Damage_From_Spell(spl_Lightning_Bolt, battle_unit_idx, &damage_types[0], 0);
+            Compute_Battle_Unit_Damage_From_Spell(ToIndex(Spell::LightningBolt), battle_unit_idx, &damage_types[0], 0);
 
             Battle_Unit_Commit_Damage(battle_unit_idx, &damage_types[0]);
 
@@ -1636,7 +1636,7 @@ do {                                                                            
     }
     if(magic_set.sound_effects == ST_TRUE)
     {
-        Combat_Load_Spell_Sound_Effect(spl_Call_Chaos);
+        Combat_Load_Spell_Sound_Effect(ToIndex(Spell::CallChaos));
         if(SND_SpellCast != (SAMB_ptr)ST_UNDEFINED)
         {
             Play_Sound(SND_SpellCast, SND_SpellCast_size);
@@ -1653,7 +1653,7 @@ do {                                                                            
             /* OGBUG: the background is not redrawn, so the following lines are useless */
             Set_Page_Off();
             Combat_Screen_Draw();
-            Combat_Cast_Spell_Message(caster_idx, spl_Call_Chaos);
+            Combat_Cast_Spell_Message(caster_idx, ToIndex(Spell::CallChaos));
             Copy_Off_To_Back();
             Save_ScreenSeg();
             LOAD_ANIMS_LOCAL();
@@ -1755,17 +1755,17 @@ void Apply_Call_Chaos(int16_t player_idx, int16_t effects[])
                 } break;
                 case cce_Fire_Bolt_15:
                 {
-                    Compute_Battle_Unit_Damage_From_Spell(spl_Fire_Bolt, battle_unit_idx, &damage_types[0], 15);
+                    Compute_Battle_Unit_Damage_From_Spell(ToIndex(Spell::FireBolt), battle_unit_idx, &damage_types[0], 15);
                     Battle_Unit_Commit_Damage(battle_unit_idx, damage_types);
                 } break;
                 case cce_Warp_Lightning:
                 {
-                    Compute_Battle_Unit_Damage_From_Spell(spl_Warp_Lightning, battle_unit_idx, &damage_types[0], 0);
+                    Compute_Battle_Unit_Damage_From_Spell(ToIndex(Spell::WarpLightning), battle_unit_idx, &damage_types[0], 0);
                     Battle_Unit_Commit_Damage(battle_unit_idx, damage_types);
                 } break;
                 case cce_Doom_Bolt:
                 {
-                    Compute_Battle_Unit_Damage_From_Spell(spl_Doom_Bolt, battle_unit_idx, &damage_types[0], 0);
+                    Compute_Battle_Unit_Damage_From_Spell(ToIndex(Spell::DoomBolt), battle_unit_idx, &damage_types[0], 0);
                     Battle_Unit_Commit_Damage(battle_unit_idx, damage_types);
                 } break;
                 case cce_Disintegrate:

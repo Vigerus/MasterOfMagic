@@ -1445,7 +1445,7 @@ void Thing_View_Draw(int16_t x_start, int16_t y_start, int16_t CalledFromFlag, i
         {
             product_idx = unit_type_idx;
             // 'Hydra' manual override of figure count, because 'figure_cnt' is actually 'Heads'
-            if(spell_data_table[SPL_HYDRA].Param0 == product_idx)
+            if(spell_data_table[ToIndex(Spell::Hydra)].Param0 == product_idx)
             {
                 Print((UV_x_start_offset + UV_x_start + 121), (UV_y_start + 27), "Heads");
                 Print_Integer_Right((UV_x_start_offset + UV_x_start + 153), (UV_y_start + 27), global_battle_unit->figure_cnt);

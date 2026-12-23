@@ -7309,16 +7309,16 @@ void AI_Choose_War_Landmass(int16_t player_idx)
      * per-turn captures. */
     STU_GD_ONCE("605_AI_Choose_War_Landmass_Squares", STU_GD_Dump_AI_Landmass_Squares("605_AI_Choose_War_Landmass_Squares"); STU_GD_Dump_AI_Dock_Squares("606_AI_Choose_War_Landmass_Dock_Squares"));  /* CLAUDE */
 
-    /* OGBUG: should check spl_Spell_Of_Mastery, not spl_Fire_Elemental */
+    /* OGBUG: should check Spell::SpellOfMastery, not Spell::FireElemental */
     /* OGBUG: should exclude self - `itr_players != player_idx` */
-    /* OGBUG  spell 90 (spl_Fire_Elemental) where the Spell of Mastery would be expected: any wizard whose casting_spell_idx is 90 is taken as the war target, besides those at diplomacy status >= DIPL_War */
+    /* OGBUG  spell 90 (Spell::FireElemental) where the Spell of Mastery would be expected: any wizard whose casting_spell_idx is 90 is taken as the war target, besides those at diplomacy status >= DIPL_War */
     // for(itr_players = 0; ((itr_players < _num_players) & (first_hostile_player_idx == ST_UNDEFINED)); itr_players++)
     /* CLAUDE */  /* REBUG */  for(itr_players = 0; ((itr_players < _num_players) && (first_hostile_player_idx == ST_UNDEFINED)); itr_players++)  /* asm loc_F8842: jge / jz, short-circuit */
     {
         if(
             (_players[player_idx].Dipl.Dipl_Status[itr_players] >= DIPL_War)
             ||
-            (_players[itr_players].casting_spell_idx == spl_Fire_Elemental)
+            (_players[itr_players].casting_spell_idx == ToIndex(Spell::FireElemental))
         )
         {
             first_hostile_player_idx = itr_players;
