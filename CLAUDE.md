@@ -1,6 +1,7 @@
 # Magic
 
 - When a decision is uncertain, ask the user before doing it.
+- When a request might cause a conflict (for example a rename that leaves two files with the same name), stop and grill the user about it first, before changing anything.
 - Keep changes minimal: edit the line in place. Do not comment out the old code and add a replacement below it; git has the history.
 - Do not write `/* CLAUDE */` markers, including `BEGIN` / `END` blocks.
 - Do not comment on simple code. Comment only when the reason is not clear from the code, and keep it to one short line.
