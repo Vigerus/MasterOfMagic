@@ -89,66 +89,33 @@ int ReMoM_Preflight_Game_Data(void)
     }
 
     snprintf(message, sizeof(message),
-             "ReMoM could not find your Master of Magic game data.\n\n"
+             "Magic could not find your Master of Magic game data.\n\n"
              "Missing: %s\n\n"
              "Copy every .LBX file from your original\n"
              "Master of Magic v1.31 installation into the same folder as\n"
-             "the ReMoM executable (or set the REMOM_DATA_DIR environment\n"
+             "the Magic executable (or set the REMOM_DATA_DIR environment\n"
              "variable to point at them).\n\n"
              "See PLAYING.md for details.",
              missing_list);
 
     LOG_ERROR(LOG_CAT_GENERAL, "Preflight: missing game data: %s", missing_list);
-    Platform_Show_Error("ReMoM - Missing Game Data", message);
+    Platform_Show_Error("Magic - Missing Game Data", message);
     return 1;
 }
 
 
 
-/* The writable per-user files ReMoM manages: CONFIG.MOM, MAGIC.SET, and the nine
-   save slots.  Index 0/1 are the config files; 2..10 are SAVE1..SAVE9.GAM. */
-#define REMOM_USER_SAVE_SLOTS 9
-#define REMOM_USER_FILE_COUNT (2 + REMOM_USER_SAVE_SLOTS)
-
-static void ReMoM_User_File_Name(int idx, char * out, size_t cap)
-{
-    if(idx == 0)
-    {
-        snprintf(out, cap, "%s", str_CONFIG_MOM);
-    }
-    else if(idx == 1)
-    {
-        snprintf(out, cap, "%s", str_MAGIC_SET);
-    }
-    else
-    {
-        snprintf(out, cap, "SAVE%d.GAM", idx - 1);
-    }
-}
-
+/* Settings and saves are Magic's own, only the sound setup comes from the original game. */
 void ReMoM_Seed_User_Files(void)
 {
-    int i;
-    char name[32];
-
-    /* Copy-if-absent from the discovered game data into the user data dir; the
-       originals are never modified and this is a no-op under WINDOWLESS.  Covers
-       CONFIG.MOM, MAGIC.SET, and any existing SAVE1-9.GAM that live alongside the
-       game data (so saved games aren't orphaned on the move to per-user dirs). */
-    for(i = 0; i < REMOM_USER_FILE_COUNT; i++)
-    {
-        ReMoM_User_File_Name(i, name, sizeof(name));
-        STU_GRAF_Seed_User_File(name);
-    }
+    STU_GRAF_Seed_User_File(str_CONFIG_MOM);
 }
 
 void ReMoM_Reseed_User_Files(void)
 {
     char backup_subdir[64];
-    char name[32];
     time_t t;
     struct tm tmv;
-    int i;
     int recopied = 0;
 
     /* Timestamped backup dir so successive --orig-files runs don't clobber. */
@@ -162,21 +129,17 @@ void ReMoM_Reseed_User_Files(void)
         stu_strcpy(backup_subdir, "backup");
     }
 
-    for(i = 0; i < REMOM_USER_FILE_COUNT; i++)
+    if(STU_GRAF_Backup_And_Reseed_User_File(str_CONFIG_MOM, backup_subdir))
     {
-        ReMoM_User_File_Name(i, name, sizeof(name));
-        if(STU_GRAF_Backup_And_Reseed_User_File(name, backup_subdir))
-        {
-            recopied++;
-        }
+        recopied++;
     }
 
     LOG_INFO(LOG_CAT_GENERAL,
              "--orig-files: re-copied %d file(s) from originals (prior copies backed up to %s/)",
              recopied, backup_subdir);
     fprintf(stderr,
-            "ReMoM: --orig-files re-copied %d file(s) from your original Master of Magic\n"
-            "       data; any existing copies were backed up to '%s/' in your ReMoM\n"
+            "Magic: --orig-files re-copied %d file(s) from your original Master of Magic\n"
+            "       data; any existing copies were backed up to '%s/' in your Magic\n"
             "       data folder.\n",
             recopied, backup_subdir);
 }
@@ -196,7 +159,7 @@ void ReMoM_Check_Data_Compat(void)
     }
 
     snprintf(message, sizeof(message),
-             "ReMoM is built for Master of Magic v1.31, but some of your game\n"
+             "Magic is built for Master of Magic v1.31, but some of your game\n"
              "data files don't match a recognized v1.31 distribution:\n\n"
              "%s\n\n"
              "The game will still start, but may behave unexpectedly.\n"
@@ -205,7 +168,7 @@ void ReMoM_Check_Data_Compat(void)
 
     LOG_WARN(LOG_CAT_GENERAL, "Data compatibility: %d file(s) flagged: %s",
              report.problem_count, report.summary);
-    Platform_Show_Error("ReMoM - Data Compatibility", message);
+    Platform_Show_Error("Magic - Data Compatibility", message);
 }
 
 

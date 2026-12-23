@@ -93,7 +93,7 @@ void Perf_Shutdown(void);
 
 /**
  * Record the base window title, before any live suffix is appended.  Call once, after the window
- * exists.  Without it the readout falls back to "ReMoM".
+ * exists.  Without it the readout falls back to "Magic".
  */
 void Perf_Live_Set_Base_Title(const char * base_title);
 

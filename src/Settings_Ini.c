@@ -1,5 +1,5 @@
 /*
-    Settings_Ini -- the player's ReMoM.ini.  See Settings_Ini.h and doc/@AI_Plans/PLAN-ReMoM-Ini.md.
+    Settings_Ini -- the player's Magic.ini.  See Settings_Ini.h and doc/@AI_Plans/PLAN-ReMoM-Ini.md.
 */
 
 #include "Settings_Ini.h"
@@ -14,8 +14,8 @@
 
 
 
-#define SETTINGS_INI_FILE_NAME      "ReMoM.ini"
-#define SETTINGS_EXAMPLE_FILE_NAME  "ReMoM_example.ini"
+#define SETTINGS_INI_FILE_NAME      "Magic.ini"
+#define SETTINGS_EXAMPLE_FILE_NAME  "Magic_example.ini"
 #define SETTINGS_PATH_CAPACITY      1024
 
 #if defined(_WIN32)
@@ -24,21 +24,21 @@
 #define SETTINGS_GAME_DATA_EXAMPLE  "/home/you/Games/Master of Magic"
 #endif
 
-/* The player settings: what a new ReMoM.ini holds, what is added to an older one, and what ReMoM_example.ini shows. Only the
-   settings documented for players (README.md, PLAYING.md); the developer keys in assets/ReMoM.ini are never added to a player's
-   file. The defaults here must match the code's: [Video] and [Mouse] in src/ReMoM.c. A setting added here reaches every player's file on
+/* The player settings: what a new Magic.ini holds, what is added to an older one, and what Magic_example.ini shows. Only the
+   settings documented for players (README.md, PLAYING.md); the developer keys in assets/Magic.ini are never added to a player's
+   file. The defaults here must match the code's: [Video] and [Mouse] in src/Magic.c. A setting added here reaches every player's file on
    their next start. */
 static const STU_INI_Setting settings_ini_settings[] =
 {
     {
         "Paths", "game_data", SETTINGS_GAME_DATA_EXAMPLE,
         "game_data: the folder with your Master of Magic files (FONTS.LBX and the other .LBX files).\n"
-        "Only needed if ReMoM didn't find them by itself.",
+        "Only needed if Magic didn't find them by itself.",
         1
     },
     {
         "Video", "startup_window", "fullscreen",
-        "startup_window: how ReMoM starts.  fullscreen | windowed  (default: fullscreen)\n"
+        "startup_window: how Magic starts.  fullscreen | windowed  (default: fullscreen)\n"
         "  fullscreen  covers the whole screen, without changing its resolution.\n"
         "  windowed    a normal window you can move and resize.\n"
         "Alt+Enter switches between them while you play.",
@@ -61,7 +61,7 @@ static const STU_INI_Setting settings_ini_settings[] =
     },
     {
         "Video", "monitor", "auto",
-        "monitor: which monitor ReMoM starts on.  auto | 0 | 1 | ...  (default: auto)\n"
+        "monitor: which monitor Magic starts on.  auto | 0 | 1 | ...  (default: auto)\n"
         "  auto  the one your desktop chooses, as for any other program.\n"
         "  0     the first monitor, 1 the second, and so on.\n"
         "On a Linux Wayland desktop only a fullscreen start follows it: the desktop places windows itself.",
@@ -79,24 +79,24 @@ static const STU_INI_Setting settings_ini_settings[] =
 #define SETTINGS_INI_SETTING_COUNT  ((int)(sizeof(settings_ini_settings) / sizeof(settings_ini_settings[0])))
 
 static const char * settings_ini_header =
-    "ReMoM settings.\n"
+    "Magic settings.\n"
     "\n"
     "To change a setting, remove the ; at the start of its line and edit the value.\n"
-    "ReMoM_example.ini, next to this file, shows every setting at its default.\n"
-    "A setting ReMoM doesn't understand is ignored, and the default is used.\n"
+    "Magic_example.ini, next to this file, shows every setting at its default.\n"
+    "A setting Magic doesn't understand is ignored, and the default is used.\n"
     "\n"
-    "When a new version of ReMoM adds settings, they are added to this file, commented out,\n"
-    "and a copy of the file as it was is kept as ReMoM_backup_<date and time>.ini.";
+    "When a new version of Magic adds settings, they are added to this file, commented out,\n"
+    "and a copy of the file as it was is kept as Magic_backup_<date and time>.ini.";
 
 static const char * settings_example_header =
-    "ReMoM_example.ini: every ReMoM setting at its default.\n"
+    "Magic_example.ini: every Magic setting at its default.\n"
     "\n"
-    "ReMoM never reads this file, and replaces it with each new version.\n"
-    "Your settings are in ReMoM.ini, next to this file.  To change one, edit it there.";
+    "Magic never reads this file, and replaces it with each new version.\n"
+    "Your settings are in Magic.ini, next to this file.  To change one, edit it there.";
 
 
 
-/* What was found and done for one ReMoM.ini location. */
+/* What was found and done for one Magic.ini location. */
 typedef struct
 {
     char path[SETTINGS_PATH_CAPACITY];          /* "" when the folder could not be worked out */
@@ -256,7 +256,7 @@ void Settings_Ini_Log(void)
 
     if(settings_ini_in_effect == NULL)
     {
-        LOG_WARN(LOG_CAT_REMOM, "settings: no ReMoM.ini (looked for %s and %s, and could not create the second) -- using the defaults", (settings_ini_local.path[0] != '\0') ? settings_ini_local.path : "(program folder unknown)", (settings_ini_config.path[0] != '\0') ? settings_ini_config.path : "(config folder unknown)");
+        LOG_WARN(LOG_CAT_REMOM, "settings: no Magic.ini (looked for %s and %s, and could not create the second) -- using the defaults", (settings_ini_local.path[0] != '\0') ? settings_ini_local.path : "(program folder unknown)", (settings_ini_config.path[0] != '\0') ? settings_ini_config.path : "(config folder unknown)");
         return;
     }
     if(settings_ini_in_effect == settings_ini_local.path)

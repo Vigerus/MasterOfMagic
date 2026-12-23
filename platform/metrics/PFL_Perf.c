@@ -279,7 +279,7 @@ int Perf_Active(void)
 
 static int      m_live_checked = 0;      /* env gate resolved once */
 static int      m_live_enabled = 0;
-static char     m_live_base_title[128] = "ReMoM";
+static char     m_live_base_title[128] = "Magic";
 
 static uint64_t m_live_prev_ms = 0;
 static uint64_t m_live_window_start_ms = 0;

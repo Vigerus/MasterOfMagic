@@ -28,13 +28,13 @@
 extern "C" {
 #endif
 
-/* Name of the per-user application directory: the "ReMoM" in ~/.local/share/ReMoM,
-   %APPDATA%\ReMoM, ~/Library/Application Support/ReMoM.  The REMOM_APP_DIR
+/* Name of the per-user application directory: the "Magic" in ~/.local/share/Magic,
+   %APPDATA%\Magic, ~/Library/Application Support/Magic.  The REMOM_APP_DIR
    environment variable overrides it with a bare directory NAME (separators, "."
    and ".." are rejected).  That override exists for portable layouts, where the
    app directory shares a folder with the executable and so cannot also be called
-   "ReMoM" -- see doc/@Devel/Devel-Linux-AppImage.md. */
-#define STU_GRAF_APP_DIR_DEFAULT "ReMoM"
+   "Magic" -- see doc/@Devel/Devel-Linux-AppImage.md. */
+#define STU_GRAF_APP_DIR_DEFAULT "Magic"
 
 /* Selects the default data-location policy applied by STU_GRAF_Init(). */
 typedef enum
@@ -71,13 +71,13 @@ int STU_GRAF_User_Cache_Dir(char * out, size_t cap);
 
 /* Per-user *data* directory (with a trailing separator): the writable home for
    the game's mutable files (CONFIG.MOM working copy, MAGIC.SET, save games).
-   XDG_DATA_HOME/ReMoM on Linux, %APPDATA%\ReMoM on Windows,
-   ~/Library/Application Support/ReMoM on macOS.  Returns 1 on success. */
+   XDG_DATA_HOME/Magic on Linux, %APPDATA%\Magic on Windows,
+   ~/Library/Application Support/Magic on macOS.  Returns 1 on success. */
 int STU_GRAF_User_Data_Dir(char * out, size_t cap);
 
 /* Override the per-user *data* directory, taking precedence over the platform default above.
-   Set from ReMoM.ini's [Paths] save_dir.  "." means the current working directory, which is what a
-   repo build wants: saves land next to the executable instead of in %APPDATA%\ReMoM.  Passing NULL
+   Set from Magic.ini's [Paths] save_dir.  "." means the current working directory, which is what a
+   repo build wants: saves land next to the executable instead of in %APPDATA%\Magic.  Passing NULL
    or an empty string clears the override and restores the platform default.
 
    The ini is a dev/modder template that is deliberately NOT bundled for players (see the install
@@ -92,15 +92,15 @@ void STU_GRAF_Set_User_Data_Dir(const char * dir);
 int STU_GRAF_Read_Ini_Value(const char * ini_path, const char * section, const char * key, char * out, size_t cap);
 
 /* The settings file the player build uses (doc/@AI_Plans/PLAN-ReMoM-Ini.md): [Paths] game_data is read from it.  Set before
-   STU_GRAF_Init().  NULL or "" restores the default, <config dir>/ReMoM.ini. */
+   STU_GRAF_Init().  NULL or "" restores the default, <config dir>/Magic.ini. */
 void STU_GRAF_Set_Settings_Ini(const char * ini_path);
 
 /* Create dir and any missing parents, like `mkdir -p`.  Returns 1 if dir exists afterwards. */
 int STU_GRAF_Make_Path(const char * dir);
 
 /* Per-user *state* directory (with a trailing separator): the writable home for
-   logs.  XDG_STATE_HOME/ReMoM on Linux, %LOCALAPPDATA%\ReMoM\logs on Windows,
-   ~/Library/Logs/ReMoM on macOS.  Unlike the other resolvers this also *creates*
+   logs.  XDG_STATE_HOME/Magic on Linux, %LOCALAPPDATA%\Magic\logs on Windows,
+   ~/Library/Logs/Magic on macOS.  Unlike the other resolvers this also *creates*
    the directory (the log writer opens files here but does not itself mkdir).
    Returns 1 on success. */
 int STU_GRAF_User_State_Dir(char * out, size_t cap);

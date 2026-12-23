@@ -50,15 +50,15 @@ static int  g_search_dir_count = 0;
 /* Selected by STU_GRAF_Init(); gates the writable user-family.  Defaults to
    WINDOWLESS so any code that never calls STU_GRAF_Init() -- DeMoM, the unit-test
    binaries, the matchup harness -- keeps the original CWD-relative behavior.
-   The user-data redirect is therefore inert until ReMoM opts in with
+   The user-data redirect is therefore inert until Magic opts in with
    STU_GRAF_Init(STU_GRAF_PLAYER). */
 static STU_GRAF_Profile g_profile = STU_GRAF_WINDOWLESS;
 
-/* ReMoM.ini [Paths] save_dir override for the per-user data dir.  Empty = use the platform
+/* Magic.ini [Paths] save_dir override for the per-user data dir.  Empty = use the platform
    default.  See STU_GRAF_Set_User_Data_Dir(). */
 static char g_user_data_dir_override[STU_GRAF_PATH_MAX] = { 0 };
 
-/* The settings file [Paths] game_data is read from.  Empty = <config dir>/ReMoM.ini.  See STU_GRAF_Set_Settings_Ini(). */
+/* The settings file [Paths] game_data is read from.  Empty = <config dir>/Magic.ini.  See STU_GRAF_Set_Settings_Ini(). */
 static char g_settings_ini_path[STU_GRAF_PATH_MAX] = { 0 };
 
 /* True if the name is already a path (absolute or contains a separator), in
@@ -108,12 +108,12 @@ static int graf_compose_dir(char * out, size_t cap, const char * base, const cha
     return (n > 0 && (size_t)n < cap) ? 1 : 0;
 }
 
-/* Name of the per-user application directory -- the "ReMoM" in
-   ~/.local/share/ReMoM, %APPDATA%\ReMoM, ~/Library/Application Support/ReMoM.
+/* Name of the per-user application directory -- the "Magic" in
+   ~/.local/share/Magic, %APPDATA%\Magic, ~/Library/Application Support/Magic.
 
    REMOM_APP_DIR overrides it.  That exists for PORTABLE layouts, where the app
    directory sits in the same folder as the executable and therefore must not be
-   named "ReMoM" -- the player binary is now called ReMoM too, and a filesystem
+   named "Magic" -- the player binary is now called Magic too, and a filesystem
    cannot hold a file and a directory of the same name.  The AppImage's AppRun sets
    REMOM_APP_DIR=remom_app_dir when it engages portable mode; nothing else sets it,
    so installed/XDG users are unaffected and need no migration.
@@ -158,7 +158,7 @@ static const char * graf_app_dir_name(void)
 
 /* graf_compose_dir for the per-user app directory: "<base>/<prefix><app-dir><suffix>/".
    prefix/suffix carry the platform trimmings, e.g. ("Library/Caches/", "") ->
-   "<home>/Library/Caches/ReMoM/" and ("", "/logs") -> "<base>/ReMoM/logs/". */
+   "<home>/Library/Caches/Magic/" and ("", "/logs") -> "<base>/Magic/logs/". */
 static int graf_compose_app_dir(char * out, size_t cap, const char * base,
                                 const char * prefix, const char * suffix)
 {
@@ -489,7 +489,7 @@ void STU_GRAF_Set_User_Data_Dir(const char * dir)
         }
     }
 
-    LOG_INFO(LOG_CAT_STU_GRAF, "user-data dir overridden to \"%s\" (ReMoM.ini [Paths] save_dir)", g_user_data_dir_override);
+    LOG_INFO(LOG_CAT_STU_GRAF, "user-data dir overridden to \"%s\" (Magic.ini [Paths] save_dir)", g_user_data_dir_override);
 }
 
 
@@ -537,8 +537,8 @@ int STU_GRAF_User_Data_Dir(char * out, size_t cap)
    EEXIST alone is NOT success: a regular FILE of the same name also fails with
    EEXIST, and reporting that as a created directory makes every later open inside
    it fail with ENOTDIR instead -- a silent, misdiagnosable failure.  The concrete
-   case is the AppImage's portable layout, where the ReMoM save directory and the
-   ReMoM executable would otherwise compete for one name in one folder.  See
+   case is the AppImage's portable layout, where the Magic save directory and the
+   Magic executable would otherwise compete for one name in one folder.  See
    doc/@Devel/Devel-Linux-AppImage.md. */
 static int graf_mkdir_one(const char * path)
 {
@@ -989,7 +989,7 @@ void STU_GRAF_Set_Settings_Ini(const char * ini_path)
     snprintf(g_settings_ini_path, sizeof(g_settings_ini_path), "%s", (ini_path != NULL) ? ini_path : "");
 }
 
-/* Add the user's configured game-data dir (from the settings file, else <config>/ReMoM.ini) if present. */
+/* Add the user's configured game-data dir (from the settings file, else <config>/Magic.ini) if present. */
 static void graf_add_config_game_data(void)
 {
     char cfg_dir[STU_GRAF_PATH_MAX];
@@ -1008,14 +1008,14 @@ static void graf_add_config_game_data(void)
     {
         return;
     }
-    graf_join(ini_path, sizeof(ini_path), cfg_dir, "ReMoM.ini");
+    graf_join(ini_path, sizeof(ini_path), cfg_dir, "Magic.ini");
     if(STU_GRAF_Read_Game_Data_From_Ini(ini_path, game_data, sizeof(game_data)))
     {
         STU_GRAF_Add_Search_Dir(game_data);
     }
 }
 
-/* Add the per-user cache dir (holds any ReMoM-modified copies). */
+/* Add the per-user cache dir (holds any Magic-modified copies). */
 static void graf_add_cache_dir(void)
 {
     char cache_dir[STU_GRAF_PATH_MAX];
@@ -1064,7 +1064,7 @@ const char * STU_GRAF_First_Game_Data_Dir(const char * const * candidates)
 /* Best-effort: probe well-known install locations and add the first real one to
    the search path, so a standard install (or a dev's repo checkout) is found
    with zero configuration.  Non-standard installs use REMOM_DATA_DIR or the
-   ReMoM.ini game_data path.  PLAYER only (see STU_GRAF_Init). */
+   Magic.ini game_data path.  PLAYER only (see STU_GRAF_Init). */
 static void graf_add_autodetected_game_data(void)
 {
     const char * hit;
@@ -1172,11 +1172,11 @@ void STU_GRAF_Init(STU_GRAF_Profile profile)
     }
 
     /* Player builds add the full stack.  Order matters: cache holds any
-       ReMoM-modified copies and must shadow the originals, so it precedes the
+       Magic-modified copies and must shadow the originals, so it precedes the
        configured install and the portable (exe-dir) layout. */
     if(profile == STU_GRAF_PLAYER)
     {
-        graf_add_cache_dir();          /* 2. XDG_CACHE_HOME/ReMoM (modified copies) */
+        graf_add_cache_dir();          /* 2. XDG_CACHE_HOME/Magic (modified copies) */
         graf_add_config_game_data();   /* 3. [Paths] game_data (user's MoM install) */
         if(STU_GRAF_Executable_Dir(exe_dir, sizeof(exe_dir)))
         {

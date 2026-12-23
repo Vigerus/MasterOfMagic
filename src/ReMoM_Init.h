@@ -35,11 +35,8 @@ void ReMoM_Init_Engine(void);
 int ReMoM_Preflight_Game_Data(void);
 
 /**
- * First-run seeding of the writable per-user files.  Copies CONFIG.MOM (and
- * MAGIC.SET, if the install ships one) from the discovered game-data dir into
- * the user-data dir the first time; thereafter the engine reads/writes those
- * copies and the originals are never modified.  A no-op under the WINDOWLESS
- * profile (DeMoM keeps CWD).  Call after ReMoM_Preflight_Game_Data() succeeds
+ * Copies CONFIG.MOM from the game data to the user data folder on the first run.
+ * Call after ReMoM_Preflight_Game_Data() succeeds
  * and before ReMoM_Init_Engine().
  */
 void ReMoM_Seed_User_Files(void);
@@ -55,7 +52,7 @@ void ReMoM_Seed_User_Files(void);
 void ReMoM_Check_Data_Compat(void);
 
 /**
- * Force-refresh the writable per-user files (CONFIG.MOM, MAGIC.SET, SAVE1-9.GAM)
+ * Force-refresh the writable per-user files (CONFIG.MOM)
  * from the discovered originals, backing up any existing copies into a
  * timestamped backup-YYYYMMDD-HHMMSS/ subdir of the user data dir first.  Wired
  * to the --orig-files flag; use instead of ReMoM_Seed_User_Files().  Player only.

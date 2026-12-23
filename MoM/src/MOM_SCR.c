@@ -225,7 +225,7 @@ void Screen_Control(void)
                 if(SAVE_GAM_Is_Supported(8) == ST_FALSE)
                 {
                     g_load_save_gam_name_override = NULL;
-                    Platform_Show_Error("ReMoM - Load Game", "This game was saved by a newer version of ReMoM.");
+                    Platform_Show_Error("Magic - Load Game", "This save is not from this version of Magic.");
                     current_screen = scr_Main_Menu_Screen;
                     break;
                 }

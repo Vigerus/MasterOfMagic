@@ -486,7 +486,7 @@ void Load_Screen(void)
             (SAVE_GAM_Is_Supported(selected_load_game_slot_idx) == ST_FALSE)
         )
         {
-            Platform_Show_Error("ReMoM - Load Game", "This game was saved by a newer version of ReMoM.");
+            Platform_Show_Error("Magic - Load Game", "This save is not from this version of Magic.");
             input_field_idx = 0;
         }
 

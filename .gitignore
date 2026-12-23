@@ -96,11 +96,6 @@ FATV10.BNK
 
 *.GAM
 *.gam
-# Track committed test goldens despite the broad *.gam exclusion above.
-!tests/golden_*.GAM
-!tests/golden_*.gam
-# Test fixture save made by tools/save_layout.py --make-spell-of-return (DeMoM_Spell_Of_Return).
-!assets/SAVE_SPELL_OF_RETURN.GAM
 *.LBX
 *.lbx
 !assets/REMOMART.LBX
@@ -108,23 +103,9 @@ FATV10.BNK
 *.mom
 *.SET
 *.set
-# MAGIC.SET with "Strategic Combat Only" on, made by tools/save_layout.py --make-strategic-combat-set (DeMoM_Spell_Of_Return).
-!assets/MAGIC_STRATEGIC_COMBAT.SET
 *.TMP
 *.tmp
 !assets/CONFIG.MOM
-!assets/MAGIC.SET
-!assets/SAVETEST.GAM
-!assets/SAVE1.GAM
-!assets/SAVE2.GAM
-!assets/SAVE3.GAM
-!assets/SAVE4.GAM
-!assets/SAVE5.GAM
-!assets/SAVE6.GAM
-!assets/SAVE7.GAM
-!assets/SAVE8.GAM
-!assets/SAVE9.GAM
-!assets/SAVECMBT.GAM
 
 
 # STU

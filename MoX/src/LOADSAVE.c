@@ -41,13 +41,13 @@ const char * g_load_save_gam_name_override = NULL;
 
 
 /*
-    ReMoM's own data follows the original save data:
+    Magic's own data follows the original save data:
         char id[4], int16_t version, int16_t city count, then for each city: int16_t queue size, int16_t products[queue size]
-    A save without it is an original one.
+    A save without it is an original or a ReMoM one, and is not loaded.
 */
 #define SAVE_GAM_VERSION 1
 
-static const char save_gam_id[4] = { 'R', 'E', 'M', 'O' };
+static const char save_gam_id[4] = { 'M', 'A', 'G', 'C' };
 
 static void Write_SAVE_GAM_Extension(FILE * file_pointer)
 {
@@ -162,7 +162,7 @@ int16_t SAVE_GAM_Is_Supported(int16_t save_gam_idx)
 
     stu_fclose(file_pointer);
 
-    return (version <= SAVE_GAM_VERSION);
+    return (version == SAVE_GAM_VERSION);
 }
 
 
