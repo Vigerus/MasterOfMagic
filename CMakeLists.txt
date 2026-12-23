@@ -154,15 +154,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     )
 endif()
 
-# Every project can include "Defs/<name>.h".
-include_directories("${CMAKE_SOURCE_DIR}")
-
-add_subdirectory(Defs)
-add_subdirectory(STU)
-add_subdirectory(platform)
-add_subdirectory(MoX)
-add_subdirectory(MoM)
-add_subdirectory(src)
+add_subdirectory(Source)
 
 add_dependencies(Magic copy_config copy_sdl3)
 set_target_properties(copy_config copy_sdl3 PROPERTIES FOLDER "Build steps")

@@ -13,6 +13,21 @@ It started from [ReMoM](https://github.com/jbalcomb/ReMoM) by Jim Balcomb, a rec
 
 The game is built to `bin\Debug` or `bin\Release`. `Magic.ini` next to it says where `Original` (`original_dir`) and `Data` (`data_dir`, Magic's own files) are; new copies come from `config\Magic.ini`.
 
+## Source
+
+The code is in `Source`, one folder per module, laid out as in Unreal: `Public` has the headers other modules can include, `Private` has the rest.
+
+| Module | What it is |
+|---|---|
+| Magic | the program |
+| Game | rules, computer players, screens |
+| Engine | drawing, fonts, sound, LBX files |
+| Platform | window, input, video and audio on SDL3 |
+| Core | logging, crash reports, ini files |
+| Defs | shared defines and enums, headers only |
+
+CMake finds new files by itself on the next build.
+
 ## Licence
 
 GPL-3.0, see [LICENSE.md](LICENSE.md).
