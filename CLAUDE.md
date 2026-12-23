@@ -1,6 +1,8 @@
 # Magic
 
 - Read `PLAN.md` first: what the plan is, what is done and what is next. Update it when that changes.
+- Read `ARCHITECTURE.md` before any change to the structure, and the `CLAUDE.md` in the folder of the module you work in. New and converted code follows them; old code is only changed when it is converted.
+- New code uses Unreal naming (`FLairSubsystem`, `ILairs`, `ELairType`, `bIsCleared`, `LairCount`) with STL containers.
 - When a decision is uncertain, ask the user before doing it.
 - When a request might cause a conflict (for example a rename that leaves two files with the same name), stop and grill the user about it first, before changing anything.
 - Modules are in `Source/<Module>`: headers that other modules may include in `Public`, `.cpp` files and all other headers in `Private`. Include by file name only (`#include "WorldDefs.h"`), so header names must be unique, also among Windows headers.

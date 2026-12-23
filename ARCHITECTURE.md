@@ -1,18 +1,18 @@
 # Magic: architecture
 
-The target, and the rules on the way there. It is being worked out in rounds of questions; this file holds what has been decided. No code changes until all rounds are done. Status of the project: [PLAN.md](PLAN.md).
+The target, and the rules on the way there. Decided with Łukasz in nine rounds of questions on 2026-12-23. What has been done so far is in [PLAN.md](PLAN.md). The rules of a single module are in the `CLAUDE.md` in its folder, `Source/<Module>`.
 
-| Round | Topic | State |
-|---|---|---|
-| 1 | Session and turns | decided |
-| 2 | Data and contexts | decided |
-| 3 | Rules API: actions, events, random numbers, errors | decided |
-| 4 | UI and drawing | decided |
-| 5 | Combat | decided |
-| 6 | AI | decided |
-| 7 | Network, lobby, hotseat, saves | decided |
-| 8 | Modules, code style, rules for each module | open |
-| 9 | The way there, step by step | open |
+If something here turns out to be wrong in practice, ask first, then change this file together with the code.
+
+1. [Session and turns](#1-session-and-turns)
+2. [Data and contexts](#2-data-and-contexts)
+3. [Rules API](#3-rules-api)
+4. [UI and drawing](#4-ui-and-drawing)
+5. [Combat](#5-combat)
+6. [AI](#6-ai)
+7. [Network, lobby, hotseat, saves](#7-network-lobby-hotseat-saves)
+8. [Modules and style](#8-modules-and-style)
+9. [The way there](#9-the-way-there)
 
 ## Where we start (2026-12-23)
 
@@ -31,34 +31,38 @@ The target, and the rules on the way there. It is being worked out in rounds of 
 - When the rules need an answer in the middle of an action ("do you wish to enter?"), they **ask the player whose decision it is and wait for the answer**. A person answers in the UI, the AI by its own logic, a remote player over the network. The rules do not know which.
 - A server runs each session on its own thread, because the session waits.
 - **A player gets only what that player may see.** The AI, the UI and the network use the same view. Nothing outside the rules can read the whole world.
-- Features become classes, for example `LairSubsystem`.
+- Features become classes, for example `FLairSubsystem`.
 
 ## 2. Data and contexts
 
-- **Each subsystem owns its data, privately.** `LairSubsystem` has a `std::vector<Lair>` that nobody else can write to. Others ask it or tell it through its interface (`ILairs`).
-- A subsystem saves and loads its own data.
+- **Each subsystem owns its data, privately.** `FLairSubsystem` has a `std::vector<FLair>` that nobody else can write to. Others ask it or tell it through its interface (`ILairs`).
+- **A subsystem saves and loads its data with one method that works both ways:** `void Serialize(FArchive & Archive)`. The archive knows whether it is reading or writing, so the two can never get out of step.
 - The session owns the subsystems as `std::unique_ptr` and hands them out as interface references.
-- **Dependencies come through the constructor:** `LairSubsystem(IUnits & units, IWizards & wizards, IRandom & random, ...)`. Methods take only their own arguments. The constructor shows everything the class depends on.
+- **Dependencies come through the constructor:** `FLairSubsystem(IUnits & Units, IWizards & Wizards, IRandom & Random, ...)`. Methods take only their own arguments. The constructor shows everything the class depends on.
 - There is no single context with everything in it. A class asks only for the interfaces it uses.
-- **Objects have IDs of their own type that never change:** `UnitId`, `CityId`, `LairId`. They cannot be mixed up, can be saved and sent, and one that no longer exists is simply not found. No raw indexes or pointers between subsystems.
+- **Objects have IDs of their own type that never change:** `FUnitId`, `FCityId`, `FLairId`. They cannot be mixed up, can be saved and sent, and one that no longer exists is simply not found. No raw indexes or pointers between subsystems.
 - An ID is a 32-bit number that counts up. Only the session gives them out, so there are no conflicts. The counter is saved with the game, and a number is never used again.
 - **Questions go through an interface, news through delegates.**
   - `IPlayerDecisions` has every question the rules can ask, one object per player. The UI, the AI and the network each implement all of it, or the program does not compile.
   - Delegates have no return value and any number of listeners. They only tell what has happened.
 
 ```cpp
-class LairSubsystem : public ILairs
+class FLairSubsystem final : public ILairs
 {
 public:
-    LairSubsystem(IUnits & units, IWizards & wizards, IBattles & battles, IRandom & random);
+    FLairSubsystem(IUnits & Units, IWizards & Wizards, IBattles & Battles, IRandom & Random);
 
-    std::optional<LairId> FindAt(MapPosition position) const override;
-    LairResult Enter(LairId lair, WizardId wizard, IPlayerDecisions & decisions) override;
-
-    Delegate<const LairExplored &> OnExplored;
+    std::optional<FLairId> FindAt(FMapPosition Position) const override;
+    ELairResult Enter(FLairId Lair, FWizardId Wizard, IPlayerDecisions & Decisions) override;
+    void Serialize(FArchive & Archive) override;
 
 private:
-    std::vector<Lair> lairs;
+    IUnits & Units;
+    IWizards & Wizards;
+    IBattles & Battles;
+    IRandom & Random;
+
+    std::vector<FLair> Lairs;
 };
 ```
 
@@ -72,10 +76,10 @@ private:
 
 **Actions**
 
-- A player acts by submitting a small action object: `turn.Submit(MoveUnits{units, target})`. The UI, the AI and the network all use the same ones.
+- A player acts by submitting a small action object: `Turn.Submit(FMoveUnits{Units, Target})`. The UI, the AI and the network all use the same ones.
 - An action that moves units has a **list of unit IDs**, because a player can pick only some units of a stack. There is no stack object with its own ID; a stack is just the units on one square.
 - The session checks every action itself, whoever sent it. It never trusts the sender.
-- Actions are plain C++ structs in Game. **Protobuf stays inside the Network module**, which translates between messages and actions. Game, UI and AI never include a Protobuf header.
+- Actions are plain C++ structs in GameApi. **Protobuf stays inside the Network module**, which translates between messages and actions. Game, UI and AI never include a Protobuf header.
 
 **Events**
 
@@ -116,7 +120,7 @@ private:
 
 - The UI is its own module, separate from Game. It knows the player's view, the events and the actions, never the subsystems.
 - **A new widget system:** buttons, lists, panels, scroll bars and text as reusable classes, with the positions and art of the original.
-- One class per screen (`CityScreen`, `SpellbookScreen`), built from widgets.
+- One class per screen (`FCityScreen`, `FSpellbookScreen`), built from widgets.
 - **A stack of screens and one main loop.** A question box is a screen on top of the others. When the rules ask something, the UI opens that screen and runs the loop until it is closed.
 - Drawing (Engine) knows nothing about the game: pictures, fonts, palettes, shapes.
 - The game is in English only. Texts may stay in the UI code. The rules still send facts, not sentences.
@@ -125,8 +129,8 @@ private:
 
 **A battle is an object of its own: setup in, result out.** It needs no UI and touches nothing else in the game.
 
-- `BattleSetup` has everything that decides the fight: the units on both sides with their full state, the place, walls, enchantments, and the skill and mana of both wizards.
-- `BattleResult` has who won, the losses, damage, experience, mana spent, and what is destroyed. The session applies it to the world afterwards. The battle itself changes no wizard, city or unit of the world.
+- `FBattleSetup` has everything that decides the fight: the units on both sides with their full state, the place, walls, enchantments, and the skill and mana of both wizards.
+- `FBattleResult` has who won, the losses, damage, experience, mana spent, and what is destroyed. The session applies it to the world afterwards. The battle itself changes no wizard, city or unit of the world.
 - Each side is played by an `IBattlePlayer`: a person, an AI or a remote player.
 - A battle has its own random number generator, so the same setup and seed always give the same result.
 - What it is used for besides playing:
@@ -189,9 +193,162 @@ private:
 
 **Saves**
 
-- Own binary format: a header, then one block per subsystem with a name and a version. Each subsystem reads and writes only its own.
-- A subsystem that changes its data raises its version and keeps reading the older ones.
+- Own binary format: a header, then one block per subsystem with a name and a version. Each subsystem handles only its own, in its `Serialize`.
+- A subsystem that changes its data raises its version and keeps reading the older ones: `if(Archive.Version() >= 2) { Archive << Lair.Name; }`.
 - Single player and hotseat save on the player's computer, online games on the server. The format is the same.
 - AI players have a block each, see AI.
 
 **The multiplayer version in ReMoM** (branch `multiplayer`) sends the whole world and renumbers players so that everyone is player 0. That was needed because of the globals and is not carried over. Its message layer (`MP_Net`) and the test player (`tools/mp_bot.py`) are worth reusing.
+
+## 8. Modules and style
+
+```
+          Magic (game)                 MagicServer
+         /      |     \                /    |    \
+    GameUI   Network   AI         Network   AI   Session
+        \       |      /                           |
+         \      |     /          World  Pathfinding  Units  Towns
+          \     |    /           Wizards  Spells  Battle  Diplomacy
+           \    |   /                              |
+            GameApi  <-----------------------------+
+```
+
+| Module | What it is | May use |
+|---|---|---|
+| Defs | enums and constants | nothing |
+| Core | log, crash reports, ini, `FArchive`, `TDelegate`, random numbers | nothing |
+| Platform | window, input, video and audio on SDL3 | Core |
+| Engine | pictures, fonts, palettes, sound, LBX files | Core, Platform |
+| GameApi | everything the outside sees: IDs, view, actions, events, questions, battle setup and result | Defs, Core |
+| World | map, terrain, nodes, lairs, towers, roads, what each player has explored | the rules group |
+| Pathfinding | paths on the map and in battle | the rules group |
+| Units | units, heroes, items | the rules group |
+| Towns | towns, buildings, production, population | the rules group |
+| Wizards | gold, mana, power, fame, retorts, known spells | the rules group |
+| Spells | research, casting, effects outside battle, overland enchantments | the rules group |
+| Battle | a battle from setup to result | the rules group |
+| Diplomacy | relations, treaties, trades | the rules group |
+| Session | owns all of the above, runs the turns, builds the views, saves | the rules group |
+| AI | computer players | GameApi, Defs, Core |
+| GameUI | screens, widgets, playing events | GameApi, Engine, Platform, Defs, Core |
+| Network | connection, messages, Protobuf | GameApi, Defs, Core |
+| Magic | the program players start | all but the rules group; of that only Session |
+| MagicServer | the server | Session, AI, Network, Core |
+| Tests | all tests | everything |
+| Game | the old code. Gets smaller with every step until it is gone | everything, no new code |
+
+**The rules group** (World to Session) may use Defs, Core, GameApi and the `Public` headers of each other.
+
+- A rules module shows only interfaces and plain data in `Public` (`ILairs.h`), and a function that creates it: `std::unique_ptr<ILairs> CreateLairs(...)`. The class itself is in `Private`.
+- **AI, GameUI and Network never get the rules modules in their include paths.** CMake decides that through `USES`, so a rule broken here does not compile.
+- An arrow is never turned around by "just one include". If something is missing, it belongs in GameApi.
+
+**Who owns what**
+
+```cpp
+int MOM_main(int argc, char ** argv)
+{
+    FGameInstance Game(argc, argv);     // Platform, Engine, static data, settings: once per program
+    return Game.Run();                  // the screens; starting a game creates an FSession
+}
+
+class FSession                          // one game
+{
+    std::unique_ptr<IRandom>  Random;
+    std::unique_ptr<IWizards> Wizards;
+    std::unique_ptr<ILairs>   Lairs;
+    // ...
+    std::vector<std::unique_ptr<IPlayer>> Players;  // person, AI or remote
+};
+```
+
+- One `FGameInstance` per program, one `FSession` per game. Neither can be reached through a global.
+
+**Style for new and converted code**
+
+- Unreal naming: `F` for classes and structs, `I` for interfaces, `E` for enums, `T` for templates, `b` for booleans. Everything in PascalCase, variables and members too: `LairCount`, `bIsCleared`. No `m_`.
+- Unreal naming only, not its library: STL containers, `std::unique_ptr`, `std::optional`, `std::string`.
+- `enum class` always. IDs, positions and amounts have types of their own where they could be mixed up.
+- `const` wherever possible. A method that only reads is `const`.
+- Ownership only through `std::unique_ptr`. A reference is used, never owned. No `new`, no `malloc`, no raw owning pointers.
+- No globals and no singletons. The log is the only exception.
+- No exceptions, see Errors.
+- Braces, spaces and comments as in [CLAUDE.md](CLAUDE.md).
+- Old code gets this style when it is converted, not before.
+
+**Tests** are in the Tests module and use GoogleTest. Every converted subsystem gets tests in the same step.
+
+## 9. The way there
+
+Decided on 2026-12-23: an architect agent and module agents build the new modules in parallel, on the branch `modules`. If that does not work out, the branch is dropped and the steps below are done one by one. `main` can be played all the time.
+
+**The architect**
+
+1. Works alone at first: steps 0 to 2, then GameApi, the interfaces of all modules with empty implementations, and a task for each module added to its `CLAUDE.md`. Everything compiles.
+2. Decides alone about interfaces and gives the module agents the green light.
+3. Has **at most three module agents** at work. When one finishes, the next module starts. The first three: **World (lairs only), Pathfinding, Wizards**. The architect chooses the order of the others, by what they depend on.
+4. **Is the only one who changes Game, GameApi, `Public` headers, CMake files and these documents.** A module agent that needs something changed there asks for it.
+5. When a module is finished: checks it, connects the game to it, removes the old code it replaces, checks the game again. One module at a time.
+6. Asks Łukasz when a decision changes how the game plays or looks, or goes against this document.
+
+**A module agent**
+
+1. Writes only in the `Private` folder of its module and in its own folder in Tests.
+2. Builds the new version next to the old one and never changes the old code.
+3. Uses the old code as the reference: the same input and the same random numbers must give the same result, original bugs included. Bugs found are reported, not fixed.
+4. Finishes with a report: what is done, what is missing, **which old functions and globals can now be removed**, who still uses them, and bugs found.
+
+**When to go back to step by step:** the interfaces have to be changed again and again after the first three modules, or the first module cannot be connected without breaking the game.
+
+**Rules for every step**
+
+1. After every commit the game compiles on Windows, starts and can be played.
+2. **Move first, change later.** A move keeps the behaviour, bugs included. Fixes are commits of their own, and are asked about first.
+3. **Old and new live side by side.** When a subsystem takes over its data, the old global stays as a deprecated window onto it, until nobody uses it.
+4. No new code in Game except what connects it to a new module, no new globals, no new use of a deprecated function.
+5. Small steps. If a step cannot be finished in a few commits, it is split.
+6. After each step, `PLAN.md` says what is done and what was learned.
+
+**How a step proves that nothing broke**
+
+- **Recorded games:** a save, a random seed and N turns must give exactly the same world as before.
+- **Screens:** the same picture as before, pixel by pixel.
+- **Pure moves and renames:** the compiled code stays the same, or every difference is explained.
+
+**Converting one subsystem** (the recipe, tried out with lairs)
+
+1. Collect the functions of the feature in a namespace (`LairUtils`), still with the old globals.
+2. Split every function that mixes rules with drawing or input: the rule, the question, the window.
+3. Create the class and its interface. It takes over the data; the old global becomes a deprecated window onto it.
+4. Replace questions with `IPlayerDecisions` and pictures with events.
+5. Add `Serialize` and tests.
+6. Move the remaining users from the global to the interface, file by file.
+7. Remove the global. Update the module's `CLAUDE.md`.
+
+**Steps**
+
+| # | Step | Done when |
+|---|---|---|
+| 0 | **Enum names:** `ERace`, `EBuilding`, `ESpell`, `EUnitType`, `ERetort`, `ECityEnchantment`, `EOverlandEnchantment` | the compiled code is identical |
+| 1 | **Safety net:** the Tests module, recorded games, comparing screens. GoogleTest is in `F:\progs\libs`, with its path in a props file, as for SDL3 | a deliberate mistake is found by a test |
+| 2 | **Foundation:** `FArchive`, `TDelegate`, ID types and random numbers in Core; GameApi with the first question and event; `FGameInstance` and an empty `FSession` created by `MOM_main` | the game runs through them and behaves the same |
+| 3 | **Pilot: lairs**, from the data to the window, following the recipe | `_LAIRS` is gone, lairs are tested, no UI call is left in them |
+| 4 | **Look back:** what of this document did not work? Correct it before going on | Łukasz agrees with the changes |
+| 5 | **Clean base:** Core and Engine no longer include Game; data that never changes is `const` and passed in | CMake no longer gives them the Game folder |
+| 6 | **Anyone can be a person:** remove the about 1,030 uses of `HUMAN_PLAYER_IDX` as "the player at the screen"; exploration stored for every wizard | a recorded game with the person as player 2 works |
+| 7 | **Owners:** Wizards, World, Units, Towns, Spells, Diplomacy take over their data, one at a time | their globals are gone |
+| 8 | **Session:** turns one by one, `FPlayerView`, actions. The main screen plays through them. A new save format, with one block for whatever is still old | single player goes only through the session |
+| 9 | **First goal: hotseat.** Several people in the new game setup, the screen between turns, news per player, battles between people. The first widgets, for the new screens | two people can play a whole game on one computer |
+| 10 | **Battle:** setup in, result out, no UI needed. The quick formula goes. Chance to win | 1,000 battles run in a test, and players see a percentage |
+| 11 | **AI module:** the original AI moves out of Game, with its deprecated methods; the interface; AI per player | Game has no AI code, and a second, simple AI can be selected |
+| 12 | **UI:** all screens as classes with widgets; art put together at the start instead of `REMOMART.LBX` | no drawing or input outside GameUI and Engine |
+| 13 | **Network:** messages, `MagicServer`, lobby, reconnecting | a game over the internet with people and AI |
+| 14 | **New AIs**, one per level, playing fair | the original AI, its bonuses and the deprecated methods are gone |
+
+The order of 10 to 14 can change. Hotseat before network is fixed: network needs everything hotseat does.
+
+**The biggest risks**
+
+- **Step 6** touches the most code and is hard to split. Every use of `HUMAN_PLAYER_IDX` means one of three things: the person at the screen, the player whose turn it is, or really player 0. Each has to be read.
+- **Speed of battles without UI.** 1,000 battles have to finish in the time a player is willing to wait. Not measured yet.
+- **The limited view** may need information the old code never kept apart. The lair pilot shows some of it, exploration the rest.

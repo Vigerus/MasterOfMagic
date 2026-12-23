@@ -4,22 +4,16 @@ For picking the work up again, also in a new Claude session. Last update: 2026-1
 
 ## Goal
 
-Turn the ReMoM fork into a modern C++ game in its own repository. Matching the original program exactly is no longer a goal: original bugs get fixed.
+Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing and network separated, no globals, playable alone, in hotseat and over the network, with AIs that play fair. It must keep looking exactly like the original. Matching the original program is no longer a goal: original bugs get fixed.
 
-1. Split the code into smaller modules by feature: World, AI, Pathfinding, Towns/Buildings, Fights.
-2. Modern C++: CamelCase, classes, `enum class`, containers, no loose global variables.
-3. A network layer for multiplayer, once the structure allows it. ReMoM has a first version on its `multiplayer` branch (dedicated server, client joins from the main menu, Next Turn waits for all players, then the server runs the AI).
-4. An interface for the AI, so there can be different ones. An AI must not know everything: limited information about resources, enemy positions and army strength.
-5. Graphics stay as they are, no high-res versions. Upscaling must be pixel-perfect.
-6. Clean up code marked `/* CLAUDE */` and `/* HACK */`, and remove unimportant comments.
-7. One place for defines, enums and file names.
+**How it is going to be built is in [ARCHITECTURE.md](ARCHITECTURE.md)**, with the steps in part 9 and the rules of each module in `Source/<Module>/CLAUDE.md`.
 
 ## Decisions
 
 - Magic has its own settings and saves. Original and ReMoM saves are not supported.
 - The player's original game goes to `Original` (ignored by git), Magic's own LBX files are in `Data`.
 - SDL3 only, C++20, CRLF line endings, 4 spaces.
-- Tests and helper tools from ReMoM are not here yet; they come over step by step.
+- Tests come with step 1 of the architecture, with GoogleTest. Other helper tools from ReMoM come over when needed.
 - No layouts, renames or fixes that change how the game plays without asking first.
 - Łukasz pushes to GitHub himself. Work is delivered as local commits on `main`, one per change.
 
@@ -60,25 +54,19 @@ Turn the ReMoM fork into a modern C++ game in its own repository. Matching the o
 
 ## Next
 
-**Enums are paused** (2026-12-23). Łukasz wants to work on something else first and will say what.
+The architecture is decided (2026-12-23), nothing of it is built yet. It will be built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). Current step: **0, enum names** (`ERace`, `EBuilding` and so on), then 1, the safety net.
 
-When enums continue, the magic realms are next, with one open question: they exist in two orders, `sbr_` (Nature, Sorcery, Chaos, Life, Death; about 700 uses) and `mr_` (Chaos, Death, Life, Nature, Sorcery; about 110 uses), and the data files and saves use both. The suggestion is one `Realm` enum in the `sbr_` order, with one function that converts from the other. Not decided.
+| Step | State |
+|---|---|
+| 0 Enum names | next |
+| 1 Safety net | open; GoogleTest has to be in `F:\progs\libs` |
+| 2 Foundation | open |
+| 3 Pilot: lairs | open |
+| 4 to 14 | see ARCHITECTURE.md |
 
-**Suggested order for the modules:**
+**Turning more defines into enums is paused.** When it continues, the magic realms are next, with one open question: they exist in two orders, `sbr_` (Nature, Sorcery, Chaos, Life, Death; about 700 uses) and `mr_` (Chaos, Death, Life, Nature, Sorcery; about 110 uses), and the data files and saves use both. The suggestion is one `ERealm` in the `sbr_` order, with one function that converts from the other. Not decided.
 
-1. Core and Engine must stop including Game headers. See the TODO in their `CMakeLists.txt`.
-2. Pathfinding, the easiest to separate: a world pathfinder and a battle pathfinder.
-3. World.
-4. Units and Towns.
-5. AI, behind the interface from the goals.
-6. Battle and Magic.
-7. The turn itself, then the network layer.
-
-**Smaller things:**
-
-- `Defs/FileNames.h` for the LBX names, which are spread over the code.
-- Move the ReMoM test program (`DeMoM`) here as a `Tests` project. Already useful from outside the repository, see below.
-- About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate for a fix.
+About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate for a fix.
 
 **Known bugs, not fixed:**
 
