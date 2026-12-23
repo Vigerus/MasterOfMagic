@@ -31,13 +31,11 @@
 #include "../platform/include/Platform.h"
 
 #include "Magic_Init.h"
+#include "Settings_Ini.h"
 
 #ifdef STU_DEBUG
 #include "../STU/src/STU_DBG.h"
 #endif
-
-
-extern char MOM_FONT_FILE[];
 
 
 

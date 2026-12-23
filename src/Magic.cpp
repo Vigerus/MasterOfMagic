@@ -153,20 +153,6 @@ static void Debug_Print_Working_Directory(void)
 
 
 
-// #define MOM_FONT_FILE "FONTS.LBX"
-// #define GAME_FONT_FILE MOM_FONT_FILE
-char MOM_FONT_FILE[] = "FONTS.LBX";
-char * GAME_FONT_FILE = &MOM_FONT_FILE[0];  // Create a Pointer to the Character-Array (string) at compile time.
-// char mom_font_file[] = "FONTS.LBX";
-// char* game_font_file = &mom_font_file[0];   // Create a pointer to the string at compile time.
-
-char CONFIG_FILE[] = "CONFIG.MOM";
-
-/* HACK */  char soundfx_lbx__remom[] = "SOUNDFX";
-/* HACK */  char introsfx_lbx__remom[] = "INTROSFX";
-
-
-
 /* CLAUDE: Callback for replay field hit-test logging.
    Registered with the replay system so Replay.c doesn't need to include Fields.h. */
 static void Replay_Log_Field_Hit(void *log, int mouse_x, int mouse_y)
