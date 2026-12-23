@@ -83,7 +83,8 @@ set(LIBMOM_SOURCES
 )
     
 set_source_files_properties(${LIBMOM_SOURCES} PROPERTIES LANGUAGE CXX)
-add_library(momlib STATIC ${LIBMOM_SOURCES})
+file(GLOB LIBMOM_HEADERS CONFIGURE_DEPENDS *.h)
+add_library(momlib STATIC ${LIBMOM_SOURCES} ${LIBMOM_HEADERS})
 
 target_link_libraries(momlib PUBLIC
     MOX

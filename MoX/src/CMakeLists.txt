@@ -44,7 +44,8 @@ set(LIBMOX_SOURCES
 set_source_files_properties(${LIBMOX_SOURCES} PROPERTIES LANGUAGE CXX)
 # generated data; its designated initializers need C++20
 set_source_files_properties(Init_Data/FONTS_LBX.c PROPERTIES LANGUAGE C)
-add_library(MOX STATIC ${LIBMOX_SOURCES})
+file(GLOB_RECURSE LIBMOX_HEADERS CONFIGURE_DEPENDS *.h)
+add_library(MOX STATIC ${LIBMOX_SOURCES} ${LIBMOX_HEADERS})
 
 target_include_directories(MOX PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}

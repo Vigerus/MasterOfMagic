@@ -4,7 +4,7 @@
 # =========================================================================
 
 set_source_files_properties(ReMoM.c ReMoM_Init.c DeMoM.c Automation_Driver.c Settings_Ini.c Game_Save_Dump.c PROPERTIES LANGUAGE CXX)
-add_executable(ReMoM ReMoM.c ReMoM_Init.c Automation_Driver.c Settings_Ini.c ${PROJECT_SOURCE_DIR}/SDL3.props)
+add_executable(ReMoM ReMoM.c ReMoM_Init.c Automation_Driver.c Settings_Ini.c ReMoM_Init.h Automation_Driver.h Settings_Ini.h ${PROJECT_SOURCE_DIR}/SDL3.props)
 
 add_custom_target(run_pre_build_task
     COMMAND ${CMAKE_COMMAND} -E echo "Running pre-build task..."
