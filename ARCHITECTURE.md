@@ -10,7 +10,7 @@ The target, and the rules on the way there. It is being worked out in rounds of 
 | 4 | UI and drawing | decided |
 | 5 | Combat | decided |
 | 6 | AI | decided |
-| 7 | Network, lobby, hotseat, saves | open |
+| 7 | Network, lobby, hotseat, saves | decided |
 | 8 | Modules, code style, rules for each module | open |
 | 9 | The way there, step by step | open |
 
@@ -163,3 +163,35 @@ private:
 
 - All its decision code moves from Game to the AI module and stays selectable, for each of the original difficulty levels.
 - It may see everything, through special methods in the interface and the implementation. These are marked `[[deprecated]]`. No new code may use them. Every compiler warning about them is one thing left to remove, and in the end they go, together with the original AI or the parts that need them.
+- It also keeps its bonuses to food, production, gold and mana at higher levels. They are deprecated in the same way and go with it. No other AI gets any.
+
+## 7. Network, lobby, hotseat, saves
+
+**Server**
+
+- One separate program without a game window. It has a lobby and any number of games at once, each session on its own thread. It is not built into the game.
+- The server has all AI implementations and runs the computer players.
+- **The host** is the player who creates a game in the lobby. The host sets the options and decides for each slot: open for a person, or which AI.
+- The server is the only one with the whole world. A client gets its player's view and events, and sends actions and answers.
+
+**Connection**
+
+- TCP with Protobuf messages. The Network module only moves and translates messages; it decides nothing about the game.
+- Client and server must be the same version, otherwise joining is refused with a clear message.
+- **A player is known by name only.** There is no password, so it is meant for people who trust each other. A name is unique within a game, and a seat can only be taken while its player is not connected.
+- When a player loses the connection, the game waits. **The host can let an AI play for them**, and they get their seat back whenever they return.
+
+**Hotseat**
+
+- One session on one computer, one UI. When the turn goes to another person, the UI gets that player's view and answers for them.
+- Before that, a neutral screen names the next player, so nobody sees another's map.
+- What happened to a player since their last turn is shown at the start of their turn.
+
+**Saves**
+
+- Own binary format: a header, then one block per subsystem with a name and a version. Each subsystem reads and writes only its own.
+- A subsystem that changes its data raises its version and keeps reading the older ones.
+- Single player and hotseat save on the player's computer, online games on the server. The format is the same.
+- AI players have a block each, see AI.
+
+**The multiplayer version in ReMoM** (branch `multiplayer`) sends the whole world and renumbers players so that everyone is player 0. That was needed because of the globals and is not carried over. Its message layer (`MP_Net`) and the test player (`tools/mp_bot.py`) are worth reusing.
