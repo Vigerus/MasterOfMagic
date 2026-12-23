@@ -555,47 +555,6 @@ void Init_Magic_Personalities_Objectives(void)
 
         if(_difficulty >= god_Hard)
         {
-/* CLAUDE  original reconstruction: indexed spells_list[] by spell_idx, one byte high (asm spells_list+13h / +0Fh / +3Bh / +63h / +87h / +0B3h are (spell_idx - 1)); replaced below
-            switch(Primary_Realm)
-            {
-                case sbr_Nature:
-                {
-                    if(_players[itr_players].spells_list[Spell::Basilisk] == sls_Unknown)
-                    {
-                        _players[itr_players].spells_list[Spell::Basilisk] = sls_Knowable;
-                    }
-                } break;
-                case sbr_Sorcery:
-                {
-                    if(_players[itr_players].spells_list[Spell::Basilisk] == sls_Unknown)
-                    {
-                        _players[itr_players].spells_list[Spell::PhantomBeast] = sls_Knowable;
-                    }
-                } break;
-                case sbr_Chaos:
-                {
-                    if(_players[itr_players].spells_list[Spell::Basilisk] == sls_Unknown)
-                    {
-                        _players[itr_players].spells_list[Spell::Chimeras] = sls_Knowable;
-                    }
-                } break;
-                case sbr_Life:
-                {
-                    if(_players[itr_players].spells_list[Spell::PathFinding] == sls_Unknown)
-                    {
-                        _players[itr_players].spells_list[Spell::Unicorns] = sls_Knowable;
-                    }
-                } break;
-                case sbr_Death:
-                {
-                    if(_players[itr_players].spells_list[Spell::Basilisk] == sls_Unknown)
-                    {
-                        _players[itr_players].spells_list[Spell::ShadowDemons] = sls_Knowable;
-                    }
-                } break;
-            }
-*/
-            /* OGBUG  only Nature tests its own summon: Sorcery, Chaos and Death test Basilisk's byte and Life tests Path Finding's, so Phantom Beast / Chimeras / Shadow Demons / Unicorns is set to sls_Knowable whatever it held: a Known one goes back to Knowable */
             switch(Primary_Realm)
             {
                 case sbr_Nature:
@@ -607,28 +566,28 @@ void Init_Magic_Personalities_Objectives(void)
                 } break;
                 case sbr_Sorcery:
                 {
-                    if(_players[itr_players].spells_list[(ToIndex(Spell::Basilisk) - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(Spell::PhantomBeast) - 1)] == sls_Unknown)
                     {
                         _players[itr_players].spells_list[(ToIndex(Spell::PhantomBeast) - 1)] = sls_Knowable;
                     }
                 } break;
                 case sbr_Chaos:
                 {
-                    if(_players[itr_players].spells_list[(ToIndex(Spell::Basilisk) - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(Spell::Chimeras) - 1)] == sls_Unknown)
                     {
                         _players[itr_players].spells_list[(ToIndex(Spell::Chimeras) - 1)] = sls_Knowable;
                     }
                 } break;
                 case sbr_Life:
                 {
-                    if(_players[itr_players].spells_list[(ToIndex(Spell::PathFinding) - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(Spell::Unicorns) - 1)] == sls_Unknown)
                     {
                         _players[itr_players].spells_list[(ToIndex(Spell::Unicorns) - 1)] = sls_Knowable;
                     }
                 } break;
                 case sbr_Death:
                 {
-                    if(_players[itr_players].spells_list[(ToIndex(Spell::Basilisk) - 1)] == sls_Unknown)
+                    if(_players[itr_players].spells_list[(ToIndex(Spell::ShadowDemons) - 1)] == sls_Unknown)
                     {
                         _players[itr_players].spells_list[(ToIndex(Spell::ShadowDemons) - 1)] = sls_Knowable;
                     }
