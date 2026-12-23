@@ -1,11 +1,3 @@
-/**
- * ReMoM_Init.c — Shared engine initialization for ReMoM and DeMoM.
- *
- * Extracted from MOM_main() in ReMoM.c. This is the core init sequence
- * that both the full game and the windowless tool need:
- *   CONFIG.MOM -> sound config -> Init_Drivers -> Allocate_Data_Space -> resources
- */
-
 #include "../MoX/src/CFG.h"
 #include "../MoX/src/DOS.h"
 #include "../MoX/src/EMS/EMS.h"
@@ -38,7 +30,7 @@
 #include "../STU/src/STU_GRAF.h"
 #include "../platform/include/Platform.h"
 
-#include "ReMoM_Init.h"
+#include "Init.h"
 
 #ifdef STU_DEBUG
 #include "../STU/src/STU_DBG.h"
@@ -49,7 +41,7 @@ extern char MOM_FONT_FILE[];
 
 
 
-int ReMoM_Preflight_Game_Data(void)
+int Preflight_Game_Data(void)
 {
     /* Small, high-signal set: if these can't be resolved, the player has not
        supplied the game data.  Kept minimal so a legitimately-present install
@@ -104,12 +96,12 @@ int ReMoM_Preflight_Game_Data(void)
 
 
 /* Settings and saves are Magic's own, only the sound setup comes from the original game. */
-void ReMoM_Seed_User_Files(void)
+void Seed_User_Files(void)
 {
     STU_GRAF_Seed_User_File(str_CONFIG_MOM);
 }
 
-void ReMoM_Reseed_User_Files(void)
+void Reseed_User_Files(void)
 {
     char backup_subdir[64];
     time_t t;
@@ -142,7 +134,7 @@ void ReMoM_Reseed_User_Files(void)
             recopied, backup_subdir);
 }
 
-void ReMoM_Check_Data_Compat(void)
+void Check_Data_Compat(void)
 {
     STU_GRAF_Compat_Report report;
     char message[1024];
@@ -171,7 +163,7 @@ void ReMoM_Check_Data_Compat(void)
 
 
 
-void ReMoM_Init_Engine(void)
+void Init_Engine(void)
 {
     char found_file[LEN_STRING] = { 0 };
     char file_name[LEN_MAIN_SAVE_FILE_NAME] = { 0 };
@@ -207,7 +199,7 @@ void ReMoM_Init_Engine(void)
     Load_MAGIC_SET();
 
 #ifdef STU_DEBUG
-    DBG_Print_MAGIC_SET("ReMoM_Init_Engine after Load_MAGIC_SET");
+    DBG_Print_MAGIC_SET("Init_Engine after Load_MAGIC_SET");
 #endif
 
     MIDI_IO = config_mom.MIDI_IO;

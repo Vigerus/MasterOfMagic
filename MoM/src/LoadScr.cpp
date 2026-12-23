@@ -1043,7 +1043,7 @@ MoO2
         loc_101BC:
         ...
 */
-    /* NOTE  not a bug: the OG re-seeds from the timer on every load (Randomize()), so reloading a save does not repeat the same rolls.  The fixed seed 1000 is set only when Check_Release_Version() is false, and in ReMoM it never is -- ReMoM_Init_Engine() calls Release_Version(). */
+    /* NOTE  not a bug: the OG re-seeds from the timer on every load (Randomize()), so reloading a save does not repeat the same rolls.  The fixed seed 1000 is set only when Check_Release_Version() is false, and in ReMoM it never is -- Init_Engine() calls Release_Version(). */
     // Randomize();
     // debug_random_seed = 1000;
     // if(!Check_Release_Version())

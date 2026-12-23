@@ -1,18 +1,5 @@
-/**
- * ReMoM_Init.h — Shared engine initialization for ReMoM and DeMoM.
- *
- * ReMoM_Init_Engine() performs the core initialization sequence needed by
- * both the full game (ReMoM) and the windowless tool (DeMoM):
- *   - Load CONFIG.MOM and MAGIC.SET
- *   - Configure sound driver IDs
- *   - Validate save files
- *   - Init_Drivers(), Allocate_Data_Space()
- *   - Load_MGC_Resources(), Load_TERRSTAT(), Load_SPELLDAT()
- *   - Load_WZD_Resources()
- */
-
-#ifndef REMOM_INIT_H
-#define REMOM_INIT_H
+#ifndef MAGIC_INIT_H
+#define MAGIC_INIT_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -22,7 +9,7 @@ extern "C" {
  * Initialize the game engine: drivers, memory, and resources.
  * Must be called after Startup_Platform() and before any game logic.
  */
-void ReMoM_Init_Engine(void);
+void Init_Engine(void);
 
 /**
  * Fail-soft check for the presence of the original Master of Magic game data.
@@ -32,14 +19,14 @@ void ReMoM_Init_Engine(void);
  * Returns 0 when the data is present.  Call after STU_GRAF_Init() and before
  * the first asset load.
  */
-int ReMoM_Preflight_Game_Data(void);
+int Preflight_Game_Data(void);
 
 /**
  * Copies CONFIG.MOM from the game data to the user data folder on the first run.
- * Call after ReMoM_Preflight_Game_Data() succeeds
- * and before ReMoM_Init_Engine().
+ * Call after Preflight_Game_Data() succeeds
+ * and before Init_Engine().
  */
-void ReMoM_Seed_User_Files(void);
+void Seed_User_Files(void);
 
 /**
  * Non-blocking data-compatibility check.  Hashes the installed .LBX files
@@ -49,18 +36,18 @@ void ReMoM_Seed_User_Files(void);
  * empty (not yet authored) or every file matches.  Player builds only; call
  * after preflight/seeding.
  */
-void ReMoM_Check_Data_Compat(void);
+void Check_Data_Compat(void);
 
 /**
  * Force-refresh the writable per-user files (CONFIG.MOM)
  * from the discovered originals, backing up any existing copies into a
  * timestamped backup-YYYYMMDD-HHMMSS/ subdir of the user data dir first.  Wired
- * to the --orig-files flag; use instead of ReMoM_Seed_User_Files().  Player only.
+ * to the --orig-files flag; use instead of Seed_User_Files().  Player only.
  */
-void ReMoM_Reseed_User_Files(void);
+void Reseed_User_Files(void);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* REMOM_INIT_H */
+#endif /* MAGIC_INIT_H */

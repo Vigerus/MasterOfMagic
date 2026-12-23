@@ -257,7 +257,7 @@ void Screen_Control(void)
                 /* HACK */ Load_WZD_Resources_Once();  /* CLAUDE  L57 */
 
                 /* CLAUDE */  /* WIZARDS.EXE _main: call Release_Version / call Enable_Cancel / ... / call Load_SAVE_GAM - the game runs with right-click cancel off
-                                 (mouse_cancel_disabled = ST_TRUE), so a right-click reaches Main_Screen as -field; MAGIC's Disable_Cancel() (ReMoM_Init_Engine(),
+                                 (mouse_cancel_disabled = ST_TRUE), so a right-click reaches Main_Screen as -field; MAGIC's Disable_Cancel() (Init_Engine(),
                                  Newgame_Screen_4()) was still in effect here, so every right-click in the game came back as -1 (cancel) */
                 Enable_Cancel();
 

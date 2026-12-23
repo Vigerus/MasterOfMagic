@@ -1,4 +1,4 @@
-add_executable(Magic Magic.cpp ReMoM_Init.cpp Automation_Driver.cpp Settings_Ini.cpp ReMoM_Init.h Automation_Driver.h Settings_Ini.h ${PROJECT_SOURCE_DIR}/props/SDL3.props)
+add_executable(Magic Magic.cpp Init.cpp Automation_Driver.cpp Settings_Ini.cpp Init.h Automation_Driver.h Settings_Ini.h ${PROJECT_SOURCE_DIR}/props/SDL3.props)
 
 set_target_properties(Magic PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
