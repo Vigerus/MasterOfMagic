@@ -298,7 +298,7 @@ void Draw_Credits(void)
             ((_credit_num + itr) >= CREDITS_COUNT)
         )
         {
-             continue;
+            continue;
         }
 
         colors[1] = 224;

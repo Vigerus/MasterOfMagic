@@ -2272,10 +2272,10 @@ struct s_EVENT_DATA_2
 #pragma pack(2)
 struct s_UV_List
 {
- /* 00 */ char names[NUM_UNIT_VIEW_LIST_ITEMS][LEN_DESCRIPTION];
- /* 1E */ int32_t flags[NUM_UNIT_VIEW_LIST_ITEMS];      // ¿ ?
- /* 22 */ SAMB_INT picts[NUM_UNIT_VIEW_LIST_ITEMS];     // -1 or pointer to ¿ ALWAYS pointer to picture from SPECIALS.LBX/SPECIALS2.LBX ?
- /* 24 */ int16_t helps[NUM_UNIT_VIEW_LIST_ITEMS];      // enum HELP_TXT
+    /* 00 */ char names[NUM_UNIT_VIEW_LIST_ITEMS][LEN_DESCRIPTION];
+    /* 1E */ int32_t flags[NUM_UNIT_VIEW_LIST_ITEMS];      // ¿ ?
+    /* 22 */ SAMB_INT picts[NUM_UNIT_VIEW_LIST_ITEMS];     // -1 or pointer to ¿ ALWAYS pointer to picture from SPECIALS.LBX/SPECIALS2.LBX ?
+    /* 24 */ int16_t helps[NUM_UNIT_VIEW_LIST_ITEMS];      // enum HELP_TXT
  /* 26 */
 };
 #pragma pack(pop)

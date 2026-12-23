@@ -51,25 +51,25 @@ typedef int HSEQUENCE;      /* handle to XMIDI sequence                  */
 
 typedef struct
 {
-   unsigned min_API_version;
-   unsigned drvr_type;
-   char data_suffix[4];
-   void far *dev_name_table;
-   int default_IO;
-   int default_IRQ;
-   int default_DMA;
-   int default_DRQ;
-   int service_rate;
-   unsigned display_size;
+    unsigned min_API_version;
+    unsigned drvr_type;
+    char data_suffix[4];
+    void far *dev_name_table;
+    int default_IO;
+    int default_IRQ;
+    int default_DMA;
+    int default_DRQ;
+    int service_rate;
+    unsigned display_size;
 }  
 drvr_desc;
 
 typedef struct
 {
-   unsigned pack_type;
-   unsigned sample_rate;
-   void far *data;
-   unsigned long len;
+    unsigned pack_type;
+    unsigned sample_rate;
+    void far *data;
+    unsigned long len;
 }
 sound_buff;
 

@@ -1229,7 +1229,7 @@ void Draw_Picture_To_Bitmap(SAMB_ptr source_picture, SAMB_ptr destination_bitmap
         END: same as Draw()
     */
 
-   Create_Multi_Frame_Blank_Bitmap(source_picture, destination_bitmap, current_frame);
+    Create_Multi_Frame_Blank_Bitmap(source_picture, destination_bitmap, current_frame);
 
     // DOMSDOS  if(animation_header.emm_handle_number != 0)
     // DOMSDOS  {

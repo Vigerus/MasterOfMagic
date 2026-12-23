@@ -66,16 +66,16 @@ typedef int32_t MemHandle;
 #define EMM_NOT_FOUND			0xa0
 
 struct EMM_Mapping {
-	uint16_t handle;
-	uint16_t page;
+    uint16_t handle;
+    uint16_t page;
 };
 
 struct EMM_Handle {
-	uint16_t pages;
-	MemHandle mem;
-	char name[8];
-	bool saved_page_map;
-	EMM_Mapping page_map[EMM_MAX_PHYS];
+    uint16_t pages;
+    MemHandle mem;
+    char name[8];
+    bool saved_page_map;
+    EMM_Mapping page_map[EMM_MAX_PHYS];
 };
 
 static Bitu ems_type;

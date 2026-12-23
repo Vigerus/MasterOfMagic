@@ -8000,8 +8000,8 @@ int16_t Strategic_Combat(int16_t troops[], int16_t troop_count, int16_t wx, int1
     /*
         END:  Not a real player  (ST_UNDEFINED, MOO_MONSTER_PLAYER_IDX, etc.)
     */
-   for(itr_battle_units = 0; itr_battle_units < _combat_total_unit_count; itr_battle_units++)
-   {
+    for(itr_battle_units = 0; itr_battle_units < _combat_total_unit_count; itr_battle_units++)
+    {
         if(battle_units[itr_battle_units].status == bus_Active)
         {
             target_weights[itr_battle_units] = (30 - battle_units[itr_battle_units].defense);
@@ -11140,7 +11140,7 @@ void Combat_Screen_Assign_Mouse_Images(void)
         cgy = Get_Combat_Grid_Cell_Y(screen_x, screen_y);
         switch(g_combat_grid_action_map[cgy][cgx])
         {
-             case -2:
+            case -2:
             {
                 /* OGBUG: frame_scanned_flag is only set in the default arm, so square-target spells (empty cell, -1 or -2) never light the targeting frame; the two negative cases should set it too */
                 /* OGBUG: both empty-cell cases show crsr_CastBase for any target type below cstt_EnemyUnit, so COMBAT_CELL_NO_ACTION (-2) squares look castable; the click handler in Combat_Spell_Target_Screen() accepts them too */
@@ -12448,7 +12448,7 @@ int16_t Check_Attack_Ranged(int16_t attacker_battle_unit_idx, int16_t defender_b
     }
     else
     {
-         if(
+        if(
             ((defender_enchantments & UE_INVISIBILITY) != 0)
             ||
             ((battle_units[defender_battle_unit_idx].Abilities & UA_INVISIBILITY) != 0)

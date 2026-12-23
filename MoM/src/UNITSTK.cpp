@@ -232,7 +232,7 @@ int16_t Move_Stack(int16_t move_x, int16_t move_y, int16_t player_idx, int16_t *
         Build_Moveable_Stack(&unit_array_count, &unit_array[0]);
 
         { int16_t _prev_unit_dbg = _unit; _unit = unit_array[0];
-          LOG_INFO(LOG_CAT_GENERAL, "[_unit ASSIGN] %d -> %d", _prev_unit_dbg, _unit); }
+            LOG_INFO(LOG_CAT_GENERAL, "[_unit ASSIGN] %d -> %d", _prev_unit_dbg, _unit); }
 
         if(_stack_selection_changed == ST_TRUE)
         {
@@ -747,7 +747,7 @@ int16_t Next_Unit_Nearest_Available(int16_t player_idx, int16_t * map_plane)
                 *map_plane = current_world_plane;
 
                 { int16_t _prev_unit_dbg = _unit; _unit = Closest_Active_Unit;
-                  LOG_INFO(LOG_CAT_GENERAL, "[_unit ASSIGN] %d -> %d", _prev_unit_dbg, _unit); }
+                    LOG_INFO(LOG_CAT_GENERAL, "[_unit ASSIGN] %d -> %d", _prev_unit_dbg, _unit); }
 
                 _active_world_x = _UNITS[_unit].wx;
                 _active_world_y = _UNITS[_unit].wy;
@@ -763,7 +763,7 @@ int16_t Next_Unit_Nearest_Available(int16_t player_idx, int16_t * map_plane)
                 *map_plane = current_world_plane;
 
                 { int16_t _prev_unit_dbg = _unit; _unit = Closest_Waiting_Unit;
-                  LOG_INFO(LOG_CAT_GENERAL, "[_unit ASSIGN] %d -> %d", _prev_unit_dbg, _unit); }
+                    LOG_INFO(LOG_CAT_GENERAL, "[_unit ASSIGN] %d -> %d", _prev_unit_dbg, _unit); }
 
                 done = ST_TRUE;
                 

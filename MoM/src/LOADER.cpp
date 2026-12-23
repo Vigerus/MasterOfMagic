@@ -1218,7 +1218,7 @@ void Reload_Cityscape_Graphics_Cache(void)
     cityscape_background_myrror_darkcloud_seg = LBX_Reload_Next(cityscap_lbx_file, 111, g_graphics_cache_seg);
 
     // CITYSCAP.LBX, 112  KAOBACKS    choas chaos rift
-     cityscape_background_myrror_chaosrift_seg = LBX_Reload_Next(cityscap_lbx_file, 112, g_graphics_cache_seg);
+    cityscape_background_myrror_chaosrift_seg = LBX_Reload_Next(cityscap_lbx_file, 112, g_graphics_cache_seg);
 
     // CITYSCAP.LBX, 115  CHWATER     chaos river
     cityscape_background_myrror_river_seg = LBX_Reload_Next(cityscap_lbx_file, 115, g_graphics_cache_seg);

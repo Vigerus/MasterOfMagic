@@ -601,11 +601,11 @@ void Magic_Screen(void)
         /*
             OK button || ESC hotkey
         */
-       if((input_field_idx == button_magic_ok) || (input_field_idx == hotkey_ESC))
-       {
+        if((input_field_idx == button_magic_ok) || (input_field_idx == hotkey_ESC))
+        {
             Play_Left_Click();
             leave_screen_flag = ST_UNDEFINED;
-       }
+        }
 
         for(itr = 0; itr < ovl_ench_list_cnt1; itr++)
         {

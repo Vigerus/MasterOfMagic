@@ -32,8 +32,8 @@ Line 5194
 #define ESTRINGS__strings ((i32**)(0x0056B788))
 i32 __cdecl ESTRINGS_E_Strings_(__int16 index) // 0x004A0050
 {
-	char* addr = (char*)(ESTRINGS__strings[index]);
-	//pLog.Printf("%d = %s\n",index,addr);
+    char* addr = (char*)(ESTRINGS__strings[index]);
+    //pLog.Printf("%d = %s\n",index,addr);
   return (i32)ESTRINGS__strings[index];
 }
 

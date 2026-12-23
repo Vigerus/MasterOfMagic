@@ -731,5 +731,5 @@ void Hero_Build_Specials_List(int16_t unit_idx, struct s_UV_List * specials_list
         END:  Spell Caster
     */
 
-   *specials_count = specials_index;
+    *specials_count = specials_index;
 }

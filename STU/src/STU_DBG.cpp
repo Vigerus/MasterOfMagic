@@ -316,7 +316,7 @@ void dbg_prn(const char * fmt, ...)
 
         fysnc() flush kernel buffers, as well as userspace buffers, on a POSIX system (i.e., NOT Windows)
     */
-   fflush(Debug_Log_File);
+    fflush(Debug_Log_File);
 }
 
 // "trc" as in "trace"; "prn" as in "print"/"printf";
@@ -331,5 +331,5 @@ void trc_prn(const char * fmt, ...)
 
         fysnc() flush kernel buffers, as well as userspace buffers, on a POSIX system (i.e., NOT Windows)
     */
-   fflush(Trace_Log_File);
+    fflush(Trace_Log_File);
 }

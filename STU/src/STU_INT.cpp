@@ -50,9 +50,9 @@ uint16_t STU_INT_67(uint16_t _AX_)
 
 /*
 on return:
-	BX = unallocated raw pages (AL = 01)
-	DX = total raw pages (AL = 01)
-	AH = status  (see EMS STATUS)
+    BX = unallocated raw pages (AL = 01)
+    DX = total raw pages (AL = 01)
+    AH = status  (see EMS STATUS)
 */
 uint16_t STU_INT_67_59(uint8_t _AL_)
 {

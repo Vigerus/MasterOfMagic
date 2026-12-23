@@ -353,7 +353,7 @@ void ArmyList_Screen(void)
             {
                 Play_Left_Click();
                 { int16_t _prev_unit_dbg = _unit; _unit = list_armies[itr];
-                  LOG_INFO(LOG_CAT_GENERAL, "[_unit ASSIGN] %d -> %d", _prev_unit_dbg, _unit); }
+                    LOG_INFO(LOG_CAT_GENERAL, "[_unit ASSIGN] %d -> %d", _prev_unit_dbg, _unit); }
                 _map_plane  = _UNITS[_unit].wp;
                 Select_Unit_Stack(_current_player_idx, &_map_x, &_map_y, _map_plane, _UNITS[_unit].wx, _UNITS[_unit].wy);
                 if(all_units_moved == ST_TRUE)
@@ -424,7 +424,7 @@ void ArmyList_Screen(void)
             {
                 Play_Left_Click();
                 { int16_t _prev_unit_dbg = _unit; _unit = _players[_current_player_idx].Heroes[itr].unit_idx;
-                  LOG_INFO(LOG_CAT_GENERAL, "[_unit ASSIGN] %d -> %d", _prev_unit_dbg, _unit); }
+                    LOG_INFO(LOG_CAT_GENERAL, "[_unit ASSIGN] %d -> %d", _prev_unit_dbg, _unit); }
                 _map_plane  = _UNITS[_unit].wp;
                 Select_Unit_Stack(_current_player_idx, &_map_x, &_map_y, _map_plane, _UNITS[_unit].wx, _UNITS[_unit].wy);
                 if(all_units_moved == ST_TRUE)
