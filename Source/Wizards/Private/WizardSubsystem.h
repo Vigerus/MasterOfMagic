@@ -3,50 +3,59 @@
 
 #include "IWizards.h"
 
-// Skeleton: keeps, saves and loads the wizards. What calculates or changes something does nothing yet.
 class FWizardSubsystem final : public IWizards
 {
 public:
-    explicit FWizardSubsystem(FIdGenerator & InIds) : Ids(InIds) {}
+    FWizardSubsystem(const FSpellTable & InSpells, FIdGenerator & InIds) : Spells(InSpells), Ids(InIds) {}
 
     FWizardId Add(const FWizard & Wizard) override;
     std::vector<FWizardId> GetAll() const override;
     const FWizard & Get(FWizardId Wizard) const override;
 
-    void AddGold(FWizardId, int) override {}
-    void AddMana(FWizardId, int) override {}
-    void AddFame(FWizardId, int) override {}
-    void AddSkillPoints(FWizardId, int) override {}
-    void AddVolcanoes(FWizardId, int) override {}
-    void AddBook(FWizardId, int) override {}
-    void AddRetort(FWizardId, ERetort) override {}
-    void SetSpellState(FWizardId, ESpell, ESpellState) override {}
-    void SetSkillLeft(FWizardId, int) override {}
+    void AddGold(FWizardId Wizard, int Amount) override;
+    void AddMana(FWizardId Wizard, int Amount) override;
+    void AddFame(FWizardId Wizard, int Amount) override;
+    void AddSkillPoints(FWizardId Wizard, int Amount) override;
+    void AddVolcanoes(FWizardId Wizard, int Amount) override;
+    void AddBook(FWizardId Wizard, int Realm) override;
+    void AddRetort(FWizardId Wizard, ERetort Retort) override;
+    void SetSpellState(FWizardId Wizard, ESpell Spell, ESpellState State) override;
+    void SetSkillLeft(FWizardId Wizard, int Skill) override;
 
-    EActionResult SetPowerShares(FWizardId, const FPowerShares &) override { return EActionResult::NotPossible; }
-    EActionResult SetTaxRate(FWizardId, int) override { return EActionResult::NotPossible; }
-    EActionResult ExchangeGoldForMana(FWizardId, int) override { return EActionResult::NotPossible; }
-    EActionResult ExchangeManaForGold(FWizardId, int) override { return EActionResult::NotPossible; }
+    EActionResult SetPowerShares(FWizardId Wizard, const FPowerShares & Shares) override;
+    EActionResult SetTaxRate(FWizardId Wizard, int Rate) override;
+    EActionResult ExchangeGoldForMana(FWizardId Wizard, int Gold) override;
+    EActionResult ExchangeManaForGold(FWizardId Wizard, int Mana) override;
 
-    int GetCastingSkill(FWizardId) const override { return 0; }
-    int GetResearchBonus(FWizardId, ESpell) const override { return 0; }
-    int GetCastingCostReduction(FWizardId, ESpell) const override { return 0; }
-    int GetGoldIncome(const FGoldIncomeInput &) const override { return 0; }
-    FMagicIncome GetMagicIncome(FWizardId, const FMagicIncomeInput &) const override { return {}; }
+    int GetCastingSkill(FWizardId Wizard) const override;
+    int GetResearchBonus(FWizardId Wizard, ESpell Spell) const override;
+    int GetCastingCostReduction(FWizardId Wizard, ESpell Spell) const override;
+    int GetGoldIncome(const FGoldIncomeInput & Input) const override;
+    FMagicIncome GetMagicIncome(FWizardId Wizard, const FMagicIncomeInput & Input) const override;
 
-    void UpdatePower(const FPowerInput &) override {}
-    void UpdateNominalSkill(FWizardId) override {}
-    void ApplyGoldIncome(FWizardId, int) override {}
-    void ApplyMagicIncome(FWizardId, const FMagicIncome &) override {}
-    void PayUpkeep(FWizardId, int, int) override {}
-    void LimitReserves() override {}
+    void UpdatePower(const FPowerInput & Input) override;
+    void UpdateNominalSkill(FWizardId Wizard) override;
+    void ApplyGoldIncome(FWizardId Wizard, int Gold) override;
+    void ApplyMagicIncome(FWizardId Wizard, const FMagicIncome & Income) override;
+    void PayUpkeep(FWizardId Wizard, int Gold, int Mana) override;
+    void LimitReserves() override;
 
     void Serialize(FArchive & Archive) override;
 
 private:
+    // The wizard to change. An unknown ID is a bug of the caller: then the change goes to nobody.
+    FWizard & Change(FWizardId Wizard);
+    bool Exists(FWizardId Wizard) const;
+    bool HasDuplicateIds() const;
+
+    // A negative number (no spell is being researched) gives a spell without realm and category.
+    FSpellInfo GetSpellInfo(ESpell Spell) const;
+
+    const FSpellTable & Spells;
     FIdGenerator & Ids;
 
     std::vector<FWizard> Wizards;
+    FWizard Nobody;
 };
 
 #endif // WIZARDS_WIZARD_SUBSYSTEM_H
