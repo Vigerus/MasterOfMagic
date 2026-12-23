@@ -26,7 +26,7 @@ Module: INITGAME
 
 #include <string.h>
 #include <stdio.h>
-
+#include <vector>
 
 
 
@@ -892,11 +892,46 @@ void Init_Players(void)
     TRACE_EXIT();
 }
 
+// A random retort the wizard does not have yet. Myrran would move it to the other plane, and realm retorts need books of that realm.
+static void Give_Extra_Retort(int16_t player_idx)
+{
+    int8_t * retorts = &_players[player_idx].alchemy;
+    const int16_t * books = &_players[player_idx].spellranks[0];
+    std::vector<int> available;
+
+    for(int retort = 0; retort < NUM_RETORTS; retort++)
+    {
+        bool allowed = (retorts[retort] == ST_FALSE);
+
+        switch(static_cast<Retort>(retort))
+        {
+            case Retort::Myrran:         { allowed = false; } break;
+            case Retort::NatureMastery:  { allowed &= (books[sbr_Nature] > 0); } break;
+            case Retort::SorceryMastery: { allowed &= (books[sbr_Sorcery] > 0); } break;
+            case Retort::ChaosMastery:   { allowed &= (books[sbr_Chaos] > 0); } break;
+            case Retort::DivinePower:    { allowed &= (books[sbr_Life] > 0); } break;
+            case Retort::InfernalPower:  { allowed &= (books[sbr_Death] > 0); } break;
+            default: break;
+        }
+
+        if(allowed)
+        {
+            available.push_back(retort);
+        }
+    }
+
+    if(!available.empty())
+    {
+        retorts[available[Random((int16_t)available.size()) - 1]] = ST_TRUE;
+    }
+}
+
 
 // MGC o56p9
 void Init_Computer_Players_Wizard_Profile(void)
 {
     int16_t Realm_Retort_Available = 0;
+    bool extra_retort[NUM_PLAYERS] = {};
     int16_t Realm_Index = 0;
     int16_t Bookshelf[5] = { 0, 0, 0, 0, 0 };
     int16_t myrran_count = 0;
@@ -991,7 +1026,7 @@ BeginTopLevelPlayerLoop:
             case 4: { Erasure_Dice = (Random(5) + Random(5)); } break;
             case 5: { Erasure_Dice = (Random(8) + Random(8)); } break;
         }
-        wsa_ptr = &_players[itr2].alchemy;
+        extra_retort[itr2] = false;
         for(itr1 = 0; itr1 < Erasure_Dice; itr1++)
         {
             Trait_Type = Random(6);
@@ -1003,12 +1038,7 @@ BeginTopLevelPlayerLoop:
                 case 4: { if(_players[itr2].spellranks[sbr_Nature]  > 1) { _players[itr2].spellranks[sbr_Nature]  -= 1; } } break;
                 case 5: { if(_players[itr2].spellranks[sbr_Sorcery] > 1) { _players[itr2].spellranks[sbr_Sorcery] -= 1; } } break;
                 case 6: {
-                    wsa_ptr = &_players[itr2].alchemy;
-                    for(itr3 = 0; itr3 < NUM_RETORTS; itr3++)
-                    {
-                        /* OGBUG  the 'clear the retorts' roll counts 18 slots in itr3 but stores at wsa_ptr[itr1], itr1 being the reduction counter: it clears only retort number itr1, so AI wizards practically never lose their preset's retort */
-                        wsa_ptr[itr1] = ST_FALSE;
-                    }
+                    extra_retort[itr2] = true;
                 } break;
             }
         }
@@ -1293,6 +1323,12 @@ BeginTopLevelPlayerLoop:
                 }
             }
 
+        }
+
+        // After the picks are spent, so it costs none
+        if(extra_retort[itr2])
+        {
+            Give_Extra_Retort(itr2);
         }
 
     }
