@@ -894,7 +894,7 @@ void Init_Players(void)
         _players[itr_players].skill_ratio = 33;
         _players[itr_players].mana_ratio = 33;
         _players[itr_players].research_ratio = 34;
-        _players[itr_players].spells_list[ToIndex(Spell::SummonChampion)] = sls_Researchable;  /* OGBUG: should be 213 Spell::SpellOfMastery */
+        _players[itr_players].spells_list[(ToIndex(Spell::SpellOfMastery) - 1)] = sls_Researchable;
         _players[itr_players].casting_spell_idx = ToIndex(Spell::None);
         _players[itr_players].casting_cost_remaining = 0;
         _players[itr_players].Globals[ETERNAL_NIGHT] = 0;
@@ -1845,11 +1845,11 @@ END: Knowable - Very Rare
 
         }
 
-        _players[itr].spells_list[ToIndex(Spell::DemonLord)] = sls_Known;
+        _players[itr].spells_list[(ToIndex(Spell::MagicSpirit) - 1)] = sls_Known;
         if(_players[itr].artificer != 0)
         {
-            _players[itr].spells_list[ToIndex(Spell::DetectMagic)] = sls_Known;
-            _players[itr].spells_list[ToIndex(Spell::Disjunction)] = sls_Known;
+            _players[itr].spells_list[(ToIndex(Spell::EnchantItem) - 1)] = sls_Known;
+            _players[itr].spells_list[(ToIndex(Spell::CreateArtifact) - 1)] = sls_Known;
         }
 
     }
