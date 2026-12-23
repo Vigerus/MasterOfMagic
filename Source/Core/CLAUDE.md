@@ -4,7 +4,9 @@ Basics without any knowledge of a game: log, crash reports, ini files, `FArchive
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Not converted yet.** The rules describe the target; the code here still breaks some of them. First comes up in step 2.
+**New:** `Archive.h` (`FArchive`), `Delegate.h` (`TDelegate`), `StrongId.h` (`TStrongId`, `FIdGenerator`), `RandomGenerator.h` (`IRandom`, `FRandom`, `RollWeighted`).
+
+**The rest is not converted yet.** The rules describe the target; the `STU_` files still break some of them. Comes up in step 5.
 
 **May use:** Nothing.
 
@@ -14,6 +16,8 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - `FArchive` works both ways and gives blocks a name and a version.
 - `TDelegate` has any number of listeners and no return value. A listener that is destroyed is removed by itself.
 - Random numbers are a class that is passed in and can be saved. No global generator.
+- `FRandom` gives the same numbers as `Random()` of the old code for the same seed. A test makes sure of it.
+- No `std::min` or `std::max` in a `Public` header: `windows.h` has macros with these names.
 - The log may be used from everywhere.
 
 ## Comes from the old code

@@ -1,6 +1,6 @@
 # Magic: plan and status
 
-For picking the work up again, also in a new Claude session. Last update: 2026-12-23. Rules for the code are in [CLAUDE.md](CLAUDE.md), building is in [README.md](README.md).
+For picking the work up again, also in a new Claude session. Last update: 2026-12-24. Rules for the code are in [CLAUDE.md](CLAUDE.md), building is in [README.md](README.md).
 
 ## Goal
 
@@ -56,18 +56,42 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 
 ## Next
 
-The architecture is decided (2026-12-23), nothing of it is built yet. It will be built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). Current step: **0, enum names** (`ERace`, `EBuilding` and so on), then 1, the safety net.
+The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** Their tasks are in the `CLAUDE.md` of [World](Source/World/CLAUDE.md) (lairs), [Pathfinding](Source/Pathfinding/CLAUDE.md) and [Wizards](Source/Wizards/CLAUDE.md).
 
 | Step | State |
 |---|---|
-| 0 Enum names | next |
-| 1 Safety net | open; GoogleTest has to be in `F:\progs\libs` |
-| 2 Foundation | open |
-| 3 Pilot: lairs | open |
+| 0 Enum names | done; the compiled code is the same except for the names in assert and log texts |
+| 1 Safety net | done: `Source/Tests` with 3 recorded games of 60 turns and 5 screens |
+| 2 Foundation | done; the program runs through `FGameInstance`, which creates a session that is not used yet |
+| 3 Pilot: lairs | interface and task ready |
 | 4 to 8, 10, 11, 14 | see ARCHITECTURE.md |
 | 9 Hotseat | decided on 2026-12-24, comes after 8 |
 | 12 UI | decided on 2026-12-24; one UI agent starts after lairs, Pathfinding and Wizards are connected, with the widgets and Load/Save |
 | 13 Network | not now |
+
+**Order of the modules** (three agents at a time, one slot is for the UI agent as soon as the first three are connected)
+
+| # | Module | Why here |
+|---|---|---|
+| 1 to 3 | World: lairs, Pathfinding, Wizards | decided |
+| 4 | Units, with items | almost everything needs it; large |
+| 5 | Battle | needs only a setup, so it can run next to everything else, and it is the longest |
+| 6 | Towns | needs Wizards and Units |
+| 7 | World: nodes, terrain, roads, exploration, monsters | needs Units; the map generator at the end |
+| 8 | Diplomacy | small, needs Wizards |
+| 9 | Spells | last, because spells reach into all others |
+| | Session: turns, actions, views | by the architect, in between, with every module that is connected |
+
+**Working in parallel:** each module agent works in a clone of its own, on a branch from `modules` (`module/lairs` and so on), and writes only in its two folders, so merging has no conflicts. The architect merges and connects one module at a time.
+
+**Decisions of the architect**
+
+- Wizards depends on nothing, and dependencies only go one way (ARCHITECTURE.md, part 2). `IWizards` therefore gets power sources and income from towns and heroes as numbers.
+- Static data goes to a module as a `const` table in its constructor (`FUnitTypeTable`, `FSpellTable`), with only the fields that are used. The bridge fills them from the old tables.
+- Old and new side by side: `OldGameBridge` in Game. See its [CLAUDE.md](Source/Game/CLAUDE.md).
+- Magic realms are plain numbers in the `sbr_` order in the new interfaces, until `ERealm` is decided.
+- Every wizard remembers which lairs it has found, not only the person. The old code writes this only for player 0.
+- The old code can play only one game per process, so every test that uses it runs in its own (CTest does that).
 
 **Turning more defines into enums is paused.** When it continues, the magic realms are next, with one open question: they exist in two orders, `sbr_` (Nature, Sorcery, Chaos, Life, Death; about 700 uses) and `mr_` (Chaos, Death, Life, Nature, Sorcery; about 110 uses), and the data files and saves use both. The suggestion is one `ERealm` in the `sbr_` order, with one function that converts from the other. Not decided.
 
@@ -81,10 +105,19 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `AISPELL.cpp`: `target_spell_scores` is `int8_t`, so scores of 200 and 250 turn negative.
 - `Combat.cpp`: a hero in battle unit slot 19 is not offered its own spells by the AI.
 
-**Not checked in the game yet:** all changes after `1ab8fa02` have only been compiled on Linux. The last Windows build seen is from 2026-12-23 20:22. Nobody has listened to the scream or looked at the troll houses.
+- `NEXTTURN.cpp`, `Players_Apply_Magic_Power`: a banished wizard gets the mana, research and skill of the wizard before.
+- `MOM_SCR.cpp`, `Reset_Game_State`: `hero_names_table` (experience of lost heroes) and probably data of the computer players are not reset, so a second new game in the same run depends on the first.
+- `MovePath.cpp`: a path that starts in the top or bottom row reads outside of the array.
+- `MovePath.cpp`: a search ends at a row without a passable square, so a path around it can be missed.
+- `CITYCALC.cpp`, `Unit_Mana_Upkeep`: the loop shifts to the next enchantment only after one that is set, so it counts nothing after the first missing one, and most enchantments cost no mana. Maybe a mistake of ReMoM, not of the original.
+- `Fields.cpp`: `Enable_Cancel` and `Disable_Cancel` do the opposite of their names.
+
+**Not checked in the game yet:** all changes after `1ab8fa02` have only been compiled and tested on Linux, the new modules and tests as well. Visual Studio may find warnings that gcc and clang do not. The last Windows build seen is from 2026-12-23 20:22. Nobody has listened to the scream or looked at the troll houses.
 
 ## How changes are checked
 
+- **Always:** build and run the tests (`ctest`, or `RUN_TESTS` in Visual Studio). They found a changed unit limit and a text moved by one pixel when tried. They need the original game in `Original` and are skipped without it.
+
 - **A change that must not alter anything** (renames, enums): build before and after with the same options on Linux and compare the `.o` files. They must be identical, or every difference explained. `-fmacro-prefix-map` keeps paths out of them.
 - **Data tables:** compare with the player's own LBX files, the original bytes noted in comments, or the [wiki](https://masterofmagic.fandom.com/wiki/List_of_Heroes).
-- **A change in behaviour:** ReMoM's `src/DeMoM.c` and `src/Game_Save_Dump.c` compile against Magic's libraries after small edits (include names, renamed identifiers). Its `--ai-dead-units` mode loads `assets/SAVECMBT.GAM` and runs an AI turn; adding calls there runs any function on a real game. The usual check is 40 AI turns from 3 random seeds, before and after.
+- **A change in behaviour:** ReMoM's `src/DeMoM.c` and `src/Game_Save_Dump.c` compile against Magic's libraries after small edits (include names, renamed identifiers). Its `--ai-dead-units` mode loads `assets/SAVECMBT.GAM` and runs an AI turn; adding calls there runs any function on a real game. The usual check was 40 AI turns from 3 random seeds, before and after; the recorded games in Tests do the same now.

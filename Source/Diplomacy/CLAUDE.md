@@ -4,14 +4,14 @@ Relations between wizards, treaties, trades, declaring war.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Not started.** This folder has only the rules so far. Comes with step 7.
+**Skeleton.** The interface `IDiplomacy` is **provisional**: only what the first modules need, and it does nothing yet. It is completed before the work on this module starts (step 7).
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
 ## Rules
 
 - Works between any two wizards: person and AI, two people, two AIs.
-- An offer is a question to the other player.
+- An offer is a question to the other player. Between two people it is answered at the start of the other one's turn, so it is stored and saved here.
 - Texts belong to the UI. An offer is data.
 - No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
 - `Public` has interfaces, plain data and the function that creates the module. Classes are in `Private`.

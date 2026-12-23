@@ -27,6 +27,8 @@ The code is in `Source`, one folder per module, laid out as in Unreal: `Public` 
 | Platform | window, input, video and audio on SDL3 |
 | Core | logging, crash reports, ini files |
 | Defs | shared defines and enums, headers only |
+| GameApi | what the outside knows about the game: IDs, actions, events, questions |
+| Session, World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy | the new rules, being built to replace Game, see [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Tests | all tests |
 
 CMake finds new files by itself on the next build.

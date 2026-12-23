@@ -40,17 +40,18 @@ If something here turns out to be wrong in practice, ask first, then change this
 - The session owns the subsystems as `std::unique_ptr` and hands them out as interface references.
 - **Dependencies come through the constructor:** `FLairSubsystem(IUnits & Units, IWizards & Wizards, IRandom & Random, ...)`. Methods take only their own arguments. The constructor shows everything the class depends on.
 - There is no single context with everything in it. A class asks only for the interfaces it uses.
+- **Dependencies have one direction**, or the constructors could not be called: Wizards needs no other module, then Units, Towns, Diplomacy, Spells, Battle, World, each only from those before it. What a module needs from a later one it gets as numbers in a method.
 - **Objects have IDs of their own type that never change:** `FUnitId`, `FCityId`, `FLairId`. They cannot be mixed up, can be saved and sent, and one that no longer exists is simply not found. No raw indexes or pointers between subsystems.
-- An ID is a 32-bit number that counts up. Only the session gives them out, so there are no conflicts. The counter is saved with the game, and a number is never used again.
+- An ID is a 32-bit number that counts up. Only the session's `FIdGenerator` gives them out, so there are no conflicts. The counter is saved with the game, and a number is never used again.
 - **Questions go through an interface, news through delegates.**
   - `IPlayerDecisions` has every question the rules can ask, one object per player. The UI, the AI and the network each implement all of it, or the program does not compile.
-  - Delegates have no return value and any number of listeners. They only tell what has happened.
+  - Delegates have no return value and any number of listeners. They only tell what has happened. The rules send all events into one of them, so the order is kept.
 
 ```cpp
 class FLairSubsystem final : public ILairs
 {
 public:
-    FLairSubsystem(IUnits & Units, IWizards & Wizards, IBattles & Battles, IRandom & Random);
+    FLairSubsystem(IUnits & Units, IBattles & Battles, IRandom & Random, FGameEvents & Events, ...);
 
     std::optional<FLairId> FindAt(FMapPosition Position) const override;
     ELairResult Enter(FLairId Lair, FWizardId Wizard, IPlayerDecisions & Decisions) override;
@@ -58,9 +59,9 @@ public:
 
 private:
     IUnits & Units;
-    IWizards & Wizards;
     IBattles & Battles;
     IRandom & Random;
+    FGameEvents & Events;
 
     std::vector<FLair> Lairs;
 };
@@ -267,9 +268,9 @@ private:
 **Who owns what**
 
 ```cpp
-int MOM_main(int argc, char ** argv)
+int MOM_main(const FStartOptions & Options)    // from the command line
 {
-    FGameInstance Game(argc, argv);     // Platform, Engine, static data, settings: once per program
+    FGameInstance Game(Options);        // Engine, static data: once per program
     return Game.Run();                  // the screens; starting a game creates an FSession
 }
 

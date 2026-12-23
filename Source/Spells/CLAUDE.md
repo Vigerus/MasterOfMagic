@@ -4,7 +4,7 @@ Research, casting on the map, what spells do outside battle, overland enchantmen
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Not started.** This folder has only the rules so far. Comes with step 7.
+**Skeleton.** The interface `ISpells` is **provisional**: only what the first modules need, and it does nothing yet. It is completed before the work on this module starts (step 7).
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 

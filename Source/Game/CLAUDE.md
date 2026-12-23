@@ -6,6 +6,14 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 
 **May use:** Everything.
 
+## The bridge
+
+`OldGameBridge` connects old and new while both live side by side, and is the only new code here:
+
+- It reads and writes the globals as the data of the new modules (`ReadLairs()`, `WriteLairs()`), and fills the static data.
+- It has the old functions behind the new interfaces (`CreateUnits()`, `CreateBattles()`), so a new module can run on a real world before the modules it needs are converted.
+- When a module is connected, the old code reaches it through the bridge, and the old global becomes a window onto it that the bridge fills. For that the bridge will need one pointer to the session, set by `FGameInstance`. It is the only one allowed, and only for old functions.
+
 ## Rules
 
 - **Only the architect changes this module** while the new modules are being built.
