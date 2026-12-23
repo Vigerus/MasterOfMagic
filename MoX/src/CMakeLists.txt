@@ -1,49 +1,48 @@
 
 set(LIBMOX_SOURCES
-    AIL.c
-    Allocate.c
-    Allocate_Pool.c
-    angle.c
-    capture.c
-    CFG.c
-    DOS.c
-    EMS/EMS.c
-    EXIT.c
-    Fields.c
-    file_ani.c
-    Fonts.c
-    Init_Data/FONTS_LBX.c
-    GENDRAW.c
-    GFILE.c
-    Graphics.c
-    FLIC_Draw.c
-    Help.c
-    Input.c
-    IO_Buffer.c
-    Keyboard.c
-    LBX_Load.c
-    LOADSAVE.c
-    Mouse.c
-    MOM_DAT.c
-    MOX_DAT.c
-    MOX_SET.c
-    MOX_SND.c
-    MOX_T4.c
-    MOX2.c
-    paragrph.c
-    random.c
-    SOUND.c
-    special.c
-    TEXTBOX.c
-    Timer.c
-    Util.c
-    Video.c
-    Video2.c
+    AIL.cpp
+    Allocate.cpp
+    Allocate_Pool.cpp
+    angle.cpp
+    capture.cpp
+    CFG.cpp
+    DOS.cpp
+    EMS/EMS.cpp
+    EXIT.cpp
+    Fields.cpp
+    file_ani.cpp
+    Fonts.cpp
+    Init_Data/FONTS_LBX.cpp
+    GENDRAW.cpp
+    GFILE.cpp
+    Graphics.cpp
+    FLIC_Draw.cpp
+    Help.cpp
+    Input.cpp
+    IO_Buffer.cpp
+    Keyboard.cpp
+    LBX_Load.cpp
+    LOADSAVE.cpp
+    Mouse.cpp
+    MOM_DAT.cpp
+    MOX_DAT.cpp
+    MOX_SET.cpp
+    MOX_SND.cpp
+    MOX_T4.cpp
+    MOX2.cpp
+    paragrph.cpp
+    random.cpp
+    SOUND.cpp
+    special.cpp
+    TEXTBOX.cpp
+    Timer.cpp
+    Util.cpp
+    Video.cpp
+    Video2.cpp
 )
 
-set_source_files_properties(${LIBMOX_SOURCES} PROPERTIES LANGUAGE CXX)
 # generated data; its designated initializers need C++20
-set_source_files_properties(Init_Data/FONTS_LBX.c PROPERTIES LANGUAGE C)
+set_source_files_properties(Init_Data/FONTS_LBX.cpp PROPERTIES COMPILE_OPTIONS "$<IF:$<CXX_COMPILER_ID:MSVC>,/std:c++20,-std=c++20>")
 file(GLOB_RECURSE LIBMOX_HEADERS CONFIGURE_DEPENDS *.h)
 add_library(MOX STATIC ${LIBMOX_SOURCES} ${LIBMOX_HEADERS})
 

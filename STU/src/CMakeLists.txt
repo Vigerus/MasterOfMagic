@@ -1,45 +1,44 @@
 
 set(LIBSTU_SOURCES
-    AI_METRICS.c
-    STU_BRAK.c
-    STU_CI.c
-    STU_DBG.c
-    STU_CLOG.c
-    STU_DBG_MoM.c
-    STU_DRAW.c
-    STU_EMS.c
-    STU_FIO.c
-    STU_FMT.c
-    STU_FON.c
-    STU_GARB.c
-    STU_GD.c
-    STU_GD_MoM.c
-    STU_GRAF.c
-    STU_HASH.c
-    STU_INI.c
-    STU_INIT.c
-    STU_INT.c
-    STU_JSON.c
-    STU_LOG.c
-    STU_MSG.c
-    STU_PRN.c
-    STU_SND.c
-    STU_TST.c
-    STU_UTIL.c
-    STU_VLD.c
-    STU_WAV.c
-    STU_WRLD.c
-    STU_XTRC.c
-    lbx_manifest.c
-    ${PROJECT_SOURCE_DIR}/ext/stu_compat.c
+    AI_METRICS.cpp
+    STU_BRAK.cpp
+    STU_CI.cpp
+    STU_DBG.cpp
+    STU_CLOG.cpp
+    STU_DBG_MoM.cpp
+    STU_DRAW.cpp
+    STU_EMS.cpp
+    STU_FIO.cpp
+    STU_FMT.cpp
+    STU_FON.cpp
+    STU_GARB.cpp
+    STU_GD.cpp
+    STU_GD_MoM.cpp
+    STU_GRAF.cpp
+    STU_HASH.cpp
+    STU_INI.cpp
+    STU_INIT.cpp
+    STU_INT.cpp
+    STU_JSON.cpp
+    STU_LOG.cpp
+    STU_MSG.cpp
+    STU_PRN.cpp
+    STU_SND.cpp
+    STU_TST.cpp
+    STU_UTIL.cpp
+    STU_VLD.cpp
+    STU_WAV.cpp
+    STU_WRLD.cpp
+    STU_XTRC.cpp
+    lbx_manifest.cpp
+    ${PROJECT_SOURCE_DIR}/ext/stu_compat.cpp
 )
 
-set_source_files_properties(${LIBSTU_SOURCES} PROPERTIES LANGUAGE CXX)
 add_library(STU STATIC ${LIBSTU_SOURCES})
 
-# STU_BRAK.c symbolizes crash stacks via DbgHelp on Windows.  PUBLIC so every consumer of STU
+# STU_BRAK.cpp symbolizes crash stacks via DbgHelp on Windows.  PUBLIC so every consumer of STU
 # (ReMoM, DeMoM, tests, tools) links it too -- a static lib cannot carry it for them.
-# The MSVC build also gets it from STU_BRAK.c's #pragma comment(lib), but clang/MinGW do not
+# The MSVC build also gets it from STU_BRAK.cpp's #pragma comment(lib), but clang/MinGW do not
 # honour that pragma, so state it here as well.
 if(WIN32)
     target_link_libraries(STU PUBLIC dbghelp)

@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 set(REMOM_VERSION "0.0.0-dev" CACHE STRING "Version shown in the window title")
 
-project(Magic DESCRIPTION "Master of Magic" LANGUAGES C CXX)
+project(Magic DESCRIPTION "Master of Magic" LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -84,7 +84,7 @@ if(PERF_INSTRUMENT)
     message(STATUS "PERF_INSTRUMENT=ON -- perf zones compiled in; set REMOM_PERF=1 to capture")
 endif()
 
-if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     # A .pdb for Release too, so crash reports show function names. /DEBUG turns /OPT:REF and /OPT:ICF off, so they are set again.
     set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "ProgramDatabase")
     add_link_options(
@@ -125,23 +125,23 @@ endif()
 
 # The game code passes string literals as char *.
 if(MSVC)
-    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/Zc:strictStrings->")
+    add_compile_options("/Zc:strictStrings-")
 elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-Wno-writable-strings>")
+    add_compile_options("-Wno-writable-strings")
 else()
-    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-Wno-write-strings>")
+    add_compile_options("-Wno-write-strings")
 endif()
 
-if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
+if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     add_compile_options(-g -O0 -fno-limit-debug-info)
 endif()
 
-if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
+if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     add_compile_options(
         "-Wno-unsequenced"
     )
 endif()
-if(CMAKE_COMPILER_IS_GNUCC)
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     add_compile_options(
         "-Wno-array-bounds"
         "-Wno-maybe-uninitialized"
