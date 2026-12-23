@@ -4,7 +4,7 @@
         {
             "name": "vs2022",
             "displayName": "Visual Studio 2022 x64",
-            "description": "Generates Magic.sln in the repository root. SDL3 location: SDL3.props.",
+            "description": "Generates Magic.sln in the repository root. SDL3 location: props/SDL3.props.",
             "generator": "Visual Studio 17 2022",
             "toolset": "host=x64,version=14.44.35207",
             "architecture": "x64",

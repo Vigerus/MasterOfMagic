@@ -15,18 +15,18 @@ configure_file(
 )
 include_directories("${CMAKE_BINARY_DIR}/generated")
 
-# SDL3 does the graphics, input and audio. On Windows its location comes from SDL3.props, elsewhere it is the installed one.
+# SDL3 does the graphics, input and audio. On Windows its location comes from props/SDL3.props, elsewhere it is the installed one.
 if(WIN32)
-    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/SDL3.props")
-    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/SDL3.props" _sdl3_props)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/props/SDL3.props")
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/props/SDL3.props" _sdl3_props)
     if(NOT _sdl3_props MATCHES "<SDL3Dir>([^<]+)</SDL3Dir>")
-        message(FATAL_ERROR "SDL3.props has no <SDL3Dir>")
+        message(FATAL_ERROR "props/SDL3.props has no <SDL3Dir>")
     endif()
     file(TO_CMAKE_PATH "${CMAKE_MATCH_1}" _sdl3_dir)
     if(NOT EXISTS "${_sdl3_dir}/cmake/SDL3Config.cmake")
-        message(FATAL_ERROR "SDL3 is not in ${_sdl3_dir} -- set SDL3Dir in SDL3.props to the unpacked SDL3-devel-<version>-VC.zip")
+        message(FATAL_ERROR "SDL3 is not in ${_sdl3_dir} -- set SDL3Dir in props/SDL3.props to the unpacked SDL3-devel-<version>-VC.zip")
     endif()
-    set(SDL3_DIR "${_sdl3_dir}/cmake" CACHE PATH "Set by SDL3.props" FORCE)
+    set(SDL3_DIR "${_sdl3_dir}/cmake" CACHE PATH "Set by props/SDL3.props" FORCE)
 endif()
 find_package(SDL3 REQUIRED CONFIG)
 
