@@ -71,7 +71,7 @@
 #include "../platform/include/Platform_Capture.h"
 #include "../platform/include/Platform_Viewport.h"  /* [Video] scale-mode names, for Magic.ini */
 
-#include "Init.h"
+#include "Magic_Init.h"
 #include "Automation_Driver.h"  /* Automation_Driver_Frame() */
 
 /* We have our own main(). */

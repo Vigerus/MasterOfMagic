@@ -30,7 +30,7 @@
 #include "../STU/src/STU_GRAF.h"
 #include "../platform/include/Platform.h"
 
-#include "Init.h"
+#include "Magic_Init.h"
 
 #ifdef STU_DEBUG
 #include "../STU/src/STU_DBG.h"
