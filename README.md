@@ -13,6 +13,8 @@ It started from [ReMoM](https://github.com/jbalcomb/ReMoM) by Jim Balcomb, a rec
 
 The game is built to `bin\Debug` or `bin\Release`. `Magic.ini` next to it says where `Original` (`original_dir`) and `Data` (`data_dir`, Magic's own files) are; new copies come from `config\Magic.ini`.
 
+The tests are optional: unpack the source of GoogleTest and set its folder in `props/GoogleTest.props`, then build and run the project `RUN_TESTS`. Without it the game is built without tests.
+
 ## Source
 
 The code is in `Source`, one folder per module, laid out as in Unreal: `Public` has the headers other modules can include, `Private` has the rest.
@@ -25,6 +27,7 @@ The code is in `Source`, one folder per module, laid out as in Unreal: `Public` 
 | Platform | window, input, video and audio on SDL3 |
 | Core | logging, crash reports, ini files |
 | Defs | shared defines and enums, headers only |
+| Tests | all tests |
 
 CMake finds new files by itself on the next build.
 

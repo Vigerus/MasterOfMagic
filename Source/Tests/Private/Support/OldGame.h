@@ -1,0 +1,39 @@
+// The old game without a window, for tests that play it.
+
+#ifndef TESTS_OLD_GAME_H
+#define TESTS_OLD_GAME_H
+
+#include <cstdint>
+#include <string>
+
+// The old code has one game per program, in globals, so everything here is static.
+class FOldGame
+{
+public:
+    // Null when a test can start a game now.
+    static const char * ReasonToSkip();
+
+    // Creates a world from the seed, saves it and loads it again.
+    static void StartNewWorld(uint32_t Seed);
+
+    // Loads a save from the folder TestData, or from any folder when the name has a path.
+    static void LoadSave(const std::string & FileName, uint32_t Seed);
+
+    // Ends the turn of the human, who does nothing. Questions are answered with Esc.
+    static void PlayTurn();
+
+    // The turn, a few numbers per wizard, and a hash of every part of the save. No game data, so it can be kept in git.
+    static std::string DescribeWorld();
+
+    // Shows a screen of the old game, gives a hash of its 320x200 picture and palette after a few frames, and leaves it
+    // with Esc, or by quitting the game for a screen that has no Esc.
+    static uint64_t CaptureScreen(void (*ShowScreen)(), bool bLeaveByQuitting = false);
+
+    static void Shutdown();
+};
+
+// First line of every test that uses FOldGame.
+#define SKIP_WITHOUT_OLD_GAME() \
+    if(const char * Reason = FOldGame::ReasonToSkip()) { GTEST_SKIP() << Reason; }
+
+#endif // TESTS_OLD_GAME_H

@@ -4,7 +4,16 @@ All automatic tests, with GoogleTest.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Not started.** This folder has only the rules so far. Comes with step 1.
+**Running them:** `ctest -C Debug` in the build folder, or `RUN_TESTS` in Visual Studio. Each test gets a process of its own. `bin/Debug/Tests` runs them all in one process, but then only the first one that plays the old game, the rest is skipped.
+
+| Folder | What is in it |
+|---|---|
+| `Private/Support` | `FOldGame` plays the old game without a window: new world from a seed, load a save, play a turn, capture a screen. `CheckExpectedText` compares with a file in `Expected` |
+| `Private/RecordedGames` | 3 seeds, 60 turns each, a hash of every part of the save every 10 turns |
+| `Private/Screens` | main, armies, cities, magic and city screen: a hash of the picture and the palette |
+| `Private/<Module>` | the tests of that module |
+
+**When a result changes on purpose:** run once with `MAGIC_UPDATE_EXPECTED=1` in the environment, check the diff of `Expected`, and explain it in the commit. The files have hashes and a few numbers only, never game data.
 
 **May use:** Everything.
 
@@ -14,6 +23,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 
 - Every converted subsystem is tested here in the same step.
 - GoogleTest is in `F:\progs\libs`, with its path in a props file, as for SDL3.
+- A test that uses `FOldGame` starts with `SKIP_WITHOUT_OLD_GAME()` and plays one game only.
 - Each module has its own folder here, written by whoever works on that module.
 - A test needs no window, no sound and no waiting.
 - Recorded games: save, seed and number of turns, and the world that must come out.

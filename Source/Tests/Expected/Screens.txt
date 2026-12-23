@@ -1,0 +1,5 @@
+main ec29942e1d386ef9
+armies 63260c409beff33e
+cities 2a2e1e532111728f
+magic 6a204e69cf353685
+city 3ba5e48dac1a19b5

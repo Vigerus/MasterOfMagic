@@ -33,3 +33,7 @@ add_subdirectory(Platform)
 add_subdirectory(Engine)
 add_subdirectory(Game)
 add_subdirectory(Magic)
+
+if(MAGIC_TESTS)
+    add_subdirectory(Tests)
+endif()
