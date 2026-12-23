@@ -20429,9 +20429,8 @@ void AI_Build_Castable_Combat_Spell_List(int16_t caster_idx, int16_t * spell_lis
     {
         for(hero_spell_idx = 0; hero_spell_idx < NUM_HERO_SPELL_SLOTS; hero_spell_idx++)
         {
-            /* OGBUG: hero spell bytes are sign-extended: an innate spell with id > 127 reads as negative and is skipped */
-            spell_idx = (int8_t)_HEROES2[player_idx]->heroes[_UNITS[battle_units[caster_idx].unit_idx].type].Spells[hero_spell_idx];  /* OGBUG: sign-extended byte */
-            if(spell_idx <= 0) { continue; }
+            spell_idx = _HEROES2[player_idx]->heroes[_UNITS[battle_units[caster_idx].unit_idx].type].Spells[hero_spell_idx];
+            if(spell_idx == ToIndex(Spell::None)) { continue; }
             if(spell_data_table[spell_idx].Eligibility == 1) { continue; }
             if(spell_data_table[spell_idx].casting_cost > mana_limit) { continue; }
             spell_list[GUI_Multipurpose_Int] = spell_idx;

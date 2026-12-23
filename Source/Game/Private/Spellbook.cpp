@@ -797,11 +797,7 @@ int16_t Combat_Spellbook_Build(int16_t caster_idx)
             for(itr1 = 0; itr1 < 4; itr1++)
             {
                 already_in_list = ST_FALSE;
-                // if(_HEROES2[HUMAN_PLAYER_IDX]->heroes[unit_type].Spells[itr1] > 0)
-                // {
-                /* CLAUDE */  /* REBUG */  // asm: cmp s_HERO.Spells, 0; jg -> body; jmp loc_9ACAB (past the loop) => break
-                /* OGBUG  Spells[] is read as a SIGNED char and the loop ENDS at the first value <= 0: a hero spell with spell_idx >= 128 reads negative, is never added, and drops every spell after it */
-                if(_HEROES2[HUMAN_PLAYER_IDX]->heroes[unit_type].Spells[itr1] <= 0)
+                if(_HEROES2[HUMAN_PLAYER_IDX]->heroes[unit_type].Spells[itr1] == ToIndex(Spell::None))
                 {
                     break;
                 }
