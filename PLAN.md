@@ -126,6 +126,10 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 - Modules that are not connected yet go into the session as old code behind their interface (`FOldModules`), so the first connected ones already work with the real world.
 - Every bug and every strange detail of the original stays when a module is connected. What is found on the way is on the list below.
 
+**Must be solved before the modules are saved** (step 8, the new save format; until then only tests call `Serialize`):
+
+- `FUnit::Serialize` refuses a `RoadStart` outside the map, and units of the old game have that, because the old code never sets it. Then saving fails, and it also changes the living units: a hero lost his type. So: a unit without a road has no start of a road, and an archive that saves never writes into the data.
+
 **Turning more defines into enums is paused.** When it continues, the magic realms are next, with one open question: they exist in two orders, `sbr_` (Nature, Sorcery, Chaos, Life, Death; about 700 uses) and `mr_` (Chaos, Death, Life, Nature, Sorcery; about 110 uses), and the data files and saves use both. The suggestion is one `ERealm` in the `sbr_` order, with one function that converts from the other. Not decided.
 
 About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate for a fix.
@@ -156,6 +160,7 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `OldGameHeroes.cpp`, `MakeLastUnitAHero`: when there are too many units for a new one, the last unit becomes the hero. Reached by an offer, a prisoner, and Resurrection of a computer player, which only stops at 980 units instead of 950. When that unit is no hero type and dies later, the program stops with an assert in `HeroSubsystem.cpp` (`SetHeroLost` for a type that is no hero); without asserts it writes behind the heroes.
 - `Spells132.cpp`, `Cast_Resurrection`: when nobody can be brought back, the Dwarf is marked as gone. Its limit for a person (950 units) never matters, because 980 is tested first.
 - `UnitSubsystem.cpp`, `ApplyChaosChannels`: a unit with a ranged attack can not get the armor. Probably meant for the breath.
+- `Combat.cpp`, end of a battle: a recalled unit that finds no room and dies gets the owner 100 all the same, and later its wizard again, on plane -1. From reading the code.
 - `UnitValues.cpp`, `GetManaUpkeep`: the test for The Chosen (`type & 0x22`) also hits other heroes and many normal units, which then cost mana as well as gold.
 - `StackMoves.cpp`, `NeedsShip`: ghosts and units in Wraith Form still need a ship.
 - `ItemMake.cpp`, `Get_Item_Cost`: the number of a spell is a signed byte, so the cost of spell charges for spells from 128 on is read from memory before the table.

@@ -2,7 +2,6 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <cstring>
 #include <iterator>
 #include <string>
 
@@ -21,6 +20,7 @@
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
+#include "stu_compat.h"
 
 #include "CITYCALC.h"
 #include "Spells130.h"
@@ -146,7 +146,7 @@ struct FLostHero
         _UNITS[Slot].Level = 4;
         if(Player == Person)
         {
-            std::strcpy(hero_names_table[HeroType].name, "Nobody");
+            stu_strcpy(hero_names_table[HeroType].name, "Nobody");
             hero_names_table[HeroType].experience_points = 1;
         }
     }
