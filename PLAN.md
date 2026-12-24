@@ -56,7 +56,7 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 
 ## Next
 
-The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** Their tasks are in the `CLAUDE.md` of [World](Source/World/CLAUDE.md) (lairs), [Pathfinding](Source/Pathfinding/CLAUDE.md) and [Wizards](Source/Wizards/CLAUDE.md).
+The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** The tasks are in the `CLAUDE.md` of the modules. [Wizards](Source/Wizards/CLAUDE.md) is finished and merged, [World](Source/World/CLAUDE.md) (lairs) and [Pathfinding](Source/Pathfinding/CLAUDE.md) are being built, and [Units](Source/Units/CLAUDE.md) is ready to start, in two tasks: units, and heroes with items.
 
 | Step | State |
 |---|---|
@@ -74,7 +74,7 @@ The architecture is built by an architect agent and up to three module agents at
 | # | Module | Why here |
 |---|---|---|
 | 1 to 3 | World: lairs, Pathfinding, Wizards | decided |
-| 4 | Units, with items | almost everything needs it; large |
+| 4 | Units, in two tasks: units, and heroes with items | almost everything needs it; large |
 | 5 | Battle | needs only a setup, so it can run next to everything else, and it is the longest |
 | 6 | Towns | needs Wizards and Units |
 | 7 | World: nodes, terrain, roads, exploration, monsters | needs Units; the map generator at the end |
@@ -90,6 +90,8 @@ The architecture is built by an architect agent and up to three module agents at
 - Static data goes to a module as a `const` table in its constructor (`FUnitTypeTable`, `FSpellTable`), with only the fields that are used. The bridge fills them from the old tables.
 - Old and new side by side: `OldGameBridge` in Game. See its [CLAUDE.md](Source/Game/CLAUDE.md).
 - Magic realms are plain numbers in the `sbr_` order in the new interfaces, until `ERealm` is decided.
+- Overland enchantments belong to Spells, but Units needs them. They are passed in as `FOverlandEnchantmentSet`, a plain set.
+- All static data is in one `FStaticData`, created by `FGameInstance`.
 - Every wizard remembers which lairs it has found, not only the person. The old code writes this only for player 0.
 - The old code can play only one game per process, so every test that uses it runs in its own (CTest does that).
 
@@ -110,6 +112,13 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `MovePath.cpp`: a path that starts in the top or bottom row reads outside of the array.
 - `MovePath.cpp`: a search ends at a row without a passable square, so a path around it can be missed.
 - `CITYCALC.cpp`, `Unit_Mana_Upkeep`: the loop shifts to the next enchantment only after one that is set, so it counts nothing after the first missing one, and most enchantments cost no mana. Maybe a mistake of ReMoM, not of the original.
+- `CITYCALC.cpp`, `Player_Fame`: the fame of legendary heroes is commented out, so they give none. A mistake of ReMoM.
+- `CITYCALC.cpp`, `Kill_Unit`: a dead hero keeps a positive level, but `Cast_Resurrection` looks for negative ones, so Resurrection finds nobody, and dead heroes offer themselves again. Probably a mistake of ReMoM: `Hire_Hero` expects a negative level.
+- `Items.cpp` and others: spells that take the items of a hero write 0 instead of -1 into the slots, so the hero carries the item in slot 0.
+- `Combat.cpp`, `End_Of_Combat` and `Combat_City_Capture`: fame is unsigned, so losing more than there is gives about 65,000 instead of 0.
+- `Combat.cpp`, `Combat_City_Capture`: town and player are swapped when `Raze_Check` is called, so computer players decide about the wrong town.
+- `NEXTTURN.cpp`, `All_Players_Apply_Spell_Casting`: the cost that is left and the skill that is left are unsigned but tested for less than 0. A Spell of Return that costs less than the skill never ends, and the skill used at the turn change is not taken off.
+- `Spells129.cpp`, `Apply_Cruel_Unminding`: a loop runs `while(ctr > count)` from 0, so never: the casting skill drops to almost nothing instead of by up to 10%.
 - `Fields.cpp`: `Enable_Cancel` and `Disable_Cancel` do the opposite of their names.
 
 **Not checked in the game yet:** all changes after `1ab8fa02` have only been compiled and tested on Linux, the new modules and tests as well. Visual Studio may find warnings that gcc and clang do not. The last Windows build seen is from 2026-12-23 20:22. Nobody has listened to the scream or looked at the troll houses.
