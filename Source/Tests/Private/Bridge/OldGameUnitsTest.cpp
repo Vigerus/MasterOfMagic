@@ -1286,12 +1286,12 @@ TEST(FOldGameUnits, OfferThemselvesDependingOnWhatWasInMemory)
         static_cast<void>(RollOffer(Player, GameSeed, bIsHarmless));
         return Get_Stack_Garbage_Seed() == Expected;
     };
-    for(const int16_t Turn : {10, 100})
+    for(const int Turn : {10, 100})
     {
-        _turn = Turn;
+        _turn = static_cast<int16_t>(Turn);
         for(const int16_t Player : {Person, Computer})
         {
-            for(const int16_t Gold : {0, 30000})
+            for(const int Gold : {0, 30000})
             {
                 _players[Player].gold_reserve = Gold;
                 EXPECT_TRUE(UsesOneNumber(Player, true)) << Turn << " " << Player << " " << Gold;
