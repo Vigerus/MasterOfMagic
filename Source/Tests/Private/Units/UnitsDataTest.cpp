@@ -48,6 +48,33 @@ TEST_F(FUnitsTest, ANewUnitHasDoneItsTurn)
 }
 
 
+// For a battle, which has its own place for it
+TEST_F(FUnitsTest, AUnitCanBeMadeWithoutAddingIt)
+{
+    FNewUnit NewUnit = FromTown(Soldier, Merlin, wq_Mithril);
+    NewUnit.Experience = 60;
+    NewUnit.Limit = 0;
+    AddSoldier(Merlin);
+    AddSoldier(Merlin);
+    Random.Rolls = {2};
+    const FUnit Made = Units->Make(NewUnit, With(Merlin, EOverlandEnchantment::ChaosSurge));
+
+    FUnit Expected;
+    Expected.Owner = Merlin;
+    Expected.Type = Soldier;
+    Expected.Position = Home;
+    Expected.Moves = 2;
+    Expected.Sight = 1;
+    Expected.bIsFinished = true;
+    Expected.Level = 2;
+    Expected.Experience = 60;
+    Expected.Weapons = wq_Mithril;
+    Expected.Mutations = CC_ARMOR;
+    EXPECT_EQ(Made, Expected);
+    EXPECT_EQ(Units->GetAll().size(), 2U);
+}
+
+
 TEST_F(FUnitsTest, IdsAreNeverUsedAgain)
 {
     const FUnitId First = Add(Soldier);

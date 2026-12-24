@@ -2,6 +2,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <iterator>
 #include <memory>
 #include <optional>
@@ -12,6 +13,7 @@
 #include <gtest/gtest.h>
 
 #include "Buildings.h"
+#include "CityEnchantments.h"
 #include "GameIds.h"
 #include "HeroDefs.h"
 #include "IUnits.h"
@@ -296,6 +298,63 @@ std::array<bool, NUM_PLANES> FindPlanesOfOffers(int16_t Player)
 }
 
 constexpr uint8_t AnyChaosMutation = CC_FLIGHT | CC_ARMOR | CC_BREATH;
+
+// The slot behind the last unit, which goes into the save, too
+std::array<unsigned char, sizeof(s_UNIT)> LookBehindTheLastUnit()
+{
+    std::array<unsigned char, sizeof(s_UNIT)> Bytes;
+    std::memcpy(Bytes.data(), static_cast<const void *>(&_UNITS[_units]), Bytes.size());
+    return Bytes;
+}
+
+// Every third one is dead, so there are more slots than units.
+void FillSlots(int Count)
+{
+    while(_units < Count)
+    {
+        ASSERT_TRUE(OldGameBridge::CreateUnitWithoutLimit(EUnitType::Sprites, NEUTRAL_PLAYER_IDX, 1, 1, 0));
+        if((_units % 3) == 0)
+        {
+            Kill_Unit(static_cast<int16_t>(_units - 1), kt_Normal);
+        }
+    }
+    ASSERT_LT(CountInModule(), static_cast<size_t>(Count));
+}
+
+// Nothing that would change a new unit
+void TakePowersFrom(int16_t Player)
+{
+    s_WIZARD & Wizard = _players[Player];
+    Wizard.alchemy = 0;
+    Wizard.warlord = 0;
+    Wizard.Globals[ToIndex(EOverlandEnchantment::Crusade)] = 0;
+    Wizard.Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] = 0;
+}
+
+int16_t FindTown(int16_t Player)
+{
+    const s_CITY * const Town = std::find_if(_CITIES, _CITIES + _cities, [Player](const s_CITY & City) { return City.owner_idx == Player; });
+    EXPECT_NE(Town, _CITIES + _cities);
+    return static_cast<int16_t>(Town - _CITIES);
+}
+
+// Ends the production of the town. Gives the new unit, none when there is no new one.
+std::optional<FUnit> FinishInTown(int16_t Town, EUnitType Type)
+{
+    const int CountBefore = _units;
+    _CITIES[Town].construction = static_cast<int16_t>(100 + ToIndex(Type));
+    _CITIES[Town].Prod_Accu = 10000;
+    City_Apply_Production(Town);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    if(_units == CountBefore)
+    {
+        return std::nullopt;
+    }
+    EXPECT_EQ(_units, CountBefore + 1);
+    const FUnit * Unit = FindInModule(OldGameBridge::ToUnitId(_units - 1));
+    EXPECT_NE(Unit, nullptr);
+    return (Unit != nullptr) ? std::optional(*Unit) : std::nullopt;
+}
 
 } // namespace
 
@@ -1338,6 +1397,269 @@ TEST(FOldGameUnits, GetAChaosMutationAlsoInABattle)
     EXPECT_EQ(bWasThere, (std::array<bool, 3>{true, true, true}));
     EXPECT_EQ(_UNITS[InBattle].wp, BattlePlane);
     EXPECT_EQ(CountInModule(), CountBefore);
+}
+
+
+TEST(FOldGameUnits, AreCreatedInEveryWay)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    TakePowersFrom(Person);
+    _players[Person].warlord = 1;       // counts only for some of them
+    _players[Person].alchemy = 1;
+    constexpr EUnitType Type = EUnitType::HighManSpearmen;
+    struct FExpected
+    {
+        int Plane = 0;
+        int Level = 0;
+        int Experience = 0;
+        int Weapons = wq_Normal;
+    };
+    const auto Check = [](const FExpected & Expected, auto Create)
+    {
+        // Something from an earlier unit
+        std::memset(static_cast<void *>(&_UNITS[_units]), 0x55, sizeof(s_UNIT));
+        _UNITS[_units].Rd_From_X.Refresh(12);
+        _UNITS[_units].Rd_From_Y.Refresh(13);
+        const int Slot = _units;
+        const size_t CountBefore = CountInModule();
+        ASSERT_TRUE(Create());
+        ASSERT_EQ(_units, Slot + 1);
+
+        const s_UNIT & Unit = _UNITS[Slot];
+        const s_UNIT_TYPE & Info = _unit_type_table[ToIndex(Type)];
+        EXPECT_EQ(Unit.type, ToIndex(Type));
+        EXPECT_EQ(Unit.owner_idx, Person);
+        EXPECT_EQ(Unit.wx, 10);
+        EXPECT_EQ(Unit.wy, 11);
+        EXPECT_EQ(Unit.wp, Expected.Plane);
+        EXPECT_EQ(Unit.moves2_max, Info.moves2_base);
+        EXPECT_EQ(Unit.Sight_Range, Info.Sight);
+        EXPECT_EQ(Unit.moves2, 0);
+        EXPECT_EQ(Unit.Finished, ST_TRUE);
+        EXPECT_EQ(Unit.Level, Expected.Level);
+        EXPECT_EQ(Unit.XP, Expected.Experience);
+        EXPECT_EQ(GetMutations(Slot), Expected.Weapons);
+        EXPECT_EQ(Unit.Hero_Slot, ST_UNDEFINED);
+        EXPECT_EQ(Unit.in_tower, ST_FALSE);
+        EXPECT_EQ(Unit.Status, us_Ready);
+        EXPECT_EQ(Unit.dst_wx, 0);
+        EXPECT_EQ(Unit.dst_wy, 0);
+        EXPECT_EQ(Unit.Damage, 0);
+        EXPECT_EQ(Unit.enchantments, 0U);
+        EXPECT_EQ(Unit.Move_Failed, ST_FALSE);
+        EXPECT_EQ(Unit.Draw_Priority, 0);
+        EXPECT_EQ(Unit.Rd_Constr_Left, ST_UNDEFINED);
+        EXPECT_EQ(Unit.Rd_From_X, 12);
+        EXPECT_EQ(Unit.Rd_From_Y, 13);
+
+        const bool bIsOnMap = Expected.Plane != BattlePlane;
+        EXPECT_EQ(CountInModule(), CountBefore + (bIsOnMap ? 1 : 0));
+        EXPECT_EQ(OldGameBridge::ToUnitId(Slot).IsValid(), bIsOnMap);
+        EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    };
+    Check({}, [] { return OldGameBridge::CreateUnit(Type, Person, 10, 11, 0); });
+    Check({MYRROR_PLANE, UL_VETERAN + 1, 60}, [] { return OldGameBridge::CreateUnit(Type, Person, 10, 11, MYRROR_PLANE, 60); });
+    Check({}, [] { return OldGameBridge::CreateUnitWithoutLimit(Type, Person, 10, 11, 0); });
+    Check({BattlePlane}, [] { return OldGameBridge::CreateUnitWithoutLimit(Type, Person, 10, 11, BattlePlane); });
+    Check({0, 1, 0, wq_Magic}, [] { return OldGameBridge::CreateUnitFromTown(Type, Person, 10, 11, 0, 0, wq_Normal); });
+    Check({0, UL_REGULAR + 1, 20, wq_Mithril}, [] { return OldGameBridge::CreateUnitFromTown(Type, Person, 10, 11, 0, 20, wq_Mithril); });
+}
+
+
+TEST(FOldGameUnits, ThereIsALimitForSlots)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    // A unit from a town would use random numbers.
+    for(const int16_t Player : {Person, Computer})
+    {
+        _players[Player].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] = 1;
+    }
+    const auto CanCreate = [](int16_t Player)
+    {
+        const bool bCan = OldGameBridge::HasRoomForUnit(Player);
+        for(const bool bIsFromTown : {false, true})
+        {
+            const int CountBefore = _units;
+            const size_t CountInModuleBefore = CountInModule();
+            const auto SlotBefore = LookBehindTheLastUnit();
+            const uint32_t SeedBefore = Get_Random_Seed();
+            const bool bIsCreated = bIsFromTown ? OldGameBridge::CreateUnitFromTown(EUnitType::HighManSpearmen, Player, 10, 11, 0, 20, wq_Magic)
+                                                : OldGameBridge::CreateUnit(EUnitType::HighManSpearmen, Player, 10, 11, 0, 20);
+            EXPECT_EQ(bIsCreated, bCan);
+            if(bIsCreated)
+            {
+                EXPECT_EQ(_units, CountBefore + 1);
+                OldGameBridge::DropLastUnitSlot();
+            }
+            else
+            {
+                EXPECT_EQ(LookBehindTheLastUnit(), SlotBefore);
+                EXPECT_EQ(Get_Random_Seed(), SeedBefore);
+            }
+            EXPECT_EQ(_units, CountBefore);
+            EXPECT_EQ(CountInModule(), CountInModuleBefore);
+        }
+        return bCan;
+    };
+    ASSERT_NO_FATAL_FAILURE(FillSlots(950));
+    EXPECT_TRUE(CanCreate(Computer));
+    EXPECT_TRUE(CanCreate(NEUTRAL_PLAYER_IDX));
+    ASSERT_NO_FATAL_FAILURE(FillSlots(951));
+    EXPECT_FALSE(CanCreate(Computer));
+    EXPECT_FALSE(CanCreate(NEUTRAL_PLAYER_IDX));
+    EXPECT_TRUE(CanCreate(Person));
+    ASSERT_NO_FATAL_FAILURE(FillSlots(980));
+    EXPECT_TRUE(CanCreate(Person));
+    ASSERT_NO_FATAL_FAILURE(FillSlots(981));
+    EXPECT_FALSE(CanCreate(Person));
+
+    // Guards and what is summoned in a battle come until the table is full.
+    ASSERT_NO_FATAL_FAILURE(FillSlots(MAX_UNIT_COUNT));
+    const auto SlotBefore = LookBehindTheLastUnit();
+    const size_t CountBefore = CountInModule();
+    EXPECT_FALSE(CanCreate(Person));
+    EXPECT_FALSE(OldGameBridge::CreateUnitWithoutLimit(EUnitType::Sprites, Computer, 1, 1, 0));
+    EXPECT_FALSE(OldGameBridge::CreateUnitWithoutLimit(EUnitType::Sprites, Computer, 0, 0, BattlePlane));
+    EXPECT_EQ(_units, MAX_UNIT_COUNT);
+    EXPECT_EQ(LookBehindTheLastUnit(), SlotBefore);
+    EXPECT_EQ(CountInModule(), CountBefore);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+TEST(FOldGameUnits, LearnInTheBuildingsOfTheirTown)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    TakePowersFrom(Computer);
+    const int16_t Index = FindTown(Computer);
+    s_CITY & Town = _CITIES[Index];
+    const auto Finish = [&](int FightersGuild, int WarCollege, bool bHasAltar)
+    {
+        Town.bldg_status[ToIndex(EBuilding::FightersGuild)] = static_cast<int8_t>(FightersGuild);
+        Town.bldg_status[ToIndex(EBuilding::WarCollege)] = static_cast<int8_t>(WarCollege);
+        Town.enchantments[ToIndex(ECityEnchantment::AltarOfBattle)] = bHasAltar ? 1 : 0;
+        const std::optional<FUnit> Unit = FinishInTown(Index, EUnitType::HighManSpearmen);
+        EXPECT_TRUE(Unit.has_value());
+        const FUnit Finished = Unit.value_or(FUnit());
+        EXPECT_EQ(Finished.Owner, OldGameBridge::ToWizardId(Computer));
+        EXPECT_EQ(Finished.Type, EUnitType::HighManSpearmen);
+        EXPECT_EQ(Finished.Position, OldGameBridge::MakePosition(Town.wx, Town.wy, Town.wp));
+        OldGameBridge::DropLastUnitSlot();      // or the town is full soon
+        return std::pair(Finished.Experience, Finished.Level);
+    };
+    EXPECT_EQ(Finish(bs_NotBuilt, bs_NotBuilt, false), std::pair(0, 0));
+    EXPECT_EQ(Finish(bs_Removed, bs_Removed, false), std::pair(0, 0));
+    EXPECT_EQ(Finish(bs_Built, bs_NotBuilt, false), std::pair(20, int{UL_REGULAR}));
+    EXPECT_EQ(Finish(bs_Replaced, bs_NotBuilt, false), std::pair(20, int{UL_REGULAR}));
+    EXPECT_EQ(Finish(bs_NotBuilt, bs_Built, false), std::pair(60, int{UL_VETERAN}));
+    EXPECT_EQ(Finish(bs_Built, bs_Replaced, false), std::pair(60, int{UL_VETERAN}));
+    EXPECT_EQ(Finish(bs_NotBuilt, bs_NotBuilt, true), std::pair(120, int{UL_ELITE}));
+    EXPECT_EQ(Finish(bs_Built, bs_Built, true), std::pair(120, int{UL_ELITE}));
+}
+
+
+TEST(FOldGameUnits, GetTheWeaponsOfTheirTown)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    TakePowersFrom(Computer);
+    const int16_t Index = FindTown(Computer);
+    s_CITY & Town = _CITIES[Index];
+    std::fill(_map_square_terrain_specials, _map_square_terrain_specials + (NUM_PLANES * WORLD_SIZE), uint8_t{TS_NONE});
+    const auto Finish = [&](int AlchemistsGuild, uint8_t Mineral)
+    {
+        Town.bldg_status[ToIndex(EBuilding::AlchemistsGuild)] = static_cast<int8_t>(AlchemistsGuild);
+        _map_square_terrain_specials[(Town.wp * WORLD_SIZE) + (Town.wy * WORLD_WIDTH) + Town.wx] = Mineral;
+        const FUnit Finished = FinishInTown(Index, EUnitType::HighManSpearmen).value_or(FUnit());
+        OldGameBridge::DropLastUnitSlot();
+        EXPECT_EQ(Finished.Mutations, 0);
+        return Finished.Weapons;
+    };
+    EXPECT_EQ(Finish(bs_NotBuilt, TS_ADAMANTIUM), wq_Normal);
+    EXPECT_EQ(Finish(bs_Built, TS_NONE), wq_Magic);
+    EXPECT_EQ(Finish(bs_Built, TS_MITHRIL), wq_Mithril);
+    EXPECT_EQ(Finish(bs_Built, TS_ADAMANTIUM), wq_Adamantium);
+    _players[Computer].alchemy = 1;
+    EXPECT_EQ(Finish(bs_NotBuilt, TS_NONE), wq_Magic);
+    EXPECT_EQ(Finish(bs_Built, TS_MITHRIL), wq_Mithril);
+}
+
+
+TEST(FOldGameUnits, SettlersLeaveTheirTown)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    TakePowersFrom(Computer);
+    const int16_t Index = FindTown(Computer);
+    ASSERT_LT(Index, _cities - 1);
+    s_CITY & Town = _CITIES[Index];
+    Town.population = 3;
+    EXPECT_TRUE(FinishInTown(Index, EUnitType::HighManSpearmen).has_value());
+    EXPECT_EQ(Town.population, 3);
+    EXPECT_TRUE(FinishInTown(Index, EUnitType::HighManSettlers).has_value());
+    EXPECT_EQ(Town.population, 2);
+
+    // Without room nobody leaves.
+    const int SlotCount = _units;
+    ASSERT_NO_FATAL_FAILURE(FillSlots(951));
+    EXPECT_FALSE(FinishInTown(Index, EUnitType::HighManSettlers).has_value());
+    EXPECT_EQ(Town.population, 2);
+    while(_units > SlotCount)
+    {
+        OldGameBridge::DropLastUnitSlot();
+    }
+
+    // The last one empties the town, and the next town moves to its index. The unit is still one of the old town.
+    Town.population = 1;
+    Town.bldg_status[ToIndex(EBuilding::WarCollege)] = bs_Built;
+    Town.bldg_status[ToIndex(EBuilding::AlchemistsGuild)] = bs_Built;
+    std::fill(_map_square_terrain_specials, _map_square_terrain_specials + (NUM_PLANES * WORLD_SIZE), uint8_t{TS_MITHRIL});
+    const s_CITY Emptied = Town;
+    s_CITY & Next = _CITIES[Index + 1];
+    Next.owner_idx = Person;
+    Next.bldg_status[ToIndex(EBuilding::WarCollege)] = bs_NotBuilt;
+    Next.bldg_status[ToIndex(EBuilding::AlchemistsGuild)] = bs_NotBuilt;
+    const FMapPosition NextPosition = OldGameBridge::MakePosition(Next.wx, Next.wy, Next.wp);
+    const int CityCount = _cities;
+    const std::optional<FUnit> Settlers = FinishInTown(Index, EUnitType::HighManSettlers);
+    EXPECT_EQ(_cities, CityCount - 1);
+    EXPECT_EQ(OldGameBridge::MakePosition(Town.wx, Town.wy, Town.wp), NextPosition);
+    ASSERT_TRUE(Settlers.has_value());
+    EXPECT_EQ(Settlers->Type, EUnitType::HighManSettlers);
+    EXPECT_EQ(Settlers->Owner, OldGameBridge::ToWizardId(Computer));
+    EXPECT_EQ(Settlers->Position, OldGameBridge::MakePosition(Emptied.wx, Emptied.wy, Emptied.wp));
+    EXPECT_EQ(Settlers->Experience, 60);
+    EXPECT_EQ(Settlers->Weapons, wq_Mithril);
+}
+
+
+// The original looks for a fortress only in towns that belong to nobody.
+TEST(FOldGameUnits, TheLastSettlersStayWithAFortress)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    const int CityCount = _cities;
+    for(const int16_t Player : {Computer, Person})
+    {
+        const s_FORTRESS & Fortress = _FORTRESSES[Player];
+        const int16_t Index = static_cast<int16_t>(std::find_if(_CITIES, _CITIES + _cities, [&Fortress](const s_CITY & City)
+            { return (City.wx == Fortress.wx) && (City.wy == Fortress.wy) && (City.wp == Fortress.wp); }) - _CITIES);
+        ASSERT_LT(Index, _cities);
+        s_CITY & Town = _CITIES[Index];
+        Town.owner_idx = NEUTRAL_PLAYER_IDX;
+        Town.population = 1;
+        bool bIsFinished = true;
+        const std::string Pictures = FOldGame::UseWindows(
+            [&] { bIsFinished = FinishInTown(Index, EUnitType::HighManSettlers).has_value(); }, {});
+        EXPECT_FALSE(bIsFinished);
+        EXPECT_EQ(Town.population, 1);
+        EXPECT_EQ(Town.Pop_10s, 3);
+        EXPECT_EQ(_cities, CityCount);
+        EXPECT_EQ(Pictures.empty(), Player != Person);      // only the person is told
+    }
 }
 
 
