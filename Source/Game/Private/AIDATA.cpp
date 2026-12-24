@@ -99,7 +99,7 @@ void NPC_Excess_Garrison(void)
             /* If garrison exceeds limits, remove the cheapest unit */
             if(troop_count > max_garrison && cheapest_unit != ST_UNDEFINED)
             {
-                LOG_DEBUG(LOG_CAT_AIMOVE, "AI_NPC: Excess garrison at city %d (%d/%d), removing unit %d (type %d)", itr_cities, troop_count, max_garrison, cheapest_unit, _UNITS[cheapest_unit].type);
+                LOG_DEBUG(LOG_CAT_AIMOVE, "AI_NPC: Excess garrison at city %d (%d/%d), removing unit %d (type %d)", itr_cities, troop_count, max_garrison, cheapest_unit, (int)_UNITS[cheapest_unit].type);
                 AI_Metrics_Emit_NPC_Event(_turn, "GARRISON_CULL", itr_cities, city_wx, city_wy, city_wp, 1, 0, 0, 0, troop_count, max_garrison);
                 Kill_Unit(cheapest_unit, kt_Normal);
             }

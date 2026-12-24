@@ -273,6 +273,12 @@ void OldGameBridge::Connect(ISession * InSession)
 }
 
 
+bool OldGameBridge::HasSession()
+{
+    return Session != nullptr;
+}
+
+
 ISession & OldGameBridge::GetSession()
 {
     assert((Session != nullptr) && "FGameInstance connects the session before the old code plays");
@@ -295,6 +301,7 @@ void OldGameBridge::TakeOverGame()
                 Session->GetHeroes().Set(Wizard, Type, ReadHero(Wizard, Type));
             }
         }
+        TakeOverUnits();
         Session->GetLairs().TakeOver(ReadLairs());
     }
 }

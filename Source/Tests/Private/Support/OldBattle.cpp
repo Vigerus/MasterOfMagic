@@ -8,6 +8,7 @@
 
 #include "CMBMAGIC.h"
 #include "COMBINIT.h"
+#include "OldGameUnits.h"
 #include "UNITTYPE.h"
 
 FOldBattle::FOldBattle(int Attacker, int Defender, int Structure)
@@ -39,19 +40,23 @@ FOldBattle::~FOldBattle()
     _battlefield_resistall = nullptr;
     _battlefield_holybonus = nullptr;
     _combat_total_unit_count = 0;
-    _units = UnitCount;
+    while(_units > UnitCount)
+    {
+        OldGameBridge::DropLastUnitSlot();
+    }
 }
 
 
 int FOldBattle::Add(EUnitType Type, int Player, FBattleSquare Square)
 {
     assert((_units < NUM_UNITS) && (static_cast<size_t>(_combat_total_unit_count) < Memory->Units.size()));
-    const int16_t Slot = _units++;
+    const int16_t Slot = _units;
     s_UNIT & Unit = _UNITS[Slot];
-    std::memset(&Unit, 0, sizeof(Unit));
-    Unit.type = static_cast<decltype(Unit.type)>(ToIndex(Type));
+    std::memset(static_cast<void *>(&Unit), 0, sizeof(Unit));
+    Unit.type = ToIndex(Type);
     Unit.owner_idx = static_cast<int8_t>(Player);
     Unit.Hero_Slot = ST_UNDEFINED;
+    OldGameBridge::AddUnitSlot();
 
     const int Index = _combat_total_unit_count++;
     Load_Battle_Unit(Slot, &battle_units[Index]);

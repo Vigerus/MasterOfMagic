@@ -1,0 +1,545 @@
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include "GameIds.h"
+#include "HeroDefs.h"
+#include "IUnits.h"
+#include "MapPosition.h"
+#include "OldGameBridge.h"
+#include "OldGameBridgeHelpers.h"
+#include "OldGameHeroes.h"
+#include "OldGameItems.h"
+#include "OldGameUnits.h"
+#include "OverlandEnchantmentSet.h"
+#include "UnitDefs.h"
+#include "UnitTypes.h"
+
+#include "MOM_DAT.h"
+#include "MOX_DAT.h"
+#include "MOX_DEF.h"
+
+#include "CITYCALC.h"
+#include "NEXTTURN.h"
+#include "Spells132.h"
+
+#include "Support/OldGame.h"
+
+namespace
+{
+
+constexpr uint32_t Seed = 4711;
+constexpr int16_t Person = 0;
+constexpr int16_t Computer = 1;
+constexpr int16_t HeroType = 7;
+constexpr int8_t Recalled = 100;
+constexpr int8_t BattlePlane = 9;
+
+const FUnit * FindInModule(FUnitId Unit)
+{
+    return OldGameBridge::GetSession().GetUnits().Find(Unit);
+}
+
+size_t CountInModule()
+{
+    return OldGameBridge::GetSession().GetUnits().GetAll().size();
+}
+
+struct FSeenUnit
+{
+    FUnitId Id;
+    int Type = 0;
+    int Owner = 0;
+    int X = 0;
+    int Y = 0;
+    int Plane = 0;
+    int Experience = 0;
+
+    bool operator==(const FSeenUnit &) const = default;
+};
+
+std::vector<FSeenUnit> LookAtSlots()
+{
+    std::vector<FSeenUnit> Seen;
+    for(int Slot = 0; Slot < _units; Slot++)
+    {
+        const s_UNIT & Unit = _UNITS[Slot];
+        Seen.push_back({OldGameBridge::ToUnitId(Slot), Unit.type, Unit.owner_idx, Unit.wx, Unit.wy, Unit.wp, Unit.XP});
+    }
+    return Seen;
+}
+
+int16_t AddUnit(int16_t Player, EUnitType Type)
+{
+    EXPECT_EQ(Create_Unit(static_cast<int16_t>(ToIndex(Type)), Player, 10, 11, 0, ST_UNDEFINED), ST_TRUE);
+    return static_cast<int16_t>(_units - 1);
+}
+
+int16_t AddHero(int16_t Player)
+{
+    Hire_Hero(Player, HeroType, Hero_Slot_Open(Player), ST_FALSE);
+    OldGameBridge::SetHeroGone(Player, HeroType);
+    return static_cast<int16_t>(_units - 1);
+}
+
+s_OWNED_HERO & GetGear(int16_t Player, int16_t Slot)
+{
+    return _players[Player].Heroes[_UNITS[Slot].Hero_Slot];
+}
+
+// Some units more, heroes at the end, and every unit can be told by its experience.
+void StartWithUnits()
+{
+    FOldGame::StartNewWorld(Seed);
+    for(int Index = 0; Index < 5; Index++)
+    {
+        AddUnit(Person, EUnitType::HighManBowmen);
+        AddUnit(Computer, EUnitType::HighManSpearmen);
+    }
+    AddHero(Person);
+    AddHero(Computer);
+    for(int Slot = 0; Slot < _units; Slot++)
+    {
+        _UNITS[Slot].XP = Slot;
+    }
+    ASSERT_GE(_units, 12);
+    ASSERT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+} // namespace
+
+
+TEST(FOldGameUnits, ADeadUnitIsGoneAndItsSlotStays)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const int16_t PersonsHero = static_cast<int16_t>(_units - 2);
+    const int16_t ComputersHero = static_cast<int16_t>(_units - 1);
+    constexpr int16_t Killed = 3;
+    std::vector<FSeenUnit> Expected = LookAtSlots();
+    const FUnitId Dead = Expected[Killed].Id;
+    ASSERT_TRUE(Dead.IsValid());
+
+    Kill_Unit(Killed, kt_Normal);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    EXPECT_EQ(FindInModule(Dead), nullptr);
+    EXPECT_FALSE(OldGameBridge::ToUnitId(Killed).IsValid());
+    EXPECT_EQ(_UNITS[Killed].owner_idx, ST_UNDEFINED);
+    std::vector<FSeenUnit> Seen = LookAtSlots();
+    ASSERT_EQ(Seen.size(), Expected.size());
+    Seen.erase(Seen.begin() + Killed);
+    Expected.erase(Expected.begin() + Killed);
+    EXPECT_EQ(Seen, Expected);
+
+    Delete_Dead_Units();
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    EXPECT_EQ(LookAtSlots(), Expected);
+    EXPECT_EQ(GetGear(Person, static_cast<int16_t>(PersonsHero - 1)).unit_idx, PersonsHero - 1);
+    EXPECT_EQ(GetGear(Computer, static_cast<int16_t>(ComputersHero - 1)).unit_idx, ComputersHero - 1);
+
+    // What is behind the last unit now does not belong to the module.
+    _UNITS[_units].XP = 77;
+    EXPECT_EQ(LookAtSlots(), Expected);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+TEST(FOldGameUnits, SeveralDieInOneLoop)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const int16_t PersonsHero = static_cast<int16_t>(_units - 2);
+    const int16_t Last = static_cast<int16_t>(_units - 1);
+    const auto Dies = [Last](int Slot) { return (Slot == 0) || (Slot == 5) || (Slot == 6) || (Slot == Last); };
+
+    const std::vector<FSeenUnit> Before = LookAtSlots();
+    std::vector<FSeenUnit> Expected;
+    for(int16_t Slot = 0; Slot < _units; Slot++)
+    {
+        if(Dies(Slot))
+        {
+            Kill_Unit(Slot, kt_Normal);
+            EXPECT_TRUE(OldGameBridge::AreUnitsInStep()) << "slot " << Slot;
+        }
+        else
+        {
+            Expected.push_back(Before[static_cast<size_t>(Slot)]);
+        }
+    }
+    EXPECT_EQ(CountInModule(), Expected.size());
+
+    Delete_Dead_Units();
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    EXPECT_EQ(LookAtSlots(), Expected);
+    EXPECT_EQ(GetGear(Person, static_cast<int16_t>(PersonsHero - 3)).unit_idx, PersonsHero - 3);
+}
+
+
+TEST(FOldGameUnits, ARecalledUnitKeepsItsOwner)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const int16_t Hero = static_cast<int16_t>(_units - 1);
+    const size_t Count = CountInModule();
+    for(const int16_t Slot : {int16_t{2}, Hero})
+    {
+        const FUnitId Id = OldGameBridge::ToUnitId(Slot);
+        const int8_t Owner = _UNITS[Slot].owner_idx;
+        ASSERT_NE(FindInModule(Id), nullptr);
+
+        _UNITS[Slot].owner_idx = Recalled;
+        _UNITS[Slot].XP += 3;
+        EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+        ASSERT_NE(FindInModule(Id), nullptr);
+        EXPECT_EQ(FindInModule(Id)->Owner, OldGameBridge::ToWizardId(Owner));
+
+        // Another unit changes in the meantime.
+        OldGameBridge::CreateUnits()->SetDamage(OldGameBridge::ToUnitId(1), 1);
+        EXPECT_EQ(_UNITS[Slot].owner_idx, Recalled);
+        EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+        _UNITS[Slot].owner_idx = Owner;
+        EXPECT_EQ(OldGameBridge::ToUnitId(Slot), Id);
+        EXPECT_EQ(FindInModule(Id)->Experience, Slot + 3);
+        EXPECT_EQ(CountInModule(), Count);
+        EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    }
+}
+
+
+TEST(FOldGameUnits, ASummonedOneIsNoUnit)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const size_t Count = CountInModule();
+
+    // From the map, as when it dies
+    const int16_t Slot = AddUnit(Person, EUnitType::PhantomWarriors);
+    const FUnitId Id = OldGameBridge::ToUnitId(Slot);
+    EXPECT_NE(FindInModule(Id), nullptr);
+    _UNITS[Slot].wp = BattlePlane;
+    EXPECT_EQ(FindInModule(Id), nullptr);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    _UNITS[Slot].XP = 20;
+    _UNITS[Slot].Damage = 1;
+    _UNITS[Slot].owner_idx = Computer;
+    EXPECT_FALSE(OldGameBridge::ToUnitId(Slot).IsValid());
+    EXPECT_EQ(_units, Slot + 1);
+    EXPECT_EQ(CountInModule(), Count);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    // On the plane of the battle from the start, as the spells create it
+    ASSERT_EQ(Create_Unit(static_cast<int16_t>(ToIndex(EUnitType::PhantomWarriors)), Person, 0, 0, BattlePlane, 2000), ST_TRUE);
+    EXPECT_EQ(_units, Slot + 2);
+    EXPECT_EQ(CountInModule(), Count);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    Kill_Unit(Slot, kt_Normal);
+    Kill_Unit(static_cast<int16_t>(Slot + 1), kt_Normal);
+    Delete_Dead_Units();
+    EXPECT_EQ(_units, Slot);
+    EXPECT_EQ(CountInModule(), Count);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+// End_Of_Combat() does this before Kill_Unit(), so the fallen unit is still one.
+TEST(FOldGameUnits, AFallenUnitBecomesAZombie)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    constexpr int16_t Slot = 4;
+    const size_t Count = CountInModule();
+    const FUnitId Id = OldGameBridge::ToUnitId(Slot);
+    const int8_t Winner = (_UNITS[Slot].owner_idx == Computer) ? int8_t{Person} : int8_t{Computer};
+    _UNITS[Slot].type = ToIndex(EUnitType::Zombies);
+    _UNITS[Slot].owner_idx = Winner;
+    EXPECT_EQ(OldGameBridge::ToUnitId(Slot), Id);
+    ASSERT_NE(FindInModule(Id), nullptr);
+    EXPECT_EQ(FindInModule(Id)->Type, EUnitType::Zombies);
+    EXPECT_EQ(FindInModule(Id)->Owner, OldGameBridge::ToWizardId(Winner));
+    EXPECT_EQ(CountInModule(), Count);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+TEST(FOldGameUnits, ADeadSlotUsedAgainIsANewUnit)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    constexpr int16_t Slot = 4;
+    const size_t Count = CountInModule();
+    const FUnitId Dead = OldGameBridge::ToUnitId(Slot);
+    Kill_Unit(Slot, kt_Normal);
+
+    // The same fields as in End_Of_Combat(), the plane last
+    s_UNIT & Unit = _UNITS[Slot];
+    Unit.type = ToIndex(EUnitType::Zombies);
+    Unit.owner_idx = Computer;
+    Unit.XP = 0;
+    Unit.Level = 0;
+    Unit.wx = 20;
+    Unit.wy = 21;
+    EXPECT_FALSE(OldGameBridge::ToUnitId(Slot).IsValid());      // still on no plane
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    Unit.wp = 1;
+
+    const FUnitId Id = OldGameBridge::ToUnitId(Slot);
+    EXPECT_NE(Id, Dead);
+    EXPECT_EQ(FindInModule(Dead), nullptr);
+    const FUnit * Zombie = FindInModule(Id);
+    ASSERT_NE(Zombie, nullptr);
+    EXPECT_EQ(Zombie->Type, EUnitType::Zombies);
+    EXPECT_EQ(Zombie->Owner, OldGameBridge::ToWizardId(Computer));
+    EXPECT_EQ(Zombie->Position, (FMapPosition{{20, 21}, EPlane::Myrror}));
+    EXPECT_EQ(CountInModule(), Count);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    Unit.Damage = 2;
+    EXPECT_EQ(OldGameBridge::ToUnitId(Slot), Id);
+    EXPECT_EQ(FindInModule(Id)->Damage, 2);
+    Delete_Dead_Units();
+    EXPECT_EQ(OldGameBridge::ToUnitId(Slot), Id);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+TEST(FOldGameUnits, AHeroHasHisGear)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    for(const int16_t Player : {Person, Computer})
+    {
+        const int16_t Slot = AddHero(Player);
+        EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+        const FUnitId Id = OldGameBridge::ToUnitId(Slot);
+        s_OWNED_HERO & Gear = GetGear(Player, Slot);
+        const int16_t Item = OldGameBridge::MakeItem(0, Player, 0);
+        ASSERT_NE(Item, ST_UNDEFINED);
+        Gear.Items[1] = Item;
+        EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+        Gear.name.Set("Somebody");
+        EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+        const FUnit * Hero = FindInModule(Id);
+        ASSERT_TRUE((Hero != nullptr) && Hero->Hero.has_value());
+        EXPECT_EQ(Hero->Hero->Slot, _UNITS[Slot].Hero_Slot);
+        EXPECT_EQ(Hero->Hero->Name, "Somebody");
+        EXPECT_FALSE(Hero->Hero->Items[0].IsValid());
+        EXPECT_EQ(Hero->Hero->Items[1], OldGameBridge::ToItemId(Item));
+        EXPECT_TRUE(Hero->Hero->Items[1].IsValid());
+
+        Kill_Unit(Slot, (Player == Person) ? kt_Normal : kt_Dismissed);
+        EXPECT_EQ(FindInModule(Id), nullptr);
+        EXPECT_EQ(Gear.unit_idx, ST_UNDEFINED);
+        EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+        Gear.name.Set("Nobody");        // of a free place, nothing happens
+        EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    }
+}
+
+
+TEST(FOldGameUnits, TheWindowFollowsTheModule)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const std::unique_ptr<IUnits> Units = OldGameBridge::CreateUnits();
+
+    FNewUnit New;
+    New.Type = EUnitType::HighManBowmen;
+    New.Owner = OldGameBridge::ToWizardId(Computer);
+    New.Position = FMapPosition{{30, 12}, EPlane::Myrror};
+    New.Weapons = wq_Magic;
+    const int16_t Slot = _units;
+    const std::optional<FUnitId> Id = Units->Create(New, FOverlandEnchantmentSet());
+    ASSERT_TRUE(Id.has_value());
+    ASSERT_EQ(_units, Slot + 1);
+    EXPECT_EQ(OldGameBridge::ToUnitId(Slot), *Id);
+    EXPECT_EQ(_UNITS[Slot].type, ToIndex(EUnitType::HighManBowmen));
+    EXPECT_EQ(_UNITS[Slot].owner_idx, Computer);
+    EXPECT_EQ(_UNITS[Slot].wx, 30);
+    EXPECT_EQ(_UNITS[Slot].wy, 12);
+    EXPECT_EQ(_UNITS[Slot].wp, 1);
+    EXPECT_EQ(_UNITS[Slot].mutations, wq_Magic);
+    EXPECT_EQ(_UNITS[Slot].Hero_Slot, ST_UNDEFINED);
+    EXPECT_EQ(_UNITS[Slot].Rd_Constr_Left, ST_UNDEFINED);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    Units->SetPosition(*Id, FMapPosition{{31, 13}, EPlane::Arcanus}, true);
+    EXPECT_EQ(_UNITS[Slot].wx, 31);
+    EXPECT_EQ(_UNITS[Slot].wy, 13);
+    EXPECT_EQ(_UNITS[Slot].wp, 0);
+    EXPECT_EQ(_UNITS[Slot].in_tower, ST_TRUE);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    const int16_t HeroSlot = static_cast<int16_t>(Slot - 2);
+    const FUnitId Hero = OldGameBridge::ToUnitId(HeroSlot);
+    const s_OWNED_HERO & Gear = GetGear(Person, HeroSlot);
+    const int16_t Item = OldGameBridge::MakeItem(0, Person, 0);
+    Units->SetHeroItem(Hero, 2, OldGameBridge::ToItemId(Item));
+    EXPECT_EQ(Gear.Items[2], Item);
+    Units->SetHeroName(Hero, "Somebody");
+    EXPECT_STREQ(Gear.name, "Somebody");
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    // They leave the slots as Kill_Unit() does.
+    Units->Remove(Hero, EUnitLoss::Killed);
+    EXPECT_EQ(_units, Slot + 1);
+    EXPECT_EQ(_UNITS[HeroSlot].owner_idx, ST_UNDEFINED);
+    EXPECT_EQ(_UNITS[HeroSlot].wp, ST_UNDEFINED);
+    EXPECT_EQ(_UNITS[HeroSlot].Finished, ST_TRUE);
+    EXPECT_EQ(Gear.unit_idx, ST_UNDEFINED);
+    EXPECT_EQ(Gear.Items[2], ST_UNDEFINED);
+    EXPECT_FALSE(OldGameBridge::ToUnitId(HeroSlot).IsValid());
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    EXPECT_TRUE(OldGameBridge::AreHeroesInStep());
+
+    Units->Remove(*Id, EUnitLoss::Dismissed);
+    EXPECT_EQ(_UNITS[Slot].owner_idx, ST_UNDEFINED);
+    Delete_Dead_Units();
+    EXPECT_EQ(_units, Slot - 1);
+    EXPECT_EQ(GetGear(Computer, HeroSlot).unit_idx, HeroSlot);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    const std::optional<FUnitId> Hired = Units->Hire(OldGameBridge::ToWizardId(Person), EUnitType::HeroDwarf, New.Position);
+    ASSERT_TRUE(Hired.has_value());
+    const int16_t HiredSlot = static_cast<int16_t>(_units - 1);
+    EXPECT_EQ(OldGameBridge::ToUnitId(HiredSlot), *Hired);
+    ASSERT_NE(_UNITS[HiredSlot].Hero_Slot, ST_UNDEFINED);
+    EXPECT_EQ(GetGear(Person, HiredSlot).unit_idx, HiredSlot);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+// As the windows for hiring do, which show a unit before there is one.
+TEST(FOldGameUnits, APreviewIsDropped)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const std::vector<FSeenUnit> Before = LookAtSlots();
+
+    const int16_t Slot = AddUnit(Person, EUnitType::HighManBowmen);
+    const FUnitId Preview = OldGameBridge::ToUnitId(Slot);
+    EXPECT_NE(FindInModule(Preview), nullptr);
+    OldGameBridge::DropLastUnitSlot();
+    EXPECT_EQ(FindInModule(Preview), nullptr);
+    EXPECT_EQ(LookAtSlots(), Before);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    EXPECT_EQ(AddUnit(Person, EUnitType::HighManBowmen), Slot);
+    EXPECT_NE(OldGameBridge::ToUnitId(Slot), Preview);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+TEST(FOldGameUnits, AreNoticedWhenTheyDiffer)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+
+    _UNITS[2].XP.Refresh(99);
+    EXPECT_FALSE(OldGameBridge::AreUnitsInStep());
+    OldGameBridge::TakeOverGame();
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    EXPECT_EQ(FindInModule(OldGameBridge::ToUnitId(2))->Experience, 99);
+
+    GetGear(Person, static_cast<int16_t>(_units - 2)).name.Refresh("Somebody");
+    EXPECT_FALSE(OldGameBridge::AreUnitsInStep());
+    OldGameBridge::TakeOverGame();
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    _UNITS[2].owner_idx.Refresh(ST_UNDEFINED);
+    EXPECT_FALSE(OldGameBridge::AreUnitsInStep());
+    OldGameBridge::TakeOverGame();
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    // One that only the module has
+    const FUnit Extra = *FindInModule(OldGameBridge::ToUnitId(1));
+    const FUnitId Id = OldGameBridge::GetSession().GetUnits().Adopt(Extra);
+    EXPECT_FALSE(OldGameBridge::AreUnitsInStep());
+    OldGameBridge::GetSession().GetUnits().Forget(Id);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    // The number of units set directly, as for a new map. The next one is not the one that was in the slot.
+    const FUnitId Last = OldGameBridge::ToUnitId(_units - 1);
+    _units_writable--;
+    EXPECT_FALSE(OldGameBridge::AreUnitsInStep());
+    EXPECT_NE(OldGameBridge::ToUnitId(AddUnit(Person, EUnitType::HighManBowmen)), Last);
+    OldGameBridge::TakeOverGame();
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+TEST(FOldGameUnits, AreTakenOverFromASave)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const auto LookWithoutIds = []()
+    {
+        std::vector<FSeenUnit> Seen = LookAtSlots();
+        std::for_each(Seen.begin(), Seen.end(), [](FSeenUnit & Unit) { Unit.Id = FUnitId(); });
+        return Seen;
+    };
+    const std::vector<FSeenUnit> Before = LookWithoutIds();
+    FOldGame::TakeSnapshot();
+
+    Kill_Unit(3, kt_Normal);
+    Delete_Dead_Units();
+    AddUnit(Person, EUnitType::HighManBowmen);
+    AddUnit(Person, EUnitType::HighManBowmen);
+    _UNITS[0].wx = 5;
+    ASSERT_NE(LookWithoutIds(), Before);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    FOldGame::RestoreSnapshot();
+    EXPECT_EQ(LookWithoutIds(), Before);
+    EXPECT_EQ(CountInModule(), Before.size());
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    // A new one has an ID that nobody has.
+    const std::vector<FUnitId> Ids = OldGameBridge::GetSession().GetUnits().GetAll();
+    const FUnitId New = OldGameBridge::ToUnitId(AddUnit(Person, EUnitType::HighManBowmen));
+    EXPECT_EQ(std::count(Ids.begin(), Ids.end(), New), 0);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    // Saved with a dead one, and now there is another unit in its slot
+    Kill_Unit(3, kt_Normal);
+    FOldGame::TakeSnapshot();
+    Delete_Dead_Units();
+    EXPECT_TRUE(OldGameBridge::ToUnitId(3).IsValid());
+    FOldGame::RestoreSnapshot();
+    EXPECT_EQ(_UNITS[3].owner_idx, ST_UNDEFINED);
+    EXPECT_FALSE(OldGameBridge::ToUnitId(3).IsValid());
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+// Loading puts units on plane 2 of old saves back on the map, after the module has taken over the others.
+TEST(FOldGameUnits, AWrongPlaneInASaveIsCorrected)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const size_t Count = CountInModule();
+    const int16_t Hero = static_cast<int16_t>(_units - 1);
+    const std::string Name(GetGear(Computer, Hero).name);
+    _UNITS[2].wp = 2;
+    _UNITS[Hero].wp = 2;
+    EXPECT_EQ(CountInModule(), Count - 2);
+    FOldGame::TakeSnapshot();
+
+    FOldGame::LoadSave("SNAPSHOT.GAM", Seed);
+    EXPECT_EQ(_UNITS[2].wp, 0);
+    EXPECT_EQ(CountInModule(), Count);
+    EXPECT_NE(FindInModule(OldGameBridge::ToUnitId(2)), nullptr);
+    const FUnit * Loaded = FindInModule(OldGameBridge::ToUnitId(Hero));
+    ASSERT_TRUE((Loaded != nullptr) && Loaded->Hero.has_value());
+    EXPECT_EQ(Loaded->Hero->Name, Name);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}

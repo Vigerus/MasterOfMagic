@@ -4,7 +4,7 @@ Units, heroes, items.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Finished, but not connected yet:** `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and are compared with the old code every turn of three worlds. The game still uses the old functions.
+**Connected, but the old code still calculates most of it:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and are compared with the old code every turn of three worlds. The old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -120,10 +120,14 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 
 ## Connecting
 
-**What old code still has to say to the module:** `TakeOver()` for units and items after loading, `IHeroes::Set()` for each hero, `SetVaultItem()` for the vaults, `Overwrite()` for a unit whose fields were written directly. `CreateRandomForBooks()` is for the merchant (`NEXTTURN`), who has 12 books of every realm.
+**Done:** the data. Loading calls `TakeOver()`, every write to `_UNITS` or to a hero in `_players` calls `Overwrite()`, `Adopt()` or `Forget()`, and heroes, items and vaults go through functions of the bridge. The direct writes in the table below still exist, but the module hears of them at once. `CreateRandomForBooks()` is for the merchant (`NEXTTURN`), who has 12 books of every realm.
 
-**Traps**
+**Solved by the bridge:** dead units that keep their slot, and owner 100 and plane 9 in a battle. The first two traps matter again when old loops and battles use IDs.
 
+**Traps for the next tasks**
+
+- The order in the module is not always the order of the slots: a unit of an old save that is moved from plane 2 to 0, or a dead slot that is used again, comes last in the module, but keeps its slot. After loading the orders are the same again. Where the order decides (`Heal`, `Train`, `RefreshMoves`, `FindWeakestOfTooMany`, `GetAt`), this can change the game.
+- While a unit is recalled (owner 100), nothing may change it through the module: the slot is not refreshed, and what the module changed is overwritten at the end of the battle.
 - `Kill_Unit` leaves the slot with owner -1 and plane -1 until `Delete_Dead_Units`; `Remove` closes the gap at once. Loops that kill while they count up (`AIDUDES`, `CONQUEST`, `Combat`), and arrays that keep slots, would skip units or hit the wrong one. `Evict_Unit_With_Message` reads the unit after its death.
 - A battle keeps `battle_units[].unit_idx` and uses owner 100 (recalled) and plane 9 (summoned). `FUnit` has neither.
 - Old code takes a new unit as `_units - 1`, also when `Create_Unit` has failed.

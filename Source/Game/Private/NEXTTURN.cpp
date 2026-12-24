@@ -85,6 +85,7 @@
 #include "OldGameWizards.h"
 #include "OldGameHeroes.h"
 #include "OldGameItems.h"
+#include "OldGameUnits.h"
 
 
 
@@ -223,13 +224,12 @@ void Delete_Dead_Units(void)
             (_UNITS[itr_units].owner_idx > NEUTRAL_PLAYER_IDX)
         )
         {
-            Delete_Structure(itr_units, (uint8_t *)&_UNITS[0], sizeof(struct s_UNIT), _units);
+            OldGameBridge::RemoveUnitSlot(itr_units);
             /* Decrement the unit index for any owned heroes whose unit index is greater than the deleted unit's index */
             for(itr_players = 0; itr_players < _num_players; itr_players++)
                 for(itr_heroes = 0; itr_heroes < NUM_HEROES; itr_heroes++)
                     if((_players[itr_players].Heroes[itr_heroes].unit_idx != ST_UNDEFINED) && (_players[itr_players].Heroes[itr_heroes].unit_idx > itr_units))
                         _players[itr_players].Heroes[itr_heroes].unit_idx -= 1;
-            _units -= 1;
             continue;  /* Re-check the unit that shifted into this slot. */
         }
         itr_units++;
@@ -1227,7 +1227,7 @@ Done_Failure:
     goto Done;
 
 Done_Success:
-    _units += 1;
+    OldGameBridge::AddUnitSlot();
     did_create_unit = ST_TRUE;
     goto Done;
 
@@ -1323,7 +1323,7 @@ int16_t Player_Hero_Count(int16_t player_idx)
 int16_t Unit_Moves2(int16_t unit_idx)
 {
     uint32_t enchantments = 0;  // Unit & Item
-    int16_t * hero_items = NULL;
+    const TOldUnitField<int16_t> * hero_items = NULL;
     int16_t wind_mastery = 0;
     int16_t item_moves2 = 0;
     int16_t endurance = 0;
@@ -1343,7 +1343,7 @@ int16_t Unit_Moves2(int16_t unit_idx)
         // hero_items = &(_players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].Items[0]);
         /* HACK */  if(_UNITS[unit_idx].owner_idx == ST_UNDEFINED)
         /* HACK */  {
-        /* HACK */      static int16_t garbage_hero_items[NUM_HERO_ITEMS];
+        /* HACK */      static TOldUnitField<int16_t> garbage_hero_items[NUM_HERO_ITEMS];
         /* HACK */      for(itr_hero_items = 0; itr_hero_items < NUM_HERO_ITEMS; itr_hero_items++)
         /* HACK */      {
         /* HACK */          garbage_hero_items[itr_hero_items] = Stack_Garbage_Range(ST_UNDEFINED, (NUM_ITEMS - 1));

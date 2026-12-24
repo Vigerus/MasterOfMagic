@@ -62,6 +62,7 @@ MoO2
 #include "MAPGEN.h"
 #include "OldGameData.h"
 #include "OldGameLairs.h"
+#include "OldGameUnits.h"
 
 #include "MovePath.h"  /* struct s_MOVE_MODE_COST_MAPS */
 #include "EMS.h"   /* CLAUDE  SAMB_ptr EMMDATAH_Map(void) prototype (was implicit -> C4013) */
@@ -395,7 +396,7 @@ void Init_New_Game(void)
 
     Draw_Building_The_Worlds(65);
 
-    _units = 0;
+    _units_writable = 0;
 
     Generate_Home_Cities();
 
@@ -5767,7 +5768,7 @@ void Create_Unit_NewGame(int16_t unit_type, int16_t player_idx, int16_t wx, int1
 
     }
 
-    _units++;
+    OldGameBridge::AddUnitSlot();
 
     TRACE_EXIT();
 

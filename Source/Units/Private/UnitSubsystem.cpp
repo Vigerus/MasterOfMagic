@@ -76,6 +76,20 @@ void FUnitSubsystem::Overwrite(const FUnit & Unit)
 }
 
 
+FUnitId FUnitSubsystem::Adopt(const FUnit & Unit)
+{
+    Units.push_back(Unit);
+    Units.back().Id = Ids.Create<FUnitId>();
+    return Units.back().Id;
+}
+
+
+void FUnitSubsystem::Forget(FUnitId Unit)
+{
+    std::erase_if(Units, [Unit](const FUnit & Candidate) { return Candidate.Id == Unit; });
+}
+
+
 std::optional<FUnitId> FUnitSubsystem::Create(const FNewUnit & NewUnit, const FOverlandEnchantmentSet & Enchantments)
 {
     const int UnitCount = static_cast<int>(Units.size());

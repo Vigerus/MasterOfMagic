@@ -76,9 +76,9 @@ FBattleUnitSource OldGameBridge::ReadBattleUnitSource(int UnitSlot)
 {
     const s_UNIT & Old = _UNITS[UnitSlot];
     FBattleUnitSource Source;
-    Source.Id = FUnitId(static_cast<uint32_t>(UnitSlot + 1));
+    Source.Id = ToUnitId(UnitSlot);
     Source.Owner = ToWizardId(Old.owner_idx);
-    Source.Type = static_cast<EUnitType>(Old.type);
+    Source.Type = static_cast<EUnitType>(static_cast<uint8_t>(Old.type));
     Source.Level = Old.Level;
     Source.Damage = Old.Damage;
     Source.Moves = Unit_Moves2(static_cast<int16_t>(UnitSlot));
@@ -151,7 +151,7 @@ FBattleUnit OldGameBridge::ReadBattleUnit(const s_BATTLE_UNIT & Old)
 void OldGameBridge::WriteBattleUnit(const FBattleUnit & Unit, s_BATTLE_UNIT & Old)
 {
     s_UNIT & OldUnit = _UNITS[Old.unit_idx];
-    assert(Unit.Source.Id == FUnitId(static_cast<uint32_t>(Old.unit_idx + 1)));
+    assert(Unit.Source.Id == ToUnitId(Old.unit_idx));
     OldUnit.enchantments = Unit.Source.Enchantments;
     OldUnit.mutations = static_cast<uint8_t>(Unit.Source.Mutations | Unit.Source.Weapons);
     if(Unit.Source.bIsSummoned && (Unit.Figures == 0))

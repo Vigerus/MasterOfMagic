@@ -64,6 +64,8 @@ public:
 
     void TakeOver(std::vector<FUnit> InUnits) override;
     void Overwrite(const FUnit & Unit) override;
+    FUnitId Adopt(const FUnit & Unit) override;
+    void Forget(FUnitId Unit) override;
 
     void Serialize(FArchive & Archive) override;
 

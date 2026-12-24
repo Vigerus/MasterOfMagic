@@ -41,7 +41,7 @@ TEST(FOldGameHeroes, FollowTheOldCode)
         EXPECT_TRUE(OldGameBridge::AreHeroesInStep());
 
         const int16_t Unit = static_cast<int16_t>(_units - 1);
-        const std::string Name = _players[Player].Heroes[_UNITS[Unit].Hero_Slot].name;
+        const std::string Name(_players[Player].Heroes[_UNITS[Unit].Hero_Slot].name);
         _UNITS[Unit].XP = 1000;
         Kill_Unit(Unit, kt_Normal);
         EXPECT_EQ(Hero.Level, 8);           // positive: he offers himself again

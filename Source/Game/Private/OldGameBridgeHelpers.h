@@ -12,6 +12,7 @@ namespace OldGameBridge
 
 // The connected one
 ISession & GetSession();
+bool HasSession();
 
 // The map without other windows, as the background of the next one. It also shows gold, upkeep and so on, so the moment counts.
 void ShowMapBehindWindow();
@@ -34,6 +35,12 @@ FItem ReadItemAt(int Slot);     // of _ITEMS
 void TakeOverItems();           // after the wizards
 bool RollFourPowers();
 bool AreVaultsInStep();
+
+// Slot in _UNITS, ST_UNDEFINED for none
+int16_t ToUnitSlot(FUnitId Unit);
+FUnitId ToUnitId(int Slot);
+void TakeOverUnits();           // after the items
+void RefreshUnits();            // the window, after the module has changed
 
 // In the module and in _HEROES2
 void ChangeHero(FWizardId Wizard, EUnitType Type, const FHero & Hero);

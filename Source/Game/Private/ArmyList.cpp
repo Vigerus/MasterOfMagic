@@ -639,7 +639,7 @@ void ArmyList_Screen_Draw(void)
             Set_Font_Style_Shadow_Down(0, 15, 0, 0);
             Set_Font_LF(0);
             Set_Font_Spacing_Width(1);
-            Print_Centered(x1 + 15, y1 + 37, _players[_current_player_idx].Heroes[itr_hero_portraits].name);
+            Print_Centered(x1 + 15, y1 + 37, _players[_current_player_idx].Heroes[itr_hero_portraits].name.AsOldText());
 
             // ¿ help entry offset ? (itr * 10)
             // TODO  *(_help_entries + 60 + (10 * itr)) = ST_UNDEFINED;

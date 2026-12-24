@@ -642,6 +642,16 @@ void Apply_Stream_Of_Life(int16_t city_idx)
 
 }
 
+static void Load_Hero_Name(int16_t player_idx, int16_t unit_type_idx, int16_t hero_slot_idx)
+{
+    char name[LEN_HERO_NAME];
+    // The file has one byte less.
+    memcpy(name, _players[player_idx].Heroes[hero_slot_idx].name, LEN_HERO_NAME);
+    LBX_Load_Data_Static(names_lbx_file__ovr132, 0, (SAMB_ptr)name, ((player_idx * NUM_HERO_TYPES) + unit_type_idx), 1, 13);
+    _players[player_idx].Heroes[hero_slot_idx].name.SetBytes(name);
+}
+
+
 
 // WZD o132p06
 // drake178: WIZ_HireHero()
@@ -698,7 +708,7 @@ int16_t Hire_Hero(int16_t player_idx, int16_t unit_type_idx, int16_t hero_slot_i
         if(player_idx == HUMAN_PLAYER_IDX)
         {
 
-            stu_strcpy(_players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name, hero_names_table[unit_type_idx].name);
+            _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name.Set(hero_names_table[unit_type_idx].name);
 
             _UNITS[(_units - 1)].XP = hero_names_table[unit_type_idx].experience_points;
 
@@ -708,7 +718,7 @@ int16_t Hire_Hero(int16_t player_idx, int16_t unit_type_idx, int16_t hero_slot_i
         else
         {
 
-            LBX_Load_Data_Static(names_lbx_file__ovr132, 0, (SAMB_ptr)_players[player_idx].Heroes[hero_slot_idx].name, ((player_idx * NUM_HERO_TYPES) + unit_type_idx), 1, 13);
+            Load_Hero_Name(player_idx, unit_type_idx, hero_slot_idx);
 
             _UNITS[(_units - 1)].Level = (abs(_HEROES2[player_idx]->heroes[unit_type_idx].Level) - 1);
 
@@ -720,7 +730,7 @@ int16_t Hire_Hero(int16_t player_idx, int16_t unit_type_idx, int16_t hero_slot_i
     else
     {
 
-        LBX_Load_Data_Static(names_lbx_file__ovr132, 0, (SAMB_ptr)_players[player_idx].Heroes[hero_slot_idx].name, ((player_idx * NUM_HERO_TYPES) + unit_type_idx), 1, 13);
+        Load_Hero_Name(player_idx, unit_type_idx, hero_slot_idx);
 
         OldGameBridge::LimitHeroLevel(player_idx, unit_type_idx, HL_GRANDLORD);
 
