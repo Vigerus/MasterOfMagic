@@ -24,6 +24,7 @@
 #include "CMBTDEF.h"
 #include "Combat.h"
 #include "COMBINIT.h"
+#include "OldGameUnits.h"
 #include "OverSpel.h"
 #include "SBookScr.h"
 #include "Spells133.h"
@@ -455,7 +456,7 @@ void Combat_Cast_Dispel(int16_t cgx, int16_t cgy, int16_t caster_idx, int16_t st
                                 _UNITS[battle_units[battle_unit_idx].unit_idx].enchantments ^= enchantment_bit;
                                 if(bit_idx == BIT_POS(UE_HEROISM))
                                 {
-                                    _UNITS[battle_units[battle_unit_idx].unit_idx].Level = (int8_t)Calc_Unit_Level(battle_units[battle_unit_idx].unit_idx);
+                                    OldGameBridge::UpdateUnitLevel(battle_units[battle_unit_idx].unit_idx);
                                 }
                                 /* OGBUG: strips Flight (UEs[17]) unconditionally, removing natural flight from units that have it */
                                 if(bit_idx == BIT_POS(UE_FLIGHT))
@@ -533,7 +534,7 @@ void Combat_Cast_Dispel(int16_t cgx, int16_t cgy, int16_t caster_idx, int16_t st
                                 battle_units[battle_unit_idx].enchantments ^= enchantment_bit;  /* CLAUDE */  /* REBUG */  /* asm: xor of s_BATTLE_UNIT.enchantments, written back to battle_units[DI] */
                                 if(bit_idx == BIT_POS(UE_HEROISM))
                                 {
-                                    _UNITS[battle_units[battle_unit_idx].unit_idx].Level = (int8_t)Calc_Unit_Level(battle_units[battle_unit_idx].unit_idx);
+                                    OldGameBridge::UpdateUnitLevel(battle_units[battle_unit_idx].unit_idx);
                                 }
                                 /* OGBUG: strips Flight (UEs[17]) unconditionally, removing natural flight from units that have it */
                                 if(bit_idx == BIT_POS(UE_FLIGHT))

@@ -93,6 +93,7 @@ public:
     void ApplyChaosChannels(FUnitId Unit) override { Change([&](IUnits & It) { It.ApplyChaosChannels(Unit); }); }
     void AddExperience(FUnitId Unit, int Amount) override { Change([&](IUnits & It) { It.AddExperience(Unit, Amount); }); }
     void UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) override { Change([&](IUnits & It) { It.UpdateLevel(Unit, Enchantments); }); }
+    void UpdateLevel(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const override { Module().UpdateLevel(Unit, Enchantments); }
     void SetMoveFailed(FUnitId Unit, bool bMoveFailed) override { Change([&](IUnits & It) { It.SetMoveFailed(Unit, bMoveFailed); }); }
     void SetDrawPriority(FUnitId Unit, int DrawPriority) override { Change([&](IUnits & It) { It.SetDrawPriority(Unit, DrawPriority); }); }
 

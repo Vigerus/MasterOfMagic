@@ -19,7 +19,6 @@
 
 #include "CITYCALC.h"
 #include "MainScr.h"
-#include "NEXTTURN.h"
 #include "Spells132.h"
 
 #include "Support/ExpectedText.h"
@@ -72,7 +71,7 @@ TEST(FLevelWindow, SamePicturesAndWorldAsBefore)
     Select_Unit_Stack(Person, &_map_x, &_map_y, _FORTRESSES[Person].wp, _FORTRESSES[Person].wx, _FORTRESSES[Person].wy);
     // Only clicks: Esc does not close this window.
     const std::vector<FInput> Clicks(20, FInput{0, 160, 100});
-    std::string Text = FOldGame::UseWindows([] { Do_All_Units_XP_Check(); }, Clicks);
+    std::string Text = FOldGame::UseWindows([] { OldGameBridge::TrainUnits(); }, Clicks);
     Text += FOldGame::DescribeWorld();
     CheckExpectedText("LevelWindow", Text);
 }

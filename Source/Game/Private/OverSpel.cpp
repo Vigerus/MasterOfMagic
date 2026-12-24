@@ -51,6 +51,7 @@
 
 #include "OverSpel.h"
 #include "OldGameItems.h"
+#include "OldGameUnits.h"
 
 
 
@@ -1216,7 +1217,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                         _UNITS[spell_target_idx].enchantments |= spell_data_table[spell_idx].enchantments;
                         if(spell_idx == ToIndex(ESpell::Heroism))
                         {
-                            _UNITS[spell_target_idx].Level = (int8_t)Calc_Unit_Level(spell_target_idx);
+                            OldGameBridge::UpdateUnitLevel(spell_target_idx);
                         }
                         if(spell_idx == ToIndex(ESpell::BlackChannels))
                         {
@@ -1531,7 +1532,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                             if(_UNITS[itr_units].owner_idx == player_idx)
                             {
 
-                                _UNITS[itr_units].Level = (int8_t)Calc_Unit_Level(itr_units);
+                                OldGameBridge::UpdateUnitLevel(itr_units);
 
                             }
 

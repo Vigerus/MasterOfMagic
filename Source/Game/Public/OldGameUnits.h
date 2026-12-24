@@ -33,6 +33,14 @@ void GetStackMoveFlags(const int16_t * Slots, int Count, int16_t * Flags);      
 int16_t GetStackMovesLeft(const int16_t * Slots, int Count);                    // in half points, 0 without units
 int16_t FindBoatRiders(const int16_t * Slots, int Count, int16_t * Riders);     // the slots of those that need a ship. Gives their number.
 
+// Experience, enchantments and level of the slot, also for one that is not in the module
+void UpdateUnitLevel(int Slot);
+
+// The parts of a turn. Training and healing need a world without dead or recalled units.
+void TrainUnits();                          // opens a window for every hero of the person who reaches a level
+void HealUnits();
+void RefreshUnitMoves();
+
 int16_t GetFame(int Player);                // negative after a big loss. The neutral player has none.
 int16_t GetArmyGoldUpkeep(int Player);      // without what fame pays, at least 0
 int16_t GetArmyGoldUpkeepBeforeFame(int Player);

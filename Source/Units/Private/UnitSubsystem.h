@@ -33,6 +33,7 @@ public:
     void ApplyChaosChannels(FUnitId Unit) override;
     void AddExperience(FUnitId Unit, int Experience) override;
     void UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) override;
+    void UpdateLevel(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const override;
     void SetMoveFailed(FUnitId Unit, bool bMoveFailed) override;
     void SetDrawPriority(FUnitId Unit, int DrawPriority) override;
 
@@ -100,7 +101,6 @@ private:
 
     void AddTownBonuses(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments);
     void ApplyChaosChannels(FUnit & Unit);
-    void UpdateLevelOf(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const;
     void ReleaseHero(FUnit & Unit, EUnitLoss Loss);
 
     std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const;

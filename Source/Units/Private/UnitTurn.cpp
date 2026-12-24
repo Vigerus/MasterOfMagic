@@ -107,7 +107,7 @@ void FUnitSubsystem::TrainOne(FUnit & Unit, const FOverlandEnchantmentSet & Ench
 {
     const int OldLevel = Unit.Level;
     Unit.Experience++;
-    UpdateLevelOf(Unit, Enchantments);
+    UpdateLevel(Unit, Enchantments);
     if(Unit.Hero && (Unit.Level > OldLevel))
     {
         Events.Broadcast(FHeroReachedLevel{Unit.Owner, Unit.Id, Unit.Level});
@@ -139,7 +139,7 @@ void FUnitSubsystem::TrainWithArmsmasters(FWizardId Wizard, const FOverlandEncha
             else if(Experience > 0)
             {
                 Unit.Experience += Experience;
-                UpdateLevelOf(Unit, Enchantments);
+                UpdateLevel(Unit, Enchantments);
             }
         }
     }

@@ -148,7 +148,7 @@ std::optional<FUnitId> FUnitSubsystem::Resurrect(FWizardId Wizard, EUnitType Her
     {
         FUnit & Unit = Units.back();
         Unit.Experience = Heroes.Get(Wizard, Hero).Experience;
-        UpdateLevelOf(Unit, Enchantments);
+        UpdateLevel(Unit, Enchantments);
     }
     return Id;
 }

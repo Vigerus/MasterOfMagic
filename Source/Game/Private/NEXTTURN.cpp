@@ -562,34 +562,7 @@ updates Finished, Status, moves2_max, moves2
 */
 void Update_Units_MvsSts(void)
 {
-    int16_t itr_units = 0;
-
-    for(itr_units = 0; itr_units < _units; itr_units++)
-    {
-        // default all to 'orderable'
-        _UNITS[itr_units].Finished = ST_FALSE;
-
-        // if *busy* doing "PATROL", "BUILD", or "CASTING", (re-)set to 'unorderable'
-        if(
-            (_UNITS[itr_units].Status == us_Patrol) ||
-            (_UNITS[itr_units].Status == us_BuildRoad) ||
-            (_UNITS[itr_units].Status == us_Casting)
-        )
-        {
-            _UNITS[itr_units].Finished = ST_TRUE;
-        }
-
-        if((_UNITS[itr_units].Status == us_Wait) || (_UNITS[itr_units].Status == us_ReachedDest))
-        {
-            _UNITS[itr_units].Status = us_Ready;
-        }
-
-        _UNITS[itr_units].moves2_max = (int8_t)OldGameBridge::GetUnitMoves(itr_units);
-
-        _UNITS[itr_units].moves2 = _UNITS[itr_units].moves2_max;
-
-    }
-
+    OldGameBridge::RefreshUnitMoves();
     All_AI_Players_Contacted();
 
 }
@@ -944,14 +917,14 @@ void Next_Turn_Calc(void)
 
 
     // Do_All_Units_XP_Check();
-/* CLAUDE */ PERF_CALL(Do_All_Units_XP_Check());
+/* CLAUDE */ PERF_CALL(OldGameBridge::TrainUnits());
     /* CLAUDE: GD point 631 -- _UNITS after Do_All_Units_XP_Check (before the following
      * Heal_All_Units), mirroring OG's far-return into Next_Turn_Calc+0x210.  Fire once. */
     STU_GD_ONCE("631_Do_All_Units_XP_Check_Return_U", STU_GD_Dump_Units("631_Do_All_Units_XP_Check_Return_U"));  /* CLAUDE */
 
 
     // Heal_All_Units();
-/* CLAUDE */ PERF_CALL(Heal_All_Units());
+/* CLAUDE */ PERF_CALL(OldGameBridge::HealUnits());
     /* CLAUDE: GD point 632 -- _UNITS after Heal_All_Units, before the following
      * Record_History(), mirroring OG's far-return into Next_Turn_Calc.  Fire once. */
     STU_GD_ONCE("632_Heal_All_Units_Return_U", STU_GD_Dump_Units("632_Heal_All_Units_Return_U"));  /* CLAUDE */
@@ -1140,7 +1113,7 @@ int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy
         {
             R_Param = (abs(R_Param) - 1);
             _UNITS[_units].XP = TBL_Experience[R_Param];
-            _UNITS[_units].Level = (int8_t)Calc_Unit_Level(_units);
+            OldGameBridge::UpdateUnitLevel(_units);
         }
     }
     else  /* ((R_Param >= 0) && R_Param < 2000) */
@@ -1216,7 +1189,7 @@ int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy
         {
             Apply_Chaos_Channels(_units);
         }
-        _UNITS[_units].Level = (int8_t)Calc_Unit_Level(_units);
+        OldGameBridge::UpdateUnitLevel(_units);
     }
 
     goto Done_Success;
@@ -4310,7 +4283,7 @@ void Do_All_Units_XP_Check(void)
                     }
                 }
             }
-            _UNITS[itr_units].Level = (int8_t)Calc_Unit_Level(itr_units);
+            OldGameBridge::UpdateUnitLevel(itr_units);
         }
         /*
             END:  Experience Points & Experience Level
@@ -4374,7 +4347,7 @@ void Do_All_Units_XP_Check(void)
                             if(hero_slot == ST_UNDEFINED)
                             {
                                 _UNITS[troop_list[itr_troops]].XP += highest_armsmaster_xp;
-                                _UNITS[troop_list[itr_troops]].Level = (int8_t)Calc_Unit_Level(troop_list[itr_troops]);
+                                OldGameBridge::UpdateUnitLevel(troop_list[itr_troops]);
                             }
                         }
                     }

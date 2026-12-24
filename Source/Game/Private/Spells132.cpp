@@ -713,7 +713,7 @@ int16_t Hire_Hero(int16_t player_idx, int16_t unit_type_idx, int16_t hero_slot_i
 
             _UNITS[(_units - 1)].XP = hero_names_table[unit_type_idx].experience_points;
 
-            _UNITS[(_units - 1)].Level = Calc_Unit_Level((_units - 1));
+            OldGameBridge::UpdateUnitLevel(_units - 1);
 
         }
         else

@@ -189,6 +189,7 @@ public:
     // The level stays until UpdateLevel() or Train(), as in the original.
     virtual void AddExperience(FUnitId Unit, int Experience) = 0;
     virtual void UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) = 0;
+    virtual void UpdateLevel(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const = 0;     // for one that is not in the module
 
     // For the computer players of the original, and for the map
     virtual void SetMoveFailed(FUnitId Unit, bool bMoveFailed) = 0;
