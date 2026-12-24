@@ -1,7 +1,6 @@
 // What a person sees when mercenaries or a hero offer themselves: every picture, and gold, new units and the world afterwards, as the old code had it.
 
 #include <cstdint>
-#include <sstream>
 #include <string>
 #include <vector>
 
@@ -19,16 +18,14 @@
 
 #include "NEXTTURN.h"
 
+#include "HireWindows.h"
 #include "Support/ExpectedText.h"
 #include "Support/OldGame.h"
 
+using namespace HireWindows;
+
 namespace
 {
-
-constexpr int16_t Person = 0;
-constexpr FInput Hire{0, 270, 168};
-constexpr FInput Reject{0, 270, 187};
-constexpr FInput Enter{13};       // the window for the name only shows its picture again, and Esc after it closes the window
 
 struct FOffer
 {
@@ -64,26 +61,6 @@ void FillFortress()
     }
 }
 
-std::string DescribeNewUnits(int FirstSlot)
-{
-    std::ostringstream Text;
-    for(int Slot = FirstSlot; Slot < _units; Slot++)
-    {
-        const s_UNIT & Unit = _UNITS[Slot];
-        Text << "unit type " << static_cast<int>(Unit.type) << " level " << static_cast<int>(Unit.Level) << " experience " << static_cast<int>(Unit.XP)
-            << " moves " << static_cast<int>(Unit.moves2) << " finished " << static_cast<int>(Unit.Finished)
-            << " hero slot " << static_cast<int>(Unit.Hero_Slot) << "\n";
-    }
-    for(const s_OWNED_HERO & Hero : _players[Person].Heroes)
-    {
-        if(Hero.unit_idx != ST_UNDEFINED)
-        {
-            Text << "hero " << static_cast<const char *>(Hero.name) << "\n";
-        }
-    }
-    return Text.str();
-}
-
 std::string PlayOffer(const FOffer & Offer)
 {
     _turn = 100;
@@ -116,11 +93,7 @@ std::string PlayOffer(const FOffer & Offer)
 TEST(FHireWindows, SamePicturesAndWorldAsBefore)
 {
     SKIP_WITHOUT_OLD_GAME();
-    FOldGame::StartNewWorld(12345);
-    for(int Turn = 0; Turn < 3; Turn++)
-    {
-        FOldGame::PlayTurn();
-    }
+    StartWorld();
     const std::vector<FOffer> Offers =
     {
         {"mercenaries hired", &DBG_trigger_offer_merc, {Hire}},
