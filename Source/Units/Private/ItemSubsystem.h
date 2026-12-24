@@ -1,20 +1,52 @@
 #ifndef UNITS_ITEM_SUBSYSTEM_H
 #define UNITS_ITEM_SUBSYSTEM_H
 
+#include <array>
+#include <cstddef>
+#include <optional>
+#include <vector>
+
 #include "IItems.h"
 
-// Skeleton, does nothing yet.
 class FItemSubsystem final : public IItems
 {
 public:
-    FItemId CreateRandom(int, FWizardId, int) override { return {}; }
-    FItemId Add(const FItem &) override { return {}; }
-    void Remove(FItemId) override {}
-    const FItem * Find(FItemId) const override { return nullptr; }
-    FItem Calculate(const FItemDesign &) const override { return {}; }
-    FVault GetVault(FWizardId) const override { return {}; }
-    void SetVaultItem(FWizardId, int, FItemId) override {}
-    void Serialize(FArchive & Archive) override { Archive.Block("Items", 1, [] {}); }
+    FItemSubsystem(const FItemTables & InTables, const FSpellTable & InSpells, const IWizards & InWizards, IRandom & InRandom, FIdGenerator & InIds);
+
+    FItemId CreateRandom(int Power, FWizardId Wizard, int CostLimit) override;
+    FItemId Add(const FItem & Item) override;
+    void Remove(FItemId Item) override;
+    const FItem * Find(FItemId Item) const override;
+    FItem Calculate(const FItemDesign & Design) const override;
+
+    FVault GetVault(FWizardId Wizard) const override;
+    void SetVaultItem(FWizardId Wizard, int Slot, FItemId Item) override;
+
+    void Serialize(FArchive & Archive) override;
+
+private:
+    struct FWizardVault
+    {
+        FWizardId Wizard;
+        FVault Items;
+
+        void Serialize(FArchive & Archive);
+    };
+
+    std::optional<size_t> PickPrefab(int Power, FWizardId Wizard, int CostLimit);
+    bool IsSuitable(size_t Prefab, int Power, FWizardId Wizard, int CostLimit) const;
+    bool HasValidItems() const;
+    bool HasValidVaults() const;
+
+    const FItemTables & Tables;
+    const FSpellTable & Spells;
+    const IWizards & Wizards;
+    IRandom & Random;
+    FIdGenerator & Ids;
+
+    std::vector<FItem> Items;                               // in the order they were added
+    std::vector<FWizardVault> Vaults;                       // only of wizards who put something in
+    std::array<bool, NUM_PREFAB_ITEMS> UsedPrefabs = {};    // index: FItemTables::Prefabs
 };
 
 #endif // UNITS_ITEM_SUBSYSTEM_H
