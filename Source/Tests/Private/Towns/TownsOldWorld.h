@@ -87,7 +87,7 @@ const FTownTables & GetTownTables();
 const FUnitTypeTable & GetUnitTypes();
 // Also of wizards whose fortress is gone. Their race still counts for the unrest.
 std::vector<FCapital> ReadAllCapitals();
-// The IDs of the old game are the slots, which shift when a town goes. A queue that does not fit to the product counts for nothing.
+// The IDs of the old game are the slots, which shift when a town goes. A queue that says no more than the product counts for nothing.
 std::vector<FTown> ToComparable(std::vector<FTown> Towns);
 void ExpectSameTowns(const std::vector<FTown> & New, const std::vector<FTown> & Old);
 
@@ -103,6 +103,7 @@ protected:
     // Full squares: the old code sends a unit of a wizard away to another square, which the new one can not do.
     void MakeRoomInTowns();
     void FillQueue(int Slot);
+    void AddUnits(int Count);       // until there are so many
 
     std::mt19937 Dice{static_cast<uint32_t>(GetParam())};
 

@@ -181,7 +181,7 @@ std::vector<FTown> ToComparable(std::vector<FTown> Towns)
     for(FTown & Town : Towns)
     {
         Town.Id = FCityId();
-        if(!Town.Queue.empty() && (Town.Queue.front() != Town.Product))
+        if((Town.Queue.size() == 1) || (!Town.Queue.empty() && (Town.Queue.front() != Town.Product)))
         {
             Town.Queue.clear();
         }
@@ -251,6 +251,7 @@ void FOldWorldTest::ChangeWizards()
         }
     }
     _difficulty = static_cast<int16_t>(Pick(NUM_DIFFICULTY_LEVEL));
+    grand_vizier = Maybe(25) ? ST_TRUE : ST_FALSE;
 }
 
 
@@ -412,6 +413,10 @@ void FOldWorldTest::ChangeTown(int Slot)
             }
         }
     }
+    if(City.owner_idx == HUMAN_PLAYER_IDX)
+    {
+        City_Queue_Sync(static_cast<int16_t>(Slot));
+    }
     City.Prod_Accu = static_cast<int16_t>(Maybe(30) ? 0 : Pick(400));
 }
 
@@ -454,6 +459,27 @@ void FOldWorldTest::MakeRoomInTowns()
                 Unit.wy = static_cast<int8_t>(Pick(WORLD_HEIGHT));
             }
         }
+    }
+}
+
+
+void FOldWorldTest::AddUnits(int Count)
+{
+    while(_units < Count)
+    {
+        s_UNIT & Unit = _UNITS[_units];
+        Unit = _UNITS[0];
+        Unit.Hero_Slot = ST_UNDEFINED;
+        Unit.type = static_cast<uint8_t>(ToIndex(EUnitType::BarbarianSwordsmen));
+        Unit.owner_idx = NEUTRAL_PLAYER_IDX;
+        do
+        {
+            Unit.wx = static_cast<int8_t>(Pick(WORLD_WIDTH));
+            Unit.wy = static_cast<int8_t>(Pick(WORLD_HEIGHT));
+            Unit.wp = static_cast<int8_t>(Pick(NUM_PLANES));
+        }
+        while(IsTownAt(Unit.wx, Unit.wy, Unit.wp) || (CountUnitsAt(Unit.wx, Unit.wy) >= MAX_STACK));
+        _units++;
     }
 }
 

@@ -17,6 +17,7 @@
 #include "MOX_DEF.h"
 #include "random.h"
 
+#include "AIBUILD.h"
 #include "CITYCALC.h"
 #include "City_ovr55.h"
 #include "CityQueue.h"
@@ -70,6 +71,35 @@ std::vector<int> GetAllProducts()
         Products.push_back(ToIndex(EBuilding::FirstUnit) + Type);
     }
     return Products;
+}
+
+
+// The old function chooses, in a world as the new modules have it at this moment.
+void LetViziersChoose(const FNewTowns & New, FCityId Id)
+{
+    FTown Town = *New.Towns->Find(Id);
+    if((Town.Owner != Human) || Town.IsOutpost() || (Town.Product.Kind != FProduct::EKind::Undecided))
+    {
+        return;
+    }
+    const FOldState Before;
+    const std::vector<FCityId> All = New.Towns->GetAll();
+    const auto Slot = static_cast<size_t>(std::find(All.begin(), All.end(), Id) - All.begin());
+    std::vector<FUnit> Units;
+    for(const FUnitId Unit : New.Units->GetAll())
+    {
+        Units.push_back(*New.Units->Find(Unit));
+    }
+    OldGameBridge::WriteUnits(Units);
+    OldGameBridge::WriteTowns(New.GetAll());
+    Reset_City_Area_Bitfields();
+    Player_Colony_Autobuild_HP(static_cast<int16_t>(Slot));
+    Town.Product = OldGameBridge::ReadTowns()[Slot].Product;
+    Town.BuildingCount = _CITIES[Slot].bldg_cnt;    // counted again while it looks for possible products
+    const uint32_t Seed = Get_Random_Seed();
+    Before.Restore();
+    Set_Random_Seed(Seed);
+    New.Towns->Overwrite(Town);
 }
 
 
@@ -157,6 +187,7 @@ protected:
     int FinishedCount = 0;
     int EvictedCount = 0;
     int SettledCount = 0;
+    int TooManyCount = 0;
 };
 
 
@@ -489,6 +520,11 @@ void FTownsAgainstOldGame::CompareGrowth()
 {
     const FOldState Before;
     MakeRoomInTowns();
+    if(Maybe(10))
+    {
+        constexpr std::array UnitCounts = {950, 951, 980, 981, 998, 999};
+        AddUnits(UnitCounts[static_cast<size_t>(Pick(static_cast<int>(UnitCounts.size())))]);
+    }
     for(int16_t Slot = 0; Slot < _cities; Slot++)
     {
         // They belong to Spells, and the old code calls them in between.
@@ -527,7 +563,7 @@ void FTownsAgainstOldGame::CompareGrowth()
     },
     [&](const FNewTowns & New)
     {
-        New.Towns->Grow(New.Input, [](FCityId) {});
+        New.Towns->Grow(New.Input, [&New](FCityId Town) { LetViziersChoose(New, Town); });
         int Buildings = 0;
         for(const FTownReport & Report : New.Reports)
         {
@@ -545,6 +581,8 @@ void FTownsAgainstOldGame::CompareGrowth()
         DesertedCount += Deserted;
         SettledCount += TownsBefore - TownsAfter - Deserted;
         FinishedCount += Finished;
+        TooManyCount += static_cast<int>(std::count_if(New.Reports.begin(), New.Reports.end(),
+            [](const FTownReport & Report) { return Report.Kind == FTownReport::EKind::TooManyUnits; }));
         EvictedCount += (UnitsBefore + Finished) - UnitsAfter;
     });
     Before.Restore();
@@ -618,6 +656,7 @@ TEST_P(FTownsAgainstOldGame, EveryTurn)
             return;
         }
         FOldGame::RestoreSnapshot();
+        grand_vizier = ST_FALSE;
         Reset_City_Area_Bitfields();
         FOldGame::PlayTurn();
     }
@@ -634,6 +673,7 @@ TEST_P(FTownsAgainstOldGame, EveryTurn)
     EXPECT_GT(FinishedCount, 300);
     EXPECT_GT(EvictedCount, 3);
     EXPECT_GT(SettledCount, 10);
+    EXPECT_GT(TooManyCount, 5);
 }
 
 INSTANTIATE_TEST_SUITE_P(Seeds, FTownsAgainstOldGame, testing::Values(12345, 777, 42));
