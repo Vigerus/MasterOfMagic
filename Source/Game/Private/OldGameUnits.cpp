@@ -221,6 +221,11 @@ bool OldGameBridge::AreUnitsInStep()
     {
         const FUnitId Id = UnitIds[static_cast<size_t>(Slot)];
         const FUnit * Unit = Module().Find(Id);
+        if(IsRecalled(_UNITS[Slot]))
+        {
+            Count += (Unit != nullptr) ? 1 : 0;
+            continue;
+        }
         if((Unit != nullptr) != IsOnMap(_UNITS[Slot]))
         {
             return false;
@@ -312,7 +317,8 @@ void OldGameBridge::RefreshUnits()
     for(int Slot = 0; Slot < _units; Slot++)
     {
         FUnitId & Id = UnitIds[static_cast<size_t>(Slot)];
-        if(!Id.IsValid())
+        // The module gets a recalled one again with its owner, at the end of the battle.
+        if(!Id.IsValid() || IsRecalled(_UNITS[Slot]))
         {
             continue;
         }
