@@ -124,14 +124,17 @@ public:
         events_table->Conjunction_Nature_Status = static_cast<int16_t>(Pick(0, 2));
         events_table->Conjunction_Sorcery_Status = static_cast<int16_t>(Pick(0, 2));
 
-        const int MaxOwner = OneIn(4) ? 0 : (_num_players - 1);
         for(int Index = 0; Index < NUM_NODES; Index++)
         {
-            ChangeNode(_NODES[Index], MaxOwner);
+            ChangeNode(_NODES[Index]);
         }
         for(int Index = 0; Index < _num_players; Index++)
         {
             ChangeWizard(_players[Index]);
+        }
+        if(OneIn(10))
+        {
+            GiveAllNodesTo(Pick(0, _num_players - 1));
         }
     }
 
@@ -140,16 +143,34 @@ private:
 
     int PickReserve() { return OneIn(3) ? Pick(0, 50) : (OneIn(3) ? Pick(29000, 32700) : Pick(0, 32000)); }
 
-    void ChangeNode(s_NODE & Node, int MaxOwner)
+    // More power than 16 bits can hold
+    void GiveAllNodesTo(int Owner)
     {
-        Node.owner_idx = static_cast<int8_t>(OneIn(4) ? ST_UNDEFINED : Pick(0, MaxOwner));
-        Node.power = static_cast<int8_t>(OneIn(20) ? 127 : Pick(0, 30));
+        _magic = 2;
+        events_table->Mana_Short_Status = 0;
+        events_table->Conjunction_Chaos_Status = 2;
+        events_table->Conjunction_Nature_Status = 0;
+        events_table->Conjunction_Sorcery_Status = 0;
+        _players[Owner].chaos_mastery = 1;
+        _players[Owner].node_mastery = 1;
+        for(int Index = 0; Index < NUM_NODES; Index++)
+        {
+            _NODES[Index].owner_idx = static_cast<int8_t>(Owner);
+            _NODES[Index].type = nt_Chaos;
+            _NODES[Index].power = 127;
+        }
+    }
+
+    void ChangeNode(s_NODE & Node)
+    {
+        Node.owner_idx = static_cast<int8_t>(OneIn(4) ? ST_UNDEFINED : Pick(0, _num_players - 1));
+        Node.power = static_cast<int8_t>(Pick(0, 30));
         Node.flags = static_cast<int8_t>(OneIn(5) ? (Node.flags | NF_WARPED) : (Node.flags & ~NF_WARPED));
     }
 
     void ChangeWizard(s_WIZARD & Wizard)
     {
-        Wizard.Power_Base = static_cast<int16_t>(OneIn(5) ? Pick(0, 32767) : Pick(0, 500));
+        Wizard.Power_Base = static_cast<int16_t>(OneIn(3) ? Pick(0, 500) : (OneIn(2) ? Pick(0, 32767) : 32767));
         Wizard.gold_reserve = static_cast<int16_t>(PickReserve());
         Wizard.mana_reserve = static_cast<int16_t>(PickReserve());
         Wizard.spell_casting_skill = Pick(0, 30000);
@@ -158,7 +179,7 @@ private:
         Wizard.researching_spell_idx = static_cast<int16_t>(Pick(0, ToIndex(ESpell::Count) - 1));
         Wizard.research_cost_remaining = static_cast<uint16_t>(OneIn(2) ? Pick(0, 500) : Pick(0, 60000));
 
-        const int ManaShare = Pick(0, 20) * 5;
+        const int ManaShare = OneIn(3) ? 0 : (Pick(0, 20) * 5);
         const int SkillShare = OneIn(3) ? 0 : Pick(0, 100 - ManaShare);
         Wizard.mana_ratio = static_cast<uint8_t>(ManaShare);
         Wizard.skill_ratio = static_cast<uint8_t>(SkillShare);
