@@ -1743,7 +1743,7 @@ void Army_Do_Meld(int16_t troop_count, int16_t troops[])
     }
 
     /* Must be will melded or we got killed, so make the Unit cease to exist */
-    Kill_Unit(melder_unit_idx, kt_Dismissed);
+    OldGameBridge::KillUnit(melder_unit_idx, EUnitLoss::Dismissed);
 
 }
 

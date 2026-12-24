@@ -36,6 +36,7 @@ public:
     void AddExperience(FUnitId Unit, int Experience) override;
     void UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) override;
     void UpdateLevel(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const override;
+    void UpdateBaseLevel(FUnit & Unit) const override;
     void SetMoveFailed(FUnitId Unit, bool bMoveFailed) override;
     void SetDrawPriority(FUnitId Unit, int DrawPriority) override;
 
@@ -54,6 +55,7 @@ public:
     FStackMoves GetStackMoves(const std::vector<FUnit> & Stack) const override;
     std::vector<size_t> FindBoatRiders(const std::vector<FUnit> & Stack) const override;
     std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition Position) const override;
+    size_t FindWeakest(const std::vector<FUnit> & Stack) const override;
 
     bool HasFreeHeroSlot(FWizardId Wizard) const override;
     std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const override;

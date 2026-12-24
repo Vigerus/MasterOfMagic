@@ -35,6 +35,11 @@ bool CreateUnitWithoutLimit(EUnitType Type, int Player, int X, int Y, int Plane)
 // With what the wizard and Chaos Surge add in a town. Weapons: wq_
 bool CreateUnitFromTown(EUnitType Type, int Player, int X, int Y, int Plane, int Experience, int Weapons);
 
+// The unit leaves the module at once, its slot stays until Delete_Dead_Units(). A hero loses his gear. Nothing happens to a dead one.
+void KillUnit(int Slot, EUnitLoss Loss);
+// The slot of the one who has to leave the square of this unit, -1 when there is room. A recalled one counts, too.
+int16_t FindWeakestOfTooMany(int Slot);
+
 // Also for slots that are not in the module: summoned in a battle, dead, or the one behind the last unit
 int16_t GetUnitGoldUpkeep(int Slot);
 int16_t GetUnitManaUpkeep(int Slot);

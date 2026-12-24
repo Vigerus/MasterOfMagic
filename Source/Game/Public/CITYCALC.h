@@ -19,13 +19,6 @@ extern "C" {
 
 
 
-enum e_KILL_TYPE
-{
-    kt_Normal       = 0,    // normal
-    kt_Dismissed    = 1,    // dismiss  ...can be resurected or reincarnated
-    kt_Disappeared  = 2     // disappear - killed by damage[2] (doom/chaos damage); banish, cracks call, disintegrate, dispel evil, holy word, petrify, unsummon
-};
-
 /* the Resource Breakdown buffer: 15 2-byte lines (City_ovr55.c Resource_Breakdown() allocates and clears this many; every CTY_*_Breakdown() zeroes this many) */
 #define RESOURCE_BREAKDOWN_LINES  15
 
@@ -125,9 +118,6 @@ int16_t Player_Overland_Enchantments_Upkeep(int16_t player_idx);
 // drake178: UU_UNIT_OnSameTile()
 // UU_UNIT_OnSameTile()
 
-// WZD o120p13
-void Kill_Unit(int16_t unit_idx, int16_t kill_type);
-
 // WZD o120p14
 // drake178: UU_BYTE_SortDescnd()
 // UU_BYTE_SortDescnd()
@@ -143,10 +133,6 @@ void Army_At_Square_1(int16_t wx, int16_t wy, int16_t wp, int16_t * troop_count,
 // WZD o120p22
 // drake178: CTY_GetGoldUpkeep()
 int16_t City_Gold_Mainanence(int16_t city_idx);
-
-// WZD o120p24
-// drake178: UNIT_GetBaseLevel()
-int16_t Unit_Base_Level(int16_t unit_idx);
 
 // WZD o120p25
 void Evict_Unit_With_Message(int16_t unit_idx);

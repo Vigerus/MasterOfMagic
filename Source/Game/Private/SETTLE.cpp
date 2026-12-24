@@ -19,6 +19,7 @@
 #include "MOX_TYPE.h"
 
 #include "CITYCALC.h"
+#include "OldGameUnits.h"
 #include "Combat.h"
 #include "OldGameLairs.h"
 #include "MainScr.h"
@@ -591,7 +592,7 @@ void Evict_Unit(int16_t unit_idx)
     }
     else
     {
-        Kill_Unit(unit_idx, 1);
+        OldGameBridge::KillUnit(unit_idx, EUnitLoss::Dismissed);
     }
 
 }

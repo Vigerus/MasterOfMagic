@@ -102,7 +102,7 @@ void NPC_Excess_Garrison(void)
             {
                 LOG_DEBUG(LOG_CAT_AIMOVE, "AI_NPC: Excess garrison at city %d (%d/%d), removing unit %d (type %d)", itr_cities, troop_count, max_garrison, cheapest_unit, (int)_UNITS[cheapest_unit].type);
                 AI_Metrics_Emit_NPC_Event(_turn, "GARRISON_CULL", itr_cities, city_wx, city_wy, city_wp, 1, 0, 0, 0, troop_count, max_garrison);
-                Kill_Unit(cheapest_unit, kt_Normal);
+                OldGameBridge::KillUnit(cheapest_unit, EUnitLoss::Killed);
             }
         }
     }
@@ -517,7 +517,7 @@ void Make_Raiders(void)
         /* Remove a portion of the original garrison to 'form' the raider party */
         for(itr2 = 0; itr2 < (units_created / 3); itr2++)
         {
-            Kill_Unit(troops[itr2], kt_Normal);
+            OldGameBridge::KillUnit(troops[itr2], EUnitLoss::Killed);
         }
 
         LOG_DEBUG(LOG_CAT_AIMOVE, "AI_NPC: Make_Raiders spawned %d raiders from city %d at (%d,%d) plane %d, removed %d garrison", units_created, rolled_city, city_wx, city_wy, city_wp, (units_created / 3));
@@ -687,7 +687,7 @@ int16_t NPC_Destinations(void)
                 {
                     if(_UNITS[itr].wx == stack_wx && _UNITS[itr].wy == stack_wy && _UNITS[itr].wp == stack_wp)
                     {
-                        Kill_Unit(itr, kt_Normal);
+                        OldGameBridge::KillUnit(itr, EUnitLoss::Killed);
                     }
                 }
             }

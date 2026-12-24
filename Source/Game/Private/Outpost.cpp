@@ -28,6 +28,7 @@
 #include "City_ovr55.h"
 #include "MainScr.h"
 #include "CITYCALC.h"
+#include "OldGameUnits.h"
 #include "MainScr_Maps.h"
 #include "RACETYPE.h"
 #include "Terrain.h"
@@ -118,7 +119,7 @@ int16_t Create_Outpost(int16_t outpost_wx, int16_t outpost_wy, int16_t outpost_w
         }
         else
         {
-            Kill_Unit(settler_unit_idx, 1);
+            OldGameBridge::KillUnit(settler_unit_idx, EUnitLoss::Dismissed);
 
             city_idx = (_cities - 1);
             _city_idx = city_idx;

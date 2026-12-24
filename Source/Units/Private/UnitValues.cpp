@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <cstddef>
 #include <iterator>
 
@@ -319,13 +320,21 @@ std::vector<size_t> FUnitSubsystem::FindBoatRiders(const std::vector<FUnit> & St
 
 std::optional<FUnitId> FUnitSubsystem::FindWeakestOfTooMany(FMapPosition Position) const
 {
-    const std::vector<size_t> Stack = FindOnSquareOfPlane(Position);
-    if(Stack.size() <= MAX_STACK)
+    std::vector<FUnit> Stack;
+    for(const size_t Index : FindOnSquareOfPlane(Position))
     {
-        return std::nullopt;
+        Stack.push_back(Units[Index]);
     }
-    const auto GetValue = [this](size_t Index) { return GetGoldUpkeep(Units[Index]) + GetManaUpkeep(Units[Index]) + Units[Index].Level; };
+    return (Stack.size() > MAX_STACK) ? std::optional(Stack[FindWeakest(Stack)].Id) : std::nullopt;
+}
+
+
+size_t FUnitSubsystem::FindWeakest(const std::vector<FUnit> & Stack) const
+{
+    assert(!Stack.empty());
+    const auto GetValue = [this](const FUnit & Unit) { return GetGoldUpkeep(Unit) + GetManaUpkeep(Unit) + Unit.Level; };
     // From the back, because the last one goes when several are worth the same
-    const auto Weakest = std::min_element(Stack.rbegin(), Stack.rend(), [&](size_t Left, size_t Right) { return GetValue(Left) < GetValue(Right); });
-    return Units[*Weakest].Id;
+    const auto Weakest = std::min_element(Stack.rbegin(), Stack.rend(),
+        [&](const FUnit & Left, const FUnit & Right) { return GetValue(Left) < GetValue(Right); });
+    return static_cast<size_t>(std::distance(Weakest, Stack.rend())) - 1;
 }

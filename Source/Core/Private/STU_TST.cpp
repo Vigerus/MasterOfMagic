@@ -11,7 +11,6 @@
 #include "MOX_DAT.h"
 #include "MOM_DEF.h"
 
-#include "CITYCALC.h" /* Kill_Unit() */
 #include "MainScr.h"  /* Build_Unit_Stack() */
 #include "Spellbook.h"
 #include "NEXTTURN.h" /* Delete_Dead_Units() */
@@ -19,6 +18,10 @@
 #include "UNITSTK.h"  /* WIZ_NextIdleStack() */
 
 #include "stu_compat.h"  /* stu_strcmp -- scenario selection */
+
+// From OldGameUnits.h, which needs the module Units, and Core can not include that.
+enum class EUnitLoss;
+namespace OldGameBridge { void KillUnit(int Slot, EUnitLoss Loss); }
 
 
 
@@ -79,7 +82,7 @@ void TST_Delete_Stack(int16_t target_unit_idx, int16_t target_wx, int16_t target
             (_UNITS[itr_units].wp == target_wp)
         )
         {
-            Kill_Unit(itr_units, kt_Normal);
+            OldGameBridge::KillUnit(itr_units, EUnitLoss{});    // Killed
         }
     }
     Delete_Dead_Units();

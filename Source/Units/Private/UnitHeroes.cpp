@@ -71,7 +71,8 @@ void FUnitSubsystem::ReleaseHero(FUnit & Unit, EUnitLoss Loss)
     {
         // Original bug: one who was killed should be Dead. So he can come back, but not with Resurrection.
         Hero.State = EHeroState::Free;
-        Hero.Level = UpdateBaseLevel(Unit);
+        UpdateBaseLevel(Unit);
+        Hero.Level = Unit.Level;
         Hero.Experience = Unit.Experience;
         Hero.Name = Unit.Hero->Name;
     }
