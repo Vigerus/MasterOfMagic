@@ -26,7 +26,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 3. `FOldGame::RestoreSnapshot()`, create the new module with the interfaces from `OldGameBridge` and `OldGameBridge::CreateRandom()`, run it, write its data back.
 4. The data and the state of the generator must be the same. If they are not, the log in `bin/Debug/TestData` helps: with `_cmd_line_seed` set, every random call of the old code is in it.
 
-`Bridge/OldGameBridgeTest.cpp` has an example. Old functions that open windows need a person: compare them for a computer player, and test the way of a person with fakes. `random.h` turns `Random(...)` into a macro, so do not call a variable `Random` in a test that includes it.
+`Bridge/OldGameBridgeTest.cpp` has an example. Old functions that open windows need a person: `FOldGame::UseWindows()` gives them keys and clicks and notes down every picture (`World/LairWindowsTest.cpp`). `random.h` turns `Random(...)` into a macro, so do not call a variable `Random` in a test that includes it.
 
 ## Rules
 

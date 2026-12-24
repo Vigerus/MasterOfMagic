@@ -1,11 +1,14 @@
 #include "Support/OldGame.h"
 
+#include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <vector>
 
@@ -20,6 +23,7 @@
 #include "LBX_Load.h"
 #include "LOADSAVE.h"
 #include "MOM_DAT.h"
+#include "Mouse.h"
 #include "MOX2.h"
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
@@ -79,9 +83,90 @@ bool bLeavesByQuitting = false;
 int FrameCount = 0;
 uint64_t CapturedHash = 0;
 
+// Set by UseWindows().
+bool bUsesWindows = false;
+std::vector<FInput> WindowInputs;
+size_t WindowInputCount = 0;
+std::ostringstream WindowText;
+uint64_t LastPicture = 0;
+std::set<uint64_t> MovingPictures;
+std::chrono::steady_clock::time_point LastChange;
+std::chrono::steady_clock::time_point LastNewPicture;
+std::chrono::steady_clock::time_point LastInput;
+
+uint64_t HashPicture()
+{
+    // The item window does not cover the top two rows. The name of the item at the pointer leaves traces there, depending on the time.
+    constexpr size_t Unsteady = 2 * PLATFORM_SCREEN_WIDTH;
+    return HashBytes(video_page_buffer[1 - draw_page_num] + Unsteady, (PLATFORM_SCREEN_WIDTH * PLATFORM_SCREEN_HEIGHT) - Unsteady);
+}
+
+void Click(int16_t X, int16_t Y)
+{
+    int WindowX = 0;
+    int WindowY = 0;
+    Platform_Game_To_Window(X, Y, &WindowX, &WindowY);
+    Set_Pointer_Position(X, Y);
+    Platform_Set_Synthetic_Mouse_Button(ST_LEFT_BUTTON);
+    User_Mouse_Handler(ST_LEFT_BUTTON, static_cast<int16_t>(WindowX), static_cast<int16_t>(WindowY));
+}
+
+void UseNextWindow()
+{
+    constexpr std::chrono::milliseconds StandsStill(400);
+    constexpr std::chrono::milliseconds AfterFading(1000);
+    constexpr std::chrono::milliseconds NothingNew(1500);
+
+    const uint64_t Picture = HashPicture();
+    const auto Now = std::chrono::steady_clock::now();
+    if(Picture != LastPicture)
+    {
+        LastPicture = Picture;
+        LastChange = Now;
+    }
+    if((Now - LastInput < AfterFading) || MovingPictures.insert(Picture).second)
+    {
+        LastNewPicture = Now;
+    }
+    const bool bStandsStill = (Now - LastChange >= StandsStill);
+    if(!bStandsStill && (Now - LastNewPicture < NothingNew))
+    {
+        return;
+    }
+    LastChange = Now;
+    LastInput = Now;
+
+    const FInput Input = (WindowInputCount < WindowInputs.size()) ? WindowInputs[WindowInputCount] : FInput{27};
+    WindowInputCount++;
+    if(bStandsStill)
+    {
+        WindowText << "picture " << ToHex(Picture) << "\n";
+    }
+    else
+    {
+        const std::vector<uint64_t> All(MovingPictures.begin(), MovingPictures.end());
+        WindowText << "moving, " << All.size() << " pictures " << ToHex(HashBytes(All.data(), All.size() * sizeof(uint64_t))) << "\n";
+    }
+    MovingPictures.clear();
+    if(Input.Key == 0)
+    {
+        Click(Input.X, Input.Y);
+    }
+    else
+    {
+        const int Key = (Input.Key == 27) ? int{MOX_KEY_ESCAPE} : ((Input.Key == 13) ? int{MOX_KEY_ENTER} : int{MOX_KEY_UNKNOWN});
+        Platform_Keyboard_Buffer_Add_Key_Press(Key, 0, Input.Key);
+    }
+}
+
 // Some windows close on "cancelled", others on their field with the hotkey Esc, so it alternates between the two.
 void OnFrame()
 {
+    if(bUsesWindows)
+    {
+        UseNextWindow();
+        return;
+    }
     if(bIsCapturing && (++FrameCount <= FramesBeforeCapture))
     {
         const uint8_t * Page = video_page_buffer[1 - draw_page_num];
@@ -301,6 +386,34 @@ uint64_t FOldGame::CaptureScreen(void (*ShowScreen)(), bool bLeaveByQuitting)
     bIsCapturing = false;
     quit_game_flag = ST_FALSE;
     return CapturedHash;
+}
+
+
+std::string FOldGame::UseWindows(const std::function<void()> & Run, const std::vector<FInput> & Inputs)
+{
+    // The glow of magic things does not move here, or a window opened over them would show it in any state.
+    for(auto & Phases : enchantment_outline_colors)
+    {
+        for(auto & Phase : Phases)
+        {
+            std::copy(std::begin(Phases[0]), std::end(Phases[0]), std::begin(Phase));
+        }
+    }
+
+    WindowInputs = Inputs;
+    WindowInputCount = 0;
+    WindowText.str({});
+    LastPicture = 0;
+    MovingPictures.clear();
+    LastChange = std::chrono::steady_clock::now();
+    LastNewPicture = LastChange;
+    LastInput = LastChange;
+    mouse_cancel_disabled = ST_TRUE;
+
+    bUsesWindows = true;
+    Run();
+    bUsesWindows = false;
+    return WindowText.str();
 }
 
 

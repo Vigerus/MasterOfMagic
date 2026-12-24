@@ -4,7 +4,17 @@
 #define TESTS_OLD_GAME_H
 
 #include <cstdint>
+#include <functional>
 #include <string>
+#include <vector>
+
+// What a person does in a window: a key, or a click when there is none.
+struct FInput
+{
+    char Key = 0;
+    int16_t X = 0;
+    int16_t Y = 0;
+};
 
 // The old code has one game per program, in globals, so everything here is static.
 class FOldGame
@@ -32,6 +42,11 @@ public:
     // Shows a screen of the old game, gives a hash of its 320x200 picture and palette after a few frames, and leaves it
     // with Esc, or by quitting the game for a screen that has no Esc.
     static uint64_t CaptureScreen(void (*ShowScreen)(), bool bLeaveByQuitting = false);
+
+    // Runs old code that opens windows. As soon as a picture stands still, it is noted down and the next input is given, Esc after the last one.
+    // Gives one line for every picture, with a hash of its pixels, without the palette, which can be in motion. For one that never
+    // stands still it is the hash of all pictures in the movement.
+    static std::string UseWindows(const std::function<void()> & Run, const std::vector<FInput> & Inputs);
 
     static void Shutdown();
 };
