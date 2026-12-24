@@ -11,7 +11,9 @@ namespace OldGameBridge
 
 // The LBX files must be loaded.
 FUnitTypeTable MakeUnitTypeTable();
+FHeroTypeTable MakeHeroTypeTable();
 FSpellTable MakeSpellTable();
+FItemTables MakeItemTables();
 
 FGameSettings ReadSettings();
 

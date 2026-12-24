@@ -3,6 +3,7 @@
 #include "IBattlePathfinder.h"
 #include "IBattles.h"
 #include "IDiplomacy.h"
+#include "IHeroes.h"
 #include "IItems.h"
 #include "ILairs.h"
 #include "IMapPathfinder.h"
@@ -18,23 +19,27 @@ namespace
 class FSession final : public ISession
 {
 public:
-    FSession(const FUnitTypeTable & UnitTypes, const FSpellTable & SpellTable, const FGameSettings & InSettings, uint32_t Seed)
+    FSession(const FStaticData & Data, const FGameSettings & InSettings, uint32_t Seed)
         : Settings(InSettings)
         , Random(Seed)
-        , Wizards(CreateWizards(SpellTable, Ids))
-        , Units(CreateUnits(*Wizards, Random, Ids))
-        , Items(CreateItems(*Wizards, Random, Ids))
+        , Wizards(CreateWizards(Data.Spells, Ids))
+        , Items(CreateItems(Data.Items, Data.Spells, *Wizards, Random, Ids))
+        , Heroes(CreateHeroes(Data.UnitTypes, Data.HeroTypes, *Wizards, Random))
+        , Units(CreateUnits(Data.UnitTypes, *Wizards, *Heroes, *Items, Random, Ids, Events))
         , Towns(CreateTowns(*Wizards, Ids))
         , Diplomacy(CreateDiplomacy(*Wizards, Random))
-        , Spells(CreateSpells(SpellTable, *Wizards, Random))
+        , Spells(CreateSpells(Data.Spells, *Wizards, Random))
         , Battles(CreateBattles(*Wizards, *Units, Random))
-        , Lairs(CreateLairs(UnitTypes, *Wizards, *Units, *Items, *Spells, *Battles, Random, Ids, Events))
+        , Lairs(CreateLairs(Data.UnitTypes, *Wizards, *Units, *Items, *Spells, *Battles, Random, Ids, Events))
         , MapPathfinder(CreateMapPathfinder())
         , BattlePathfinder(CreateBattlePathfinder())
     {
     }
 
     IWizards & GetWizards() override { return *Wizards; }
+    IItems & GetItems() override { return *Items; }
+    IHeroes & GetHeroes() override { return *Heroes; }
+    IUnits & GetUnits() override { return *Units; }
     ILairs & GetLairs() override { return *Lairs; }
     const IMapPathfinder & GetMapPathfinder() const override { return *MapPathfinder; }
     const IBattlePathfinder & GetBattlePathfinder() const override { return *BattlePathfinder; }
@@ -44,8 +49,9 @@ public:
     {
         Archive.Block("Session", 1, [&] { Archive << Settings << Random << Ids; });
         Wizards->Serialize(Archive);
-        Units->Serialize(Archive);
         Items->Serialize(Archive);
+        Heroes->Serialize(Archive);
+        Units->Serialize(Archive);
         Towns->Serialize(Archive);
         Diplomacy->Serialize(Archive);
         Spells->Serialize(Archive);
@@ -60,8 +66,9 @@ private:
 
     // A module only depends on those above it.
     std::unique_ptr<IWizards> Wizards;
-    std::unique_ptr<IUnits> Units;
     std::unique_ptr<IItems> Items;
+    std::unique_ptr<IHeroes> Heroes;
+    std::unique_ptr<IUnits> Units;
     std::unique_ptr<ITowns> Towns;
     std::unique_ptr<IDiplomacy> Diplomacy;
     std::unique_ptr<ISpells> Spells;
@@ -74,7 +81,7 @@ private:
 } // namespace
 
 
-std::unique_ptr<ISession> CreateSession(const FUnitTypeTable & UnitTypes, const FSpellTable & Spells, const FGameSettings & Settings, uint32_t Seed)
+std::unique_ptr<ISession> CreateSession(const FStaticData & Data, const FGameSettings & Settings, uint32_t Seed)
 {
-    return std::make_unique<FSession>(UnitTypes, Spells, Settings, Seed);
+    return std::make_unique<FSession>(Data, Settings, Seed);
 }

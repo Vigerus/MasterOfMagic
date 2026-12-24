@@ -1,0 +1,32 @@
+#ifndef GAME_OLD_GAME_BRIDGE_HELPERS_H
+#define GAME_OLD_GAME_BRIDGE_HELPERS_H
+
+#include <cassert>
+#include <cstdint>
+
+#include "OldGameBridge.h"
+
+namespace OldGameBridge
+{
+
+inline int16_t ToShortIndex(FWizardId Wizard)
+{
+    return static_cast<int16_t>(ToPlayerIndex(Wizard));
+}
+
+inline FMapPosition MakePosition(int X, int Y, int Plane)
+{
+    return FMapPosition{{static_cast<int16_t>(X), static_cast<int16_t>(Y)}, static_cast<EPlane>(Plane)};
+}
+
+// For methods of a new interface that have no old function behind them
+template<typename T>
+T NotConnected(T Value)
+{
+    assert(false && "use the new module for this");
+    return Value;
+}
+
+} // namespace OldGameBridge
+
+#endif // GAME_OLD_GAME_BRIDGE_HELPERS_H

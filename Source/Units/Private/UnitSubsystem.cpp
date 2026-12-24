@@ -1,24 +1,61 @@
-#include "IUnits.h"
+#include "UnitSubsystem.h"
 
-namespace
+#include <utility>
+
+void FHeroGear::Serialize(FArchive & Archive)
 {
+    Archive << Slot << Name << Items;
+    Archive.Require((Slot >= 0) && (Slot < NUM_HERO_SLOTS));
+}
 
-// Skeleton, the module is not started.
-class FUnitSubsystem final : public IUnits
+
+void FUnit::Serialize(FArchive & Archive)
 {
-public:
-    FArmyTotals GetTotals(FWizardId) const override { return {}; }
-    int CountAt(FMapPosition, FWizardId) const override { return 0; }
-    bool HasFreeHeroSlot(FWizardId) const override { return false; }
-    std::optional<EUnitType> PickPrisoner(FWizardId) override { return std::nullopt; }
-    void AddPrisoner(FWizardId, EUnitType, FMapPosition) override {}
-    void Serialize(FArchive & Archive) override { Archive.Block("Units", 1, [] {}); }
-};
-
-} // namespace
+    Archive << Id << Owner << Type << Position << bIsInTower;
+    Archive << Order << Destination << Moves << MovesLeft << bIsFinished << bMoveFailed << Sight << DrawPriority;
+    Archive << Level << Experience << Damage << Weapons << Mutations << Enchantments;
+    Archive << RoadTurnsLeft << RoadStart << Hero;
+}
 
 
-std::unique_ptr<IUnits> CreateUnits(IWizards &, IRandom &, FIdGenerator &)
+FUnitSubsystem::FUnitSubsystem(std::vector<FUnit> InUnits)
+    : Units(std::move(InUnits))
 {
-    return std::make_unique<FUnitSubsystem>();
+}
+
+
+const FUnit * FUnitSubsystem::Find(FUnitId Unit) const
+{
+    for(const FUnit & Candidate : Units)
+    {
+        if(Candidate.Id == Unit)
+        {
+            return &Candidate;
+        }
+    }
+    return nullptr;
+}
+
+
+std::vector<FUnitId> FUnitSubsystem::GetAll() const
+{
+    std::vector<FUnitId> Result;
+    for(const FUnit & Unit : Units)
+    {
+        Result.push_back(Unit.Id);
+    }
+    return Result;
+}
+
+
+void FUnitSubsystem::Serialize(FArchive & Archive)
+{
+    Archive.Block("Units", 1, [&] { Archive << Units; });
+}
+
+
+std::unique_ptr<IUnits> CreateUnits(const FUnitTypeTable &, IWizards &, IHeroes &, IItems &, IRandom &, FIdGenerator &, FGameEvents &,
+    std::vector<FUnit> Units)
+{
+    return std::make_unique<FUnitSubsystem>(std::move(Units));
 }

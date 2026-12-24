@@ -1,20 +1,12 @@
-#include "IItems.h"
+#include "ItemSubsystem.h"
 
-namespace
+bool FitsSlot(int, int)
 {
-
-// Skeleton, the module is not started.
-class FItemSubsystem final : public IItems
-{
-public:
-    FItemId CreateRandom(int, FWizardId, int) override { return {}; }
-    void Serialize(FArchive & Archive) override { Archive.Block("Items", 1, [] {}); }
-};
-
-} // namespace
+    return false;
+}
 
 
-std::unique_ptr<IItems> CreateItems(IWizards &, IRandom &, FIdGenerator &)
+std::unique_ptr<IItems> CreateItems(const FItemTables &, const FSpellTable &, IWizards &, IRandom &, FIdGenerator &)
 {
     return std::make_unique<FItemSubsystem>();
 }

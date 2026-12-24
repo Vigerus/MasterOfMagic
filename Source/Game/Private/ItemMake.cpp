@@ -2609,3 +2609,20 @@ int16_t Make_Item(int16_t Power, int16_t spellranks[], int16_t Value)
 
     return item_idx;
 }
+
+
+void Make_Item_From_Powers(int16_t item_idx, int16_t item_type, int16_t icon_idx, const int16_t powers[NUM_ITEM_POWERS])
+{
+    memcpy(m_itemmake_item_powers_array, powers, (NUM_ITEM_POWERS * sizeof(int16_t)));
+    m_itemmake_weapon_type_bits = (int16_t)(1 << item_type);
+    m_itemmake_item_icon_idx = icon_idx;
+    _ITEMS[item_idx].type = (int8_t)item_type;
+    _ITEMS[item_idx].icon_idx = icon_idx;
+
+    _ITEM_POWERS = (struct s_ITEM_POWER *)Near_Allocate_First(SZ_ITEM_POWER_DATA);
+    LBX_Load_Data_Static(itempow_lbx_file__ovr115, 0, (SAMB_ptr)_ITEM_POWERS, 0, NUM_ITEM_POWER_RECORDS, SZ_ITEM_POWER_RECORD);
+
+    m_itemmake_item_cost = Get_Item_Cost(item_idx);
+    stu_strcpy(GUI_NearMsgString, Get_Item_Name(item_idx));
+    Create_Item_Record(item_idx);
+}

@@ -8,10 +8,9 @@
 
 TEST(FSession, SavesAndLoadsEveryModule)
 {
-    const FUnitTypeTable UnitTypes;
-    const FSpellTable Spells;
+    const FStaticData Data;
 
-    const std::unique_ptr<ISession> Saved = CreateSession(UnitTypes, Spells, FGameSettings{2, 1, 1}, 12345);
+    const std::unique_ptr<ISession> Saved = CreateSession(Data, FGameSettings{2, 1, 1}, 12345);
     FWizard Merlin;
     Merlin.Name = "Merlin";
     Merlin.Gold = 150;
@@ -22,7 +21,7 @@ TEST(FSession, SavesAndLoadsEveryModule)
     Saved->Serialize(Archive);
     ASSERT_FALSE(Archive.HasError());
 
-    const std::unique_ptr<ISession> Loaded = CreateSession(UnitTypes, Spells, FGameSettings(), 1);
+    const std::unique_ptr<ISession> Loaded = CreateSession(Data, FGameSettings(), 1);
     FArchive LoadArchive(Archive.GetData());
     Loaded->Serialize(LoadArchive);
     ASSERT_FALSE(LoadArchive.HasError());
@@ -43,15 +42,14 @@ TEST(FSession, SavesAndLoadsEveryModule)
 
 TEST(FSession, RefusesDamagedSaves)
 {
-    const FUnitTypeTable UnitTypes;
-    const FSpellTable Spells;
-    const std::unique_ptr<ISession> Saved = CreateSession(UnitTypes, Spells, FGameSettings(), 1);
+    const FStaticData Data;
+    const std::unique_ptr<ISession> Saved = CreateSession(Data, FGameSettings(), 1);
     FArchive Archive;
     Saved->Serialize(Archive);
 
-    std::vector<uint8_t> Data = Archive.GetData();
-    Data.resize(Data.size() / 2);
-    FArchive LoadArchive(Data);
-    CreateSession(UnitTypes, Spells, FGameSettings(), 1)->Serialize(LoadArchive);
+    std::vector<uint8_t> Bytes = Archive.GetData();
+    Bytes.resize(Bytes.size() / 2);
+    FArchive LoadArchive(Bytes);
+    CreateSession(Data, FGameSettings(), 1)->Serialize(LoadArchive);
     EXPECT_TRUE(LoadArchive.HasError());
 }

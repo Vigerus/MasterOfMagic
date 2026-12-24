@@ -45,6 +45,12 @@ public:
         return TId(++LastValue);
     }
 
+    // After taking over objects that already have IDs, up to this one
+    void Reserve(uint32_t UsedUntil)
+    {
+        LastValue = (LastValue < UsedUntil) ? UsedUntil : LastValue;
+    }
+
     void Serialize(FArchive & Archive) { Archive << LastValue; }
 
 private:

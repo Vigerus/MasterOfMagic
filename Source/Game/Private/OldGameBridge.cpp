@@ -1,4 +1,5 @@
 #include "OldGameBridge.h"
+#include "OldGameBridgeHelpers.h"
 
 #include <algorithm>
 #include <cassert>
@@ -12,7 +13,6 @@
 #include "CITYCALC.h"
 #include "City_ovr55.h"
 #include "Combat.h"
-#include "ItemMake.h"
 #include "Lair.h"
 #include "MAPGEN.h"
 #include "NEXTTURN.h"
@@ -29,6 +29,10 @@ static_assert(ToIndex(ESpellState::Researchable) == sls_Researchable);
 namespace
 {
 
+using OldGameBridge::MakePosition;
+using OldGameBridge::NotConnected;
+using OldGameBridge::ToShortIndex;
+
 // Bits of s_LAIR.Misc_Flags
 constexpr int PrisonerFlag = 1;
 constexpr int FoundFlag = 2;
@@ -41,19 +45,9 @@ int8_t * GetRetorts(s_WIZARD & Wizard)
     return &Wizard.alchemy;
 }
 
-int16_t ToShortIndex(FWizardId Wizard)
-{
-    return static_cast<int16_t>(OldGameBridge::ToPlayerIndex(Wizard));
-}
-
 bool Contains(const std::vector<FWizardId> & Wizards, FWizardId Wizard)
 {
     return std::find(Wizards.begin(), Wizards.end(), Wizard) != Wizards.end();
-}
-
-FMapPosition MakePosition(int X, int Y, int Plane)
-{
-    return FMapPosition{{static_cast<int16_t>(X), static_cast<int16_t>(Y)}, static_cast<EPlane>(Plane)};
 }
 
 FLairGuards ReadGuards(uint8_t Type, uint8_t Counts)
@@ -161,84 +155,7 @@ public:
 private:
     static s_WIZARD & Old(FWizardId Wizard) { return _players[OldGameBridge::ToPlayerIndex(Wizard)]; }
 
-    template<typename T>
-    static T NotConnected(T Value)
-    {
-        assert(false && "use the new Wizards module for this");
-        return Value;
-    }
-
     mutable std::array<FWizard, NUM_PLAYERS> Copies;
-};
-
-
-class FOldUnits final : public IUnits
-{
-public:
-    FArmyTotals GetTotals(FWizardId Wizard) const override
-    {
-        const int16_t Player = ToShortIndex(Wizard);
-        FArmyTotals Totals;
-        for(int16_t Index = 0; Index < _units; Index++)
-        {
-            if(_UNITS[Index].owner_idx == Player)
-            {
-                Totals.GoldUpkeep += Unit_Gold_Upkeep(Index);
-                Totals.ManaUpkeep += Unit_Mana_Upkeep(Index);
-            }
-        }
-        int16_t NormalUnits[NUM_PLAYERS] = {};
-        Players_Normal_Units(NormalUnits);
-        Totals.NormalUnits = NormalUnits[Player];
-
-        for(const s_OWNED_HERO & Hero : _players[Player].Heroes)
-        {
-            if(Hero.unit_idx > -1)
-            {
-                const s_UNIT & Unit = _UNITS[Hero.unit_idx];
-                const uint32_t Abilities = _HEROES2[Player]->heroes[Unit.type].abilities;
-                Totals.NobleHeroes += ((Abilities & HSA_NOBLE) != 0) ? 1 : 0;
-                Totals.SageResearch += ((Abilities & HSA_SAGE) != 0) ? (Unit.Level * 3) : 0;
-                Totals.SageResearch += ((Abilities & HSA_SAGE2) != 0) ? (Unit.Level * 9) : 0;
-            }
-        }
-        const int JustCause = (_players[Player].Globals[ToIndex(EOverlandEnchantment::JustCause)] > 0) ? 10 : 0;
-        Totals.HeroFame = Player_Fame(Player) - static_cast<int16_t>(_players[Player].fame) - JustCause;
-        return Totals;
-    }
-
-    int CountAt(FMapPosition Position, FWizardId Wizard) const override
-    {
-        int16_t Count = 0;
-        int16_t Troops[MAX_STACK] = {};
-        Player_Army_At_Square(Position.Square.X, Position.Square.Y, static_cast<int16_t>(Position.Plane), ToShortIndex(Wizard), &Count, Troops);
-        return Count;
-    }
-
-    bool HasFreeHeroSlot(FWizardId Wizard) const override { return Hero_Slot_Open(ToShortIndex(Wizard)) != ST_UNDEFINED; }
-
-    std::optional<EUnitType> PickPrisoner(FWizardId Wizard) override
-    {
-        const int16_t Hero = Pick_Random_Hero(ToShortIndex(Wizard), 1, 1);
-        return (Hero > ST_UNDEFINED) ? std::optional(static_cast<EUnitType>(Hero)) : std::nullopt;
-    }
-
-    void AddPrisoner(FWizardId, EUnitType, FMapPosition) override { assert(false && "Hire_Hero_Popup() needs a person"); }
-
-    void Serialize(FArchive &) override { assert(false); }
-};
-
-
-class FOldItems final : public IItems
-{
-public:
-    FItemId CreateRandom(int Power, FWizardId Wizard, int CostLimit) override
-    {
-        const int16_t Item = Make_Item(static_cast<int16_t>(Power), _players[OldGameBridge::ToPlayerIndex(Wizard)].spellranks, static_cast<int16_t>(CostLimit));
-        return FItemId(static_cast<uint32_t>(Item + 1));
-    }
-
-    void Serialize(FArchive &) override { assert(false); }
 };
 
 
@@ -315,21 +232,6 @@ int OldGameBridge::ToPlayerIndex(FWizardId Wizard)
 }
 
 
-FUnitTypeTable OldGameBridge::MakeUnitTypeTable()
-{
-    FUnitTypeTable Table;
-    for(const s_UNIT_TYPE & Old : _unit_type_table)
-    {
-        FUnitTypeInfo Info;
-        Info.Race = static_cast<ERace>(Old.race_type);
-        Info.Cost = Old.cost;
-        Info.TransportCapacity = Old.Transport;
-        Table.push_back(Info);
-    }
-    return Table;
-}
-
-
 FSpellTable OldGameBridge::MakeSpellTable()
 {
     FSpellTable Table;
@@ -338,6 +240,7 @@ FSpellTable OldGameBridge::MakeSpellTable()
         FSpellInfo Info;
         Info.Realm = spell_data_table[Index].magic_realm;
         Info.Category = spell_data_table[Index].type;
+        Info.CastingCost = spell_data_table[Index].casting_cost;
         Table.push_back(Info);
     }
     return Table;
@@ -505,7 +408,7 @@ FPowerInput OldGameBridge::ReadPowerInput()
 FGoldIncomeInput OldGameBridge::ReadGoldIncomeInput(FWizardId Wizard)
 {
     const int Player = ToPlayerIndex(Wizard);
-    const FArmyTotals Army = FOldUnits().GetTotals(Wizard);
+    const FArmyTotals Army = CreateUnits()->GetTotals(Wizard);
 
     FGoldIncomeInput Input;
     Input.NormalUnits = Army.NormalUnits;
@@ -528,7 +431,7 @@ FMagicIncomeInput OldGameBridge::ReadMagicIncomeInput(FWizardId Wizard)
     const int Player = ToPlayerIndex(Wizard);
 
     FMagicIncomeInput Input;
-    Input.ExtraResearch = FOldUnits().GetTotals(Wizard).SageResearch;
+    Input.ExtraResearch = CreateUnits()->GetTotals(Wizard).SageResearch;
     for(int Index = 0; Index < _cities; Index++)
     {
         Input.ExtraResearch += (_CITIES[Index].owner_idx == Player) ? _CITIES[Index].research_units : 0;
@@ -565,18 +468,6 @@ std::unique_ptr<IRandom> OldGameBridge::CreateRandom()
 std::unique_ptr<IWizards> OldGameBridge::CreateWizards()
 {
     return std::make_unique<FOldWizards>();
-}
-
-
-std::unique_ptr<IUnits> OldGameBridge::CreateUnits()
-{
-    return std::make_unique<FOldUnits>();
-}
-
-
-std::unique_ptr<IItems> OldGameBridge::CreateItems()
-{
-    return std::make_unique<FOldItems>();
 }
 
 

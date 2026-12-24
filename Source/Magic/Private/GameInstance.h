@@ -5,7 +5,6 @@
 #include <string>
 
 #include "ISession.h"
-#include "StaticData.h"
 
 // From the command line
 struct FStartOptions
@@ -29,8 +28,7 @@ private:
 
     FStartOptions Options;
 
-    FUnitTypeTable UnitTypes;
-    FSpellTable Spells;
+    FStaticData Data;
 
     // The game that is played. For now the old code, started by Screen_Control(), plays without it.
     std::unique_ptr<ISession> Session;

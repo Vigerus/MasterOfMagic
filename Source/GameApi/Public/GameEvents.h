@@ -54,8 +54,16 @@ struct FLairCleared
     FLairReward Reward;
 };
 
+// The new level counts from now on.
+struct FHeroReachedLevel
+{
+    FWizardId Wizard;
+    FUnitId Hero;
+    int Level = 0;
+};
+
 // Everything the rules can tell, with all that is needed to show it. New kinds are added at the end.
-using FGameEvent = std::variant<FLairFound, FLairCleared>;
+using FGameEvent = std::variant<FLairFound, FLairCleared, FHeroReachedLevel>;
 
 // One stream for all rules modules, so the order is kept. The session passes on to each player what that player may see.
 using FGameEvents = TDelegate<const FGameEvent &>;

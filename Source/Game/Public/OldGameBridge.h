@@ -3,7 +3,7 @@
 // Reading and writing the globals as the data of the new modules, and the old functions behind the new interfaces, so a new module can run
 // on a real world next to old code that is not converted yet. Goes away together with the old code.
 //
-// Player index i is the wizard with ID i + 1, lair slot i the lair with ID i + 1. The neutral player and "none" are an invalid ID.
+// Player index i is the wizard with ID i + 1, and the same for lairs, units and items. The neutral player and "none" are an invalid ID.
 
 #ifndef GAME_OLD_GAME_BRIDGE_H
 #define GAME_OLD_GAME_BRIDGE_H
@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "IBattles.h"
+#include "IHeroes.h"
 #include "IItems.h"
 #include "ILairs.h"
 #include "IMapPathfinder.h"
@@ -39,6 +40,21 @@ FPowerInput ReadPowerInput();
 FGoldIncomeInput ReadGoldIncomeInput(FWizardId Wizard);
 FMagicIncomeInput ReadMagicIncomeInput(FWizardId Wizard);
 
+// _UNITS and the heroes in _players. Dead units are left out, so the table must be without them: Delete_Dead_Units(). Writing sets the number of units.
+std::vector<FUnit> ReadUnits();
+void WriteUnits(const std::vector<FUnit> & Units);
+std::vector<FGarrisonedTown> ReadGarrisonedTowns();
+FOverlandEnchantmentSet ReadOverlandEnchantments();
+FWizardId ReadTimeStop();
+
+// _HEROES2. Name and experience are only right for heroes in EHeroState::Dead, and only those of player 0 are written.
+FHero ReadHero(FWizardId Wizard, EUnitType Type);
+void WriteHero(FWizardId Wizard, EUnitType Type, const FHero & Hero);
+
+// _ITEMS, without the slots that only serve as a buffer
+std::vector<FItem> ReadItems();
+void WriteItems(const std::vector<FItem> & Items);
+
 FTerrainMoveCosts ReadTerrainMoveCosts(EPlane Plane);
 
 // The generator of the old code, with the same state.
@@ -47,6 +63,7 @@ std::unique_ptr<IRandom> CreateRandom();
 // The old functions behind the new interfaces. They change the globals. What only a person needs (UI) stops with an assert.
 std::unique_ptr<IWizards> CreateWizards();      // without what is calculated in a turn
 std::unique_ptr<IUnits> CreateUnits();
+std::unique_ptr<IHeroes> CreateHeroes();
 std::unique_ptr<IItems> CreateItems();
 std::unique_ptr<ISpells> CreateSpells();
 std::unique_ptr<IBattles> CreateBattles();      // only for lairs: the monsters must be the guards of the lair at the position

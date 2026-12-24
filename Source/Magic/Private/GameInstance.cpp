@@ -27,8 +27,10 @@ FGameInstance::FGameInstance(FStartOptions InOptions)
 {
     Init_Engine();
 
-    UnitTypes = OldGameBridge::MakeUnitTypeTable();
-    Spells = OldGameBridge::MakeSpellTable();
+    Data.UnitTypes = OldGameBridge::MakeUnitTypeTable();
+    Data.HeroTypes = OldGameBridge::MakeHeroTypeTable();
+    Data.Spells = OldGameBridge::MakeSpellTable();
+    Data.Items = OldGameBridge::MakeItemTables();
 }
 
 
@@ -48,7 +50,7 @@ int FGameInstance::Run()
         current_screen = Options.bContinue ? scr_Continue : scr_Main_Menu_Screen;
     }
 
-    Session = CreateSession(UnitTypes, Spells, OldGameBridge::ReadSettings(), Get_Random_Seed());
+    Session = CreateSession(Data, OldGameBridge::ReadSettings(), Get_Random_Seed());
 
     Screen_Control();
 

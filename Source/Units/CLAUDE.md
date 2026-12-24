@@ -4,7 +4,7 @@ Units, heroes, items.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Skeleton.** The interface `IUnits` and `IItems` is **provisional**: only what the first modules need, and it does nothing yet. It is completed before the work on this module starts (step 7).
+**Interfaces complete** for the data, the turn and creating: `IUnits`, `IHeroes`, `IItems`. The classes are skeletons; `FUnitSubsystem` keeps, saves and loads.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -14,6 +14,9 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - There is no stack object. A stack is the units on one square.
 - A dead unit is removed at once and its ID is no longer found. No half-dead units with owner -1.
 - Values of a unit after all bonuses are calculated in one place.
+- Every wizard is treated the same. Nothing here knows who is a person and who is an AI.
+- Inside the module: `FUnitSubsystem` uses `IHeroes` and `IItems`, which know nothing about units.
+- What it needs from Spells and Towns, which come later in the order, is passed in: `FOverlandEnchantmentSet`, `FGarrisonedTown`.
 - No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
 - `Public` has interfaces, plain data and the function that creates the module. Classes are in `Private`.
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
@@ -21,3 +24,104 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 ## Comes from the old code
 
 `UNITTYPE`, `UnitMove`, `Items`, `ItemMake` (rules), `WZD_o059`, `WZD_o108`, `WZD_o146`, `UNITSTK` (rules), `HIRE` (rules), `SETTLE`, parts of `CITYCALC` and `Spells132`.
+
+Not here: the values in a battle and the strength of a unit (Battle), moving stacks and pushing out a unit that has no room (Session, needs towns, lairs and terrain), roads, purifying and melding (World, Towns), which hero carries what for a computer player (AI), windows (GameUI).
+
+## Task
+
+Two agents can work at the same time, each on its own files. The one for units uses the other two interfaces from the bridge until they are merged.
+
+| | Units | Heroes and items |
+|---|---|---|
+| Interface | `IUnits.h` | `IHeroes.h`, `IItems.h` |
+| Class | `UnitSubsystem.*`, and new files | `HeroSubsystem.*`, `ItemSubsystem.*`, and new files |
+| Tests | `Tests/Private/Units/Units*.cpp` | `Tests/Private/Units/Heroes*.cpp`, `Items*.cpp` |
+
+**Working on it:** write only in `Source/Units/Private` and `Source/Tests/Private/Units`, in the files of your task. Something is missing in `Public`, GameApi, CMake or the bridge? Ask the architect, do not work around it. How to compare with the old code is in [Tests](../Tests/CLAUDE.md), fakes start from `Support/EmptyModules.h`. Bugs of the original are kept, noted in one short comment `// Original bug: ...`, and reported.
+
+### Task: units
+
+**Replaces**
+
+| New | Old |
+|---|---|
+| `Create` | `NEXTTURN.cpp`: `Create_Unit`, without what it does to the town |
+| `Remove` | `CITYCALC.cpp`: `Kill_Unit`; `NEXTTURN.cpp`: `Delete_Dead_Units` |
+| `GetAt`, `CountAt` | `WZD_o059.cpp`: `Player_Army_At_Square`, `Enemy_Army_At_Square`, `Army_At_Square_2`, `Army_At_Square_3`, `Army_At_City`; `CITYCALC.cpp`: `Army_At_Square_1` |
+| `GetTotals`, `GetGoldUpkeep`, `GetManaUpkeep` | `CITYCALC.cpp`: `Unit_Gold_Upkeep`, `Player_Armies_Gold_Upkeep`, `Player_Armies_Food_Upkeep`, `Players_Normal_Units`, `Unit_Mana_Upkeep`, and the sum in `Player_Armies_And_Enchantments_Mana_Upkeep` |
+| `GetFame` | `CITYCALC.cpp`: `Player_Fame` |
+| `GetMoves` | `NEXTTURN.cpp`: `Unit_Moves2` |
+| `GetMaxHits` | `COMBINIT.cpp`: `Unit_Hit_Points` |
+| the level | `CITYCALC.cpp`: `Calc_Unit_Level`, `Unit_Base_Level` |
+| `GetStackMoves` | `UnitMove.cpp`: `Army_Movement_Modes`; `MainScr.cpp`: `Army_Moves2` |
+| `GetBoatRiders` | `MainScr.cpp`: `Army_Boatriders` with the `Unit_Has_...` functions it uses |
+| `FindWeakestOfTooMany` | `CITYCALC.cpp`: `Evict_Weakest_Unit`, the choice only |
+| `HasFreeHeroSlot`, `Hire`, `Resurrect` | `CITYCALC.cpp`: `Hero_Slot_Open`; `Spells132.cpp`: `Hire_Hero` |
+| `PickPrisoner`, `AddPrisoner` | `IHeroes::PickRandom` for the class Hero, free of charge; the rules in `HIRE.cpp`: `Hire_Hero_Popup` |
+| `ApplyChaosChannels` | `Spells129.cpp`: `Apply_Chaos_Channels` |
+| `RollMercenaries` | `CITYCALC.cpp`: `Generate_Mercenaries`, up to the cost before Charismatic |
+| `RefreshMoves` | `NEXTTURN.cpp`: `Update_Units_MvsSts` |
+| `Train` | `NEXTTURN.cpp`: `Do_All_Units_XP_Check` |
+| `Heal` | `NEXTTURN.cpp`: `Heal_All_Units`, `Heal_Unit` |
+
+**Traps**
+
+- The order of the units decides random numbers and choices, so keep the order they were created in; removing one closes the gap.
+- `Create`, by the `R_Param` of `Create_Unit`: a town from 0 to 1999 is `bIsFromTown`: Alchemy (only without better weapons), Chaos Surge, then the level, in this order. Below -1 is experience: only the level. -1 and 2000 get no level at all, not even with Warlord. 2000 also ignores the limit.
+- Level: experience is cut at the limit, Heroism is removed when the unit has reached elite by itself, then Warlord, then Crusade. Types from Magic Spirit on keep the level they have. The limit is 8.
+- `Remove`: the level that is kept is `Unit_Base_Level`, without bonuses. The Chosen always loses his items and is never gone, whatever the loss. The old code makes a lost hero free again, not dead (`Level` stays positive), so Resurrection never finds anyone. Keep that, it is on the list of bugs.
+- Upkeep: only noble heroes and The Chosen are free. The percentage of `SetUpkeepPercent` is applied to each unit, rounded down, 100 for a person, 75 on Hard and 50 on Impossible for the others. In the old code this includes monsters.
+- `GetManaUpkeep` counts enchantments only up to the first missing one (see the bugs in PLAN.md), and `(type & 0x22) == 0` was meant to be The Chosen: many normal units match.
+- `GetFame`: the fame of legendary heroes is commented out in the old code, so `HeroFame` is always 0. Keep that, too.
+- `GetMoves`: items and spells together, Flight at least 6, then wings of Chaos Channels at least 4, Endurance once, moves of items, and Wind Mastery at the end, of all wizards added up.
+- `GetMaxHits`: Lion Heart only from spells, not from items; Heroism only up to level 3.
+- `GetStackMoves`: the old function counts swimmers and flyers twice in some cases. Do not simplify it before the comparison passes for random stacks with all combinations of flying, swimming, Water Walking, Wraith Form, Wind Walking and hero items. `movement_mode_flags` from it is all that counts, not its order.
+- `GetAt`: the old functions differ in units in a tower, the limit of 9, and dead units. `Heal`, `Train` and `FindWeakestOfTooMany` only look at the plane the unit is on, as `Army_At_Square_1` does.
+- `FindWeakestOfTooMany`: the last of the lowest. The new unit itself can be the one.
+- `Heal`: one random number for each damaged unit, in the order of the units. A healer heals the whole square after its own turn, so those created after it do not get the normal healing any more, but one with a strange rate of 66 (`NATURAL_HEALER_ALREADY_APPLIED`). Undead and units of Death never heal, but a healer among them heals others.
+- `Train`: `ResistsStasis` is called for each unit in stasis, in the order of the units, because it uses random numbers. For the comparison it calls `Load_Battle_Unit` and `Combat_Resistance_Check` with -5. Herb Mastery is there, not in `Heal`. Armsmasters train only normal units, the best one counts, and heroes on the square of an earlier one are skipped, which ends up in the wrong place for normal units (`Hero_Slot` -1).
+- `FHeroReachedLevel` is sent for every wizard, at the place where the old code opens its window.
+- `RollMercenaries`: the first attempt compares the cost with memory that was never set (`Stack_Garbage()`), here with 0. In the comparison leave out the cases where that makes a difference. Being too expensive and Charismatic are up to the caller.
+- The old code uses the item in slot 0 by mistake when a spell has taken a hero's items (0 instead of -1). Such heroes come from the bridge with an item that may not exist any more; leave them out.
+- After `ReadUnits()` call `Ids.Reserve()` with the largest ID.
+
+**Tests**
+
+- Unit tests for every method with fakes, and `Serialize` with damaged data.
+- On real worlds, 3 seeds, 60 turns, before every turn: the module filled from `ReadUnits()`, `ReadHero()` and `ReadItems()` against each old function in the table. Random numbers must be the same for `Heal`, `Train`, `RollMercenaries` and `ApplyChaosChannels`. Enchantments, mutations, damage, heroes with items, Time Stop and overland enchantments are rare: set them in the old data for some of the turns.
+
+### Task: heroes and items
+
+**Replaces**
+
+| New | Old |
+|---|---|
+| `IHeroes::Roll` | `INITGAME.cpp`: `Init_Heroes` |
+| `IHeroes::PickRandom` | `NEXTTURN.cpp`: `Pick_Random_Hero` |
+| `IHeroes::GetDead` | `NEXTTURN.cpp`: `Player_Dead_Hero_Count`; `Spells132.cpp`: the list in `Cast_Resurrection` |
+| `GetItemSlots` | `Spells130.cpp`: `Hero_Slot_Types` |
+| `FitsSlot` | the table at `e_ITEM_SLOT_TYPES`; `Items.cpp` and `ItemScrn.cpp` where an item is put into a slot |
+| `IItems::CreateRandom` | `ItemMake.cpp`: `Make_Item`, `Create_Random_Item`, `Add_Item` |
+| `IItems::Calculate` | `ItemMake.cpp`: `Get_Item_Cost`, `Get_Item_Name`, `Create_Item_Record` |
+| `IItems::Add`, `Remove` | `ItemMake.cpp`: `Activate_Item`; `Items.cpp`: `Remove_Item` |
+
+**Traps**
+
+- `Roll`: always for 5 wizards, also when fewer play, or the random numbers after it differ. The mistakes of the original are marked in `Init_Heroes`: a roll of Lucky goes on into Agility, and the exceptions of Arcane Power are for the wrong heroes.
+- `PickRandom`: up to 100 attempts for a free hero, 10 for others. When no champion is found, it goes on with any hero, but the attempts are not counted anew, so there is only one more. Priestess and Paladin need a book of Life, Black Knight and Necromancer one of Death. The old code gives up at once when there are 999 units; that is up to the caller.
+- `CreateRandom`: up to 50 prefabs are tried, each one random number. A prefab is used only once in a game, also when it is gone; the module has to remember and save that. In the old code this is `_prefab_item_table`, which `ReadItems()` does not read. `_ITEMS[].cost` between half the limit and the limit.
+- The random item tests its type for the number of powers **before** the type is rolled, so the original uses whatever was in memory (`Stack_Garbage()`). Here the type that was rolled decides: 4 powers for sword, mace, staff and wand, 3 for the rest. Compare only the cases where the old code happened to take the same number; `Set_Stack_Garbage_Seed()` makes them repeatable.
+- A random item rolls all numbers in the order of the old code: cost limit, type, icon, then the powers. After 50 tries it stops only when it has at least one power.
+- Cost: `it_Misc` pays double for the first 33 powers, spell charges cost 20 times the casting cost for each.
+- Name: `+3 Sword of Fireball x2`. The icon decides between ring, amulet, cloak and so on. The name is cut in a strange way when it is too long; the comment at `Get_Item_Name` explains it.
+- There are at most 132 items. Then `CreateRandom` has used its random numbers, but gives no ID. The slot of the old table is not the ID here.
+- The old code keeps a removed item in memory with cost 0.
+
+**Tests**
+
+- Unit tests for every method, and `Serialize` with damaged data.
+- `Roll` and `PickRandom` for 100 seeds against the old code, with the same random numbers after it.
+- `CreateRandom` for all powers and cost limits, with `Set_Random_Seed()` before each, until the table is full.
+- `Calculate` against `OldGameBridge::CreateItems()->Calculate()` for thousands of random designs, all types, icons and powers.
+
+**Done when**, for both tasks, all of that passes with gcc and clang, without warnings, and the report says which old functions can go, and who changes these fields of the old tables directly (a list per field and file).
