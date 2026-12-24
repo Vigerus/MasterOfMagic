@@ -79,6 +79,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | 12 | **Battle part 1: finish and merge.** Unit tests, mistakes on purpose, speed | the "done when" of its `CLAUDE.md`, and `module/battle` is in `modules` |
 | 13 | **Battle: values.** | `Load_Battle_Unit`, `Battle_Unit_Regular_Stats`, `Battle_Unit_Special_Stats`, `Battle_Unit_Moves2` and `Calc_Battlefield_Bonuses` call the module, the functions behind them are gone |
 | 14 | **Battle: damage and attacks** | the same for resistance, defense, damage of spells, healing and attacks. The old code only draws |
+| 15 | **Units: no dead slots.** Waits for 14, because a battle keeps the slots of its units until the end, and loops of the computer players kill while they count up | a dead unit leaves `_UNITS` at once, `Delete_Dead_Units` is gone |
 
 **Decided for Towns** (task 6)
 
@@ -153,7 +154,7 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `LairRewards.cpp`: books and retorts are counted twice, so the message about the treasure can end with a comma where an "and" belongs.
 - `LairSubsystem.cpp`: a lair remembers two kinds of guards. When a battle leaves a third one, it is gone.
 - `AIMOVE.cpp`, `AI_Evaluation_Map`, and `AIDATA.cpp`: `guard1_count > 0` also counts guards that are dead, because the number at the start is in the same byte.
-- `OldGameHeroes.cpp`, `MakeLastUnitAHero`: when there are too many units for a new one, the last unit becomes the hero. Reached by an offer, a prisoner, and Resurrection of a computer player, which only stops at 980 units instead of 950.
+- `OldGameHeroes.cpp`, `MakeLastUnitAHero`: when there are too many units for a new one, the last unit becomes the hero. Reached by an offer, a prisoner, and Resurrection of a computer player, which only stops at 980 units instead of 950. When that unit is no hero type and dies later, the program stops with an assert in `HeroSubsystem.cpp` (`SetHeroLost` for a type that is no hero); without asserts it writes behind the heroes.
 - `Spells132.cpp`, `Cast_Resurrection`: when nobody can be brought back, the Dwarf is marked as gone. Its limit for a person (950 units) never matters, because 980 is tested first.
 - `UnitSubsystem.cpp`, `ApplyChaosChannels`: a unit with a ranged attack can not get the armor. Probably meant for the breath.
 - `UnitValues.cpp`, `GetManaUpkeep`: the test for The Chosen (`type & 0x22`) also hits other heroes and many normal units, which then cost mana as well as gold.
