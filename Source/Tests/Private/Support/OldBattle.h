@@ -36,9 +36,9 @@ private:
         std::array<s_BATTLE_UNIT, MAX_BATTLE_UNIT_SLOT_COUNT> Units;
         s_BATTLEFIELD Field;
         std::array<int8_t, NUM_COMBAT_ENCHANTMENTS * 2> Enchantments;
-        std::array<int16_t, NUM_PLAYERS> Leadership;
-        std::array<int16_t, NUM_PLAYERS> ResistanceToAll;
-        std::array<int16_t, NUM_PLAYERS> HolyBonus;
+        std::array<int16_t, NUM_PLAYERS + 1> Leadership;
+        std::array<int16_t, NUM_PLAYERS + 1> ResistanceToAll;
+        std::array<int16_t, NUM_PLAYERS + 1> HolyBonus;
     };
 
     std::unique_ptr<FMemory> Memory;
