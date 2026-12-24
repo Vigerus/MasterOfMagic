@@ -1,11 +1,76 @@
+#include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include "Units/UnitsFixture.h"
+
+namespace
+{
+
+// All that matters for moving
+struct FKind
+{
+    uint32_t MoveFlags = 0;
+    uint32_t Abilities = 0;
+    uint32_t Enchantments = 0;
+    uint32_t ItemPowers = 0;
+    uint8_t Mutations = 0;
+    int Capacity = 0;
+};
+
+class FStacksTest : public FUnitsTest
+{
+protected:
+    // They are not in the module, and each has a type of its own.
+    std::vector<FUnit> MakeStack(const std::vector<FKind> & Kinds)
+    {
+        std::vector<FUnit> Stack;
+        for(const FKind & Kind : Kinds)
+        {
+            FUnit Unit;
+            Unit.Type = static_cast<EUnitType>(ToIndex(EUnitType::BarbarianSwordsmen) + static_cast<int>(Stack.size()));
+            Info(Unit.Type) = {.TransportCapacity = Kind.Capacity, .MoveFlags = Kind.MoveFlags, .Abilities = Kind.Abilities};
+            Unit.Enchantments = Kind.Enchantments;
+            Unit.Mutations = Kind.Mutations;
+            if(Kind.ItemPowers != 0)
+            {
+                FItem Item;
+                Item.Powers = Kind.ItemPowers;
+                Unit.Hero = FHeroGear();
+                Unit.Hero->Items[1] = Items.Add(Item);
+            }
+            Stack.push_back(Unit);
+        }
+        return Stack;
+    }
+
+    // Forest, Mountains, Water, Sailing, Air
+    std::string GetMoves(const std::vector<FKind> & Kinds)
+    {
+        const FMoveAbilities Abilities = Units->GetStackMoves(MakeStack(Kinds)).Abilities;
+        std::string Text;
+        Text += Abilities.bForester ? "F" : "";
+        Text += Abilities.bMountaineer ? "M" : "";
+        Text += Abilities.bSwimming ? "W" : "";
+        Text += Abilities.bSailing ? "S" : "";
+        Text += Abilities.bFlying ? "A" : "";
+        return Text;
+    }
+
+    bool NeedsShip(const FKind & Kind)
+    {
+        return !Units->FindBoatRiders(MakeStack({Kind})).empty();
+    }
+
+    static constexpr FKind Walker = {};
+};
+
+} // namespace
 
 TEST_F(FUnitsTest, GoldUpkeep)
 {
@@ -257,6 +322,102 @@ TEST_F(FUnitsTest, HowAStackMoves)
     // The original counts one with two ways to swim twice.
     Units->SetEnchantments(Swimmer, UE_WATER_WALKING | UE_WRAITH_FORM);
     EXPECT_EQ(GetFlags({Swimmer, Walker}), (FFlags{false, false, true, false, false}));
+}
+
+
+// The numbers are those of Army_Movement_Modes() of the original, with its bugs.
+TEST_F(FStacksTest, WhatOneCanDo)
+{
+    EXPECT_EQ(GetMoves({{.MoveFlags = MV_FORESTER}}), "F");
+    EXPECT_EQ(GetMoves({{.MoveFlags = MV_MOUNTAINEER}}), "M");
+    EXPECT_EQ(GetMoves({{.MoveFlags = MV_SWIMMING}}), "W");
+    EXPECT_EQ(GetMoves({{.MoveFlags = MV_SAILING}}), "S");
+    EXPECT_EQ(GetMoves({{.MoveFlags = MV_FLYING}}), "A");
+    EXPECT_EQ(GetMoves({{.MoveFlags = MV_CAVALRY | MV_TELEPORT | MV_MERGING}}), "");
+    EXPECT_EQ(GetMoves({{.Abilities = UA_NONCORPOREAL}}), "FMW");
+    EXPECT_EQ(GetMoves({{.Enchantments = UE_WRAITH_FORM}}), "FMW");
+    EXPECT_EQ(GetMoves({{.Enchantments = UE_FLIGHT}}), "A");
+    EXPECT_EQ(GetMoves({{.Mutations = CC_FLIGHT}}), "A");
+
+    EXPECT_EQ(GetMoves({{.ItemPowers = IP_WRAITH_FORM}}), "W");
+    EXPECT_EQ(GetMoves({{.ItemPowers = IP_WATER_WALKING}}), "W");
+    EXPECT_EQ(GetMoves({{.ItemPowers = IP_PATHFINDING}}), "FM");
+    EXPECT_EQ(GetMoves({{.ItemPowers = IP_FLIGHT}}), "A");
+}
+
+
+TEST_F(FStacksTest, WhoHelpsTheOthers)
+{
+    EXPECT_EQ(GetMoves({Walker, {.MoveFlags = MV_FORESTER}}), "F");
+    EXPECT_EQ(GetMoves({Walker, {.MoveFlags = MV_MOUNTAINEER}}), "M");
+    EXPECT_EQ(GetMoves({Walker, {.ItemPowers = IP_PATHFINDING}}), "FM");
+    EXPECT_EQ(GetMoves({Walker, {.Abilities = UA_NONCORPOREAL}}), "");
+    EXPECT_EQ(GetMoves({{.Enchantments = UE_WRAITH_FORM}, {.Abilities = UA_NONCORPOREAL}}), "FMW");
+
+    EXPECT_EQ(GetMoves({Walker, {.Abilities = UA_WINDWALKING}}), "A");
+    EXPECT_EQ(GetMoves({Walker, {.MoveFlags = MV_FLYING}}), "");
+    EXPECT_EQ(GetMoves({Walker, {.MoveFlags = MV_FLYING, .Capacity = 2}}), "A");
+    EXPECT_EQ(GetMoves({Walker, {.Enchantments = UE_FLIGHT, .Capacity = 2}}), "A");
+    EXPECT_EQ(GetMoves({Walker, {.Mutations = CC_FLIGHT, .Capacity = 2}}), "");
+}
+
+
+TEST_F(FStacksTest, TheOriginalCountsWaysAndNotUnits)
+{
+    // Two ways to fly or to swim: enough for two
+    EXPECT_EQ(GetMoves({Walker, {.MoveFlags = MV_FLYING, .Mutations = CC_FLIGHT}}), "A");
+    EXPECT_EQ(GetMoves({Walker, {.MoveFlags = MV_SWIMMING, .Enchantments = UE_WATER_WALKING}}), "W");
+
+    // Some fly, others swim
+    EXPECT_EQ(GetMoves({{.MoveFlags = MV_FLYING}, {.MoveFlags = MV_SWIMMING}}), "W");
+    EXPECT_EQ(GetMoves({Walker, {.MoveFlags = MV_FLYING | MV_SWIMMING}}), "W");
+    EXPECT_EQ(GetMoves({{.MoveFlags = MV_SWIMMING, .Enchantments = UE_FLIGHT}}), "WA");
+    EXPECT_EQ(GetMoves({{.MoveFlags = MV_SWIMMING, .Abilities = UA_WINDWALKING}}), "W");
+
+    // Those who can do both, not by nature
+    EXPECT_EQ(GetMoves({{.Enchantments = UE_FLIGHT | UE_WATER_WALKING}}), "A");
+    EXPECT_EQ(GetMoves({{.Abilities = UA_NONCORPOREAL, .Enchantments = UE_FLIGHT}}), "FMA");
+    EXPECT_EQ(GetMoves({{.MoveFlags = MV_FLYING, .Abilities = UA_NONCORPOREAL}}), "FMA");
+
+    // One off for each way of moving of a unit in Wraith Form
+    EXPECT_EQ(GetMoves({{.MoveFlags = MV_FLYING | MV_TELEPORT, .Enchantments = UE_WRAITH_FORM}}), "FMA");
+    EXPECT_EQ(GetMoves({{.MoveFlags = MV_FLYING | MV_FORESTER, .Enchantments = UE_WRAITH_FORM}}), "FMW");
+}
+
+
+TEST_F(FStacksTest, WhoGoesOverWaterAlone)
+{
+    EXPECT_TRUE(NeedsShip(Walker));
+    EXPECT_TRUE(NeedsShip({.MoveFlags = MV_FORESTER | MV_MOUNTAINEER | MV_CAVALRY}));
+    EXPECT_TRUE(NeedsShip({.Enchantments = UE_PATH_FINDING}));
+    EXPECT_FALSE(NeedsShip({.MoveFlags = MV_FLYING}));
+    EXPECT_FALSE(NeedsShip({.MoveFlags = MV_SAILING}));
+    EXPECT_FALSE(NeedsShip({.MoveFlags = MV_SWIMMING}));
+    EXPECT_FALSE(NeedsShip({.Enchantments = UE_FLIGHT}));
+    EXPECT_FALSE(NeedsShip({.Enchantments = UE_WATER_WALKING}));
+    EXPECT_FALSE(NeedsShip({.ItemPowers = IP_FLIGHT}));
+    EXPECT_FALSE(NeedsShip({.ItemPowers = IP_WATER_WALKING}));
+    EXPECT_FALSE(NeedsShip({.Mutations = CC_FLIGHT}));
+
+    // Original bug
+    EXPECT_TRUE(NeedsShip({.Abilities = UA_NONCORPOREAL}));
+    EXPECT_TRUE(NeedsShip({.Enchantments = UE_WRAITH_FORM}));
+    EXPECT_TRUE(NeedsShip({.ItemPowers = IP_WRAITH_FORM}));
+}
+
+
+TEST_F(FStacksTest, WhoRidesByPosition)
+{
+    const FKind Flyer = {.MoveFlags = MV_FLYING};
+    EXPECT_EQ(Units->FindBoatRiders(MakeStack({Flyer, Walker, Flyer, Walker, Walker})), (std::vector<size_t>{1, 3, 4}));
+    EXPECT_EQ(Units->FindBoatRiders(MakeStack({Walker, {.Abilities = UA_WINDWALKING}, Walker})), std::vector<size_t>());
+    EXPECT_EQ(Units->FindBoatRiders(MakeStack({})), std::vector<size_t>());
+
+    std::vector<FUnit> Stack = MakeStack({Walker, {.Abilities = UA_WINDWALKING}, Walker});
+    Stack[0].MovesLeft = 2;
+    Stack[1].MovesLeft = 5;
+    Stack[2].MovesLeft = 1;
+    EXPECT_EQ(Units->GetStackMoves(Stack).MovesLeft, 5);
 }
 
 

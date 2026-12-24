@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -26,11 +27,16 @@
 #include "MOX_DEF.h"
 
 #include "CITYCALC.h"
+#include "MainScr.h"
 #include "NEXTTURN.h"
 #include "Spells132.h"
+#include "Terrain.h"
 #include "UNITTYPE.h"
 
 #include "Support/OldGame.h"
+
+// Without a header in the old code
+extern int16_t _active_stack_path_length;
 
 namespace
 {
@@ -127,6 +133,49 @@ FNumbers GetNumbers(int Slot)
 {
     return {OldGameBridge::GetUnitGoldUpkeep(Slot), OldGameBridge::GetUnitManaUpkeep(Slot), OldGameBridge::GetUnitMoves(Slot),
         OldGameBridge::GetUnitMaxHits(Slot)};
+}
+
+constexpr int16_t Untouched = 77;
+
+// Cavalry, Forester, Mountaineer, Swimming, Sailing, Flying, and one behind them that has to stay
+using FFlags = std::array<int16_t, 7>;
+
+FFlags GetFlags(const std::vector<int16_t> & Slots)
+{
+    FFlags Flags;
+    Flags.fill(Untouched);
+    OldGameBridge::GetStackMoveFlags(Slots.data(), static_cast<int>(Slots.size()), Flags.data());
+    return Flags;
+}
+
+int16_t GetMovesLeft(const std::vector<int16_t> & Slots)
+{
+    return OldGameBridge::GetStackMovesLeft(Slots.data(), static_cast<int>(Slots.size()));
+}
+
+std::vector<int16_t> GetRiders(const std::vector<int16_t> & Slots)
+{
+    std::vector<int16_t> Riders(Slots.size() + 1, Untouched);
+    const int16_t Count = OldGameBridge::FindBoatRiders(Slots.data(), static_cast<int>(Slots.size()), Riders.data());
+    EXPECT_EQ(Riders[static_cast<size_t>(Count)], Untouched);
+    Riders.resize(static_cast<size_t>(Count));
+    return Riders;
+}
+
+int16_t AddUnitWith(EUnitType Type, uint32_t Enchantments)
+{
+    const int16_t Slot = AddUnit(Person, Type);
+    _UNITS[Slot].enchantments = Enchantments;
+    return Slot;
+}
+
+void GiveItem(int16_t Player, int16_t Hero, uint32_t Powers)
+{
+    const int16_t Item = OldGameBridge::MakeItem(0, Player, 0);
+    ASSERT_NE(Item, ST_UNDEFINED);
+    _ITEMS_writable[Item].powers = Powers;
+    OldGameBridge::TakeOverGame();
+    GetGear(Player, Hero).Items[1] = Item;
 }
 
 } // namespace
@@ -539,6 +588,170 @@ TEST(FOldGameUnits, HaveNumbersWithoutBeingThere)
     const FNumbers Dead = GetNumbers(Hero);
     EXPECT_EQ(Dead.Moves, BaseMoves);
     EXPECT_GE(Dead.MaxHits, _unit_type_table[HeroType].Hits);
+}
+
+
+TEST(FOldGameUnits, MoveTogether)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    constexpr int16_t Behind = Untouched;
+    const int16_t Walker = AddUnit(Person, EUnitType::HighManBowmen);
+    const int16_t Cavalry = AddUnit(Person, EUnitType::HighManCavalry);
+    const int16_t Elves = AddUnit(Person, EUnitType::Longbowmen);
+    const int16_t Dwarves = AddUnit(Person, EUnitType::DwarfSwordsmen);
+    const int16_t Ship = AddUnit(Person, EUnitType::Trireme);
+    ASSERT_NE(_unit_type_table[ToIndex(EUnitType::HighManCavalry)].Move_Flags & MV_CAVALRY, 0);
+    EXPECT_EQ(GetFlags({Walker}), (FFlags{0, 0, 0, 0, 0, 0, Behind}));
+    EXPECT_EQ(GetFlags({Cavalry}), (FFlags{0, 0, 0, 0, 0, 0, Behind}));
+    EXPECT_EQ(GetFlags({Walker, Elves}), (FFlags{0, 1, 0, 0, 0, 0, Behind}));
+    EXPECT_EQ(GetFlags({Walker, Dwarves}), (FFlags{0, 0, 1, 0, 0, 0, Behind}));
+    EXPECT_EQ(GetFlags({Ship, Walker}), (FFlags{0, 0, 0, 0, 1, 0, Behind}));
+    EXPECT_EQ(GetFlags({AddUnitWith(EUnitType::HighManBowmen, UE_WATER_WALKING)}), (FFlags{0, 0, 0, 1, 0, 0, Behind}));
+    EXPECT_EQ(GetFlags({AddUnitWith(EUnitType::HighManBowmen, UE_FLIGHT)}), (FFlags{0, 0, 0, 0, 0, 1, Behind}));
+
+    // All of it, but never cavalry
+    const int16_t FlyingShip = AddUnitWith(EUnitType::Trireme, UE_FLIGHT | UE_PATH_FINDING);
+    const int16_t GhostShip = AddUnitWith(EUnitType::Trireme, UE_WATER_WALKING | UE_WRAITH_FORM);
+    EXPECT_EQ(GetFlags({FlyingShip, GhostShip}), (FFlags{0, 1, 1, 1, 1, 1, Behind}));
+
+    // The original answers this for a stack of nobody.
+    EXPECT_EQ(GetFlags({}), (FFlags{0, 1, 1, 0, 1, 0, Behind}));
+}
+
+
+TEST(FOldGameUnits, MoveAsFastAsTheSlowestOrTheShip)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const int16_t Fast = AddUnit(Person, EUnitType::HighManBowmen);
+    const int16_t Slow = AddUnit(Person, EUnitType::HighManBowmen);
+    const int16_t Ship = AddUnit(Person, EUnitType::Trireme);
+    _UNITS[Fast].moves2 = 4;
+    _UNITS[Slow].moves2 = 1;
+    _UNITS[Ship].moves2 = 3;
+    EXPECT_EQ(GetMovesLeft({Fast}), 4);
+    EXPECT_EQ(GetMovesLeft({Fast, Slow}), 1);
+    EXPECT_EQ(GetMovesLeft({Slow, Fast}), 1);
+    EXPECT_EQ(GetMovesLeft({Slow, Ship, Fast}), 3);
+    EXPECT_EQ(GetMovesLeft({}), 0);
+}
+
+
+TEST(FOldGameUnits, RideInTheirOrder)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const int16_t First = AddUnit(Person, EUnitType::HighManBowmen);
+    const int16_t Second = AddUnit(Person, EUnitType::HighManSpearmen);
+    const int16_t Third = AddUnit(Person, EUnitType::HighManBowmen);
+    const int16_t Flyer = AddUnitWith(EUnitType::HighManBowmen, UE_FLIGHT);
+    const int16_t Ship = AddUnit(Person, EUnitType::Trireme);
+    const int16_t WindWalker = AddUnitWith(EUnitType::HighManBowmen, UE_WIND_WALKING);
+    EXPECT_EQ(GetRiders({Third, Flyer, First, Ship, Second}), (std::vector<int16_t>{Third, First, Second}));
+    EXPECT_EQ(GetRiders({Ship, Flyer}), std::vector<int16_t>());
+    EXPECT_EQ(GetRiders({Third, First, WindWalker}), std::vector<int16_t>());
+    EXPECT_EQ(GetRiders({}), std::vector<int16_t>());
+}
+
+
+TEST(FOldGameUnits, MoveWithTheItemsOfAHero)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const int16_t Hero = static_cast<int16_t>(_units - 2);
+    const int16_t Walker = AddUnit(Person, EUnitType::HighManBowmen);
+    const FFlags Before = GetFlags({Hero});
+    ASSERT_EQ(Before[MM_FLYING], 0);
+    EXPECT_EQ(GetRiders({Walker, Hero}), (std::vector<int16_t>{Walker, Hero}));
+
+    ASSERT_NO_FATAL_FAILURE(GiveItem(Person, Hero, IP_FLIGHT));
+    EXPECT_EQ(GetFlags({Hero})[MM_FLYING], 1);
+    EXPECT_EQ(GetRiders({Walker, Hero}), std::vector<int16_t>{Walker});
+
+    // The dead have no items any more, but a stack may still have them.
+    Kill_Unit(Hero, kt_Normal);
+    Kill_Unit(Walker, kt_Normal);
+    ASSERT_FALSE(OldGameBridge::ToUnitId(Hero).IsValid());
+    ASSERT_FALSE(OldGameBridge::ToUnitId(Walker).IsValid());
+    EXPECT_EQ(GetFlags({Hero}), Before);
+    EXPECT_EQ(GetRiders({Walker, Hero}), (std::vector<int16_t>{Walker, Hero}));
+    _UNITS[Walker].enchantments = UE_WATER_WALKING;
+    _UNITS[Walker].moves2 = 1;
+    _UNITS[Hero].moves2 = 2;
+    EXPECT_EQ(GetFlags({Walker})[MM_SWIMMING], 1);
+    EXPECT_EQ(GetRiders({Walker, Hero}), std::vector<int16_t>{Hero});
+    EXPECT_EQ(GetMovesLeft({Hero, Walker}), 1);
+}
+
+
+// The path the main screen shows for the stack of a person
+TEST(FOldGameUnits, FindTheirWay)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+
+    // From a coast three squares out to the sea, where nobody is
+    int16_t CoastX = ST_UNDEFINED;
+    int16_t CoastY = ST_UNDEFINED;
+    const auto IsSea = [](int X, int Y) { return Square_Is_Sailable(static_cast<int16_t>(X), static_cast<int16_t>(Y), 0) != ST_FALSE; };
+    for(int Y = 5; (Y < 35) && (CoastX == ST_UNDEFINED); Y++)
+    {
+        for(int X = 5; (X < 50) && (CoastX == ST_UNDEFINED); X++)
+        {
+            if(!IsSea(X, Y) && IsSea(X + 1, Y) && IsSea(X + 2, Y) && IsSea(X + 3, Y))
+            {
+                CoastX = static_cast<int16_t>(X);
+                CoastY = static_cast<int16_t>(Y);
+            }
+        }
+    }
+    ASSERT_NE(CoastX, ST_UNDEFINED);
+
+    const int16_t Walker = AddUnit(Person, EUnitType::HighManBowmen);
+    const int16_t Other = AddUnit(Person, EUnitType::HighManBowmen);
+    for(const int16_t Slot : {Walker, Other})
+    {
+        _UNITS[Slot].wx = static_cast<int8_t>(CoastX);
+        _UNITS[Slot].wy = static_cast<int8_t>(CoastY);
+        _UNITS[Slot].dst_wx = static_cast<int8_t>(CoastX + 3);
+        _UNITS[Slot].dst_wy = static_cast<int8_t>(CoastY);
+        _UNITS[Slot].Status = us_GOTO;
+    }
+    _map_plane = 0;
+    _unit_stack_count = 2;
+    _unit_stack[0] = {Walker, ST_TRUE};
+    _unit_stack[1] = {Other, ST_TRUE};
+    const auto FindPathLength = [Walker]()
+    {
+        _active_stack_has_path = ST_FALSE;
+        _active_stack_path_length = 0;
+        Set_Active_Stack_Movement_Path(Walker);
+        return (_active_stack_has_path == ST_TRUE) ? _active_stack_path_length : int16_t{0};
+    };
+    EXPECT_EQ(FindPathLength(), 0);
+    _UNITS[Walker].enchantments = UE_FLIGHT;
+    EXPECT_EQ(FindPathLength(), 0);
+    _UNITS[Other].enchantments = UE_WIND_WALKING;
+    EXPECT_EQ(FindPathLength(), 3);
+}
+
+
+// Casting Plane Shift where nobody is
+TEST(FOldGameUnits, NobodyCanShiftToTheSea)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    for(int16_t X = 5; X < 55; X++)
+    {
+        if((Square_Is_Sailable(X, 20, 1) != ST_FALSE) && OldGameBridge::GetSession().GetUnits().GetAt({{X, 20}, EPlane::Arcanus}).empty()
+            && OldGameBridge::GetSession().GetUnits().GetAt({{X, 20}, EPlane::Myrror}).empty())
+        {
+            EXPECT_EQ(Cast_Plane_Shift_Check(X, 20, 0), 0);
+            return;
+        }
+    }
+    FAIL() << "no sea";
 }
 
 
