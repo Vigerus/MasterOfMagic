@@ -199,6 +199,11 @@ public:
     virtual int GetManaUpkeep(FUnitId Unit) const = 0;
     virtual int GetMoves(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) const = 0;     // per turn, in half points
     virtual int GetMaxHits(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) const = 0;   // per figure
+    // The same for a unit that is not in the module, because it only lives in a battle
+    virtual int GetGoldUpkeep(const FUnit & Unit) const = 0;
+    virtual int GetManaUpkeep(const FUnit & Unit) const = 0;
+    virtual int GetMoves(const FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const = 0;
+    virtual int GetMaxHits(const FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const = 0;
     virtual int GetFame(FWizardId Wizard, const FOverlandEnchantmentSet & Enchantments) const = 0;  // of the wizard, the heroes and Just Cause
     virtual FStackMoves GetStackMoves(const std::vector<FUnitId> & Stack) const = 0;
     // The units of the stack that need a ship on water. 0 with a wind walker, who carries them.

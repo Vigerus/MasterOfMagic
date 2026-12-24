@@ -8,6 +8,8 @@
 #ifndef GAME_OLD_GAME_UNITS_H
 #define GAME_OLD_GAME_UNITS_H
 
+#include <cstdint>
+
 namespace OldGameBridge
 {
 
@@ -19,6 +21,17 @@ void AddUnitSlot();
 void DropLastUnitSlot();
 // Closes the gap. The slots behind it move, the units keep their IDs.
 void RemoveUnitSlot(int Slot);
+
+// Also for slots that are not in the module: summoned in a battle, dead, or the one behind the last unit
+int16_t GetUnitGoldUpkeep(int Slot);
+int16_t GetUnitManaUpkeep(int Slot);
+int16_t GetUnitMoves(int Slot);             // per turn, in half points
+int16_t GetUnitMaxHits(int Slot);           // per figure
+
+int16_t GetFame(int Player);                // negative after a big loss. The neutral player has none.
+int16_t GetArmyGoldUpkeep(int Player);      // without what fame pays, at least 0
+int16_t GetArmyManaUpkeep(int Player);      // only the units
+int16_t GetArmyFoodUpkeep(int Player);
 
 } // namespace OldGameBridge
 

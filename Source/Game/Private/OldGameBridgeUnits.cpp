@@ -100,6 +100,10 @@ public:
     int GetManaUpkeep(FUnitId Unit) const override { return Module().GetManaUpkeep(Unit); }
     int GetMoves(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) const override { return Module().GetMoves(Unit, Enchantments); }
     int GetMaxHits(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) const override { return Module().GetMaxHits(Unit, Enchantments); }
+    int GetGoldUpkeep(const FUnit & Unit) const override { return Module().GetGoldUpkeep(Unit); }
+    int GetManaUpkeep(const FUnit & Unit) const override { return Module().GetManaUpkeep(Unit); }
+    int GetMoves(const FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const override { return Module().GetMoves(Unit, Enchantments); }
+    int GetMaxHits(const FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const override { return Module().GetMaxHits(Unit, Enchantments); }
     int GetFame(FWizardId Wizard, const FOverlandEnchantmentSet & Enchantments) const override { return Module().GetFame(Wizard, Enchantments); }
     FStackMoves GetStackMoves(const std::vector<FUnitId> & Stack) const override { return Module().GetStackMoves(Stack); }
     std::vector<FUnitId> GetBoatRiders(const std::vector<FUnitId> & Stack) const override { return Module().GetBoatRiders(Stack); }

@@ -77,7 +77,8 @@ FUnit ReadUnit(int Slot)
     Unit.Enchantments = Old.enchantments;
     Unit.RoadTurnsLeft = Old.Rd_Constr_Left;
     Unit.RoadStart = FMapSquare{Old.Rd_From_X, Old.Rd_From_Y};
-    if(Old.Hero_Slot > ST_UNDEFINED)
+    // A dead hero has no owner any more, and so no gear.
+    if((Old.Hero_Slot > ST_UNDEFINED) && (Old.owner_idx >= 0) && (Old.owner_idx <= NEUTRAL_PLAYER_IDX))
     {
         const s_OWNED_HERO & OldGear = _players[Old.owner_idx].Heroes[Old.Hero_Slot];
         FHeroGear Hero;
@@ -87,6 +88,13 @@ FUnit ReadUnit(int Slot)
         Unit.Hero = Hero;
     }
     return Unit;
+}
+
+// The one of the module if it is there, otherwise what is in the slot
+FUnit GetUnit(int Slot)
+{
+    const FUnitId Id = ToUnitId(Slot);
+    return Id.IsValid() ? *Module().Find(Id) : ReadUnit(Slot);
 }
 
 void WriteUnit(const FUnit & Unit, int Slot)
@@ -271,6 +279,56 @@ void OldGameBridge::RemoveUnitSlot(int Slot)
     std::memmove(static_cast<void *>(_UNITS + Slot), _UNITS + Slot + 1, Behind * sizeof(s_UNIT));
     _units_writable--;
     UnitIds[static_cast<size_t>(_units)] = FUnitId();
+}
+
+
+int16_t OldGameBridge::GetUnitGoldUpkeep(int Slot)
+{
+    return static_cast<int16_t>(Module().GetGoldUpkeep(GetUnit(Slot)));
+}
+
+
+int16_t OldGameBridge::GetUnitManaUpkeep(int Slot)
+{
+    return static_cast<int16_t>(Module().GetManaUpkeep(GetUnit(Slot)));
+}
+
+
+int16_t OldGameBridge::GetUnitMoves(int Slot)
+{
+    return static_cast<int16_t>(Module().GetMoves(GetUnit(Slot), ReadOverlandEnchantments()));
+}
+
+
+int16_t OldGameBridge::GetUnitMaxHits(int Slot)
+{
+    return static_cast<int16_t>(Module().GetMaxHits(GetUnit(Slot), ReadOverlandEnchantments()));
+}
+
+
+int16_t OldGameBridge::GetFame(int Player)
+{
+    const bool bIsWizard = (Player >= 0) && (Player < _num_players);
+    return static_cast<int16_t>(bIsWizard ? Module().GetFame(ToWizardId(Player), ReadOverlandEnchantments()) : 0);
+}
+
+
+int16_t OldGameBridge::GetArmyGoldUpkeep(int Player)
+{
+    const int Upkeep = Module().GetTotals(ToWizardId(Player)).GoldUpkeep - GetFame(Player);
+    return static_cast<int16_t>(std::max(Upkeep, 0));
+}
+
+
+int16_t OldGameBridge::GetArmyManaUpkeep(int Player)
+{
+    return static_cast<int16_t>(Module().GetTotals(ToWizardId(Player)).ManaUpkeep);
+}
+
+
+int16_t OldGameBridge::GetArmyFoodUpkeep(int Player)
+{
+    return static_cast<int16_t>(Module().GetTotals(ToWizardId(Player)).NormalUnits);
 }
 
 
