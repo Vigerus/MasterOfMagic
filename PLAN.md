@@ -69,7 +69,8 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 3 | **Units: the turn.** Moves, healing, levels, mercenaries | `Heal_All_Units`, `Do_All_Units_XP_Check`, `Generate_Mercenaries`, `Calc_Unit_Level` and the unit part of `Update_Units_MvsSts` are gone. The window for a hero's new level comes from the event |
+| 3 | **Units: the turn.** Moves, levels, healing | `Heal_All_Units`, `Do_All_Units_XP_Check`, `Calc_Unit_Level` and the unit part of `Update_Units_MvsSts` are gone. The window for a hero's new level comes from the event, with the same pictures |
+| 3b | **Units: mercenaries** | `Generate_Mercenaries` is gone |
 | 4 | **Units: create and hire** | `Create_Unit`, `Hire_Hero` and `Apply_Chaos_Channels` are gone |
 | 5 | **Units: lose** | `Kill_Unit` and `Unit_Base_Level` are gone, `Evict_Weakest_Unit` asks the module |
 | 6 | **Towns: corrections and merge.** The decisions below | `module/towns` is in `modules`, its comparisons pass without corrections of their own |
@@ -172,6 +173,7 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `Fonts.cpp`, `Set_Font_Colors_15`: reads 16 colours, but `Main_Screen_Draw_Summary_Window` gives it 4 and `Draw_Unit_StatFig` 2, so the rest of the block gets what is in memory behind them.
 - `STU_UTIL.cpp`, around line 150: gives `putenv()` a text that only lives as long as the function. Whoever reads the environment later, for example SDL at the start, reads memory that is used again.
 - `MainScr.cpp`, `Draw_Unit_StatFig`: the map can still show a unit that died in the same turn. Its owner is -1, so its banner is read from memory before `_players`. Found when a computer player fights at a lair.
+- `LVLMAKE.cpp`: the hotkey of the window for a hero's new level is the text `0x1B` instead of the character, so the key 0 closes it and Esc does not. A mistake of ReMoM.
 - `Fields.cpp`: `Enable_Cancel` and `Disable_Cancel` do the opposite of their names.
 
 **Not checked in the game yet:** nobody has played the game since `1ab8fa02`. Visual Studio builds `modules` with `/W4 /WX` since 2026-12-24, and the tests run there as well, but no test opens most of the windows. Nobody has listened to the scream or looked at the troll houses.
