@@ -32,6 +32,8 @@ inline FMapPosition MakePosition(int X, int Y, int Plane)
     return FMapPosition{{static_cast<int16_t>(X), static_cast<int16_t>(Y)}, static_cast<EPlane>(Plane)};
 }
 
+FItem ReadItemAt(int Slot);     // of _ITEMS
+
 // For methods of a new interface that have no old function behind them
 template<typename T>
 T NotConnected(T Value)

@@ -690,6 +690,14 @@ void OldGameBridge::WriteHero(FWizardId Wizard, EUnitType Type, const FHero & He
 }
 
 
+FItem OldGameBridge::ReadItemAt(int Slot)
+{
+    FItem Item = ReadItem(_ITEMS[Slot]);
+    Item.Id = ToItemId(Slot);
+    return Item;
+}
+
+
 std::vector<FItem> OldGameBridge::ReadItems()
 {
     std::vector<FItem> Items;
@@ -697,8 +705,7 @@ std::vector<FItem> OldGameBridge::ReadItems()
     {
         if(_ITEMS[Slot].cost > 0)
         {
-            Items.push_back(ReadItem(_ITEMS[Slot]));
-            Items.back().Id = ToItemId(Slot);
+            Items.push_back(ReadItemAt(Slot));
         }
     }
     return Items;

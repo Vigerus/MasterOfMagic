@@ -56,7 +56,7 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 
 ## Next
 
-The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** The tasks are in the `CLAUDE.md` of the modules. [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md) and [World](Source/World/CLAUDE.md) (lairs) are finished, merged and connected. [Units](Source/Units/CLAUDE.md) (units, heroes, items) is finished and merged, but not connected. [Towns](Source/Towns/CLAUDE.md) is ready to start.
+The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** The tasks are in the `CLAUDE.md` of the modules. [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md) and [World](Source/World/CLAUDE.md) (lairs) are finished, merged and connected. [Units](Source/Units/CLAUDE.md) (units, heroes, items) is finished and merged, but not connected. [Towns](Source/Towns/CLAUDE.md) and the first part of [Battle](Source/Battle/CLAUDE.md) (values, damage, attacks) are ready to start, at the same time.
 
 | Step | State |
 |---|---|
@@ -75,7 +75,7 @@ The architecture is built by an architect agent and up to three module agents at
 |---|---|---|
 | 1 to 3 | World: lairs, Pathfinding, Wizards | decided |
 | 4 | Units, in two tasks: units, and heroes with items | almost everything needs it; large |
-| 5 | Battle | needs only a setup, so it can run next to everything else, and it is the longest |
+| 5 | Battle, in three parts: rules of units and attacks; turns, movement and spells; the battle as a whole | needs only a setup, so it can run next to everything else, and it is the longest |
 | 6 | Towns | needs Wizards and Units |
 | 7 | World: nodes, terrain, roads, exploration, monsters | needs Units; the map generator at the end |
 | 8 | Diplomacy | small, needs Wizards |

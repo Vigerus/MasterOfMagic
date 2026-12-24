@@ -11,6 +11,7 @@
 #include <memory>
 #include <vector>
 
+#include "BattleState.h"
 #include "IBattles.h"
 #include "IHeroes.h"
 #include "IItems.h"
@@ -23,6 +24,8 @@
 #include "IWizards.h"
 #include "OldGameData.h"
 #include "RandomGenerator.h"
+
+struct s_BATTLE_UNIT;
 
 namespace OldGameBridge
 {
@@ -71,6 +74,15 @@ std::vector<FCapital> ReadCapitals();       // of wizards who have one
 const ITownMap & GetTownMap();
 FTownInput ReadTownInput(const FOverlandEnchantmentSet & Enchantments);     // keeps a reference to the enchantments
 FTownBonus ReadTownBonus(FWizardId Wizard);
+
+// The battle in battle_units[] and the globals around it. Only while there is one: the arrays are in memory that is used again.
+// Writing changes what IBattleRules changes: the units, the sides and the walls. What is only for drawing stays.
+FBattleState ReadBattle();
+void WriteBattle(const FBattleState & State);
+FBattleWorld ReadBattleWorld();
+FBattleUnitSource ReadBattleUnitSource(int UnitSlot);           // index in _UNITS
+FBattleUnit ReadBattleUnit(const s_BATTLE_UNIT & Old);
+void WriteBattleUnit(const FBattleUnit & Unit, s_BATTLE_UNIT & Old);
 
 FTerrainMoveCosts ReadTerrainMoveCosts(EPlane Plane);
 

@@ -9,6 +9,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 | Folder | What is in it |
 |---|---|
 | `Private/Support` | `FOldGame` plays the old game without a window: new world from a seed, load a save, play a turn, capture a screen. `CheckExpectedText` compares with a file in `Expected` |
+| | `FOldBattle` is an old battle without its screen, to compare the rules of `Battle` |
 | `Private/RecordedGames` | 3 seeds, 60 turns each, a hash of every part of the save every 10 turns |
 | `Private/Screens` | main, armies, cities, magic and city screen: a hash of the picture and the palette |
 | `Private/<Module>` | the tests of that module |
