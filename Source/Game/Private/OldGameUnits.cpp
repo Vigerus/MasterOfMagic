@@ -11,12 +11,17 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
 
+#include "COMBINIT.h"
+#include "Combat.h"
+#include "GameEvents.h"
+#include "LVLMAKE.h"
 #include "NEXTTURN.h"
 #include "OldGameBridge.h"
 #include "OldGameBridgeHelpers.h"
@@ -201,6 +206,39 @@ std::optional<size_t> FindOffset(const void * Field, const T * Table, size_t Cou
     return static_cast<size_t>(static_cast<const char *>(Field) - reinterpret_cast<const char *>(Table));
 }
 
+// Random numbers are used up unit by unit, and the original goes by slots. The module can have another order.
+void SortModuleBySlots()
+{
+    assert(std::all_of(_UNITS, _UNITS + _units, IsOnMap) && "the original would also roll for the dead and the recalled");
+    Module().TakeOver(ReadUnits());
+}
+
+// The module is in the middle of Train() and the slot is not refreshed. Only the damage can be older there, which does not matter here.
+bool ResistsStasis(FUnitId Unit)
+{
+    s_BATTLE_UNIT BattleUnit = {};
+    Load_Battle_Unit(ToUnitSlot(Unit), &BattleUnit);
+    return Combat_Resistance_Check(BattleUnit, -5, sbr_Sorcery) == 0;
+}
+
+// Opens its window while the module goes through its units, so nothing in there may create or remove one.
+// The window wants the old level and adds 1 itself, also when the hero has reached more.
+void ShowNewLevel(const FGameEvent & Event)
+{
+    const FHeroReachedLevel * Reached = std::get_if<FHeroReachedLevel>(&Event);
+    if((Reached == nullptr) || (ToPlayerIndex(Reached->Wizard) != HUMAN_PLAYER_IDX))
+    {
+        return;
+    }
+    const int16_t Slot = ToUnitSlot(Reached->Hero);
+    const int8_t OldLevel = _UNITS[Slot].Level;
+    // Before the first write, which sends the whole slot to the module, with the old experience if it still has that.
+    RefreshUnits();
+    _UNITS[Slot].Level = OldLevel;
+    Hero_LevelUp_Popup(Slot);
+    _UNITS[Slot].Level = static_cast<int8_t>(Reached->Level);
+}
+
 } // namespace
 
 
@@ -345,6 +383,41 @@ int16_t OldGameBridge::FindBoatRiders(const int16_t * Slots, int Count, int16_t 
     const std::vector<size_t> Positions = Module().FindBoatRiders(GetStack(Slots, Count));
     std::transform(Positions.begin(), Positions.end(), Riders, [Slots](size_t Position) { return Slots[Position]; });
     return static_cast<int16_t>(Positions.size());
+}
+
+
+void OldGameBridge::UpdateUnitLevel(int Slot)
+{
+    FUnit Unit = GetUnit(Slot);
+    Module().UpdateLevel(Unit, ReadOverlandEnchantments());
+    s_UNIT & Old = _UNITS[Slot];
+    Old.XP = static_cast<int16_t>(Unit.Experience);
+    Old.enchantments = Unit.Enchantments;
+    Old.Level = static_cast<int8_t>(Unit.Level);
+}
+
+
+void OldGameBridge::TrainUnits()
+{
+    SortModuleBySlots();
+    const FDelegateHandle Windows = GetSession().GetEvents().Add(ShowNewLevel);
+    Module().Train(ReadOverlandEnchantments(), ReadTimeStop(), ResistsStasis);
+    RefreshUnits();
+}
+
+
+void OldGameBridge::HealUnits()
+{
+    SortModuleBySlots();
+    Module().Heal(ReadOverlandEnchantments(), ReadTimeStop(), ReadGarrisonedTowns());
+    RefreshUnits();
+}
+
+
+void OldGameBridge::RefreshUnitMoves()
+{
+    Module().RefreshMoves(ReadOverlandEnchantments());
+    RefreshUnits();
 }
 
 

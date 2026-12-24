@@ -147,10 +147,6 @@ int16_t Hero_Slot_Open(int16_t player_idx);
 // drake178: CTY_GetGoldUpkeep()
 int16_t City_Gold_Mainanence(int16_t city_idx);
 
-// WZD o120p23
-// drake178: UNIT_GetLevel()
-int16_t Calc_Unit_Level(int16_t unit_idx);
-
 // WZD o120p24
 // drake178: UNIT_GetBaseLevel()
 int16_t Unit_Base_Level(int16_t unit_idx);

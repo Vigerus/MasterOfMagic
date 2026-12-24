@@ -52,7 +52,6 @@
 #include "Lair.h"
 #include "OverSpel.h"
 #include "DIPLOMAC.h"
-#include "LVLMAKE.h"
 #include "CityQueue.h"
 #include "CityScr.h"  /* City_Screen(); */
 #include "MainScr.h"
@@ -145,12 +144,6 @@ char cnst_TooManyUnits[] = ". You must disband some units if you wish to build o
 
 
 // WZD dseg:CA66                                                 BEGIN: ovr140 - Uninitialized Data
-
-// WZD dseg:CA66
-/*
-heal_points = max_hp / divisor
-*/
-SAMB_ptr unit_heal_rate_divisors;
 
 // WZD dseg:CA6A 00 00                                           dw 0
 // WZD dseg:CA6C 00 00                                           dw 0
@@ -562,34 +555,7 @@ updates Finished, Status, moves2_max, moves2
 */
 void Update_Units_MvsSts(void)
 {
-    int16_t itr_units = 0;
-
-    for(itr_units = 0; itr_units < _units; itr_units++)
-    {
-        // default all to 'orderable'
-        _UNITS[itr_units].Finished = ST_FALSE;
-
-        // if *busy* doing "PATROL", "BUILD", or "CASTING", (re-)set to 'unorderable'
-        if(
-            (_UNITS[itr_units].Status == us_Patrol) ||
-            (_UNITS[itr_units].Status == us_BuildRoad) ||
-            (_UNITS[itr_units].Status == us_Casting)
-        )
-        {
-            _UNITS[itr_units].Finished = ST_TRUE;
-        }
-
-        if((_UNITS[itr_units].Status == us_Wait) || (_UNITS[itr_units].Status == us_ReachedDest))
-        {
-            _UNITS[itr_units].Status = us_Ready;
-        }
-
-        _UNITS[itr_units].moves2_max = (int8_t)OldGameBridge::GetUnitMoves(itr_units);
-
-        _UNITS[itr_units].moves2 = _UNITS[itr_units].moves2_max;
-
-    }
-
+    OldGameBridge::RefreshUnitMoves();
     All_AI_Players_Contacted();
 
 }
@@ -943,15 +909,13 @@ void Next_Turn_Calc(void)
 /* CLAUDE */ PERF_CALL(All_City_Removed_Buildings());
 
 
-    // Do_All_Units_XP_Check();
-/* CLAUDE */ PERF_CALL(Do_All_Units_XP_Check());
+/* CLAUDE */ PERF_CALL(OldGameBridge::TrainUnits());
     /* CLAUDE: GD point 631 -- _UNITS after Do_All_Units_XP_Check (before the following
      * Heal_All_Units), mirroring OG's far-return into Next_Turn_Calc+0x210.  Fire once. */
     STU_GD_ONCE("631_Do_All_Units_XP_Check_Return_U", STU_GD_Dump_Units("631_Do_All_Units_XP_Check_Return_U"));  /* CLAUDE */
 
 
-    // Heal_All_Units();
-/* CLAUDE */ PERF_CALL(Heal_All_Units());
+/* CLAUDE */ PERF_CALL(OldGameBridge::HealUnits());
     /* CLAUDE: GD point 632 -- _UNITS after Heal_All_Units, before the following
      * Record_History(), mirroring OG's far-return into Next_Turn_Calc.  Fire once. */
     STU_GD_ONCE("632_Heal_All_Units_Return_U", STU_GD_Dump_Units("632_Heal_All_Units_Return_U"));  /* CLAUDE */
@@ -1140,7 +1104,7 @@ int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy
         {
             R_Param = (abs(R_Param) - 1);
             _UNITS[_units].XP = TBL_Experience[R_Param];
-            _UNITS[_units].Level = (int8_t)Calc_Unit_Level(_units);
+            OldGameBridge::UpdateUnitLevel(_units);
         }
     }
     else  /* ((R_Param >= 0) && R_Param < 2000) */
@@ -1216,7 +1180,7 @@ int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy
         {
             Apply_Chaos_Channels(_units);
         }
-        _UNITS[_units].Level = (int8_t)Calc_Unit_Level(_units);
+        OldGameBridge::UpdateUnitLevel(_units);
     }
 
     goto Done_Success;
@@ -3817,255 +3781,6 @@ void Player_Gets_Spell(int16_t player_idx, int16_t spell_idx, int16_t New_Resear
 }
 
 
-// WZD o140p22
-/*
-Page 74  (PDF Page 79)
-Unit Size and Healing
-Healing rates are 5% of total hit points (of the undamaged figure) per turn when units are outside of cities, 10% when garrisoned in cities, and 15% when garrisoned in cities that have an animist’s guild. 
-Finally, when units occupy map squares with Natural Healers (see Special Unit Abilities), they heal an additional 20% of their total hit points per game turn!
-*/
-/**
- * @brief Applies healing to a single unit using either fractional or fixed-rate logic.
- *
- * @details
- * Computes the unit's total undamaged hit-point pool as:
- * @c Figures * Unit_Hit_Points(unit_idx), then applies one of two healing modes.
- *
- * When @p flag is @c ST_FALSE:
- * - Interprets @p fraction as a divisor for per-turn healing.
- * - Converts the fractional rate into whole damage-point recovery using integer
- *   accumulation plus one probabilistic remainder roll.
- * - Clamps resulting @c _UNITS[unit_idx].Damage to a minimum of zero.
- *
- * When @p flag is nonzero:
- * - Applies a fixed 20% heal using @c hits_total / 5.
- * - Marks @c unit_heal_rate_divisors[unit_idx] as
- *   @c NATURAL_HEALER_ALREADY_APPLIED to prevent duplicate natural-healer
- *   processing in the same turn.
- *
- * @param unit_idx Index of the unit in @c _UNITS[] to heal.
- * @param fraction Healing-rate divisor used in normal mode
- *                 (for example, @c 20 => 5%, @c 10 => 10%, @c 6 => ~15%).
- * @param flag Healing mode selector:
- *             @c ST_FALSE for divisor-based healing,
- *             nonzero for fixed 20% natural-healer healing.
- *
- * @return This function returns no value.
- *
- * @note Healing is skipped in normal mode when the unit already has zero damage.
- * @note The probabilistic remainder path uses @c Random(fraction).
- * @note This routine mutates @c _UNITS[unit_idx].Damage directly.
- *
- * @see Heal_All_Units(), Unit_Hit_Points()
- */
-void Heal_Unit(int16_t unit_idx, int16_t fraction, int16_t flag)
-{
-    int16_t hits_total = 0;
-    hits_total = _unit_type_table[_UNITS[unit_idx].type].Figures * OldGameBridge::GetUnitMaxHits(unit_idx);
-    // if(flag == ST_FALSE)
-    // {
-    //     if(_UNITS[unit_idx].Damage < hits_total)
-    //     {
-    //         if(_UNITS[unit_idx].Damage > 0)
-    //         {
-    //             while(hits_total > fraction)
-    //             {
-    //                 _UNITS[unit_idx].Damage -= 1;
-    //                 hits_total -= fraction;
-    //             }
-    //             if(Random(fraction) <= hits_total)
-    //             {
-    //                 _UNITS[unit_idx].Damage -= 1;
-    //             }
-    //             SETMIN(_UNITS[unit_idx].Damage, 0);
-    //         }
-    //     }
-    // }
-    // else
-    // {
-    //     _UNITS[unit_idx].Damage = (_UNITS[unit_idx].Damage - (hits_total / 5));  /* 20% */
-    //     SETMIN(_UNITS[unit_idx].Damage, 0);
-    //     unit_heal_rate_divisors[unit_idx] = NATURAL_HEALER_ALREADY_APPLIED;
-    // }
-    /* CLAUDE */  /* REBUG */  /* asm: cmp flag, e_ST_FALSE / jz natural - the Healer branch comes first */
-    if(flag != ST_FALSE)
-    {
-        _UNITS[unit_idx].Damage = (_UNITS[unit_idx].Damage - (hits_total / 5));  /* 20% */
-        SETMIN(_UNITS[unit_idx].Damage, 0);
-        /* OGBUG  marks the healed unit by overwriting its natural-heal divisor byte (20 / 10 / 6) with 66: Heal_All_Units walks units in index order, so a unit with a HIGHER index than the Healer then gets its own natural step with divisor 66 (about one point per 66 hits) */
-        unit_heal_rate_divisors[unit_idx] = NATURAL_HEALER_ALREADY_APPLIED;
-    }
-    else
-    {
-        if(_UNITS[unit_idx].Damage < hits_total)
-        {
-            if(_UNITS[unit_idx].Damage > 0)
-            {
-                while(hits_total > fraction)
-                {
-                    _UNITS[unit_idx].Damage -= 1;
-                    hits_total -= fraction;
-                }
-                if(Random(fraction) <= hits_total)
-                {
-                    _UNITS[unit_idx].Damage -= 1;
-                }
-                SETMIN(_UNITS[unit_idx].Damage, 0);
-            }
-        }
-    }
-}
-
-
-// WZD o140p23
-/*
-Page 74  (PDF Page 79)
-Unit Size and Healing
-Healing rates are 5% of total hit points (of the undamaged figure) per turn when units are outside of cities, 10% when garrisoned in cities, and 15% when garrisoned in cities that have an animist’s guild. 
-Finally, when units occupy map squares with Natural Healers (see Special Unit Abilities), they heal an additional 20% of their total hit points per game turn!
-*/
-/**
- * @brief Applies end-of-turn healing to all units on the overland map.
- *
- * @details
- * Builds a per-unit healing-rate table, then performs two healing passes:
- *
- * 1. Base healing-rate assignment:
- *    - Initializes every unit to field healing (divisor 20, i.e. 5%).
- *    - For units returned by @c Army_At_City(), upgrades rate to city healing
- *      (divisor 10, i.e. 10%).
- *    - If the city has an Animist's Guild, upgrades to divisor 6 (~15%).
- *
- * 2. Unit iteration and healing application:
- *    - Applies normal fractional healing through @c Heal_Unit(..., ST_FALSE)
- *      to living, non-undead units (subject to Time Stop filtering).
- *    - For stacks containing a unit with @c UA_HEALER, applies one extra fixed
- *      20% natural-healer heal via @c Heal_Unit(..., ST_TRUE) to eligible
- *      companions not already marked as healed this turn.
- *
- * The routine also preserves known legacy behavior in the city/stack filtering
- * branches, including OGBUG: paths retained for compatibility.
- *
- * @return This function returns no value.
- *
- * @note Allocates and writes @c unit_heal_rate_divisors for per-turn healing
- *       bookkeeping.
- * @note Undead and Death-realm race-type units are excluded from healing.
- * @note Natural-healer extra healing uses
- *       @c NATURAL_HEALER_ALREADY_APPLIED as a per-unit sentinel.
- * @note Under Time Stop, only units of the active Time Stop player are
- *       processed.
- *
- * @see Heal_Unit(), Army_At_City(), Army_At_Square_1()
- */
-void Heal_All_Units(void)
-{
-    int16_t troops[MAX_STACK] = { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-    int16_t var_16[MAX_STACK] = { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-    int16_t troops_has_human_player_units = 0;
-    int16_t troop_count = 0;
-    int16_t itr_troops = 0;
-    int16_t itr = 0;
-    int16_t itr_units = 0;
-    int16_t itr_cities = 0;
-    unit_heal_rate_divisors = Allocate_First_Block(_screen_seg, (4 + (_units / 16)));
-    for(itr_units = 0; itr_units < _units; itr_units++)
-    {
-        unit_heal_rate_divisors[itr_units] = 20;
-    }
-    for(itr_cities = 0; itr_cities < _cities; itr_cities++)
-    {
-        Army_At_City(itr_cities, &troop_count, &troops[0]);
-        for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
-        {
-            /* OGBUG: conflicting condition, will always jump; Army_At_City() already filters by owner */
-            if(_UNITS[troops[itr_troops]].owner_idx != _CITIES[itr_cities].owner_idx)
-            {
-                Kill_Unit(troops[itr_troops], kt_Disappeared);
-            }
-        }
-        for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
-        {
-            unit_heal_rate_divisors[troops[itr_troops]] = 10;
-        }
-        if(_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::AnimistsGuild)] > bs_Replaced)
-        {
-            for (itr_troops = 0; itr_troops < troop_count; itr_troops++)
-            {
-                unit_heal_rate_divisors[troops[itr_troops]] = 6;
-            }
-        }
-    }
-    for(itr_units = 0; itr_units < _units; itr_units++)
-    {
-        if(g_timestop_player_num != 0)
-        {
-            if(_UNITS[itr_units].owner_idx != (g_timestop_player_num - 1))
-            {
-                continue;
-            }
-        }
-        if(
-            (_unit_type_table[_UNITS[itr_units].type].race_type != ToIndex(ERace::Death))
-            &&
-            ((_UNITS[itr_units].mutations & UM_UNDEAD) == 0)
-        )
-        {
-            /* OGBUG  the divisor may already be 66 here: a Healer with a lower index has healed this unit and overwritten its byte (see Heal_Unit) */
-            Heal_Unit(itr_units, unit_heal_rate_divisors[itr_units], ST_FALSE);
-        }
-        if((_unit_type_table[_UNITS[itr_units].type].Abilities & UA_HEALER) != 0)
-        {
-            Army_At_Square_1(_UNITS[itr_units].wx, _UNITS[itr_units].wy, _UNITS[itr_units].wp, &troop_count, &troops[0]);
-            /* OGBUG: `(troop_count > MAX_STACK)` is impossible - this whole block is dead code */
-            if(troop_count > MAX_STACK)
-            {
-                troops_has_human_player_units = ST_FALSE;
-                for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
-                {
-                    if(_UNITS[troops[itr_troops]].owner_idx == NEUTRAL_PLAYER_IDX)
-                    {
-                        Kill_Unit(troops[itr_troops], kt_Disappeared);
-                    }
-                    if(_UNITS[troops[itr_troops]].owner_idx == HUMAN_PLAYER_IDX)
-                    {
-                        troops_has_human_player_units = ST_TRUE;
-                    }
-                }
-                if(troops_has_human_player_units == ST_TRUE)
-                {
-                    for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
-                    {
-                        if(_UNITS[troops[itr_troops]].owner_idx != HUMAN_PLAYER_IDX)
-                        {
-                            Kill_Unit(troops[itr_troops], kt_Disappeared);
-                        }
-                    }
-                }
-                // else
-                // {
-                //     Army_At_Square_1(_UNITS[itr_units].wx, _UNITS[itr_units].wy, _UNITS[itr_units].wp, &troop_count, &troops[0]);
-                // }
-                Army_At_Square_1(_UNITS[itr_units].wx, _UNITS[itr_units].wy, _UNITS[itr_units].wp, &troop_count, &troops[0]);  /* CLAUDE */  /* REBUG */  /* asm: loc_C67FB is reached from both paths - not an else */
-            }
-            for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
-            {
-                if(
-                    (_unit_type_table[_UNITS[troops[itr_troops]].type].race_type != ToIndex(ERace::Death))
-                    &&
-                    ((_UNITS[troops[itr_troops]].mutations & UM_UNDEAD) == 0)
-                    &&
-                    (unit_heal_rate_divisors[troops[itr_troops]] != NATURAL_HEALER_ALREADY_APPLIED)  /* NOTE: 66 is set in Heal_Unit() */
-                )
-                {
-                    Heal_Unit(troops[itr_troops], 0, ST_TRUE);
-                }
-            }
-        }
-    }
-}
-
-
 // WZD o140p24
 // MoO2  Module: DIPLOMAC  Diplomacy_Growth_()
 /**
@@ -4196,190 +3911,6 @@ void Diplomacy_Growth_For_Enchantments(void)
         if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::HolyArms)] > 0)
         {
             Change_Relations_For_Enchantments(itr_players, ToIndex(ESpell::HolyArms), 10);
-        }
-    }
-}
-
-
-// WZD o140p25
-// MoO2  Module: INITSHIP  Repair_Ships_At_Colonies_()
-// Next_Turn_Calc_() |-> Do_All_Ships_XP_Check_() |-> Best_Instructor_Bonus_(); Do_XP_For_Ship_() |-> Do_Academy_At_Location_Check_(); Calc_Ship_Level_()
-/**
- * @brief Advances per-turn unit experience and related hero mastery effects.
- *
- * @details
- * Iterates all units and applies the end-of-turn XP progression path, then
- * performs hero-specific and army-specific follow-up checks. The function:
- * - Fully heals units protected by Herb Mastery, except undead/Death units.
- * - Processes Stasis mutation state transitions and resistance checks.
- * - Grants 1 XP to eligible non-fantastic, non-undead units when not blocked
- *   by Time Stop.
- * - Recomputes each unit's level through @c Calc_Unit_Level().
- * - Tracks hero-level changes for human-controlled units so the UI can react
- *   when a hero levels up.
- * - Scans each player's heroes and their stacks to apply Armsmaster-related
- *   XP bonuses when a hero is stationed with other units on the same square.
- *
- * @return This function returns no value.
- *
- * @note Uses a static battle-unit buffer for resistance checks.
- * @note The processed hero list is backed by a one-slot offset array so the
- *       legacy @c Hero_Slot == -1 write does not underflow.
- * @note XP gain is suppressed for units outside the active Time Stop player
- *       when Time Stop is in effect.
- *
- * @see Calc_Unit_Level(), Load_Battle_Unit(), Combat_Resistance_Check(),
- *      Player_Hero_Casting_Skill()
- */
-void Do_All_Units_XP_Check(void)
-{
-    /* TODO  init to zeroes (But, HOW!?!?!) */  static struct s_BATTLE_UNIT battle_unit;  // // sizeof: 6Eh  110d
-    // int16_t processed_hero_list[NUM_HEROES] = { 0, 0, 0, 0, 0, 0 };
-    /* HACK */ int16_t processed_hero_list_backing[NUM_HEROES + 1] = { 0, 0, 0, 0, 0, 0, 0 };  /* +1 leading slot absorbs the OG Hero_Slot == -1 write */
-    /* HACK */ int16_t * processed_hero_list = &processed_hero_list_backing[1];
-    int16_t troop_list[MAX_STACK] = { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-    int16_t hero_level = 0;
-    int16_t hero_unit_idx = 0;
-    int16_t troop_count = 0;
-    int16_t highest_armsmaster_xp = 0;
-    int16_t xp_gain = 0;
-    int16_t itr_heroes = 0;
-    int16_t itr_units = 0;
-    int16_t itr_players = 0;
-    int16_t itr_troops = 0;
-    int8_t hero_slot = 0;  // DNE in Dasm
-    memset(&battle_unit, 0, sizeof(struct s_BATTLE_UNIT));
-    for(itr_units = 0; itr_units < _units; itr_units++)
-    {
-        // Herb Mastery:  Nature. Global Enchantment;  Casting Cost: 1000 mana;  Upkeep: 10 mana/turn. Very Rare.
-        // Completely heals all of a wizard’s damaged units every game turn.
-        if(
-            (_players[_UNITS[itr_units].owner_idx].Globals[ToIndex(EOverlandEnchantment::HerbMastery)] > 0)
-            &&
-            (_unit_type_table[_UNITS[itr_units].type].race_type != ToIndex(ERace::Death))
-            &&
-            ((_UNITS[itr_units].mutations & UM_UNDEAD) == 0)
-        )
-        {
-            _UNITS[itr_units].Damage = 0;
-        }
-        /*
-            BEGIN:  Stasis
-        */
-        if((_UNITS[itr_units].mutations & C_STASISLINGER) != 0)
-        {
-            Load_Battle_Unit(itr_units, &battle_unit);
-            if(Combat_Resistance_Check(battle_unit, -5, sbr_Sorcery) == 0)
-            {
-                _UNITS[itr_units].mutations ^= C_STASISLINGER;
-            }
-        }
-        if((_UNITS[itr_units].mutations & C_STASISINIT) != 0)
-        {
-            _UNITS[itr_units].mutations |= C_STASISLINGER;
-            _UNITS[itr_units].mutations ^= C_STASISINIT;
-        }
-        /*
-            END:  Stasis
-        */
-        /*
-            BEGIN:  Experience Points & Experience Level
-        */
-        if(
-            ((_unit_type_table[_UNITS[itr_units].type].Abilities & UA_FANTASTIC) == 0)
-            &&
-            ((_UNITS[itr_units].mutations & UM_UNDEAD) == 0)
-            &&
-            (
-                (g_timestop_player_num == 0)
-                ||
-                (_UNITS[itr_units].owner_idx == (g_timestop_player_num - 1))
-            )
-        )
-        {
-            _UNITS[itr_units].XP += 1;
-            hero_level = Calc_Unit_Level(itr_units);
-            hero_slot = _UNITS[itr_units].Hero_Slot;
-            if(hero_slot > ST_UNDEFINED)
-            {
-                if(_UNITS[itr_units].owner_idx == HUMAN_PLAYER_IDX)
-                {
-                    if(_UNITS[itr_units].Level < hero_level)
-                    {
-                        Hero_LevelUp_Popup(itr_units);
-                    }
-                }
-            }
-            _UNITS[itr_units].Level = (int8_t)Calc_Unit_Level(itr_units);
-        }
-        /*
-            END:  Experience Points & Experience Level
-        */
-    }
-    for(itr_players = 0; itr_players < _num_players; itr_players++)
-    {
-        for(itr_heroes = 0; itr_heroes < NUM_HEROES; itr_heroes++)
-        {
-            processed_hero_list[itr_heroes] = ST_FALSE;
-        }
-        if(
-            (g_timestop_player_num == 0)
-            ||
-            ((g_timestop_player_num - 1) == itr_players)
-        )
-        {
-            for(itr_heroes = 0; itr_heroes < NUM_HEROES; itr_heroes++)
-            {
-                if(
-                    (_players[itr_players].Heroes[itr_heroes].unit_idx > -1)
-                    &&
-                    (processed_hero_list[itr_heroes] == ST_FALSE)
-                )
-                {
-                    hero_unit_idx = _players[itr_players].Heroes[itr_heroes].unit_idx;
-                    highest_armsmaster_xp = 0;
-                    Army_At_Square_1(_UNITS[hero_unit_idx].wx, _UNITS[hero_unit_idx].wy, _UNITS[hero_unit_idx].wp, &troop_count, &troop_list[0]);
-                    processed_hero_list[itr_heroes] = ST_TRUE;
-                    for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
-                    {
-                        xp_gain = 0;
-                        /*
-                            ¿ BUGBUG - /RTCs ?
-                            Run-Time Check Failure #2 - Stack around the variable 'processed_hero_list' was corrupted.
-                        */
-                        // processed_hero_list[_UNITS[troop_list[itr_troops]].Hero_Slot] = ST_TRUE;  // ; BUG: this can also be -1!
-                        hero_slot = _UNITS[troop_list[itr_troops]].Hero_Slot;
-                        processed_hero_list[hero_slot] = ST_TRUE;
-                        if(hero_slot > ST_UNDEFINED)
-                        {
-                            if((_HEROES2[itr_players]->heroes[_UNITS[troop_list[itr_troops]].type].abilities & HSA_ARMSMASTER) != 0)
-                            {
-                                xp_gain = ((_UNITS[troop_list[itr_troops]].Level + 1) * 2);
-                            }
-                            else if((_HEROES2[itr_players]->heroes[_UNITS[troop_list[itr_troops]].type].abilities & HSA_ARMSMASTER2) != 0)
-                            {
-                                xp_gain = ((_UNITS[troop_list[itr_troops]].Level + 1) * 3);
-                            }
-                            if(xp_gain > highest_armsmaster_xp)
-                            {
-                                highest_armsmaster_xp = xp_gain;
-                            }
-                        }
-                    }
-                    if(highest_armsmaster_xp > 0)
-                    {
-                        for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
-                        {
-                            hero_slot = _UNITS[troop_list[itr_troops]].Hero_Slot;
-                            if(hero_slot == ST_UNDEFINED)
-                            {
-                                _UNITS[troop_list[itr_troops]].XP += highest_armsmaster_xp;
-                                _UNITS[troop_list[itr_troops]].Level = (int8_t)Calc_Unit_Level(troop_list[itr_troops]);
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 }

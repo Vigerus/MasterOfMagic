@@ -65,6 +65,7 @@ public:
     void ApplyChaosChannels(FUnitId) override {}
     void AddExperience(FUnitId, int) override {}
     void UpdateLevel(FUnitId, const FOverlandEnchantmentSet &) override {}
+    void UpdateLevel(FUnit &, const FOverlandEnchantmentSet &) const override {}
     void SetOwner(FUnitId, FWizardId) override {}
     void SetMoveFailed(FUnitId, bool) override {}
     void SetDrawPriority(FUnitId, int) override {}

@@ -116,7 +116,4 @@ enum e_BATTLE_UNIT_EFFECT
 // Casting skill a wizard gains for each point of Life Drain damage
 #define LIFE_DRAIN_MANA_PER_HIT_POINT  3
 
-// More than figures * hits can ever be
-#define NATURAL_HEALER_ALREADY_APPLIED  66
-
 #endif // DEFS_BATTLE_DEFS_H

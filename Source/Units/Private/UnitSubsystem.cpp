@@ -119,7 +119,7 @@ std::optional<FUnitId> FUnitSubsystem::Create(const FNewUnit & NewUnit, const FO
     }
     else if(NewUnit.bIsFromTown || (NewUnit.Experience > 0))
     {
-        UpdateLevelOf(Unit, Enchantments);
+        UpdateLevel(Unit, Enchantments);
     }
 
     Unit.Id = Ids.Create<FUnitId>();
@@ -322,7 +322,7 @@ void FUnitSubsystem::AddExperience(FUnitId Unit, int Experience)
 
 void FUnitSubsystem::UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments)
 {
-    UpdateLevelOf(Change(Unit), Enchantments);
+    UpdateLevel(Change(Unit), Enchantments);
 }
 
 
@@ -338,7 +338,7 @@ void FUnitSubsystem::SetDrawPriority(FUnitId Unit, int DrawPriority)
 }
 
 
-void FUnitSubsystem::UpdateLevelOf(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const
+void FUnitSubsystem::UpdateLevel(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const
 {
     ::UpdateLevel(Unit, {HasRetort(Unit.Owner, ERetort::Warlord), Enchantments.Has(Unit.Owner, EOverlandEnchantment::Crusade)});
 }
