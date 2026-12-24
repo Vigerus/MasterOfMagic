@@ -11,6 +11,7 @@
 
 #include <gtest/gtest.h>
 
+#include "Buildings.h"
 #include "GameIds.h"
 #include "HeroDefs.h"
 #include "IUnits.h"
@@ -21,6 +22,8 @@
 #include "OldGameItems.h"
 #include "OldGameUnits.h"
 #include "OverlandEnchantmentSet.h"
+#include "Races.h"
+#include "TownDefs.h"
 #include "UnitDefs.h"
 #include "UnitTypes.h"
 
@@ -203,18 +206,33 @@ int GetDamage(const s_UNIT & Unit) { return Unit.Damage; }
 int GetExperience(const s_UNIT & Unit) { return Unit.XP; }
 uint8_t GetMutations(int Slot) { return static_cast<uint8_t>(_UNITS[Slot].mutations); }
 
-// The first normal unit whose resistance is in this range
-EUnitType FindTypeWithResistance(int From, int To)
+template<typename TCondition>
+EUnitType FindType(TCondition Condition)
 {
     for(int Type = ToIndex(EUnitType::Trireme); Type < NUM_UNIT_TYPES; Type++)
     {
-        if((_unit_type_table[Type].Resist >= From) && (_unit_type_table[Type].Resist <= To))
+        if(Condition(_unit_type_table[Type]))
         {
             return static_cast<EUnitType>(Type);
         }
     }
-    ADD_FAILURE() << "no unit has a resistance from " << From << " to " << To;
+    ADD_FAILURE() << "no unit is like this";
     return EUnitType::Trireme;
+}
+
+EUnitType FindTypeWithResistance(int From, int To)
+{
+    return FindType([From, To](const s_UNIT_TYPE & Type) { return (Type.Resist >= From) && (Type.Resist <= To); });
+}
+
+// Of all figures together, with and without Charm of Life
+EUnitType FindTypeWithHits(int Hits, int CharmedHits)
+{
+    return FindType([Hits, CharmedHits](const s_UNIT_TYPE & Type)
+    {
+        const int Bonus = std::max(Type.Hits / 4, 1);
+        return (Type.Figures * Type.Hits == Hits) && (Type.Figures * (Type.Hits + Bonus) == CharmedHits) && (Type.race_type != ToIndex(ERace::Death));
+    });
 }
 
 } // namespace
@@ -751,6 +769,11 @@ TEST(FOldGameUnits, HaveALevelAlsoInABattle)
     EXPECT_FALSE(OldGameBridge::ToUnitId(InBattle).IsValid());
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
 
+    _players[Person].Globals[ToIndex(EOverlandEnchantment::Crusade)] = 1;
+    OldGameBridge::UpdateUnitLevel(OnMap);
+    EXPECT_EQ(_UNITS[OnMap].Level, UL_ELITE + 2);
+    _players[Person].Globals[ToIndex(EOverlandEnchantment::Crusade)] = 0;
+
     // Its level is asked for before it is a unit. -3 is the experience of a veteran.
     ASSERT_EQ(Create_Unit(static_cast<int16_t>(ToIndex(EUnitType::HighManBowmen)), Person, 10, 11, 0, -3), ST_TRUE);
     const FUnit * Created = FindInModule(OldGameBridge::ToUnitId(_units - 1));
@@ -818,23 +841,70 @@ TEST(FOldGameUnits, StandStillWhileTimeStops)
 }
 
 
+TEST(FOldGameUnits, HealWithTheHelpOfTownsAndEnchantments)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    s_UNIT & PersonsHero = _UNITS[_units - 2];
+    PersonsHero.XP = 0;         // no new level, which would open a window
+    PersonsHero.wx = 10;        // out of the town, he is a healer
+    PersonsHero.wy = 12;
+    const s_CITY * Town = std::find_if(_CITIES, _CITIES + _cities, [](const s_CITY & City) { return City.owner_idx == Person; });
+    ASSERT_NE(Town, _CITIES + _cities);
+    ASSERT_LE(Town->bldg_status[ToIndex(EBuilding::AnimistsGuild)], bs_Replaced);
+
+    // One hit in twenty, or in ten
+    const EUnitType Type = FindTypeWithHits(20, 25);
+    const int16_t Outside = AddUnit(Person, Type);
+    const int16_t InTown = AddUnit(Person, Type);
+    _UNITS[InTown].wx = Town->wx;
+    _UNITS[InTown].wy = Town->wy;
+    _UNITS[InTown].wp = Town->wp;
+    _UNITS[Outside].Damage = 10;
+    _UNITS[InTown].Damage = 10;
+    OldGameBridge::HealUnits();
+    EXPECT_EQ(_UNITS[Outside].Damage, 9);
+    EXPECT_EQ(_UNITS[InTown].Damage, 8);
+
+    // It has twenty with Charm of Life, so it heals every time.
+    const int16_t Charmed = AddUnit(Person, FindTypeWithHits(16, 20));
+    _players[Person].Globals[ToIndex(EOverlandEnchantment::CharmOfLife)] = 1;
+    for(int Damage = 15; Damage > 0; Damage--)
+    {
+        _UNITS[Charmed].Damage = static_cast<int8_t>(Damage);
+        OldGameBridge::HealUnits();
+        EXPECT_EQ(_UNITS[Charmed].Damage, Damage - 1);
+    }
+
+    // Herb Mastery is in the training.
+    const int16_t Other = AddUnit(Computer, Type);
+    _players[Person].Globals[ToIndex(EOverlandEnchantment::HerbMastery)] = 1;
+    _UNITS[Outside].Damage = 10;
+    _UNITS[Other].Damage = 10;
+    OldGameBridge::TrainUnits();
+    EXPECT_EQ(_UNITS[Outside].Damage, 0);
+    EXPECT_EQ(_UNITS[Other].Damage, 10);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
 TEST(FOldGameUnits, ResistStasis)
 {
     SKIP_WITHOUT_OLD_GAME();
     ASSERT_NO_FATAL_FAILURE(StartWithUnits());
     // The roll is from 1 to 10, against the resistance minus 5.
-    const int16_t Weak = AddUnit(Person, FindTypeWithResistance(1, 5));
     const int16_t Medium = AddUnit(Computer, FindTypeWithResistance(8, 10));
+    const int16_t Weak = AddUnit(Person, FindTypeWithResistance(1, 5));
     const int16_t Strong = AddUnit(Person, FindTypeWithResistance(15, 100));
-    const int16_t PersonsHero = static_cast<int16_t>(Weak - 2);
+    const int16_t PersonsHero = static_cast<int16_t>(Medium - 2);
     const int16_t New = AddUnit(Person, EUnitType::HighManBowmen);
     const int Needed = _unit_type_table[_UNITS[Medium].type].Resist - 5;
     std::array<int, 2> Results = {};
     for(uint32_t Start = 4711; Start < 20 * 4711; Start += 4711)
     {
         Set_Random_Seed(Start);
-        Random(10);
         const bool bResists = Random(10) <= Needed;
+        Random(10);
         Random(10);
         const uint32_t NextRandom = Get_Random_Seed();
         Results[bResists ? 1u : 0u]++;
@@ -885,6 +955,8 @@ TEST(FOldGameUnits, GetNewMoves)
     ASSERT_NO_FATAL_FAILURE(StartWithUnits());
     const int16_t Waiting = AddUnit(Person, EUnitType::HighManBowmen);
     const int16_t OnPatrol = AddUnitWith(EUnitType::HighManBowmen, UE_ENDURANCE);
+    const int16_t Ship = AddUnit(Person, EUnitType::Trireme);
+    _players[Person].Globals[ToIndex(EOverlandEnchantment::WindMastery)] = 1;
     _UNITS[Waiting].Status = us_Wait;
     _UNITS[OnPatrol].Status = us_Patrol;
     _UNITS[OnPatrol].Finished = ST_FALSE;
@@ -897,6 +969,7 @@ TEST(FOldGameUnits, GetNewMoves)
     EXPECT_EQ(_UNITS[OnPatrol].Finished, ST_TRUE);
     EXPECT_EQ(_UNITS[OnPatrol].moves2_max, BaseMoves + 2);
     EXPECT_EQ(_UNITS[OnPatrol].moves2, BaseMoves + 2);
+    EXPECT_EQ(_UNITS[Ship].moves2, (_unit_type_table[ToIndex(EUnitType::Trireme)].moves2_base * 3) / 2);
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
 }
 
