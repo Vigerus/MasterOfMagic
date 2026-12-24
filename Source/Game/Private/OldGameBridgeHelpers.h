@@ -5,9 +5,13 @@
 #include <cstdint>
 
 #include "OldGameBridge.h"
+#include "ISession.h"
 
 namespace OldGameBridge
 {
+
+// The connected one
+ISession & GetSession();
 
 inline int16_t ToShortIndex(FWizardId Wizard)
 {

@@ -7,7 +7,6 @@
 #include <cstring>
 #include <functional>
 
-#include "ISession.h"
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
@@ -118,11 +117,7 @@ void RefreshWindow()
 // The module of the session, and after every change the window onto it is refreshed.
 class FLinkedWizards final : public IWizards
 {
-    static IWizards & Module()
-    {
-        assert((Session != nullptr) && "FGameInstance connects the session before the old code plays");
-        return Session->GetWizards();
-    }
+    static IWizards & Module() { return OldGameBridge::GetSession().GetWizards(); }
 
     template<typename TChange>
     static auto Change(TChange && DoIt)
@@ -263,6 +258,13 @@ void OnOldWizardChanged(const void * Field)
 void OldGameBridge::Connect(ISession * InSession)
 {
     Session = InSession;
+}
+
+
+ISession & OldGameBridge::GetSession()
+{
+    assert((Session != nullptr) && "FGameInstance connects the session before the old code plays");
+    return *Session;
 }
 
 

@@ -20,7 +20,6 @@
  *
  * **Memory Operations:**
  * - Copy_Memory_Near() - Copy near memory blocks
- * - Copy_Memory_Less_Than() - Copy memory with size less than threshold
  * - Clear_Memory() - Zero-fill memory region
  * - Set_Memory() - Fill memory region with value
  * - Swap_Short() - Swap two 16-bit values
@@ -424,28 +423,6 @@ void Delete_Structure(int16_t record_num, uint8_t * address, int16_t struct_size
         }
     }
 
-}
-
-
-// WZD s22p17
-// drake178: MEM_CopyIfLess_Far()
-void Copy_Memory_Less_Than(int8_t * src, int8_t * dst, int16_t n)
-{
-    int8_t byte;
-
-    if(n != 0)
-    {
-        while(n--)
-        {
-            byte = *src++;
-            if(*dst >= byte)
-            {
-                *dst++ = byte;
-                dst--;
-            }
-            dst++;            
-        }
-    }
 }
 
 

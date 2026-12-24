@@ -4,7 +4,7 @@ Finds paths: on the world map and in battle.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Interfaces complete:** `IMapPathfinder` and `IBattlePathfinder`. The classes are skeletons that find nothing.
+**Finished and connected.** `FMapPathfinder` and `FBattlePathfinder` find all paths of the game. Old code uses them through `OldGamePathfinding.h` in Game.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -21,46 +21,18 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 
 `MovePath`, `CMBTMVPT`, the movement cost maps.
 
-## Task
+## Done
 
-`FMapPathfinder` and `FBattlePathfinder`.
-**Working on it:** write only in `Source/Pathfinding/Private` and `Source/Tests/Private/Pathfinding`. Something is missing in `Public`, GameApi, CMake or the bridge? Ask the architect, do not work around it. How to compare with the old code is in [Tests](../Tests/CLAUDE.md). Bugs of the original are kept, noted in one short comment `// Original bug: ...`, and reported.
+These are gone: `MovePath.cpp`, `CMBTMVPT`, `Init_MovePathMap`, `Move_Path_Search_Box`, `Copy_Memory_Less_Than` and `movepath_cost_map`. The module was compared with them on real worlds before that (commits `b8843364` and `de7bbc1f`, `MapPathfinderOldCodeTest.cpp` and `BattlePathfinderOldCodeTest.cpp`), and again in the running game while it was connected: 40 turns from 3 seeds and 64 battles.
 
-**Replaces**
+**Not part of it:** marking occupied squares (`Update_MovePathMap`), the cost maps themselves and roads (later World), the cache of the computer players (`_ai_move_path_table`, later AI), `Find_Shortest_Path` in `MAPGEN.cpp` (only for rivers, goes with the map generator).
 
-| New | Old |
-|---|---|
-| `CombineMoveCosts` | `UnitMove.cpp`: `Init_MovePathMap` |
-| `FindPath`, `FindReachable` on the map | `MovePath.cpp`: `Move_Path_Find`; the back-trace in `Make_Move_Path` (`UnitMove.cpp`) and in the three users in `WZD_o143.cpp` |
-| `FindPathNearby` | `Make_Move_Path` for a computer player, with `Move_Path_Search_Box`, without the cache `_ai_move_path_table` |
-| `IBattlePathfinder::FindPath` | `CMBTMVPT.cpp`: `Combat_Move_Path_Find` |
-| `IBattlePathfinder::FindReachable` | `CMBTMVPT.cpp`: `Combat_Move_Path_Valid` |
+**Good to know**
 
-Not part of it: marking occupied squares (`Update_MovePathMap`), the cost maps themselves and roads (later World), the cache of the computer players, `Find_Shortest_Path` in `MAPGEN.cpp` (only for rivers, goes with the map generator).
-
-**Many paths have the same cost, and the player sees which one is taken.** So the order of the search counts, not only the result: keep the passes, the order of the neighbours and `<` instead of `<=`.
-
-**Traps, map**
-
-- A pass goes down from the row of the start, then up from it, and repeats until nothing changes. **It ends at a row without any passable square**, so what is behind such a row is found only from the other side or not at all.
-- Rows 0 and 39 are never entered, unless the start is there.
-- Total costs are `uint8_t` and wrap around after 255.
-- With the start in row 0 or 39 the old code reads outside of the array. The new one treats rows outside of the map as unreachable; leave these starts out of the comparison and report it.
-- `FindPathNearby`: outside of the box is impassable. No path in the box: search everywhere, with the original costs. A box near the bottom goes over the edge.
-- `CombineMoveCosts`: flying first (2 everywhere, 0 on roads), then sailing, then forester together with mountaineer, then the rest. Read `Copy_Memory_Less_Than` for what happens with impassable squares.
-
-**Traps, battle**
-
-- One pass direction, rows 0 to 19 only. The search repeats only when a square got another predecessor, not when it only got cheaper.
-- `FindPath` adds 1 for diagonal steps, `FindReachable` does not.
-- A square outside of the field, or an impassable target: empty.
-- The old search overwrites the start of the cost map with its path, and callers search again on the damaged map. The new finder does not touch the costs. Report which callers depend on it, the architect decides when connecting.
+- **Many paths have the same cost, and the player sees which one is taken.** So the order of the search counts, not only the result: keep the passes, the order of the neighbours and `<` instead of `<=`.
+- Map: a pass goes down from the row of the start, then up from it, and repeats until nothing changes. Rows 0 and 39 are never entered, unless the start is there. When the row of the start has no passable square, not even the start itself, nothing is found.
+- Total costs are `uint8_t` and wrap around after 255. Then a way can lead in a circle: the old code never came back from there, the new one finds no path.
+- Battle: rows 20 and 21 are never entered. The search repeats only when a square got another predecessor, not when it only got cheaper. `FindPath` adds 1 for diagonal steps, `FindReachable` does not.
+- Two original bugs are in the bridge, not in the module: `CombineMoveCosts()` damages the map for swimmers, and `FindBattlePath()` leaves its path in the costs, because `Do_Auto_Unit_Turn()` (`CMBTAI.cpp`) searches again on them. They go with the callers.
+- `_cmbt_mvpth_c` has only the costs of the path now, all other squares have 255. The old code reads others only by mistake (`Auto_Move_Unit_Step_Cost(-1)`).
 - Will run thousands of times per second in simulated battles: no allocation except the result.
-
-**Tests**
-
-- Unit tests: straight, around an obstacle, over the left and right edge of the map, no path, target impassable, start equal to target, each trap above.
-- Against the old functions: every combination of abilities on both planes of 3 generated worlds, with 2,000 random pairs of squares each, `FindPath` and `FindPathNearby`; 5,000 random battlefields with 10 to 60 % impassable squares. The whole path must be the same, not only its cost. The old battle functions need `_cmbt_movepath_cost_map`, `_cmbt_mvpth_c`, `_cmbt_mvpth_x`, `_cmbt_mvpth_y` and `_cmbt_path_data`: point them to buffers of the test.
-- The time of 10,000 battle searches, printed by the test, old and new.
-
-**Done when** all of that passes with gcc and clang, without warnings, and the report says which old functions can go.

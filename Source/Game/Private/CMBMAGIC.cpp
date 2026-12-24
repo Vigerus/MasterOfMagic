@@ -67,7 +67,6 @@
 #include "CMBMAGIC.h"
 #include "CMBTAI.h"
 #include "CMBTDEF.h"
-#include "CMBTMVPT.h"
 #include "Combat.h"
 #include "OldGameWizards.h"
 

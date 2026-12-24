@@ -22,7 +22,7 @@
 
 #include "CMBMAGIC.h"
 #include "CMBTDEF.h"
-#include "CMBTMVPT.h"
+#include "OldGamePathfinding.h"
 #include "Combat.h"
 #include "Spells.h"
 #include "Spells133.h"  /* Battle_Unit_Teleport, BU_Tunnel */
@@ -877,7 +877,7 @@ void AI_Stage_Point_For_Unit(int16_t battle_unit_idx, int16_t * cgx, int16_t * c
     target_idx = battle_units[battle_unit_idx].target_battle_unit_idx;
     if(target_idx != ST_UNDEFINED)
     {
-        Combat_Move_Path_Find(battle_units[battle_unit_idx].cgx, battle_units[battle_unit_idx].cgy, battle_units[target_idx].cgx, battle_units[target_idx].cgy);
+        OldGameBridge::FindBattlePath(battle_units[battle_unit_idx].cgx, battle_units[battle_unit_idx].cgy, battle_units[target_idx].cgx, battle_units[target_idx].cgy);
     }
     if((target_idx == ST_UNDEFINED) || (movement_path_grid_cell_count == 0))
     {
@@ -1737,14 +1737,14 @@ void Do_Auto_Unit_Turn(int16_t battle_unit_idx, int16_t dst_cgx, int16_t dst_cgy
         _cmbt_movepath_cost_map[((_vortexes[itr_battle_units].cgy * COMBAT_GRID_WIDTH) + _vortexes[itr_battle_units].cgx)] = INF;
     }
     // sets movement_path_grid_cell_count
-    Combat_Move_Path_Find(battle_units[battle_unit_idx].cgx, battle_units[battle_unit_idx].cgy, dst_cgx, dst_cgy);
+    OldGameBridge::FindBattlePath(battle_units[battle_unit_idx].cgx, battle_units[battle_unit_idx].cgy, dst_cgx, dst_cgy);
 /*
     END:  Init Movement Cost Map  (~== Auto_Move_Unit())
 */
 /*
     BEGIN: Stomp-Around
 */
-    /* OGBUG  Combat_Move_Path_Find() above left its path list in the first cells of _cmbt_movepath_cost_map[]; the target-cell test here and the 16 searches below run on that damaged map without Set_Movement_Cost_Map() being called again, which only affects which city square is picked */
+    /* OGBUG  FindBattlePath() above left its path list in the first cells of _cmbt_movepath_cost_map[]; the target-cell test here and the 16 searches below run on that damaged map without Set_Movement_Cost_Map() being called again, which only affects which city square is picked */
     if(
         (
             (
@@ -1766,7 +1766,7 @@ void Do_Auto_Unit_Turn(int16_t battle_unit_idx, int16_t dst_cgx, int16_t dst_cgy
             for(city_area_cgy = 10; city_area_cgy < 14; city_area_cgy++)
             {
                 // sets movement_path_grid_cell_count
-                Combat_Move_Path_Find(battle_units[battle_unit_idx].cgx, battle_units[battle_unit_idx].cgy, city_area_cgx, city_area_cgy);
+                OldGameBridge::FindBattlePath(battle_units[battle_unit_idx].cgx, battle_units[battle_unit_idx].cgy, city_area_cgx, city_area_cgy);
                 if(
                     (movement_path_grid_cell_count > 0)
                     &&
@@ -1893,7 +1893,7 @@ int16_t Auto_Move_Unit(int16_t battle_unit_idx, int16_t dst_cgx, int16_t dst_cgy
         _cmbt_movepath_cost_map[((_vortexes[itr_battle_units].cgy * COMBAT_GRID_WIDTH) + _vortexes[itr_battle_units].cgx)] = INF;
     }
     // sets movement_path_grid_cell_count
-    Combat_Move_Path_Find(battle_units[battle_unit_idx].cgx, battle_units[battle_unit_idx].cgy, dst_cgx, dst_cgy);
+    OldGameBridge::FindBattlePath(battle_units[battle_unit_idx].cgx, battle_units[battle_unit_idx].cgy, dst_cgx, dst_cgy);
 /*
     END:  ~== Do_Auto_Unit_Turn()
 */

@@ -2544,10 +2544,6 @@ uint8_t * city_area_bits;                       // alloc'd in Allocate_Data_Spac
 // drake178: TBL_SharedTiles_EMS
 uint8_t * city_area_shared_bits;                // alloc'd in Allocate_Data_Space()
 
-// WZD dseg:9CA4
-// TBL_TempMoveMap_EMS
-struct s_MOVE_PATH * movepath_cost_map;
-
 // WZD dseg:9CA8
 // COL_MinimapTiles
 

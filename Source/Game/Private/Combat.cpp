@@ -92,7 +92,7 @@
 #include "CMBMAGIC.h"
 #include "CMBTAI.h"
 #include "CMBTDEF.h"
-#include "CMBTMVPT.h"
+#include "OldGamePathfinding.h"
 #include "Combat.h"
 #include "COMBINIT.h"
 #include "OldGameWizards.h"
@@ -1287,7 +1287,7 @@ used as movement cost map
 ...which gets memcpy()'d over, in in Set_Movement_Cost_Map()
 movement cost is set in 
 ...a Dynamic Buffer Hijacking...
-Combat_Move_Path_Find() takes the address _cmbt_movepath_cost_mapfor its own pointer m_movement_path_grid_cell_index
+FindBattlePath() takes the address _cmbt_movepath_cost_mapfor its own pointer m_movement_path_grid_cell_index
 which then overwites the int8_t cost values with int16_t index values
 */
 /*
@@ -2682,7 +2682,7 @@ void Move_Battle_Unit(int16_t battle_unit_idx, int16_t target_cgx, int16_t targe
     }
     else
     {
-        Combat_Move_Path_Find(battle_units[battle_unit_idx].cgx, battle_units[battle_unit_idx].cgy, target_cgx, target_cgy);
+        OldGameBridge::FindBattlePath(battle_units[battle_unit_idx].cgx, battle_units[battle_unit_idx].cgy, target_cgx, target_cgy);
         if(movement_path_grid_cell_count == 0)
         {
             return;
@@ -3018,13 +3018,13 @@ void Assign_Combat_Grids(void)
         }
     }
     uu_count_of_reachable_cells = 0;
-    Combat_Move_Path_Valid(battle_units[_active_battle_unit].cgx, battle_units[_active_battle_unit].cgy, useable_moves2);
+    const std::array<bool, BattleSize> reachable = OldGameBridge::FindReachableBattleSquares(battle_units[_active_battle_unit].cgx, battle_units[_active_battle_unit].cgy, useable_moves2);
     for(itr_y = 0; itr_y < COMBAT_GRID_HEIGHT; itr_y++)
     {
         cgy_offset = (itr_y * COMBAT_GRID_WIDTH);
         for(itr_x = 0; itr_x < COMBAT_GRID_WIDTH; itr_x++)
         {
-            if(_cmbt_path_data[cgy_offset + itr_x] == ST_TRUE)  /* combat grid cell is *reachable* */
+            if(reachable[cgy_offset + itr_x])
             {
                 g_combat_grid_action_map[itr_y][itr_x] = COMBAT_CELL_REACHABLE;
                 uu_count_of_reachable_cells++;

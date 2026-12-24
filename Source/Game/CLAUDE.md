@@ -21,6 +21,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - After loading or starting a game, `TakeOverGame()` fills the module from the globals.
 - A pointer to a field needs `TOldWizardField<...> *`, or `AsArray()` for reading. Do not cast it, that goes past the module. Cast to `int` when a field goes to `printf` or `LOG_...`.
 - `AreWizardsInStep()` checks both; the recorded games do it after every turn.
+- `OldGamePathfinding.h` has the module Pathfinding for old code, which keeps paths in its own arrays.
 - `OldGameWizards.h` has the rules of the module for old code that knows players by their index.
 
 ## Rules

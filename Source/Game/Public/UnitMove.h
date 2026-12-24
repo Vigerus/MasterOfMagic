@@ -123,20 +123,8 @@ int16_t Unit_Has_NonCorporeal(int16_t unit_idx);
 // WZD o148p01
 int16_t o148p01_empty_function(void);
 
-// WZD o148p02
-int16_t Move_Path_Straight_Line__NIU(int16_t src_wx, int16_t src_wy, int16_t dst_wx, int16_t dst_wy, int16_t wp, int8_t mvpth_x[], int8_t mvpth_y[], int8_t mvpth_c[], struct s_Movement_Modes movement_modes);
-
 // WZD o148p03
 int16_t Make_Move_Path(int16_t MvMd_0, int16_t MvMd_1, int16_t MvMd_2, int16_t MvMd_3, int16_t MvMd_4, int16_t MvMd_5, int16_t src_wx, int16_t src_wy, int16_t dst_wx, int16_t dst_wy, int16_t wp, int8_t mvpth_x[], int8_t mvpth_y[], int8_t mvpth_c[], int16_t use_search_box, int16_t stack_moves2, int16_t boatrider_count, int16_t troop_count, int16_t player_idx);
-
-// WZD o148p04
-void Move_Path_Search_Box(int16_t src_wx, int16_t src_wy, int16_t dst_wx, int16_t dst_wy, int16_t * box_x1, int16_t * box_y1, int16_t * box_x2, int16_t * box_y2);
-
-// WZD o148p05
-int16_t Move_Path_Build__NIU(int16_t straight_line, int16_t src_wx, int16_t src_wy, int16_t dst_wx, int16_t dst_wy, int8_t mvpth_x[], int8_t mvpth_y[], int8_t mvpth_c[]);
-
-// WZD o148p06
-void Init_MovePathMap(int16_t MvMd_0, int16_t MvMd_1, int16_t MvMd_2, int16_t MvMd_3, int16_t MvMd_4, int16_t MvMd_5, int16_t wp);
 
 // WZD o148p07
 void Invalidate_AI_Move_Path(void);

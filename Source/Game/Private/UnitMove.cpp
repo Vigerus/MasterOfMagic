@@ -38,7 +38,7 @@ Elsewhere, ...
 #include "Combat.h"
 #include "COMBINIT.h"
 #include "Terrain.h"
-#include "MovePath.h"
+#include "OldGamePathfinding.h"
 
 #include <stdlib.h>     /* abs() */
 #include <string.h>     /* memcpy(), memset() */
@@ -760,55 +760,18 @@ ret                                             ; retf after assembly (the -S ar
 }
 
 
-// WZD o148p02
-// drake178: UU_OVL_GetLinePath()
-/*
-NIU  nothing in WIZARDS.EXE calls it (its thunk, j_UU_OVL_GetLinePath, has no callers)
-a straight-line move path (Path_Wrap()) from src to dst, each step costing its square's moves2[] from Init_MovePathMap() alone (no Update_MovePathMap())
-returns its length, or 0 if the destination square is impassable
-*/
-int16_t Move_Path_Straight_Line__NIU(int16_t src_wx, int16_t src_wy, int16_t dst_wx, int16_t dst_wy, int16_t wp, int8_t mvpth_x[], int8_t mvpth_y[], int8_t mvpth_c[], struct s_Movement_Modes movement_modes)
-{
-    int16_t path_length = 0;
-    int16_t itr = 0;  // _DI_
-
-    EMMDATAH_Map();
-
-    Init_MovePathMap(movement_modes.Cavalry, movement_modes.Forester, movement_modes.Mountaineer, movement_modes.Swimming, movement_modes.Sailing, movement_modes.Flying, wp);
-
-    if(movepath_cost_map->moves2[((dst_wy * WORLD_WIDTH) + dst_wx)] == (int8_t)INF)
-    {
-
-        return 0;
-
-    }
-
-    path_length = Path_Wrap(src_wx, src_wy, dst_wx, dst_wy, &mvpth_x[0], &mvpth_y[0], WORLD_WIDTH);
-
-    for(itr = 0; itr < path_length; itr++)
-    {
-
-        mvpth_c[itr] = movepath_cost_map->moves2[((mvpth_y[itr] * WORLD_WIDTH) + mvpth_x[itr])];  /* asm: mov al, [bx] / mov ah, 0 - the coordinates are read as unsigned bytes */
-
-    }
-
-    return path_length;
-
-}
-
-
 // WZD o148p03
 // STK_GetPath()
 /*
 ¿ start of overland move-mode/path / pathfinding ?
 
-    populates movepath_cost_map path, x's, y's, and cost's
+    populates path, x's, y's, and cost's
     returns path length
 
     Return:
         int16_t movepath_length
             ¿ count of map sqaures from source to destion ?
-            returns 0 if Init_MovePathMap() or Update_MovePathMap() determine the destion map square is *impassible*
+            returns 0 if the terrain or Update_MovePathMap() determine the destion map square is *impassible*
     
     "Army", not "Stack" - takes troop_count, doesn't touch _unit_stack, _unit_stack_count
     ¿ Units_Move_Path() ?
@@ -822,43 +785,14 @@ int16_t Move_Path_Straight_Line__NIU(int16_t src_wx, int16_t src_wy, int16_t dst
     DEDUCE: ¿ the usage here, incrementing without initializing, is another clue that variables initialized to zero can/do get put in the Uninitialized Data Data Segment ?
 
 */
-/*
-    Overland shortest-path driver — see doc/PathFinding/MoM-MovePath-Compare.md ("Move_Path_Find — overland").
-
-    The overland solver SPLITS the shared 5-step skeleton across two functions, where Find_Shortest_Path
-    (MAPGEN.c) does all five in a single body:
-        [Skeleton 1 + 3]  init parallel arrays + relaxation sweep  -> delegated to Move_Path_Find() (MovePath.c)
-        [Skeleton 2]      bail if the destination square is impassable
-        [Skeleton 4]      back-trace dst -> Reach_From[] self-link
-        [Skeleton 5]      reverse + 1-D index -> (x, y)
-    The inline [Skeleton step N] labels below mark steps 2/4/5; steps 1/3 run inside the Move_Path_Find() call.
-*/
 int16_t Make_Move_Path(int16_t MvMd_0, int16_t MvMd_1, int16_t MvMd_2, int16_t MvMd_3, int16_t MvMd_4, int16_t MvMd_5, int16_t src_wx, int16_t src_wy, int16_t dst_wx, int16_t dst_wy, int16_t wp, int8_t mvpth_x[], int8_t mvpth_y[], int8_t mvpth_c[], int16_t use_search_box, int16_t stack_moves2, int16_t boatrider_count, int16_t troop_count, int16_t player_idx)
 {
-    int16_t ext_y2 = 0;
-    int16_t ext_x2 = 0;
-    int16_t ext_y1 = 0;
-    int16_t ext_x1 = 0;
-    int16_t dst_world_map_idx = 0;
-    int16_t itr_wy = 0;
-    int16_t itr_wx = 0;
-    int16_t itr = 0;  // _SI_
-    int16_t path_length = 0;  // _DI_
-    // int16_t * ptr_reached_from = 0;  // DNE in Dasm
-    /* CLAUDE */  /* REBUG */  /* asm: no stores - the two statements that used these had no asm counterpart */
-    // int16_t reached_from = 0;  // DNE in Dasm
+    int16_t itr = 0;
 
-    EMMDATAH_Map();
-
-    use_search_box = ST_TRUE;
-    stack_moves2 = 8;
+    // use_search_box and stack_moves2 mean nothing: the original overwrites them with ST_TRUE and 8.
     _ai_move_path_idx = ST_UNDEFINED;
 
-    if(player_idx == HUMAN_PLAYER_IDX)
-    {
-        use_search_box = ST_FALSE;
-    }
-    else
+    if(player_idx != HUMAN_PLAYER_IDX)
     {
         for(itr = 0; (itr < 140) && (_ai_move_path_table[itr].src_wx != ST_UNDEFINED); itr++)
         {
@@ -890,474 +824,21 @@ int16_t Make_Move_Path(int16_t MvMd_0, int16_t MvMd_1, int16_t MvMd_2, int16_t M
         }
     }
 
-Calc_Move_Path:
-
-    Init_MovePathMap(MvMd_0, MvMd_1, MvMd_2, MvMd_3, MvMd_4, MvMd_5, wp);
-
-    // HERE: stack_moves2 has been hard-coded to 8, so ALWAYS jumps over
-    // caps every passable square's cost at 2
-    if(
-        (player_idx == HUMAN_PLAYER_IDX)
-        &&
-        (stack_moves2 == 1)
-    )
-    {
-        for(itr_wy = 0; itr_wy < WORLD_HEIGHT; itr_wy++)
-        {
-            for(itr_wx = 0; itr_wx < WORLD_WIDTH; itr_wx++)
-            {
-                if(
-                    (movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] != ST_UNDEFINED) &&
-                    (movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] > 2)
-                )
-                {
-                    movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] = 2;
-                }
-            }
-        }
-    }
-
-    // sets movepath_cost_map->moves2[] from movement_mode_cost_maps[wp].UU_MvMd, walking, forester, mountaineer, swimming, sailing
-    Update_MovePathMap(&movepath_cost_map->moves2[0], boatrider_count, troop_count, wp, player_idx, dst_wx, dst_wy, src_wx, src_wy);
-
-    /* [Skeleton step 2]  Bail if the destination square is impassable (MoM-MovePath-Compare.md, "The shared skeleton"); returns path_length 0 via Done_Return_Zero. */
-    if(movepath_cost_map->moves2[((dst_wy * WORLD_WIDTH) + dst_wx)] == (int8_t)INF)  /* CLAUDE  (int8_t)INF == -1; impassable byte 0xFF on this signed moves2 map */
-    {
-        return 0;
-    }
-
-    if(use_search_box == ST_TRUE)
-    {
-        Move_Path_Search_Box(src_wx, src_wy, dst_wx, dst_wy, &ext_x1, &ext_y1, &ext_x2, &ext_y2);
-
-        for(itr_wy = 0; itr_wy < ext_y1; itr_wy++)
-        {
-            for(itr_wx = 0; itr_wx < WORLD_WIDTH; itr_wx++)
-            {
-                movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] = (int8_t)INF;
-            }
-        }
-
-        for(itr_wy = ext_y2 + 1; itr_wy < WORLD_HEIGHT; itr_wy++)
-        {
-            for(itr_wx = 0; itr_wx < WORLD_WIDTH; itr_wx++)
-            {
-                movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] = (int8_t)INF;
-            }
-        }
-
-        /* OGBUG  ext_y2 is never capped (Move_Path_Search_Box()), so for a box near the bottom edge the two loops below run to row 48 and write 0xFF past moves2[], into Reach_Costs[] - harmless in the OG, because Move_Path_Find() resets Reach_Costs[] first */
-        if(ext_x1 < ext_x2)
-        {
-            for(itr_wy = ext_y1; itr_wy <= ext_y2; itr_wy++)
-            {
-                /* HACK */  if(itr_wy >= WORLD_HEIGHT) { continue; }  /* bounds the OG's writes past moves2[]; Move_Path_Find() would reset them anyway */
-                for(itr_wx = 0; itr_wx < ext_x1; itr_wx++)
-                {
-                    movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] = (int8_t)INF;
-                }
-                for(itr_wx = ext_x2 + 1; itr_wx < WORLD_WIDTH; itr_wx++)
-                {
-                    movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] = (int8_t)INF;
-                }
-            }
-        }
-        else  /* the box wraps around the map edge */
-        {
-            for(itr_wy = ext_y1; itr_wy <= ext_y2; itr_wy++)
-            {
-                /* HACK */  if(itr_wy >= WORLD_HEIGHT) { continue; }  /* bounds the OG's writes past moves2[]; Move_Path_Find() would reset them anyway */
-                for(itr_wx = ext_x2 + 1; itr_wx < ext_x1; itr_wx++)
-                {
-                    movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] = (int8_t)INF;
-                }
-            }
-        }
-
-        Move_Path_Find(src_wx, src_wy, movepath_cost_map);
-
-        path_length = 0;
-        dst_world_map_idx = (dst_wy * WORLD_WIDTH) + dst_wx;
-
-        while (movepath_cost_map->Reach_From[dst_world_map_idx] != dst_world_map_idx)
-        {
-            movepath_cost_map->Reverse_Path[path_length] = dst_world_map_idx;
-            dst_world_map_idx = movepath_cost_map->Reach_From[dst_world_map_idx];
-            path_length++;
-        }
-
-        for(itr = 0; itr < path_length; itr++)
-        {
-            itr_wx = movepath_cost_map->Reverse_Path[path_length - 1 - itr] % WORLD_WIDTH;
-            itr_wy = movepath_cost_map->Reverse_Path[path_length - 1 - itr] / WORLD_WIDTH;
-            mvpth_x[itr] = (int8_t)itr_wx;
-            mvpth_y[itr] = (int8_t)itr_wy;
-            mvpth_c[itr] = movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)];
-        }
-
-        if(path_length == 0)
-        {
-            use_search_box = ST_FALSE;
-            goto Calc_Move_Path;
-        }
-    }
-
-    if(use_search_box == ST_FALSE)
-    {
-        /* [Skeleton steps 1 + 3]  Move_Path_Find runs the array init + relaxation sweep, filling Reach_Costs[]/Reach_From[]. */
-        Move_Path_Find(src_wx, src_wy, movepath_cost_map);
-        /* [Skeleton step 4]  Back-trace from the destination through Reach_From[] until a self-link, collecting Reverse_Path[] (path_length stays 0 if dst was never reached). */
-        path_length = 0;
-        dst_world_map_idx = ((dst_wy * WORLD_WIDTH) + dst_wx);
-        while(movepath_cost_map->Reach_From[dst_world_map_idx] != dst_world_map_idx)
-        {
-            movepath_cost_map->Reverse_Path[path_length] = dst_world_map_idx;
-            dst_world_map_idx = movepath_cost_map->Reach_From[dst_world_map_idx];
-            path_length++;
-        }
-        /* [Skeleton step 5]  Reverse the collected indices and convert each 1-D index to (x, y) -> mvpth_x/y/c[]. */
-        for(itr = 0; itr < path_length; itr++)
-        {
-            itr_wx = (movepath_cost_map->Reverse_Path[((path_length - 1) - itr)] % WORLD_WIDTH);
-            itr_wy = (movepath_cost_map->Reverse_Path[((path_length - 1) - itr)] / WORLD_WIDTH);
-            mvpth_x[itr] = (int8_t)itr_wx;
-            mvpth_y[itr] = (int8_t)itr_wy;
-            mvpth_c[itr] = movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)];
-        }
-    }
-
-    return path_length;
-}
-
-
-// WZD o148p04
-// drake178: TILE_ExtendRange()
-/*
-the search box Make_Move_Path() uses for an AI path: the rows and columns spanned by src and dst, widened on each side by a quarter of the distance
-    if the two are more than half the map apart (dx > 30) the box wraps around the map edge instead, widened by 5: box_x1 > box_x2
-    box_x1 / box_x2 wrap into 0 .. WORLD_WIDTH - 1;  box_y1 is floored at 0
-*/
-void Move_Path_Search_Box(int16_t src_wx, int16_t src_wy, int16_t dst_wx, int16_t dst_wy, int16_t * box_x1, int16_t * box_y1, int16_t * box_x2, int16_t * box_y2)
-{
-    int16_t x_extend = 0;
-    int16_t y_extend = 0;
-    int16_t x_distance = 0;
-
-    y_extend = (abs(src_wy - dst_wy) / 4);
-
-    if(src_wy <= dst_wy)
-    {
-
-        *box_y1 = (src_wy - y_extend);
-
-        *box_y2 = (dst_wy + y_extend);
-
-    }
-    else
-    {
-
-        *box_y1 = (dst_wy - y_extend);
-
-        *box_y2 = (src_wy + y_extend);
-
-    }
-
-    if(*box_y1 < 0)
-    {
-
-        *box_y1 = 0;
-
-    }
-
-    /* OGBUG  clamps box_y1 again where box_y2 was meant: box_y1 is at most the smaller wy, so this never fires, and box_y2 is never capped - it can reach 39 + 39 / 4 = 48 (asm: cmp [word ptr di], e_WORLD_HEIGHT - DI holds the box_y1 pointer) */
-    if(*box_y1 >= WORLD_HEIGHT)
-    {
-
-        *box_y1 = (WORLD_HEIGHT - 1);
-
-    }
-
-    x_distance = abs(src_wx - dst_wx);
-
-    if(x_distance > (WORLD_WIDTH / 2))
-    {
-
-        x_extend = 5;
-
-        if(src_wx <= dst_wx)
-        {
-
-            *box_x1 = (dst_wx - x_extend);
-
-            *box_x2 = (src_wx + x_extend);
-
-        }
-        else
-        {
-
-            *box_x1 = (src_wx - x_extend);
-
-            *box_x2 = (dst_wx + x_extend);
-
-        }
-
-    }
-    else
-    {
-
-        x_extend = (x_distance / 4);
-
-        if(src_wx <= dst_wx)
-        {
-
-            *box_x1 = (src_wx - x_extend);
-
-            *box_x2 = (dst_wx + x_extend);
-
-        }
-        else
-        {
-
-            *box_x1 = (dst_wx - x_extend);
-
-            *box_x2 = (src_wx + x_extend);
-
-        }
-
-    }
-
-    if(*box_x1 < 0)
-    {
-
-        *box_x1 += WORLD_WIDTH;
-
-    }
-
-    if(*box_x2 >= WORLD_WIDTH)
-    {
-
-        *box_x2 -= WORLD_WIDTH;
-
-    }
-
-}
-
-
-// WZD o148p05
-// sub_D601B()
-/*
-NIU  nothing in WIZARDS.EXE calls it (its thunk, sub_3626F, has no callers)
-builds a move path from src to dst into mvpth_x[] / mvpth_y[] / mvpth_c[], returns its length
-    straight_line: Path_Wrap()'s straight line, every step costing 2
-    otherwise: the back-trace of movepath_cost_map->Reach_From[] from dst (as in Make_Move_Path()), each step costing its moves2[]
-*/
-int16_t Move_Path_Build__NIU(int16_t straight_line, int16_t src_wx, int16_t src_wy, int16_t dst_wx, int16_t dst_wy, int8_t mvpth_x[], int8_t mvpth_y[], int8_t mvpth_c[])
-{
-    int16_t world_map_idx = 0;
-    int16_t straight_length = 0;
-    int16_t step_wx = 0;
-    int16_t step_wy = 0;
-    int16_t itr = 0;  // _SI_
-    int16_t path_length = 0;  // _DI_
-
-    EMMDATAH_Map();
-
-    path_length = 0;
-
-    if(straight_line != ST_FALSE)
-    {
-
-        straight_length = Path_Wrap(src_wx, src_wy, dst_wx, dst_wy, &mvpth_x[0], &mvpth_y[0], WORLD_WIDTH);
-
-        for(itr = 0; itr < straight_length; itr++)
-        {
-
-            mvpth_c[itr] = 2;
-
-        }
-
-        return straight_length;
-
-    }
-
-    world_map_idx = ((dst_wy * WORLD_WIDTH) + dst_wx);
-
-    while(movepath_cost_map->Reach_From[world_map_idx] != world_map_idx)
-    {
-
-        movepath_cost_map->Reverse_Path[path_length] = world_map_idx;
-
-        world_map_idx = movepath_cost_map->Reach_From[world_map_idx];
-
-        path_length++;
-
-    }
-
-    for(itr = 0; itr < path_length; itr++)
-    {
-
-        step_wx = (movepath_cost_map->Reverse_Path[((path_length - 1) - itr)] % WORLD_WIDTH);
-
-        step_wy = (movepath_cost_map->Reverse_Path[((path_length - 1) - itr)] / WORLD_WIDTH);
-
-        mvpth_x[itr] = (int8_t)step_wx;
-
-        mvpth_y[itr] = (int8_t)step_wy;
-
-        mvpth_c[itr] = movepath_cost_map->moves2[((step_wy * WORLD_WIDTH) + step_wx)];
-
-    }
-
-    return path_length;
-
-}
-
-
-// WZD o148p06
-// drake178: STK_SetOvlMoveMap()
-/*
-; calculates the movement cost (in half MPs) map for
-; the selected plane from the passed movement type
-; matrix and stores it into Temp_MoveMap_EMS@
-*/
-/*
-
-*/
-void Init_MovePathMap(int16_t MvMd_0, int16_t MvMd_1, int16_t MvMd_2, int16_t MvMd_3, int16_t MvMd_4, int16_t MvMd_5, int16_t wp)
-{
-    int8_t * movemap_ptr = 0;
-    int8_t * terrain_flags_ptr = 0;
-    int16_t map_squares = 0;
-    int16_t var_6 = 0;
-    int16_t road_bits = 0;
-    int16_t itr_squares = 0;
-    int16_t itr_wy = 0;
-    int16_t itr_wx = 0;
-
-    EMMDATAH_Map();
-
-    if(MvMd_5 == ST_TRUE) { goto Flying; }
-    if(MvMd_4 == ST_TRUE) { goto Sailing; }
-    if((MvMd_1 == ST_TRUE) && (MvMd_2 == ST_TRUE)) { goto Yay_Pathfinding; } else { goto Nay_Pathfinding; }
-
-
-Flying:
-{
-
-        Set_Memory(&movepath_cost_map->moves2[0], 10080, 2);  // drake178: BUG: we only use 2400 (960h) bytes of this!
-        terrain_flags_ptr = (int8_t *)&_map_square_flags[wp * WORLD_SIZE];
-        movemap_ptr = (int8_t *)&movepath_cost_map->moves2;
-        map_squares = WORLD_SIZE;
-        road_bits = (MSF_ROAD | MSF_EROAD);
-        for(itr_squares = 0; itr_squares < map_squares; itr_squares++)
-        {
-            if((terrain_flags_ptr[itr_squares] & road_bits) != 0)
-            {
-                movemap_ptr[itr_squares] = 0;
-            }
-        }
-
-    goto Done;
-
-}
-
-
-Sailing:
-{
-
-    memcpy(&movepath_cost_map->moves2[0], &movement_mode_cost_maps[wp].sailing.moves2[0], WORLD_SIZE);
-
-    goto Done;
-
-}
-
-
-Yay_Pathfinding:
-{
-
-    if(MvMd_3 == ST_TRUE)
-    {
-        for(itr_wy = 0; itr_wy < WORLD_HEIGHT; itr_wy++)
-        {
-            for(itr_wx = 0; itr_wx < WORLD_WIDTH; itr_wx++)
-            {
-                movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] = 1;
-            }
-        }
-    }
-    else
-    {
-        for(itr_wy = 0; itr_wy < WORLD_HEIGHT; itr_wy++)
-        {
-            for(itr_wx = 0; itr_wx < WORLD_WIDTH; itr_wx++)
-            {
-                if(movement_mode_cost_maps[wp].walking.moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] == 0)
-                {
-                    movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] = 0;
-                }
-                else if(movement_mode_cost_maps[wp].walking.moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] == (int8_t)INF)  // CLAUDE == -1
-                {
-                    movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] = (int8_t)INF;  // CLAUDE == -1
-                }
-                else
-                {
-                    movepath_cost_map->moves2[((itr_wy * WORLD_WIDTH) + itr_wx)] = 1;
-                }
-
-            }
-        }
-    }
-
-    goto Done;
-
-}
-
-
-Nay_Pathfinding:
-{
-
-    if(MvMd_1 == ST_TRUE)
-    {
-        memcpy(&movepath_cost_map->moves2[0], &movement_mode_cost_maps[wp].forester.moves2[0], WORLD_SIZE);
-        if(MvMd_3 == ST_TRUE)
-        {
-            Copy_Memory_Less_Than(&movepath_cost_map->moves2[0], &movement_mode_cost_maps[wp].swimming.moves2[0], WORLD_SIZE);
-        }
-        if(MvMd_2 == ST_TRUE)
-        {
-            Copy_Memory_Less_Than(&movepath_cost_map->moves2[0], &movement_mode_cost_maps[wp].mountaineer.moves2[0], WORLD_SIZE);
-        }
-    }
-    else if(MvMd_2 == ST_TRUE)
-    {
-        memcpy(&movepath_cost_map->moves2[0], &movement_mode_cost_maps[wp].mountaineer.moves2[0], WORLD_SIZE);
-        if(MvMd_3 == ST_TRUE)
-        {
-            Copy_Memory_Less_Than(&movepath_cost_map->moves2[0], &movement_mode_cost_maps[wp].swimming.moves2[0], WORLD_SIZE);
-        }
-        if(MvMd_2 == ST_TRUE)
-        {
-            Copy_Memory_Less_Than(&movepath_cost_map->moves2[0], &movement_mode_cost_maps[wp].mountaineer.moves2[0], WORLD_SIZE);
-        }
-
-    }
-    else if(MvMd_3 == ST_TRUE)
-    {
-        memcpy(&movepath_cost_map->moves2[0], &movement_mode_cost_maps[wp].swimming.moves2[0], WORLD_SIZE);
-    }
-    else
-    {
-        memcpy(&movepath_cost_map->moves2[0], &movement_mode_cost_maps[wp].walking.moves2[0], WORLD_SIZE);
-    }
-
-    goto Done;
-
-}
-
-
-Done:
-
-    return;
+    FMoveAbilities abilities;
+    abilities.bForester = (MvMd_1 == ST_TRUE);
+    abilities.bMountaineer = (MvMd_2 == ST_TRUE);
+    abilities.bSwimming = (MvMd_3 == ST_TRUE);
+    abilities.bSailing = (MvMd_4 == ST_TRUE);
+    abilities.bFlying = (MvMd_5 == ST_TRUE);
+
+    FMapMoveCosts costs = OldGameBridge::CombineMoveCosts(static_cast<EPlane>(wp), abilities);
+    Update_MovePathMap(reinterpret_cast<int8_t *>(costs.data()), boatrider_count, troop_count, wp, player_idx, dst_wx, dst_wy, src_wx, src_wy);
+
+    const FMapSquare from{src_wx, src_wy};
+    const FMapSquare to{dst_wx, dst_wy};
+    const IMapPathfinder & pathfinder = OldGameBridge::GetMapPathfinder();
+    const std::vector<FMapPathStep> path = (player_idx == HUMAN_PLAYER_IDX) ? pathfinder.FindPath(costs, from, to) : pathfinder.FindPathNearby(costs, from, to);
+    return OldGameBridge::CopyPath(path, mvpth_x, mvpth_y, mvpth_c);
 }
 
 

@@ -49,31 +49,6 @@ struct s_MOVE_MODE_COST_MAPS
 #pragma pack(pop)
 
 
-// drake178: OVL_Path_Results
-// sizeof: 2780h  10112d
-#pragma pack(push)
-#pragma pack(2)
-struct s_MOVE_PATH
-{
-/* 0000 */  int8_t   moves2[WORLD_SIZE];
-/* 0960 */  uint8_t  Reach_Costs[WORLD_SIZE];
-/* 12C0 */  int16_t  Reach_From[WORLD_SIZE];
-/* 2580 */  int16_t  Reverse_Path[256];
-/* 2780 */
-};
-#pragma pack(pop)
-
-
-
-/*
-    WIZARDS.EXE  ovr147
-*/
-
-// WZD o147p01
-void Move_Path_Find(int16_t wx, int16_t wy, struct s_MOVE_PATH * movepath_cost_map);
-
-
-
 #ifdef __cplusplus
 }
 #endif

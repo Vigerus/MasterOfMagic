@@ -56,7 +56,7 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 
 ## Next
 
-The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** The tasks are in the `CLAUDE.md` of the modules. [Wizards](Source/Wizards/CLAUDE.md) is finished, merged and connected, [World](Source/World/CLAUDE.md) (lairs) and [Pathfinding](Source/Pathfinding/CLAUDE.md) are being built, and [Units](Source/Units/CLAUDE.md) is ready to start, in two tasks: units, and heroes with items.
+The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** The tasks are in the `CLAUDE.md` of the modules. [Wizards](Source/Wizards/CLAUDE.md) and [Pathfinding](Source/Pathfinding/CLAUDE.md) are finished, merged and connected, [World](Source/World/CLAUDE.md) (lairs) is finished and waits to be merged, and [Units](Source/Units/CLAUDE.md) is being built, in two tasks: units, and heroes with items.
 
 | Step | State |
 |---|---|
@@ -111,8 +111,10 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 
 - `NEXTTURN.cpp`, `Players_Apply_Magic_Power`: a banished wizard gets the mana, research and skill of the wizard before.
 - `MOM_SCR.cpp`, `Reset_Game_State`: `hero_names_table` (experience of lost heroes) and probably data of the computer players are not reset, so a second new game in the same run depends on the first.
-- `MovePath.cpp`: a path that starts in the top or bottom row reads outside of the array.
-- `MovePath.cpp`: a search ends at a row without a passable square, so a path around it can be missed.
+- `OldGamePathfinding.cpp`, `CombineMoveCosts`: a stack that swims and has a forester or a mountaineer (not both) can not cross water, and looking for its path makes most of the sea of that plane impassable for all swimmers, for good and in the save.
+- Pathfinding: on the map no path enters the top or bottom row, in a battle none enters the last two rows.
+- `CMBTAI.cpp`, `Do_Auto_Unit_Turn`: looks for a way to a town square on costs that the search before has damaged, so it may pick another square.
+- `Combat.cpp`: there is room for 30 steps of a path in a battle. After that X is written over Y.
 - `CITYCALC.cpp`, `Unit_Mana_Upkeep`: the loop shifts to the next enchantment only after one that is set, so it counts nothing after the first missing one, and most enchantments cost no mana. Maybe a mistake of ReMoM, not of the original.
 - `CITYCALC.cpp`, `Player_Fame`: the fame of legendary heroes is commented out, so they give none. A mistake of ReMoM.
 - `CITYCALC.cpp`, `Kill_Unit`: a dead hero keeps a positive level, but `Cast_Resurrection` looks for negative ones, so Resurrection finds nobody, and dead heroes offer themselves again. Probably a mistake of ReMoM: `Hire_Hero` expects a negative level.

@@ -21,7 +21,7 @@
 #include "paragrph.h"
 #include "EMS.h"
 
-#include "MovePath.h"
+#include "OldGamePathfinding.h"
 #include "Terrain.h"
 #include "TerrType.h"
 
@@ -983,37 +983,15 @@ void Reset_City_Road_Connection_Bitfields(void)
 
             if(candidate_count > 0)
             {
-                // build a movepath_cost_map
-                // map squares without a road are set to impassible (-1)
-                // map squares with a road and one the same landmass are set to 1 moves2
-                // ¿ BUGBUG:  map squares with a road but no on the same land mass ?
-                for(Y_Loop_Var = 0; Y_Loop_Var < WORLD_HEIGHT; Y_Loop_Var++)
-                {
-                    for(X_Loop_Var = 0; X_Loop_Var < WORLD_WIDTH; X_Loop_Var++)
-                    {
-                        if((_map_square_flags[((city_wp * WORLD_SIZE) + (Y_Loop_Var * WORLD_WIDTH) + X_Loop_Var)] & 0x08) == 0)  // MSF_ROAD
-                        {
-                            movepath_cost_map->moves2[((Y_Loop_Var * WORLD_WIDTH) + X_Loop_Var)] = -1;
-                        }
-                        else
-                        {
-                            if(_landmasses[((city_wp * WORLD_SIZE) + (Y_Loop_Var * WORLD_WIDTH) + X_Loop_Var)] == city_landmass_idx)
-                            {
-                                movepath_cost_map->moves2[((Y_Loop_Var * WORLD_WIDTH) + X_Loop_Var)] = 1;
-                            }
-                            // ¿ ignore roads on other landmasses ?
-                        }
-                    }
-                }
-
-                Move_Path_Find(city_wx, city_wy, movepath_cost_map);
+                // Original bug: roads on other landmasses keep the costs of the search before. Usually they can be passed, so here they always can.
+                const std::array<bool, WORLD_SIZE> reachable = OldGameBridge::GetMapPathfinder().FindReachable(
+                    OldGameBridge::MakeRoadCosts(static_cast<EPlane>(city_wp)), FMapSquare{city_wx, city_wy});
 
                 for(candidate_index = 0; candidate_index < candidate_count; candidate_index++)
                 {
                     City_Tile_Index = ((_CITIES[candidate_list[candidate_index]].wy * WORLD_WIDTH) + _CITIES[candidate_list[candidate_index]].wx);
 
-                    // if the reach_from value is not the same as the index it means there was a path which means it is connected
-                    if(movepath_cost_map->Reach_From[City_Tile_Index] != City_Tile_Index)
+                    if(reachable[City_Tile_Index])
                     {
                         // set the road connect bits from boths sides
                         Set_Bit_Field(candidate_list[candidate_index], (uint8_t *)&_CITIES[itr_cities].road_connections[0]);
@@ -1127,34 +1105,14 @@ void Reset_Landmass_Road_Connection_Bitfields(int16_t wx, int16_t wy, int16_t wp
                     }
                 }
 
-                if(dst_city_count > 0)
-                {
-                    for(itr_y = 0; itr_y < WORLD_HEIGHT; itr_y++)
-                    {
-                        for(itr_x = 0; itr_x < WORLD_WIDTH; itr_x++)
-                        {
-                            if((_map_square_flags[((city_wp * WORLD_SIZE) + ((itr_y)*WORLD_WIDTH) + (itr_x))] & MSF_ROAD) != 0)
-                            {
-                                if(_landmasses[((city_wp * WORLD_SIZE) + (itr_y * WORLD_WIDTH) + itr_x)] == city_landmass)
-                                {
-                                    movepath_cost_map->moves2[((itr_y * WORLD_WIDTH) + itr_x)] = 1;
-                                }
-                            }
-                            else
-                            {
-                                movepath_cost_map->moves2[((itr_y * WORLD_WIDTH) + itr_x)] = -1;
-                            }
-                        }
-                    }
-                }
-
-                Move_Path_Find(city_wx, city_wy, movepath_cost_map);
+                // See Reset_City_Road_Connection_Bitfields().
+                const std::array<bool, WORLD_SIZE> reachable = OldGameBridge::GetMapPathfinder().FindReachable(
+                    OldGameBridge::MakeRoadCosts(static_cast<EPlane>(city_wp)), FMapSquare{city_wx, city_wy});
 
                 for(itr = 0; itr < dst_city_count; itr++)
                 {
                     city_square_idx = ((_CITIES[dst_city_list[itr]].wy * WORLD_WIDTH) + _CITIES[dst_city_list[itr]].wx);
-                    // if(movepath_cost_map->Reach_From[city_square_idx] == city_square_idx)
-                    if(movepath_cost_map->Reach_From[city_square_idx] != city_square_idx)  /* CLAUDE */  /* REBUG */  /* asm ovr143/TILE_ResetRoadConns.asm: cmp Reach_From, city_square_idx / jz skip - the bits are set when the city square was reached */
+                    if(reachable[city_square_idx])
                     {
                         Set_Bit_Field(dst_city_list[itr], (uint8_t*)&_CITIES[itr_cities].road_connections[0]);
                         Set_Bit_Field(itr_cities, (uint8_t*)&_CITIES[dst_city_list[itr]].road_connections[0]);
@@ -1186,77 +1144,22 @@ OVL_GetRoadPath(XPos, YPos, destination_x, destination_y, map_p, &movepath_x_arr
 */
 int16_t OVL_GetRoadPath(int16_t src_wx, int16_t src_wy, int16_t dst_wx, int16_t dst_wy, int16_t wp, int8_t * path_string_x, int8_t * path_string_y)
 {
-    int16_t Tile_Offset = 0;
-    int16_t itr_world_height = 0;
-    int16_t itr_world_width = 0;
-    int16_t landmass_num = 0;
-    int16_t itr1 = 0;
-    int16_t itr2 = 0;
-    // _DI_itr1__path_length
+    const uint8_t * landmasses = &_landmasses[wp * WORLD_SIZE];
+    const uint8_t * flags = &_map_square_flags[wp * WORLD_SIZE];
+    const FMapSquare from{src_wx, src_wy};
+    const FMapSquare to{dst_wx, dst_wy};
+    const uint8_t landmass_num = landmasses[from.ToIndex()];
 
-    EMMDATAH_Map();
-
-    landmass_num = _landmasses[((wp * WORLD_SIZE) + (src_wy * WORLD_WIDTH) + src_wx)];
-
-    if(landmass_num == 0)  /* ; ? 0: None / No Land ? */
-    {
-        return 0;
-    }                
-
-    if(_landmasses[((wp * WORLD_SIZE) + (dst_wy * WORLD_WIDTH) + dst_wx)] != landmass_num)
-    {
-        return 0;
-    }
-    
-    for(itr_world_height = 0; itr_world_height < WORLD_HEIGHT; itr_world_height++)
-    {
-        for(itr_world_width = 0; itr_world_width < WORLD_WIDTH; itr_world_width++)
-        {
-            if(_landmasses[((wp * WORLD_SIZE) + (itr_world_height * WORLD_WIDTH) + itr_world_width)] == landmass_num)
-            {
-                // if((_map_square_flags[((itr_world_height * WORLD_WIDTH) + itr_world_width)] & MSF_ROAD) != 0)
-                if((_map_square_flags[((wp * WORLD_SIZE) + (itr_world_height * WORLD_WIDTH) + itr_world_width)] & MSF_ROAD) != 0)  /* CLAUDE */  /* REBUG */  /* asm: _map_square_flags + wp * e_WORLD_SIZE */
-                {
-                    movepath_cost_map->moves2[((itr_world_height * WORLD_WIDTH) + itr_world_width)] = 1;
-                }
-                else
-                {
-                    movepath_cost_map->moves2[((itr_world_height * WORLD_WIDTH) + itr_world_width)] = 2;
-                }
-            }
-            else
-            {
-                movepath_cost_map->moves2[((itr_world_height * WORLD_WIDTH) + itr_world_width)] = -1;  // ¿ impassible ?
-            }
-        }
-    }
-
-    if(movepath_cost_map->moves2[((dst_wy * WORLD_WIDTH) + dst_wx)] == -1)
+    if((landmass_num == 0) || (landmasses[to.ToIndex()] != landmass_num))
     {
         return 0;
     }
 
-    Move_Path_Find(src_wx, src_wy, &movepath_cost_map[0]);
-
-    itr1 = 0;
-
-    Tile_Offset = ((dst_wy * WORLD_WIDTH) + dst_wx);
-
-    // while(movepath_cost_map->Reach_From[Tile_Offset] == Tile_Offset)
-    while(movepath_cost_map->Reach_From[Tile_Offset] != Tile_Offset)  /* CLAUDE */  /* REBUG */  /* asm: cmp ax, [bp+Tile_Offset] / jnz loc_CD80D */
+    FMapMoveCosts costs;
+    for(size_t itr = 0; itr < costs.size(); itr++)
     {
-        movepath_cost_map->Reverse_Path[itr1] = Tile_Offset;
-        Tile_Offset = movepath_cost_map->Reach_From[Tile_Offset];
-        itr1++;
+        const uint8_t cost = ((flags[itr] & MSF_ROAD) != 0) ? 1 : 2;
+        costs[itr] = (landmasses[itr] == landmass_num) ? cost : ImpassableMoveCost;
     }
-
-    for(itr2 = 0; itr2 < itr1; itr2++)
-    {
-        itr_world_width = (movepath_cost_map->Reverse_Path[(itr1 - 1 - itr2)] % WORLD_WIDTH);
-        itr_world_height = (movepath_cost_map->Reverse_Path[(itr1 - 1 - itr2)] / WORLD_WIDTH);
-        path_string_x[itr2] = (int8_t)itr_world_width;
-        path_string_y[itr2] = (int8_t)itr_world_height;
-    }
-
-    return itr1;
+    return OldGameBridge::CopyPath(OldGameBridge::GetMapPathfinder().FindPath(costs, from, to), path_string_x, path_string_y, nullptr);
 }
