@@ -131,7 +131,7 @@ private:
 
 - A screen or window the original never had is **first drawn as a 320x200 mock-up from original blocks**. Nobody writes code for it before Łukasz has approved the picture.
 - The widgets are proven first on one simple existing screen, **Load/Save**, compared with the original pixel by pixel. New screens come after that.
-- UI work starts when the first three modules (lairs, Pathfinding, Wizards) are finished and connected. One UI agent does it: first the widgets, then Load/Save. It counts towards the three agents at a time.
+- UI work starts when Units, Towns and the first part of Battle are connected (changed on 2026-12-24). One UI agent does it: first the widgets, then Load/Save. It counts towards the three agents at a time.
 - Old screens with their own loops and new screens live side by side until all are converted.
 
 ## 5. Combat
@@ -302,25 +302,30 @@ class FSession                          // one game
 
 ## 9. The way there
 
-Decided on 2026-12-23: an architect agent and module agents build the new modules in parallel, on the branch `modules`. If that does not work out, the branch is dropped and the steps below are done one by one. `main` can be played all the time.
+Decided on 2026-12-23: agents build the new modules on the branch `modules`. If that does not work out, the branch is dropped and the steps below are done one by one. `main` can be played all the time.
+
+**Changed on 2026-12-24: one agent at a time.** Until then up to three module agents worked in parallel, and only the architect connected their modules. The modules came faster than they could be connected. Now nothing runs in parallel, and **no new module starts before Units, Towns and the first part of Battle are connected and the old functions they replace are gone.**
 
 **The architect**
 
-1. Works alone at first: steps 0 to 2, then GameApi, the interfaces of all modules with empty implementations, and a task for each module added to its `CLAUDE.md`. Everything compiles.
-2. Decides alone about interfaces and gives the module agents the green light.
-3. Has **at most three module agents** at work. When one finishes, the next module starts. The first three: **World (lairs only), Pathfinding, Wizards**. The architect chooses the order of the others, by what they depend on.
-4. **Is the only one who changes Game, GameApi, `Public` headers, CMake files and these documents.** A module agent that needs something changed there asks for it.
-5. When a module is finished: checks it, connects the game to it, removes the old code it replaces, checks the game again. One module at a time.
-6. Asks Łukasz when a decision changes how the game plays or looks, or goes against this document.
+1. Decides about interfaces and the order of the work, and writes one small task after the other. The list is in `PLAN.md`.
+2. Cuts the tasks so that each takes **at most about 30 to 40 minutes** and **ends with something connected or removed**.
+3. Reviews the result: reads the diff, runs the checks again, and merges the branch into `modules`. Only the architect does that.
+4. Asks Łukasz when a decision changes how the game plays or looks, or goes against this document.
 
-**A module agent**
+**The agent**
 
-1. Writes only in the `Private` folder of its module and in its own folder in Tests.
-2. Builds the new version next to the old one and never changes the old code.
-3. Uses the old code as the reference: the same input and the same random numbers must give the same result, original bugs included. Bugs found are reported, not fixed.
-4. Finishes with a report: what is done, what is missing, **which old functions and globals can now be removed**, who still uses them, and bugs found.
+1. Gets one task and does only that. Works on a branch `task/<name>` in a clone of its own.
+2. May change Game, the bridge, `Public` headers and CMake files **as far as the task says**. If it needs more, it stops and asks.
+3. Commits at least every 10 minutes. Every commit compiles.
+4. Uses the old code as the reference: the same input and the same random numbers must give the same result, original bugs included. Bugs found are reported, not fixed.
+5. Reads its own diff before every commit. The compiler and the recorded games do not see everything, for example what only happens in a window.
+6. Runs the tactical battles after everything that is connected.
+7. Finishes with a short report: what is done, what is missing, which old functions are gone, bugs found.
 
-**When to go back to step by step:** the interfaces have to be changed again and again after the first three modules, or the first module cannot be connected without breaking the game.
+Łukasz gets a status every 10 minutes.
+
+**When to stop:** a module cannot be connected without rewriting its callers, or without data that is kept twice and can differ. Then the agent stops, `modules` stays as it was, and the report says so plainly.
 
 **Rules for every step**
 
@@ -363,7 +368,7 @@ Decided on 2026-12-23: an architect agent and module agents build the new module
 | 9 | **First goal: hotseat**, as in part 7: "Players" in the new game options, the hand-over screen, messages at the start of a turn, people leading their own side when attacked, battles and diplomacy between people. New screens only after their picture is approved | two people can play a whole game on one computer |
 | 10 | **Battle:** setup in, result out, no UI needed. The quick formula goes. Chance to win | 1,000 battles run in a test, and players see a percentage |
 | 11 | **AI module:** the original AI moves out of Game, with its deprecated methods; the interface; AI per player | Game has no AI code, and a second, simple AI can be selected |
-| 12 | **UI:** starts when lairs, Pathfinding and Wizards are connected: the widgets, then Load/Save as the first screen. In the end all screens as classes with widgets; art put together at the start instead of `REMOMART.LBX` | no drawing or input outside GameUI and Engine |
+| 12 | **UI:** starts when Units, Towns and the first part of Battle are connected: the widgets, then Load/Save as the first screen. In the end all screens as classes with widgets; art put together at the start instead of `REMOMART.LBX` | no drawing or input outside GameUI and Engine |
 | 13 | **Network** (not now)**:** messages, `MagicServer`, lobby, reconnecting | a game over the internet with people and AI |
 | 14 | **New AIs**, one per level, playing fair | the original AI, its bonuses and the deprecated methods are gone |
 

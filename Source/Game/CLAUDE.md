@@ -36,7 +36,7 @@ The windows of a person are in `OldGameLairs.cpp`: `FPersonAtTheScreen` answers 
 
 ## Rules
 
-- **Only the architect changes this module** while the new modules are being built.
+- **One agent at a time changes this module**, as far as its task says (ARCHITECTURE.md, part 9). The architect reviews and merges.
 - **No new code here.** New features and new classes go to their own module.
 - A fix may be made here, in place, following the root `CLAUDE.md`.
 - A file is not cleaned up for its own sake, only when it is converted.

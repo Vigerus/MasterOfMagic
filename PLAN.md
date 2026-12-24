@@ -56,7 +56,41 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 
 ## Next
 
-The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** The tasks are in the `CLAUDE.md` of the modules. [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md) and [World](Source/World/CLAUDE.md) (lairs) are finished, merged and connected. [Units](Source/Units/CLAUDE.md) (units, heroes, items) is finished and merged, but not connected. [Towns](Source/Towns/CLAUDE.md) and the first part of [Battle](Source/Battle/CLAUDE.md) (values, damage, attacks) are ready to start, at the same time.
+The architecture is built on the branch `modules`, since 2026-12-24 by **one agent at a time**: the architect writes a small task, one agent does it, the architect reviews and merges it (ARCHITECTURE.md, part 9). `main` stays as it was until then. No new modules until Units, Towns and Battle part 1 are connected and the old functions they replace are gone.
+
+| Module | State |
+|---|---|
+| [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md), [World](Source/World/CLAUDE.md) (lairs) | connected |
+| [Units](Source/Units/CLAUDE.md) | heroes, items and vaults connected. The units themselves work on the branch `wip/units`, with tests, games and battles the same as before; tests of their own are missing. The old code still calculates most of it |
+| [Towns](Source/Towns/CLAUDE.md) | written and tested on the branch `module/towns`, not merged |
+| [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
+
+**The next tasks, in this order.** One is started when the one before is merged. The later ones may be cut again. For all of them: the tests pass with gcc and clang, the recorded games, the 40-turn games and the tactical battles are the same as before, no new warnings, documents up to date.
+
+| # | Task | Done when |
+|---|---|---|
+| 1 | **Units: connect.** Finish `wip/units` | everything written to `_UNITS` goes to the module, also in battles, with tests for dead, recalled and summoned units |
+| 2 | **Units: numbers.** Upkeep, food, fame, moves, hits, movement of a stack, boat riders come from the module | `Unit_Gold_Upkeep`, `Unit_Mana_Upkeep`, `Player_Armies_...`, `Player_Fame`, `Unit_Moves2`, `Unit_Hit_Points`, `Army_Moves2`, `Army_Movement_Modes`, `Army_Boatriders` are gone |
+| 3 | **Units: the turn.** Moves, healing, levels, mercenaries | `Heal_All_Units`, `Do_All_Units_XP_Check`, `Generate_Mercenaries`, `Calc_Unit_Level` and the unit part of `Update_Units_MvsSts` are gone. The window for a hero's new level comes from the event |
+| 4 | **Units: create and hire** | `Create_Unit`, `Hire_Hero` and `Apply_Chaos_Channels` are gone |
+| 5 | **Units: lose** | `Kill_Unit` and `Unit_Base_Level` are gone, `Evict_Weakest_Unit` asks the module |
+| 6 | **Towns: corrections and merge.** The decisions below | `module/towns` is in `modules`, its comparisons pass without corrections of their own |
+| 7 | **Towns: connect** | the module owns the towns, `_CITIES`, `_city_queues` and `_FORTRESSES` are windows |
+| 8 | **Towns: numbers and unrest** | `Do_City_Calculations`, `City_Rebel_Count`, `Player_Resource_Income_Total` and what only they use are gone |
+| 9 | **Towns: production** | what can be built, costs, buying, selling and the queue come from the module, the old functions are gone |
+| 10 | **Towns: the turn** | growth, outposts and finished products come from the module, `Apply_City_Changes` keeps only the enchantments |
+| 11 | **Towns: founding, conquering, destroying** | `Create_Outpost`, `Change_City_Ownership`, `Destroy_City` and `Apply_Damage_To_City` keep only what is not about the town |
+| 12 | **Battle part 1: finish and merge.** Unit tests, mistakes on purpose, speed | the "done when" of its `CLAUDE.md`, and `module/battle` is in `modules` |
+| 13 | **Battle: values.** | `Load_Battle_Unit`, `Battle_Unit_Regular_Stats`, `Battle_Unit_Special_Stats`, `Battle_Unit_Moves2` and `Calc_Battlefield_Bonuses` call the module, the functions behind them are gone |
+| 14 | **Battle: damage and attacks** | the same for resistance, defense, damage of spells, healing and attacks. The old code only draws |
+
+**Decided for Towns** (task 6)
+
+- `FTownSquare::FoodHalves` is what the square gives when it is not shared, as for production. The bridge is wrong and is corrected; the module halves.
+- `SetChoosesProducts` becomes an enum: person, Grand Vizier, computer player.
+- A town that is too full: `Grow` does not remove anybody. It reports the unit that has to go, and the caller moves or removes it, because only World knows the land around. Until then that caller is the old `Evict_Weakest_Unit`.
+- `City_Production_Production`: the call that changes the farmers gets a statement of its own, before the subtraction, so every compiler does what gcc and clang do now.
+- The race of a capital still counts for unrest when the fortress is gone, so `ReadCapitals()` gives every wizard an entry that says whether there is a fortress.
 
 | Step | State |
 |---|---|
@@ -66,30 +100,25 @@ The architecture is built by an architect agent and up to three module agents at
 | 3 Pilot: lairs | done: the module owns the lairs, nothing in it draws or waits for input. `_LAIRS` is still there, but only for reading |
 | 4 to 8, 10, 11, 14 | see ARCHITECTURE.md |
 | 9 Hotseat | decided on 2026-12-24, comes after 8 |
-| 12 UI | decided on 2026-12-24; one UI agent starts after lairs, Pathfinding and Wizards are connected, with the widgets and Load/Save |
+| 12 UI | decided on 2026-12-24; starts with the widgets and Load/Save, after Units, Towns and Battle part 1 are connected |
 | 13 Network | not now |
 
-**Order of the modules** (three agents at a time, one slot is for the UI agent as soon as the first three are connected)
+**Order of the modules after that**
 
 | # | Module | Why here |
 |---|---|---|
-| 1 to 3 | World: lairs, Pathfinding, Wizards | decided |
-| 4 | Units, in two tasks: units, and heroes with items | almost everything needs it; large |
-| 5 | Battle, in three parts: rules of units and attacks; turns, movement and spells; the battle as a whole | needs only a setup, so it can run next to everything else, and it is the longest |
-| 6 | Towns | needs Wizards and Units |
-| 7 | World: nodes, terrain, roads, exploration, monsters | needs Units; the map generator at the end |
-| 8 | Diplomacy | small, needs Wizards |
-| 9 | Spells | last, because spells reach into all others |
+| 1 | Battle, parts 2 and 3: turns, movement and spells; the battle as a whole | needs only a setup. The longest |
+| 2 | World: nodes, terrain, roads, exploration, monsters | needs Units; the map generator at the end |
+| 3 | Diplomacy | small, needs Wizards |
+| 4 | Spells | last, because spells reach into all others |
 | | Session: turns, actions, views | by the architect, in between, with every module that is connected |
-
-**Working in parallel:** each module agent works in a clone of its own, on a branch from `modules` (`module/lairs` and so on), and writes only in its two folders, so merging has no conflicts. The architect merges and connects one module at a time.
 
 **Decisions of the architect**
 
 - Wizards depends on nothing, and dependencies only go one way (ARCHITECTURE.md, part 2). `IWizards` therefore gets power sources and income from towns and heroes as numbers.
 - Static data goes to a module as a `const` table in its constructor (`FUnitTypeTable`, `FSpellTable`), with only the fields that are used. The bridge fills them from the old tables.
 - Old and new side by side: `OldGameBridge` in Game. See its [CLAUDE.md](Source/Game/CLAUDE.md).
-- A connected module owns its data. The old global keeps its place and size, but writing to one of its fields goes to the module (`TOldWizardField`). Tried with Wizards: about 270 places in 26 files write these fields, and only about 45 lines had to be changed (pointers to a field, and text output).
+- A connected module owns its data. The old global keeps its place and size, but writing to one of its fields goes to the module (`TOldWizardField`). Tried with Wizards: about 270 places in 26 files write these fields, and only about 45 lines had to be changed (pointers to a field, and text output). When few places write a table, it becomes `const` instead, and changes go through functions (`_LAIRS`, `_HEROES2`, `_ITEMS`).
 - An old function that a module replaces is removed when the module is connected, and so are the tests that compare with it. The unit tests and the recorded games stay.
 - Magic realms are plain numbers in the `sbr_` order in the new interfaces, until `ERealm` is decided.
 - Overland enchantments belong to Spells, but Units needs them. They are passed in as `FOverlandEnchantmentSet`, a plain set.
