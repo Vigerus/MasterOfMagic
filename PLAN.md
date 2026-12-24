@@ -61,7 +61,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | Module | State |
 |---|---|
 | [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md), [World](Source/World/CLAUDE.md) (lairs) | connected |
-| [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, mercenaries and Chaos Channels come from the module, the rest is still calculated by the old code |
+| [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, hiring heroes, mercenaries and Chaos Channels come from the module, the rest is still calculated by the old code |
 | [Towns](Source/Towns/CLAUDE.md) | written and tested on the branch `module/towns`, not merged |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
@@ -69,7 +69,6 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 4b | **Units: hire** heroes, also with Resurrection | `Hire_Hero` and `Hero_Slot_Open` are gone |
 | 5 | **Units: lose** | `Kill_Unit` and `Unit_Base_Level` are gone, `Evict_Weakest_Unit` asks the module |
 | 6 | **Towns: corrections and merge.** The decisions below | `module/towns` is in `modules`, its comparisons pass without corrections of their own |
 | 7 | **Towns: connect** | the module owns the towns, `_CITIES`, `_city_queues` and `_FORTRESSES` are windows |
@@ -154,7 +153,7 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `LairRewards.cpp`: books and retorts are counted twice, so the message about the treasure can end with a comma where an "and" belongs.
 - `LairSubsystem.cpp`: a lair remembers two kinds of guards. When a battle leaves a third one, it is gone.
 - `AIMOVE.cpp`, `AI_Evaluation_Map`, and `AIDATA.cpp`: `guard1_count > 0` also counts guards that are dead, because the number at the start is in the same byte.
-- `Spells132.cpp`, `Hire_Hero`: does not notice when there are too many units for a new one, and makes the last unit the hero.
+- `OldGameHeroes.cpp`, `MakeLastUnitAHero`: when there are too many units for a new one, the last unit becomes the hero. Reached by an offer, a prisoner, and Resurrection of a computer player, which only stops at 980 units instead of 950.
 - `Spells132.cpp`, `Cast_Resurrection`: when nobody can be brought back, the Dwarf is marked as gone. Its limit for a person (950 units) never matters, because 980 is tested first.
 - `UnitSubsystem.cpp`, `ApplyChaosChannels`: a unit with a ranged attack can not get the armor. Probably meant for the breath.
 - `UnitValues.cpp`, `GetManaUpkeep`: the test for The Chosen (`type & 0x22`) also hits other heroes and many normal units, which then cost mana as well as gold.
@@ -165,7 +164,7 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `Combat.cpp`: there is room for 30 steps of a path in a battle. After that X is written over Y.
 - `UnitValues.cpp`, `GetEnchantmentUpkeep`: as the old loop, it counts nothing after the first missing one, and most enchantments cost no mana. Maybe a mistake of ReMoM, not of the original.
 - `UnitValues.cpp`, `GetTotals`: the fame of legendary heroes was commented out in the old code, so they give none. A mistake of ReMoM.
-- `CITYCALC.cpp`, `Kill_Unit`: a dead hero keeps a positive level, but `Cast_Resurrection` looks for negative ones, so Resurrection finds nobody, and dead heroes offer themselves again. Probably a mistake of ReMoM: `Hire_Hero` expects a negative level.
+- `CITYCALC.cpp`, `Kill_Unit`: a dead hero keeps a positive level, but `Cast_Resurrection` looks for negative ones, so Resurrection finds nobody, and dead heroes offer themselves again. Probably a mistake of ReMoM: the old `Hire_Hero` expected a negative level.
 - `Items.cpp` and others: spells that take the items of a hero write 0 instead of -1 into the slots, so the hero carries the item in slot 0.
 - `Combat.cpp`, `End_Of_Combat` and `Combat_City_Capture`: fame is unsigned, so losing more than there is gives about 65,000 instead of 0.
 - `Combat.cpp`, `Combat_City_Capture`: town and player are swapped when `Raze_Check` is called, so computer players decide about the wrong town.
