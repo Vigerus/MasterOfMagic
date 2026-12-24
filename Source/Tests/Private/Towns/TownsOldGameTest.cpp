@@ -103,13 +103,6 @@ void LetViziersChoose(const FNewTowns & New, FCityId Id)
 }
 
 
-int CountUnitsOnPlaneAt(const s_CITY & City)
-{
-    return static_cast<int>(std::count_if(_UNITS, _UNITS + _units,
-        [&City](const s_UNIT & Unit) { return (Unit.wx == City.wx) && (Unit.wy == City.wy) && (Unit.wp == City.wp); }));
-}
-
-
 class FTownsAgainstOldGame : public FOldWorldTest
 {
 protected:
@@ -548,11 +541,6 @@ void FTownsAgainstOldGame::CompareGrowth()
     const int UnitsBefore = _units;
     int TownsAfter = 0;
     int UnitsAfter = 0;
-    int FullTowns = 0;
-    for(int Slot = 0; Slot < _cities; Slot++)
-    {
-        FullTowns += (CountUnitsOnPlaneAt(_CITIES[Slot]) >= MAX_STACK) ? 1 : 0;
-    }
     Compare([&]
     {
         Apply_City_Changes();

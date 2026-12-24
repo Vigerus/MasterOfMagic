@@ -236,7 +236,7 @@ void FOldWorldTest::ChangeWizards()
     {
         s_WIZARD & Wizard = _players[Player];
         Wizard.tax_rate = static_cast<uint16_t>(Pick(7));
-        Wizard.capital_race = static_cast<int16_t>(Pick(NUM_RACES));
+        Wizard.capital_race = static_cast<uint8_t>(Pick(NUM_RACES));
         Wizard.divine_power = Maybe(25) ? 1 : 0;
         Wizard.infernal_power = Maybe(25) ? 1 : 0;
         Wizard.alchemy = Maybe(30) ? 1 : 0;
