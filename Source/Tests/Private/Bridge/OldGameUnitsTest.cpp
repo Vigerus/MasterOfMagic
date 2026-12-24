@@ -213,6 +213,27 @@ TEST(FOldGameUnits, ARecalledUnitKeepsItsOwner)
 }
 
 
+TEST(FOldGameUnits, ARecalledUnitThatIsRemovedComesBackAsAnother)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    constexpr int16_t Slot = 2;
+    const size_t Count = CountInModule();
+    const int8_t Owner = _UNITS[Slot].owner_idx;
+    const FUnitId Id = OldGameBridge::ToUnitId(Slot);
+    _UNITS[Slot].owner_idx = Recalled;
+    OldGameBridge::CreateUnits()->Remove(Id, EUnitLoss::Killed);
+    EXPECT_EQ(_UNITS[Slot].owner_idx, Recalled);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    _UNITS[Slot].owner_idx = Owner;
+    EXPECT_NE(OldGameBridge::ToUnitId(Slot), Id);
+    EXPECT_NE(FindInModule(OldGameBridge::ToUnitId(Slot)), nullptr);
+    EXPECT_EQ(CountInModule(), Count);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
 TEST(FOldGameUnits, ASummonedOneIsNoUnit)
 {
     SKIP_WITHOUT_OLD_GAME();

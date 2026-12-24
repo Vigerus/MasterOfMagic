@@ -6,6 +6,8 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 
 **Running them:** `ctest -C Debug` in the build folder, or `RUN_TESTS` in Visual Studio. Each test gets a process of its own. `bin/Debug/Tests` runs them all in one process, but then only the first one that plays the old game, the rest is skipped.
 
+**Where they run:** with gcc and clang on Linux, with AddressSanitizer (gcc) for every task, and with Visual Studio after every merge into `modules`. There, an error that the debug runtime finds makes the test fail.
+
 | Folder | What is in it |
 |---|---|
 | `Private/Support` | `FOldGame` plays the old game without a window: new world from a seed, load a save, play a turn, capture a screen. `CheckExpectedText` compares with a file in `Expected` |

@@ -170,9 +170,12 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `Combat.cpp`, `Combat_City_Capture`: town and player are swapped when `Raze_Check` is called, so computer players decide about the wrong town.
 - `NEXTTURN.cpp`, `All_Players_Apply_Spell_Casting`: the cost that is left and the skill that is left are unsigned but tested for less than 0. A Spell of Return that costs less than the skill never ends, and the skill used at the turn change is not taken off.
 - `Spells129.cpp`, `Apply_Cruel_Unminding`: a loop runs `while(ctr > count)` from 0, so never: the casting skill drops to almost nothing instead of by up to 10%.
+- `Fonts.cpp`, `Set_Font_Colors_15`: reads 16 colours, but `Main_Screen_Draw_Summary_Window` gives it 4 and `Draw_Unit_StatFig` 2, so the rest of the block gets what is in memory behind them.
+- `STU_UTIL.cpp`, around line 150: gives `putenv()` a text that only lives as long as the function. Whoever reads the environment later, for example SDL at the start, reads memory that is used again.
+- `MainScr.cpp`, `Draw_Unit_StatFig`: the map can still show a unit that died in the same turn. Its owner is -1, so its banner is read from memory before `_players`. Found when a computer player fights at a lair.
 - `Fields.cpp`: `Enable_Cancel` and `Disable_Cancel` do the opposite of their names.
 
-**Not checked in the game yet:** all changes after `1ab8fa02` have only been compiled and tested on Linux, the new modules and tests as well. Visual Studio may find warnings that gcc and clang do not. The last Windows build seen is from 2026-12-23 20:22. Nobody has listened to the scream or looked at the troll houses.
+**Not checked in the game yet:** nobody has played the game since `1ab8fa02`. Visual Studio builds `modules` with `/W4 /WX` since 2026-12-24, and the tests run there as well, but no test opens most of the windows. Nobody has listened to the scream or looked at the troll houses.
 
 ## How changes are checked
 

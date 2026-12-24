@@ -323,7 +323,7 @@ Decided on 2026-12-23: agents build the new modules on the branch `modules`. If 
 6. Runs the tactical battles after everything that is connected.
 7. Finishes with a short report: what is done, what is missing, which old functions are gone, bugs found.
 
-Łukasz gets a status every 10 minutes.
+Łukasz gets a status every 10 minutes. After each merge, `modules` is built with Visual Studio on his PC (`/W4 /WX`) and the tests run there, too. Each task is also checked with AddressSanitizer.
 
 **When to stop:** a module cannot be connected without rewriting its callers, or without data that is kept twice and can differ. Then the agent stops, `modules` stays as it was, and the report says so plainly.
 

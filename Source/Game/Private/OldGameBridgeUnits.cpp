@@ -5,8 +5,8 @@
 #include "OldGameHeroes.h"
 
 #include <algorithm>
-#include <iterator>
 #include <cstring>
+#include <iterator>
 #include <vector>
 
 #include "LBX_Load.h"

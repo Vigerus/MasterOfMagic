@@ -317,12 +317,17 @@ void OldGameBridge::RefreshUnits()
     for(int Slot = 0; Slot < _units; Slot++)
     {
         FUnitId & Id = UnitIds[static_cast<size_t>(Slot)];
-        // The module gets a recalled one again with its owner, at the end of the battle.
-        if(!Id.IsValid() || IsRecalled(_UNITS[Slot]))
+        if(!Id.IsValid())
         {
             continue;
         }
         const FUnit * Unit = Module().Find(Id);
+        if(IsRecalled(_UNITS[Slot]))
+        {
+            // The module gets it again with its owner, at the end of the battle.
+            Id = (Unit != nullptr) ? Id : FUnitId();
+            continue;
+        }
         if(Unit == nullptr)
         {
             Id = FUnitId();
