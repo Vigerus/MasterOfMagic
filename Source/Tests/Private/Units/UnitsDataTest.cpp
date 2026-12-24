@@ -134,6 +134,17 @@ TEST_F(FUnitsTest, ChaosChannelsRollsAgainForWhatDoesNotFit)
     EXPECT_EQ(Roll(Ship, {1, 2, 1, 3}), CC_BREATH);
     EXPECT_EQ(Roll(EUnitType::WarBears, {1, 2, 3}), CC_BREATH);
     EXPECT_EQ(Roll(Shaman, {2, 1}), CC_FLIGHT);
+
+    // What it has already stays, also for a unit that is not in the module.
+    FUnit Summoned;
+    Summoned.Type = Soldier;
+    Summoned.Weapons = wq_Mithril;
+    Summoned.Mutations = UM_UNDEAD;
+    Random.Rolls = {2};
+    Random.AskedSides.clear();
+    Units->ApplyChaosChannels(Summoned);
+    EXPECT_EQ(Summoned.Mutations, UM_UNDEAD | CC_ARMOR);
+    EXPECT_EQ(Summoned.Weapons, wq_Mithril);
 }
 
 

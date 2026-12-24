@@ -91,6 +91,7 @@ public:
     void SetEnchantments(FUnitId Unit, uint32_t Enchantments) override { Change([&](IUnits & It) { It.SetEnchantments(Unit, Enchantments); }); }
     void SetMutations(FUnitId Unit, uint8_t Mutations) override { Change([&](IUnits & It) { It.SetMutations(Unit, Mutations); }); }
     void ApplyChaosChannels(FUnitId Unit) override { Change([&](IUnits & It) { It.ApplyChaosChannels(Unit); }); }
+    void ApplyChaosChannels(FUnit & Unit) override { Module().ApplyChaosChannels(Unit); }
     void AddExperience(FUnitId Unit, int Amount) override { Change([&](IUnits & It) { It.AddExperience(Unit, Amount); }); }
     void UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) override { Change([&](IUnits & It) { It.UpdateLevel(Unit, Enchantments); }); }
     void UpdateLevel(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const override { Module().UpdateLevel(Unit, Enchantments); }

@@ -31,6 +31,7 @@ public:
     void SetEnchantments(FUnitId Unit, uint32_t UnitEnchantments) override;
     void SetMutations(FUnitId Unit, uint8_t Mutations) override;
     void ApplyChaosChannels(FUnitId Unit) override;
+    void ApplyChaosChannels(FUnit & Unit) override;
     void AddExperience(FUnitId Unit, int Experience) override;
     void UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) override;
     void UpdateLevel(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const override;
@@ -100,7 +101,6 @@ private:
     int GetUpkeepPercent(FWizardId Wizard) const;
 
     void AddTownBonuses(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments);
-    void ApplyChaosChannels(FUnit & Unit);
     void ReleaseHero(FUnit & Unit, EUnitLoss Loss);
 
     std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const;

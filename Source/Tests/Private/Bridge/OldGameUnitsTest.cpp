@@ -30,6 +30,7 @@
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
+#include "STU_GARB.h"
 #include "random.h"
 
 #include "CITYCALC.h"
@@ -234,6 +235,67 @@ EUnitType FindTypeWithHits(int Hits, int CharmedHits)
         return (Type.Figures * Type.Hits == Hits) && (Type.Figures * (Type.Hits + Bonus) == CharmedHits) && (Type.race_type != ToIndex(ERace::Death));
     });
 }
+
+// Where the garbage is not above the limit for the first cost, or is above it for any turn
+uint32_t FindGarbageSeed(bool bIsHarmless)
+{
+    for(uint32_t GarbageSeed = 1;; GarbageSeed++)
+    {
+        Set_Stack_Garbage_Seed(GarbageSeed);
+        const int16_t Garbage = Stack_Garbage();
+        if(bIsHarmless ? (Garbage <= 0) : (Garbage > 10000))
+        {
+            return GarbageSeed;
+        }
+    }
+}
+
+std::optional<FMercenaryOffer> RollOffer(int16_t Player, uint32_t GameSeed, bool bIsHarmless = true)
+{
+    Set_Stack_Garbage_Seed(FindGarbageSeed(bIsHarmless));
+    Set_Random_Seed(GameSeed);
+    return OldGameBridge::RollMercenaries(Player);
+}
+
+// Turn 100, much gold, no Charismatic, and a seed that gives an offer
+void StartWithOffer(int16_t Player, uint32_t & GameSeed, FMercenaryOffer & Offer)
+{
+    _turn = 100;
+    _players[Player].gold_reserve = 30000;
+    _players[Player].charismatic = 0;
+    for(GameSeed = 1; GameSeed < 100; GameSeed++)
+    {
+        const std::optional<FMercenaryOffer> Rolled = RollOffer(Player, GameSeed);
+        if(Rolled && (Rolled->Cost % 2 == 0))
+        {
+            Offer = *Rolled;
+            return;
+        }
+    }
+    FAIL() << "nobody comes";
+}
+
+bool IsFromMyrror(EUnitType Type)
+{
+    const ERace Race = static_cast<ERace>(static_cast<int>(_unit_type_table[ToIndex(Type)].race_type));
+    return (Race == ERace::Beastman) || (Race == ERace::DarkElf) || (Race == ERace::Draconian) || (Race == ERace::Dwarf) || (Race == ERace::Troll);
+}
+
+// From which planes mercenaries come
+std::array<bool, NUM_PLANES> FindPlanesOfOffers(int16_t Player)
+{
+    std::array<bool, NUM_PLANES> bComeFrom = {};
+    for(uint32_t GameSeed = 1; GameSeed <= 200; GameSeed++)
+    {
+        if(const std::optional<FMercenaryOffer> Offer = RollOffer(Player, GameSeed))
+        {
+            bComeFrom[IsFromMyrror(Offer->Type) ? MYRROR_PLANE : ARCANUS_PLANE] = true;
+        }
+    }
+    return bComeFrom;
+}
+
+constexpr uint8_t AnyChaosMutation = CC_FLIGHT | CC_ARMOR | CC_BREATH;
 
 } // namespace
 
@@ -1084,6 +1146,225 @@ TEST(FOldGameUnits, CostTheirWizard)
     EXPECT_EQ(GetFame(NEUTRAL_PLAYER_IDX), 0);
     EXPECT_GT(GetArmyFoodUpkeep(NEUTRAL_PLAYER_IDX), 0);
     EXPECT_EQ(GetArmyGoldUpkeep(NEUTRAL_PLAYER_IDX), GetArmyGoldUpkeepBeforeFame(NEUTRAL_PLAYER_IDX));
+}
+
+
+TEST(FOldGameUnits, OfferThemselvesToThePerson)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    uint32_t GameSeed = 0;
+    FMercenaryOffer Offer;
+    ASSERT_NO_FATAL_FAILURE(StartWithOffer(Person, GameSeed, Offer));
+    EXPECT_GE(Offer.Count, 1);
+    EXPECT_GT(Offer.Cost, 1);
+    const uint32_t SeedAfterwards = Get_Random_Seed();
+
+    // The last gold is enough, also before turn 50.
+    _turn = 49;
+    _players[Person].gold_reserve = Offer.Cost;
+    EXPECT_EQ(RollOffer(Person, GameSeed), Offer);
+    _players[Person].gold_reserve = Offer.Cost - 1;
+    EXPECT_EQ(RollOffer(Person, GameSeed), std::nullopt);
+    EXPECT_EQ(Get_Random_Seed(), SeedAfterwards);
+
+    // Half the price only helps those who could have paid all of it.
+    _players[Person].charismatic = 1;
+    EXPECT_EQ(RollOffer(Person, GameSeed), std::nullopt);
+    _players[Person].gold_reserve = Offer.Cost;
+    FMercenaryOffer HalfPrice = Offer;
+    HalfPrice.Cost /= 2;
+    EXPECT_EQ(RollOffer(Person, GameSeed), HalfPrice);
+
+    _turn = 30;
+    EXPECT_EQ(RollOffer(Person, GameSeed), HalfPrice);
+    _turn = 29;
+    EXPECT_EQ(RollOffer(Person, GameSeed), std::nullopt);
+
+    // With fame come three of the best.
+    _turn = 100;
+    _players[Person].gold_reserve = 30000;
+    _players[Person].fame = 90;
+    const std::optional<FMercenaryOffer> ForTheFamous = RollOffer(Person, GameSeed);
+    ASSERT_TRUE(ForTheFamous.has_value());
+    EXPECT_EQ(ForTheFamous->Type, Offer.Type);
+    EXPECT_EQ(ForTheFamous->Level, 3);
+    EXPECT_EQ(ForTheFamous->Count, 3);
+}
+
+
+TEST(FOldGameUnits, OfferThemselvesToAComputerPlayer)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    uint32_t GameSeed = 0;
+    FMercenaryOffer Offer;
+    ASSERT_NO_FATAL_FAILURE(StartWithOffer(Computer, GameSeed, Offer));
+
+    // It wants twice the cost, and none before turn 50.
+    _players[Computer].gold_reserve = 2 * Offer.Cost;
+    _turn = 50;
+    EXPECT_EQ(RollOffer(Computer, GameSeed), Offer);
+    _turn = 49;
+    EXPECT_EQ(RollOffer(Computer, GameSeed), std::nullopt);
+    _turn = 50;
+    _players[Computer].gold_reserve = 2 * Offer.Cost - 1;
+    EXPECT_EQ(RollOffer(Computer, GameSeed), std::nullopt);
+
+    // Twice what it really costs
+    _players[Computer].charismatic = 1;
+    _players[Computer].gold_reserve = Offer.Cost;
+    FMercenaryOffer HalfPrice = Offer;
+    HalfPrice.Cost /= 2;
+    EXPECT_EQ(RollOffer(Computer, GameSeed), HalfPrice);
+    _players[Computer].gold_reserve = Offer.Cost - 1;
+    EXPECT_EQ(RollOffer(Computer, GameSeed), std::nullopt);
+}
+
+
+TEST(FOldGameUnits, OfferThemselvesWhereTheWizardHasAPlace)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    _turn = 100;
+    _players[Person].gold_reserve = 30000;
+    for(int Slot = 0; Slot < _units; Slot++)
+    {
+        if(_UNITS[Slot].owner_idx == Person)
+        {
+            _UNITS[Slot].owner_idx = Computer;
+        }
+    }
+    int Towns[NUM_PLANES] = {ST_UNDEFINED, ST_UNDEFINED};
+    for(int City = 0; City < _cities; City++)
+    {
+        _CITIES[City].owner_idx = NEUTRAL_PLAYER_IDX;
+        Towns[_CITIES[City].wp] = City;
+    }
+    ASSERT_NE(Towns[ARCANUS_PLANE], ST_UNDEFINED);
+    ASSERT_NE(Towns[MYRROR_PLANE], ST_UNDEFINED);
+    using FPlanes = std::array<bool, NUM_PLANES>;
+    EXPECT_EQ(FindPlanesOfOffers(Person), (FPlanes{false, false}));
+
+    _CITIES[Towns[ARCANUS_PLANE]].owner_idx = Person;
+    EXPECT_EQ(FindPlanesOfOffers(Person), (FPlanes{true, false}));
+    _CITIES[Towns[MYRROR_PLANE]].owner_idx = Person;
+    EXPECT_EQ(FindPlanesOfOffers(Person), (FPlanes{true, true}));
+    _CITIES[Towns[ARCANUS_PLANE]].owner_idx = Computer;
+    EXPECT_EQ(FindPlanesOfOffers(Person), (FPlanes{false, true}));
+    _CITIES[Towns[MYRROR_PLANE]].owner_idx = Computer;
+
+    // A tower is on both planes.
+    _TOWERS[NUM_TOWERS - 1].owner_idx = Person;
+    EXPECT_EQ(FindPlanesOfOffers(Person), (FPlanes{true, true}));
+    _TOWERS[NUM_TOWERS - 1].owner_idx = Computer;
+    EXPECT_EQ(FindPlanesOfOffers(Person), (FPlanes{false, false}));
+
+    // One unit is enough.
+    const int16_t Slot = AddUnit(Person, EUnitType::HighManBowmen);
+    EXPECT_EQ(FindPlanesOfOffers(Person), (FPlanes{true, false}));
+    _UNITS[Slot].wp = MYRROR_PLANE;
+    EXPECT_EQ(FindPlanesOfOffers(Person), (FPlanes{false, true}));
+}
+
+
+// The original compares the first cost with what was in memory. This has a sequence of its own.
+TEST(FOldGameUnits, OfferThemselvesDependingOnWhatWasInMemory)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    uint32_t GameSeed = 0;
+    FMercenaryOffer Offer;
+    ASSERT_NO_FATAL_FAILURE(StartWithOffer(Person, GameSeed, Offer));
+    EXPECT_EQ(RollOffer(Person, GameSeed, false), std::nullopt);
+
+    const auto UsesOneNumber = [GameSeed](int16_t Player, bool bIsHarmless)
+    {
+        Set_Stack_Garbage_Seed(FindGarbageSeed(bIsHarmless));
+        static_cast<void>(Stack_Garbage());
+        const uint32_t Expected = Get_Stack_Garbage_Seed();
+        static_cast<void>(RollOffer(Player, GameSeed, bIsHarmless));
+        return Get_Stack_Garbage_Seed() == Expected;
+    };
+    for(const int Turn : {10, 100})
+    {
+        _turn = static_cast<int16_t>(Turn);
+        for(const int16_t Player : {Person, Computer})
+        {
+            for(const int Gold : {0, 30000})
+            {
+                _players[Player].gold_reserve = Gold;
+                EXPECT_TRUE(UsesOneNumber(Player, true)) << Turn << " " << Player << " " << Gold;
+                EXPECT_TRUE(UsesOneNumber(Player, false)) << Turn << " " << Player << " " << Gold;
+            }
+        }
+    }
+}
+
+
+TEST(FOldGameUnits, GetAChaosMutationAlsoInABattle)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    const int16_t OnMap = AddUnit(Person, EUnitType::HighManSpearmen);
+    const int16_t InBattle = AddUnit(Person, EUnitType::HighManSpearmen);
+    _UNITS[InBattle].wp = BattlePlane;
+    const size_t CountBefore = CountInModule();
+    constexpr std::array ChaosMutations = {CC_FLIGHT, CC_ARMOR, CC_BREATH};
+    std::array<bool, 3> bWasThere = {};
+    for(uint32_t GameSeed = 1; GameSeed <= 20; GameSeed++)
+    {
+        Set_Random_Seed(GameSeed);
+        const size_t Rolled = static_cast<size_t>(Random(3) - 1);
+        const uint32_t SeedAfterwards = Get_Random_Seed();
+        const uint8_t Expected = static_cast<uint8_t>(wq_Adamantium | UM_UNDEAD | ChaosMutations[Rolled]);
+        bWasThere[Rolled] = true;
+        for(const int16_t Slot : {OnMap, InBattle})
+        {
+            _UNITS[Slot].mutations = static_cast<int8_t>(wq_Adamantium | UM_UNDEAD);
+            _UNITS[Slot].Damage = 3;
+            Set_Random_Seed(GameSeed);
+            OldGameBridge::ApplyChaosChannels(Slot);
+            EXPECT_EQ(GetMutations(Slot), Expected);
+            EXPECT_EQ(_UNITS[Slot].Damage, 3);
+            EXPECT_EQ(Get_Random_Seed(), SeedAfterwards);
+        }
+        const FUnit * Unit = FindInModule(OldGameBridge::ToUnitId(OnMap));
+        ASSERT_NE(Unit, nullptr);
+        EXPECT_EQ(Unit->Weapons, wq_Adamantium);
+        EXPECT_EQ(Unit->Mutations, UM_UNDEAD | ChaosMutations[Rolled]);
+        EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    }
+    EXPECT_EQ(bWasThere, (std::array<bool, 3>{true, true, true}));
+    EXPECT_EQ(_UNITS[InBattle].wp, BattlePlane);
+    EXPECT_EQ(CountInModule(), CountBefore);
+}
+
+
+TEST(FOldGameUnits, AreCreatedWithAChaosMutation)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    const s_CITY * const Town = std::find_if(_CITIES, _CITIES + _cities, [](const s_CITY & City) { return City.owner_idx == Person; });
+    ASSERT_NE(Town, _CITIES + _cities);
+    _players[Person].alchemy = 1;       // gives magic weapons, which have to stay
+    const auto CreateInTown = [Town]
+    {
+        const int16_t Type = static_cast<int16_t>(ToIndex(EUnitType::HighManSpearmen));
+        EXPECT_EQ(Create_Unit(Type, Person, Town->wx, Town->wy, Town->wp, static_cast<int16_t>(Town - _CITIES)), ST_TRUE);
+        return _units - 1;
+    };
+    EXPECT_EQ(GetMutations(CreateInTown()), wq_Magic);
+
+    _players[Person].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] = 1;
+    const int Slot = CreateInTown();
+    EXPECT_NE(GetMutations(Slot) & AnyChaosMutation, 0);
+    EXPECT_EQ(GetMutations(Slot) & ~AnyChaosMutation, wq_Magic);
+    const FUnit * Unit = FindInModule(OldGameBridge::ToUnitId(Slot));
+    ASSERT_NE(Unit, nullptr);
+    EXPECT_EQ(Unit->Mutations, GetMutations(Slot) & AnyChaosMutation);
+    EXPECT_EQ(Unit->Weapons, wq_Magic);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
 }
 
 

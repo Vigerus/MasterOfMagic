@@ -18,9 +18,11 @@
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
 
+#include "AIDUDES.h"
 #include "COMBINIT.h"
 #include "Combat.h"
 #include "GameEvents.h"
+#include "IUnits.h"
 #include "LVLMAKE.h"
 #include "NEXTTURN.h"
 #include "OldGameBridge.h"
@@ -28,6 +30,7 @@
 #include "OldGameHeroes.h"
 #include "Spells130.h"
 #include "Spells132.h"
+#include "STU_GARB.h"
 #include "UnitDefs.h"
 
 using namespace OldGameBridge;
@@ -221,6 +224,24 @@ bool ResistsStasis(FUnitId Unit)
     return Combat_Resistance_Check(BattleUnit, -5, sbr_Sorcery) == 0;
 }
 
+// Those with units the module finds itself.
+std::array<bool, NUM_PLANES> FindPlanesWithTownOrTower(int Player)
+{
+    std::array<bool, NUM_PLANES> bHasPlace = {};
+    for(int City = 0; City < _cities; City++)
+    {
+        if(_CITIES[City].owner_idx == Player)
+        {
+            bHasPlace[(_CITIES[City].wp == ARCANUS_PLANE) ? ARCANUS_PLANE : MYRROR_PLANE] = true;
+        }
+    }
+    if(std::any_of(_TOWERS, _TOWERS + NUM_TOWERS, [Player](const auto & Tower) { return Tower.owner_idx == Player; }))
+    {
+        bHasPlace.fill(true);
+    }
+    return bHasPlace;
+}
+
 // Opens its window while the module goes through its units, so nothing in there may create or remove one.
 // The window wants the old level and adds 1 itself, also when the hero has reached more.
 void ShowNewLevel(const FGameEvent & Event)
@@ -397,6 +418,14 @@ void OldGameBridge::UpdateUnitLevel(int Slot)
 }
 
 
+void OldGameBridge::ApplyChaosChannels(int Slot)
+{
+    FUnit Unit = GetUnit(Slot);
+    Module().ApplyChaosChannels(Unit);
+    _UNITS[Slot].mutations = static_cast<int8_t>(Unit.Weapons | Unit.Mutations);
+}
+
+
 void OldGameBridge::TrainUnits()
 {
     SortModuleBySlots();
@@ -418,6 +447,35 @@ void OldGameBridge::RefreshUnitMoves()
 {
     Module().RefreshMoves(ReadOverlandEnchantments());
     RefreshUnits();
+}
+
+
+std::optional<FMercenaryOffer> OldGameBridge::RollMercenaries(int Player)
+{
+    FMercenaryInput Input;
+    Input.Wizard = ToWizardId(Player);
+    Input.bHasPlace = FindPlanesWithTownOrTower(Player);
+    Input.Turn = _turn;
+    Input.Fame = GetFame(Player);
+    Input.LeftoverCost = Stack_Garbage();       // always, because the garbage has a sequence of its own
+    std::optional<FMercenaryOffer> Offer = Module().RollMercenaries(Input);
+
+    const s_WIZARD & Wizard = _players[Player];
+    // Original bug: Charismatic comes after the look at the gold.
+    if(!Offer || (Wizard.gold_reserve < Offer->Cost))
+    {
+        return std::nullopt;
+    }
+    if(Wizard.charismatic != 0)
+    {
+        Offer->Cost /= 2;
+    }
+    const bool bIsPerson = (Player == HUMAN_PLAYER_IDX);
+    if(!bIsPerson && (AI_Accept_Mercenaries(static_cast<int16_t>(Player), static_cast<int16_t>(Offer->Cost)) == ST_FALSE))
+    {
+        return std::nullopt;
+    }
+    return Offer;
 }
 
 

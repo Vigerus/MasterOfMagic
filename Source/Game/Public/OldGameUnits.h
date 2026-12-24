@@ -9,6 +9,9 @@
 #define GAME_OLD_GAME_UNITS_H
 
 #include <cstdint>
+#include <optional>
+
+#include "IUnits.h"
 
 namespace OldGameBridge
 {
@@ -35,11 +38,16 @@ int16_t FindBoatRiders(const int16_t * Slots, int Count, int16_t * Riders);     
 
 // Experience, enchantments and level of the slot, also for one that is not in the module
 void UpdateUnitLevel(int Slot);
+// Wings, armor or fire breath at random, the same way
+void ApplyChaosChannels(int Slot);
 
 // The parts of a turn. Training and healing need a world without dead or recalled units.
 void TrainUnits();                          // opens a window for every hero of the person who reaches a level
 void HealUnits();
 void RefreshUnitMoves();
+
+// None also when the player has not enough gold, or a computer player does not want them. Charismatic is in the cost already.
+std::optional<FMercenaryOffer> RollMercenaries(int Player);
 
 int16_t GetFame(int Player);                // negative after a big loss. The neutral player has none.
 int16_t GetArmyGoldUpkeep(int Player);      // without what fame pays, at least 0

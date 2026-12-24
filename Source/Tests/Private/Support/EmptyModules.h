@@ -63,6 +63,7 @@ public:
     void SetEnchantments(FUnitId, uint32_t) override {}
     void SetMutations(FUnitId, uint8_t) override {}
     void ApplyChaosChannels(FUnitId) override {}
+    void ApplyChaosChannels(FUnit &) override {}
     void AddExperience(FUnitId, int) override {}
     void UpdateLevel(FUnitId, const FOverlandEnchantmentSet &) override {}
     void UpdateLevel(FUnit &, const FOverlandEnchantmentSet &) const override {}

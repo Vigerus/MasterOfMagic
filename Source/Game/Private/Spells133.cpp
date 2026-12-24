@@ -38,6 +38,7 @@
 #include <assert.h>
 #include <stdlib.h>
 
+#include "OldGameUnits.h"
 #include "Spells133.h"
 
 
@@ -1742,7 +1743,7 @@ void Apply_Call_Chaos(int16_t player_idx, int16_t effects[])
                 {
                     if(Unit_Is_Normal(battle_units[battle_unit_idx].unit_idx) != ST_FALSE)
                     {
-                        Apply_Chaos_Channels(battle_units[battle_unit_idx].unit_idx);
+                        OldGameBridge::ApplyChaosChannels(battle_units[battle_unit_idx].unit_idx);
                     }
                 } break;
                 case cce_Warp_Creature:

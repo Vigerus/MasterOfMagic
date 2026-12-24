@@ -26,7 +26,6 @@
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
-#include "STU_GARB.h"
 #include "random.h"
 #include "stu_compat.h"
 
@@ -357,9 +356,7 @@ protected:
     void CompareWeakest();
     void CompareLosses();
     void CompareNewUnits();
-    void CompareChaosChannels();
     void CompareHiring();
-    void CompareMercenaries();
     void CompareAll();
 
     std::mt19937 Dice{static_cast<uint32_t>(GetParam())};
@@ -367,7 +364,6 @@ protected:
     int WeakestCount = 0;
     int LostHeroCount = 0;
     int HiredCount = 0;
-    int OfferCount = 0;
 };
 
 
@@ -622,26 +618,6 @@ void FUnitsAgainstOldGame::CompareNewUnits()
 }
 
 
-void FUnitsAgainstOldGame::CompareChaosChannels()
-{
-    Compare(
-        []
-        {
-            for(int16_t Slot = 0; Slot < _units; Slot++)
-            {
-                Apply_Chaos_Channels(Slot);
-            }
-        },
-        [](FNewUnits & New)
-        {
-            for(const FUnitId Id : New.Units->GetAll())
-            {
-                New.Units->ApplyChaosChannels(Id);
-            }
-        });
-}
-
-
 void FUnitsAgainstOldGame::CompareHiring()
 {
     static const FHeroTypeTable HeroTypes = OldGameBridge::MakeHeroTypeTable();
@@ -705,77 +681,6 @@ void FUnitsAgainstOldGame::CompareHiring()
 }
 
 
-// The old code compares the cost with memory that was never set. Here a value is chosen that makes no difference.
-void ChooseHarmlessGarbage()
-{
-    for(uint32_t Seed = 1;; Seed++)
-    {
-        Set_Stack_Garbage_Seed(Seed);
-        if(Stack_Garbage() <= 0)
-        {
-            Set_Stack_Garbage_Seed(Seed);
-            return;
-        }
-    }
-}
-
-
-void FUnitsAgainstOldGame::CompareMercenaries()
-{
-    const FOldState Before;
-    _turn = static_cast<int16_t>(20 + Pick(200));
-    for(int16_t Player = 0; Player < _num_players; Player++)
-    {
-        FMercenaryInput Input;
-        Input.Wizard = OldGameBridge::ToWizardId(Player);
-        Input.Turn = _turn;
-        Input.Fame = OldGameBridge::GetFame(Player);
-        for(int City = 0; City < _cities; City++)
-        {
-            const s_CITY & Town = _CITIES[City];
-            Input.bHasPlace[static_cast<size_t>(Town.wp)] = Input.bHasPlace[static_cast<size_t>(Town.wp)] || (Town.owner_idx == Player);
-        }
-        for(int Tower = 0; Tower < NUM_TOWERS; Tower++)
-        {
-            if(_TOWERS[Tower].owner_idx == Player)
-            {
-                Input.bHasPlace.fill(true);
-            }
-        }
-
-        constexpr int16_t NoOffer = -1;
-        int16_t X = 0;
-        int16_t Y = 0;
-        int16_t Plane = 0;
-        int16_t Count = 0;
-        int16_t Type = NoOffer;
-        int16_t Cost = 0;
-        int16_t Level = 0;
-        std::optional<FMercenaryOffer> Offer;
-        Compare(
-            [&]
-            {
-                ChooseHarmlessGarbage();
-                _players[Player].gold_reserve = 30000;
-                Generate_Mercenaries(Player, &X, &Y, &Plane, &Count, &Type, &Cost, &Level);
-            },
-            [&](FNewUnits & New) { Offer = New.Units->RollMercenaries(Input); });
-
-        ASSERT_EQ(Offer.has_value(), Type != NoOffer);
-        if(Offer)
-        {
-            OfferCount++;
-            EXPECT_EQ(ToIndex(Offer->Type), Type);
-            EXPECT_EQ(Offer->Level, Level);
-            EXPECT_EQ((_players[Player].charismatic != 0) ? (Offer->Cost / 2) : Offer->Cost, Cost);
-            // Computer players take none before turn 50.
-            EXPECT_EQ(Offer->Count, ((Player != HUMAN_PLAYER_IDX) && (_turn < 50)) ? Offer->Count : Count);
-        }
-    }
-    Before.Restore();
-}
-
-
 void FUnitsAgainstOldGame::CompareAll()
 {
     CompareFreeHeroSlots();
@@ -783,9 +688,7 @@ void FUnitsAgainstOldGame::CompareAll()
     CompareWeakest();
     CompareLosses();
     CompareNewUnits();
-    CompareChaosChannels();
     CompareHiring();
-    CompareMercenaries();
 }
 
 } // namespace
@@ -817,7 +720,6 @@ TEST_P(FUnitsAgainstOldGame, EveryTurn)
     EXPECT_GT(WeakestCount, 10);
     EXPECT_GT(LostHeroCount, 100);
     EXPECT_GT(HiredCount, 50);
-    EXPECT_GT(OfferCount, 50);
 }
 
 INSTANTIATE_TEST_SUITE_P(Seeds, FUnitsAgainstOldGame, testing::Values(12345, 777, 42));

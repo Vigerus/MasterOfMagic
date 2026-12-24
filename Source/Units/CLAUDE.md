@@ -4,7 +4,7 @@ Units, heroes, items.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and what is still old code is compared with it every turn of three worlds. Upkeep, food, fame, moves, hits, levels, how stacks move, and training and healing between turns come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
+**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and what is still old code is compared with it every turn of three worlds. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, mercenaries and Chaos Channels come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -51,8 +51,8 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 | `FindWeakestOfTooMany` | `CITYCALC.cpp`: `Evict_Weakest_Unit`, the choice only |
 | `HasFreeHeroSlot`, `Hire`, `Resurrect` | `CITYCALC.cpp`: `Hero_Slot_Open`; `Spells132.cpp`: `Hire_Hero` |
 | `PickPrisoner`, `AddPrisoner` | `IHeroes::PickRandom` for the class Hero, free of charge; the rules in `HIRE.cpp`: `Hire_Hero_Popup` |
-| `ApplyChaosChannels` | `Spells129.cpp`: `Apply_Chaos_Channels` |
-| `RollMercenaries` | `CITYCALC.cpp`: `Generate_Mercenaries`, up to the cost before Charismatic |
+| `ApplyChaosChannels` | `Spells129.cpp`: `Apply_Chaos_Channels`. **Done** |
+| `RollMercenaries` | `CITYCALC.cpp`: `Generate_Mercenaries`, up to the cost before Charismatic. **Done** |
 | `RefreshMoves` | `NEXTTURN.cpp`: the loop in `Update_Units_MvsSts`. **Done** |
 | `Train` | `NEXTTURN.cpp`: `Do_All_Units_XP_Check`. **Done** |
 | `Heal` | `NEXTTURN.cpp`: `Heal_All_Units`, `Heal_Unit`. **Done** |
@@ -74,14 +74,14 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 - `Heal`: one random number for each damaged unit, in the order of the units. A healer heals the whole square after its own turn, so those created after it do not get the normal healing any more, but one with a strange rate of 66. Undead and units of Death never heal, but a healer among them heals others.
 - `Train`: `ResistsStasis` is called for each unit in stasis, in the order of the units, because it uses random numbers. The bridge calls `Load_Battle_Unit` and `Combat_Resistance_Check` with -5. Herb Mastery is there, not in `Heal`. Armsmasters train only normal units, the best one counts, and heroes on the square of an earlier one are skipped, which ends up in the wrong place for normal units (`Hero_Slot` -1).
 - `FHeroReachedLevel` is sent for every wizard, at the place where the old code opens its window.
-- `RollMercenaries`: the first attempt compares the cost with memory that was never set (`Stack_Garbage()`), here with 0. In the comparison leave out the cases where that makes a difference. Being too expensive and Charismatic are up to the caller.
+- `RollMercenaries`: the original compares the first cost with memory that was never set, in every attempt. When that is more than half the turn number, no attempt succeeds, but each rolls its type. The caller passes it as `LeftoverCost`. Being too expensive and Charismatic are up to the caller, too.
 - The old code uses the item in slot 0 by mistake when a spell has taken a hero's items (0 instead of -1). Such heroes come from the bridge with an item that may not exist any more; leave them out.
 - After `ReadUnits()` call `Ids.Reserve()` with the largest ID.
 
 **Tests**
 
 - Unit tests for every method with fakes, and `Serialize` with damaged data.
-- On real worlds, 3 seeds, 60 turns, before every turn: the module filled from `ReadUnits()`, `ReadHero()` and `ReadItems()` against each old function in the table. Random numbers must be the same for `RollMercenaries` and `ApplyChaosChannels`. Enchantments, mutations, damage, heroes with items, Time Stop and overland enchantments are rare: set them in the old data for some of the turns.
+- On real worlds, 3 seeds, 60 turns, before every turn: the module filled from `ReadUnits()`, `ReadHero()` and `ReadItems()` against each old function in the table. Enchantments, mutations, damage, heroes with items, Time Stop and overland enchantments are rare: set them in the old data for some of the turns.
 
 ### Task: heroes and items
 
@@ -140,6 +140,11 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 - `TrainUnits()` and `HealUnits()` put the module into the order of the slots first, because each unit uses random numbers. They need a world without dead and recalled units, as the original would roll for them, too.
 - A window in the middle of a loop of the module (`ShowNewLevel()`): the slots are older than the module there. So first `RefreshUnits()`, and only then write into a slot, because every write sends the whole slot. The window may change units in place, but nothing in it may create or remove one.
 - The window for a new level wants the old level in the slot and adds 1 itself. The real level, which can be higher, is written after it. `LevelWindowTest` has the pictures as the old code drew them.
+
+**Done:** mercenaries and Chaos Channels. Old code calls `RollMercenaries(Player)` and `ApplyChaosChannels(Slot)`. The latter is also asked for units that are not in the module, so it also takes an `FUnit`.
+
+- `RollMercenaries(Player)` uses exactly one `Stack_Garbage()` for each call, also before turn 30: the garbage has a sequence of its own, and one more or less changes the game later.
+- The 40-turn games never ask for mercenaries, and the tactical battles never use Chaos Channels. Only the tests and the recorded games do.
 
 **Solved by the bridge:** dead units that keep their slot, and owner 100 and plane 9 in a battle. The first two traps matter again when old loops and battles use IDs.
 

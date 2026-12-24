@@ -143,6 +143,7 @@ struct FMercenaryInput
     std::array<bool, NUM_PLANES> bHasPlace = {};    // the wizard has a town or a tower there. Index: EPlane
     int Turn = 0;
     int Fame = 0;                                   // see GetFame()
+    int LeftoverCost = 0;                           // Original bug: the first cost is compared with whatever was in memory.
 };
 
 struct FMercenaryOffer
@@ -186,6 +187,7 @@ public:
     virtual void SetEnchantments(FUnitId Unit, uint32_t UnitEnchantments) = 0;
     virtual void SetMutations(FUnitId Unit, uint8_t Mutations) = 0;
     virtual void ApplyChaosChannels(FUnitId Unit) = 0;      // one of the three mutations at random
+    virtual void ApplyChaosChannels(FUnit & Unit) = 0;      // for one that is not in the module
     // The level stays until UpdateLevel() or Train(), as in the original.
     virtual void AddExperience(FUnitId Unit, int Experience) = 0;
     virtual void UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) = 0;

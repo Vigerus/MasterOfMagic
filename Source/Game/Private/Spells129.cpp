@@ -53,6 +53,7 @@
 #include "STU_GARB.h"  /* Stack_Garbage() */  /* CLAUDE */
 
 #include "Spells129.h"
+#include "OldGameUnits.h"
 #include "OldGameWizards.h"
 
 
@@ -877,94 +878,6 @@ int16_t Apply_Automatic_Spell_Counters(int16_t spell_idx, int16_t city_idx, int1
     return success;
 }
 
-// WZD o129p08
-/*
-; applies the Chaos Channels effect to the target unit,
-; granting it a random one of the CC_Flight, CC_Breath,
-; or CC_Defense mutations, although the first can't be
-; applied to flying or sailing units, while the second
-; won't work on units with a ranged attack other than a
-; Thrown attack of strength 3 or lower
-*/
-/*
-
-*/
-void Apply_Chaos_Channels(int16_t unit_idx)
-{
-    int16_t unit_type = 0;
-    int16_t warp = 0;  // _DI_
-
-    warp = ST_UNDEFINED;
-
-    unit_type = _UNITS[unit_idx].type;
-    
-    do {
-
-        warp = (Random(3) - 1);
-
-        if(
-            (warp == 0)
-            &&
-            (
-                ((_unit_type_table[unit_type].Move_Flags & MV_FLYING) != 0)
-                ||
-                ((_unit_type_table[unit_type].Move_Flags & MV_SAILING) != 0)
-            )
-        )
-        {
-
-            warp = ST_UNDEFINED;
-
-        }
-        else if(
-            (warp == 1)
-            &&
-            (
-                (_unit_type_table[unit_type].Ranged_Type > rag_Magic)
-                ||
-                (
-                    (_unit_type_table[unit_type].Ranged_Type != rat_UNDEF)
-                    &&
-                    (_unit_type_table[unit_type].Ranged_Type != srat_Thrown)
-                )
-            )
-        )
-        {
-
-            warp = ST_UNDEFINED;
-
-        }
-
-        if(warp != ST_UNDEFINED)
-        {
-
-            switch(warp)
-            {
-                case 0:
-                {
-                    _UNITS[unit_idx].mutations |= CC_FLIGHT;
-                } break;
-                case 1:
-                {
-                    _UNITS[unit_idx].mutations |= CC_ARMOR;
-                } break;
-                case 2:
-                {
-                    _UNITS[unit_idx].mutations |= CC_BREATH;
-                } break;
-                default:
-                {
-                    STU_DEBUG_BREAK();
-                } break;
-            }
-
-        }
-
-    } while(warp == ST_UNDEFINED);
-
-}
-
-
 // WZD o129p09
 int16_t Cast_Chaos_Channels(int16_t player_idx)
 {
@@ -1047,7 +960,7 @@ int16_t Cast_Chaos_Channels(int16_t player_idx)
 
         }
 
-        Apply_Chaos_Channels(unit_idx);
+        OldGameBridge::ApplyChaosChannels(unit_idx);
 
     }
 

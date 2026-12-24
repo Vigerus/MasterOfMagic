@@ -221,11 +221,12 @@ std::optional<FMercenaryOffer> FUnitSubsystem::RollMercenaries(const FMercenaryI
     {
         return std::nullopt;
     }
-    // Original bug: the limit for the cost, half the number of turns, is tested before the cost is known, so here it is never too high.
+    // Original bug: tested before the cost is known. When it is too high, no attempt succeeds, but each rolls its type.
+    const bool bIsTooExpensive = (Input.Turn / 2) < Input.LeftoverCost;
     for(int Attempt = 0; Attempt < MercenaryAttempts; Attempt++)
     {
         Offer.Type = static_cast<EUnitType>(Random.Roll(NUM_UNIT_TYPES) - 1);
-        if(IsMercenary(Offer.Type, bHasPlace))
+        if(IsMercenary(Offer.Type, bHasPlace) && !bIsTooExpensive)
         {
             Offer.Count = RollMercenaryQuality(Random, Input.Fame);
             const int Cost = UnitTypes[static_cast<size_t>(ToIndex(Offer.Type))].Cost;

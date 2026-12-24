@@ -377,7 +377,35 @@ TEST_F(FUnitsTest, MercenariesDependOnFame)
     EXPECT_EQ(Roll(0, {60, SoldierRoll, 60}), (FMercenaryOffer{Soldier, 1, 1, 60}));
     EXPECT_EQ(Roll(0, {61, SoldierRoll, 91}), (FMercenaryOffer{Soldier, 3, 2, 225}));
     EXPECT_EQ(Roll(1, {90, SoldierRoll, 89}), (FMercenaryOffer{Soldier, 2, 3, 180}));
+    EXPECT_EQ(Roll(1, {59, SoldierRoll, 60}), (FMercenaryOffer{Soldier, 2, 1, 120}));
     EXPECT_EQ(Random.AskedSides, (std::vector<int>{100, 198, 100}));
+
+    // The price of one is rounded down, not that of all.
+    Info(Soldier).Cost = 15;
+    EXPECT_EQ(Roll(0, {61, SoldierRoll, 91}), (FMercenaryOffer{Soldier, 3, 2, 111}));
+}
+
+
+TEST_F(FUnitsTest, MercenariesDependOnWhatWasInMemory)
+{
+    FMercenaryInput Input;
+    Input.Wizard = Merlin;
+    Input.bHasPlace = {true, false};
+    Input.Turn = 101;
+    Input.LeftoverCost = 50;
+    const std::vector<int> Rolls = {60, ToIndex(Soldier) + 1, 60};
+    Random.Rolls = Rolls;
+    EXPECT_EQ(Units->RollMercenaries(Input), (FMercenaryOffer{Soldier, 1, 1, 60}));
+
+    // Too much: every attempt rolls a type, and no number of units.
+    Input.LeftoverCost = 51;
+    Random.Rolls = {60};
+    Random.Rolls.insert(Random.Rolls.end(), 19, ToIndex(Soldier) + 1);
+    Random.AskedSides.clear();
+    EXPECT_EQ(Units->RollMercenaries(Input), std::nullopt);
+    std::vector<int> Expected(20, NUM_UNIT_TYPES);
+    Expected.front() = 100;
+    EXPECT_EQ(Random.AskedSides, Expected);
 }
 
 
@@ -415,6 +443,17 @@ TEST_F(FUnitsTest, WhoIsAMercenary)
     }
     Info(EUnitType::DraconianSpearmen).RoadBuilding = 1;
     EXPECT_FALSE(CanCome(EUnitType::DraconianSpearmen));
+
+    for(const ERace Race : {ERace::Beastman, ERace::DarkElf, ERace::Draconian, ERace::Dwarf, ERace::Troll, ERace::HighElf})
+    {
+        Info(EUnitType::DwarfSwordsmen) = {.Race = Race, .Cost = 10};
+        Input.Wizard = Raven;
+        Input.bHasPlace = {true, false};
+        Units = Make({});
+        EXPECT_EQ(CanCome(EUnitType::DwarfSwordsmen), Race == ERace::HighElf) << ToIndex(Race);
+        Input.bHasPlace = {false, true};
+        EXPECT_EQ(CanCome(EUnitType::DwarfSwordsmen), Race != ERace::HighElf) << ToIndex(Race);
+    }
 
     // Before turn 30 only the first roll is made.
     Input.Turn = 29;
