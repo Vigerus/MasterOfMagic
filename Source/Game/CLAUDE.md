@@ -14,15 +14,21 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - It has the old functions behind the new interfaces (`CreateUnits()`, `CreateBattles()`), so a new module can run on a real world before the modules it needs are converted.
 - `Connect()` gives it the one pointer to the session. `FGameInstance` calls it (`FOldGame` in the tests). It is the only one allowed, and only for old code.
 
-**A connected module owns its data, and the old global is a window onto it.** So far this is `_players` with the module Wizards:
+**A connected module owns its data, and the old global is a window onto it.** So far these are `_players` with the module Wizards, and `_LAIRS` with World. For `_players`:
 
 - The fields have the type `TOldWizardField` (Engine, `OldWizardField.h`) and are used as before. Reading reads the window. Writing goes to the module at once.
 - `OldGameBridge::GetWizards()` is the module. What is changed through it is in the window at once, too. Never change the module of the session past it while old code runs.
-- After loading or starting a game, `TakeOverGame()` fills the module from the globals.
+- After loading or starting a game, `TakeOverGame()` fills the modules from the globals.
 - A pointer to a field needs `TOldWizardField<...> *`, or `AsArray()` for reading. Do not cast it, that goes past the module. Cast to `int` when a field goes to `printf` or `LOG_...`.
 - `AreWizardsInStep()` checks both; the recorded games do it after every turn.
 - `OldGamePathfinding.h` has the module Pathfinding for old code, which keeps paths in its own arrays.
 - `OldGameWizards.h` has the rules of the module for old code that knows players by their index.
+
+`_LAIRS` is `const`, because hardly anything writes it: changes go through `OldGameLairs.h`. `End_Of_Combat()` writes the surviving guards into `_LAIRS_writable`, and the module takes them from there at the end of the battle. `AreLairsInStep()` checks both.
+
+`OldGameBridge::CreateSession()` gives the session the modules that are still old code (`FOldModules` in Session), so a connected module can use them. When another module is connected, it goes out of there.
+
+The windows of a person are in `OldGameLairs.cpp`: `FPersonAtTheScreen` answers `IPlayerDecisions`, `ShowEvent()` shows events at once.
 
 ## Rules
 

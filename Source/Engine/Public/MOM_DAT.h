@@ -3186,7 +3186,10 @@ struct s_CITY_QUEUE
 };
 
 extern struct s_CITY_QUEUE _city_queues[NUM_CITIES];
-extern struct s_LAIR * _LAIRS;
+// A window onto the module World, only for reading.
+extern const struct s_LAIR * _LAIRS;
+// The same memory, for loading a game, End_Of_Combat() and OldGameBridge.
+extern struct s_LAIR * _LAIRS_writable;
 extern struct s_TOWER * _TOWERS;
 extern struct s_FORTRESS * _FORTRESSES;
 extern struct s_NODE * _NODES;

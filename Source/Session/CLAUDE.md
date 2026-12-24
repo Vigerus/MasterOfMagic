@@ -6,6 +6,8 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 
 **Started:** `FSession` creates and owns all rules modules in the order of their dependencies, the random numbers, the ID counter and the stream of events, and saves and loads them. No game is played with it yet: turns, actions and views come with step 8.
 
+`FOldModules` are modules the old code still plays, which the session gives to its other modules instead of its own.
+
 The getters in `ISession` are for connecting the old code. They go when it plays through actions and views.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.

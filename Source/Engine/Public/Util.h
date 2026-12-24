@@ -85,7 +85,7 @@ void Swap_Short(int16_t * word1, int16_t * word2);
 // Copy_Memory()
 
 // WZD s22p23
-int16_t Test_Bit_Field(int16_t bit_idx, uint8_t * bit_field);
+int16_t Test_Bit_Field(int16_t bit_idx, const uint8_t * bit_field);
 
 // WZD s22p24
 void Set_Bit_Field(int16_t bit_idx, uint8_t * bit_field);

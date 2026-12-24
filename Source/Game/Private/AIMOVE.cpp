@@ -7102,7 +7102,7 @@ void AI_Evaluation_Map(int16_t player_idx)
     int aiem_capture_strength = 0;  /* CLAUDE: 608 per-unit strength fire-once gate */
 #endif
     struct s_UNIT * p_unit = NULL;
-    struct s_LAIR * p_lair = NULL;
+    const struct s_LAIR * p_lair = NULL;
     struct s_CITY * p_city = NULL;
     struct s_NODE * p_node = NULL;
 

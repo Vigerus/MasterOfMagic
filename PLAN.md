@@ -56,14 +56,14 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 
 ## Next
 
-The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** The tasks are in the `CLAUDE.md` of the modules. [Wizards](Source/Wizards/CLAUDE.md) and [Pathfinding](Source/Pathfinding/CLAUDE.md) are finished, merged and connected, [World](Source/World/CLAUDE.md) (lairs) is finished and waits to be merged, and [Units](Source/Units/CLAUDE.md) is being built, in two tasks: units, and heroes with items.
+The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** The tasks are in the `CLAUDE.md` of the modules. [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md) and [World](Source/World/CLAUDE.md) (lairs) are finished, merged and connected. [Units](Source/Units/CLAUDE.md) is finished in two parts, units, and heroes with items, and is being merged.
 
 | Step | State |
 |---|---|
 | 0 Enum names | done; the compiled code is the same except for the names in assert and log texts |
 | 1 Safety net | done: `Source/Tests` with 3 recorded games of 60 turns and 5 screens |
 | 2 Foundation | done; the program runs through `FGameInstance`, which creates a session that is not used yet |
-| 3 Pilot: lairs | interface and task ready |
+| 3 Pilot: lairs | done: the module owns the lairs, nothing in it draws or waits for input. `_LAIRS` is still there, but only for reading |
 | 4 to 8, 10, 11, 14 | see ARCHITECTURE.md |
 | 9 Hotseat | decided on 2026-12-24, comes after 8 |
 | 12 UI | decided on 2026-12-24; one UI agent starts after lairs, Pathfinding and Wizards are connected, with the widgets and Load/Save |
@@ -97,6 +97,9 @@ The architecture is built by an architect agent and up to three module agents at
 - Every wizard remembers which lairs it has found, not only the person. The old code writes this only for player 0.
 - The old code can play only one game per process, so every test that uses it runs in its own (CTest does that).
 
+- Modules that are not connected yet go into the session as old code behind their interface (`FOldModules`), so the first connected ones already work with the real world.
+- Every bug and every strange detail of the original stays when a module is connected. What is found on the way is on the list below.
+
 **Turning more defines into enums is paused.** When it continues, the magic realms are next, with one open question: they exist in two orders, `sbr_` (Nature, Sorcery, Chaos, Life, Death; about 700 uses) and `mr_` (Chaos, Death, Life, Nature, Sorcery; about 110 uses), and the data files and saves use both. The suggestion is one `ERealm` in the `sbr_` order, with one function that converts from the other. Not decided.
 
 About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate for a fix.
@@ -114,6 +117,14 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `OldGamePathfinding.cpp`, `CombineMoveCosts`: a stack that swims and has a forester or a mountaineer (not both) can not cross water, and looking for its path makes most of the sea of that plane impassable for all swimmers, for good and in the save.
 - Pathfinding: on the map no path enters the top or bottom row, in a battle none enters the last two rows.
 - `CMBTAI.cpp`, `Do_Auto_Unit_Turn`: looks for a way to a town square on costs that the search before has damaged, so it may pick another square.
+- `LairGenerator.cpp`: guards of caves, dungeons, keeps and monster lairs are always creatures of Nature. They should be of Death (2 of 5), Chaos (2 of 5) or Nature.
+- `LairGenerator.cpp`: a common spell in a tower raises the budget for its treasure instead of lowering it, and guards found with the last of 200 rolls are not used.
+- `LairRewards.cpp`: the value of an item in a lair is used as its power, so it never limits what the item is worth.
+- `LairRewards.cpp`: the retort Famous gives no fame at once, Infernal and Divine Power come without a look at the books of the opposite realm, and the book from a tower is always one of Nature.
+- `LairRewards.cpp`: books and retorts are counted twice, so the message about the treasure can end with a comma where an "and" belongs.
+- `LairSubsystem.cpp`: a lair remembers two kinds of guards. When a battle leaves a third one, it is gone.
+- `AIMOVE.cpp`, `AI_Evaluation_Map`, and `AIDATA.cpp`: `guard1_count > 0` also counts guards that are dead, because the number at the start is in the same byte.
+- `HIRE.cpp`: a prisoner first arrives in the fortress. When it is full, somebody has to leave, possibly the hero.
 - `Combat.cpp`: there is room for 30 steps of a path in a battle. After that X is written over Y.
 - `CITYCALC.cpp`, `Unit_Mana_Upkeep`: the loop shifts to the next enchantment only after one that is set, so it counts nothing after the first missing one, and most enchantments cost no mana. Maybe a mistake of ReMoM, not of the original.
 - `CITYCALC.cpp`, `Player_Fame`: the fame of legendary heroes is commented out, so they give none. A mistake of ReMoM.

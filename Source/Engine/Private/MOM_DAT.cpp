@@ -2653,7 +2653,8 @@ IDGI, but _CITIES is reused in Diplomacy_Screen_Load()
 */
 struct s_CITY * _CITIES;
 struct s_CITY_QUEUE _city_queues[NUM_CITIES];
-struct s_LAIR * _LAIRS;
+const struct s_LAIR * _LAIRS;
+struct s_LAIR * _LAIRS_writable;
 struct s_TOWER * _TOWERS;
 /*
 array of struct s_FORTRESS

@@ -115,11 +115,11 @@ static void Reset_Game_State(void)
     /* new game doesn't init farmer_count */
     memset(_CITIES, POOL_SENTINEL_BYTE, (NUM_CITIES * sizeof(struct s_CITY)));
     /* new game fills lairs 0..98 only; restore the never-written slots to what a fresh process has (pool fill) */
-    memset(_LAIRS, POOL_SENTINEL_BYTE, (NUM_LAIRS * sizeof(struct s_LAIR)));
+    memset(_LAIRS_writable, POOL_SENTINEL_BYTE, (NUM_LAIRS * sizeof(struct s_LAIR)));
 
     memcpy(_UNITS, units_samb_header, SAMB_HEADER_BYTES);
     memcpy(_ITEMS, items_samb_header, SAMB_HEADER_BYTES);
-    memcpy(_LAIRS, lairs_samb_header, SAMB_HEADER_BYTES);
+    memcpy(_LAIRS_writable, lairs_samb_header, SAMB_HEADER_BYTES);
 
     OldGameBridge::TakeOverGame();
 

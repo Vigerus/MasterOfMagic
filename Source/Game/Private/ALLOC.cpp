@@ -284,7 +284,8 @@ so, 300 PRs, + 1 for the SAMB header
 
     _TOWERS = (struct s_TOWER *)Allocate_Space(3);  // 3 PR, 48 B
 
-    _LAIRS = (struct s_LAIR *)Allocate_Space(351);  // 351 PR, 5616 B
+    _LAIRS_writable = (struct s_LAIR *)Allocate_Space(351);  // 351 PR, 5616 B
+    _LAIRS = _LAIRS_writable;
 
     events_table = (struct s_EVENT_DATA *)Allocate_Space(7);  // 7 PR, 112 B
 

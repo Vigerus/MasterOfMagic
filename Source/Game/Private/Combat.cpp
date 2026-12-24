@@ -15843,12 +15843,12 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
     // Lair Guard nibbles
     if(_combat_environ == cnv_Lair)
     {
-        _LAIRS[_combat_environ_idx].guard1_count = (_LAIRS[_combat_environ_idx].guard1_count & 0xF0);  // clear low-nibble
+        _LAIRS_writable[_combat_environ_idx].guard1_count = (_LAIRS[_combat_environ_idx].guard1_count & 0xF0);  // clear low-nibble
         if((_LAIRS[_combat_environ_idx].guard2_count & 0x0F) == 0)
         {
             no_secondaries = ST_TRUE;
         }
-        _LAIRS[_combat_environ_idx].guard2_count = (_LAIRS[_combat_environ_idx].guard2_count & 0xF0);  // clear low-nibble
+        _LAIRS_writable[_combat_environ_idx].guard2_count = (_LAIRS[_combat_environ_idx].guard2_count & 0xF0);  // clear low-nibble
     }
     /*
         BEGIN:  
@@ -16341,12 +16341,12 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
             {
                 if(_UNITS[battle_units[itr_battle_units].unit_idx].type == _LAIRS[_combat_environ_idx].guard1_unit_type)
                 {
-                    _LAIRS[_combat_environ_idx].guard1_count++;
+                    _LAIRS_writable[_combat_environ_idx].guard1_count++;
                     battle_units[itr_battle_units].status = bus_Dead;
                 }
                 else if(_UNITS[battle_units[itr_battle_units].unit_idx].type == _LAIRS[_combat_environ_idx].guard2_unit_type)
                 {
-                    _LAIRS[_combat_environ_idx].guard2_count++;
+                    _LAIRS_writable[_combat_environ_idx].guard2_count++;
                     battle_units[itr_battle_units].status = bus_Dead;
                 }
                 else
@@ -16365,8 +16365,8 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
                     /* CLAUDE */  /* REBUG */  /* asm 1422-1423: cmp No_Secondaries, e_ST_TRUE; jnz else - the guard2 arm first, the plain bus_Dead arm last */
                     if(no_secondaries == ST_TRUE)
                     {
-                        _LAIRS[_combat_environ_idx].guard2_unit_type = _UNITS[battle_units[itr_battle_units].unit_idx].type;
-                        _LAIRS[_combat_environ_idx].guard2_count += 0x11;  // add 1 to both the high and low nibbles
+                        _LAIRS_writable[_combat_environ_idx].guard2_unit_type = _UNITS[battle_units[itr_battle_units].unit_idx].type;
+                        _LAIRS_writable[_combat_environ_idx].guard2_count += 0x11;  // add 1 to both the high and low nibbles
                         battle_units[itr_battle_units].status = bus_Dead;
                         no_secondaries = ST_FALSE;
                     }
@@ -16538,10 +16538,10 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
             ((_LAIRS[_combat_environ_idx].guard2_count & 0x0F) > 0)
         )
         {
-            _LAIRS[_combat_environ_idx].guard1_count = _LAIRS[_combat_environ_idx].guard2_count;
-            _LAIRS[_combat_environ_idx].guard1_unit_type = _LAIRS[_combat_environ_idx].guard2_unit_type;
-            _LAIRS[_combat_environ_idx].guard2_count = 0;
-            _LAIRS[_combat_environ_idx].guard2_unit_type = ToIndex(EUnitType::Gargoyles);
+            _LAIRS_writable[_combat_environ_idx].guard1_count = _LAIRS[_combat_environ_idx].guard2_count;
+            _LAIRS_writable[_combat_environ_idx].guard1_unit_type = _LAIRS[_combat_environ_idx].guard2_unit_type;
+            _LAIRS_writable[_combat_environ_idx].guard2_count = 0;
+            _LAIRS_writable[_combat_environ_idx].guard2_unit_type = ToIndex(EUnitType::Gargoyles);
         }
         if(
             (undead_created > 0)

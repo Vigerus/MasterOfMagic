@@ -512,7 +512,7 @@ void Load_SAVE_GAM(int16_t save_gam_idx)
     assert(file_pointer_position == 26152);
 
     // stu_fread(_LAIRS, NUM_LAIRS, 24, file_pointer);
-    /* HACK */  stu_fread(_LAIRS, NUM_LAIRS, 24, file_pointer);
+    /* HACK */  stu_fread(_LAIRS_writable, NUM_LAIRS, 24, file_pointer);
 
     file_pointer_position = stu_ftell(file_pointer);
     assert(file_pointer_position == 28600);

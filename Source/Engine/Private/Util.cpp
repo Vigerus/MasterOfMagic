@@ -554,7 +554,7 @@ void Swap_Short(int16_t * word1, int16_t * word2)
 */
 
 // WZD s22p23
-int16_t Test_Bit_Field(int16_t bit_idx, uint8_t * bit_field)
+int16_t Test_Bit_Field(int16_t bit_idx, const uint8_t * bit_field)
 {
     int16_t bit_is_set;
     int16_t byte_idx;

@@ -219,7 +219,7 @@ public:
     {
         const int16_t Slot = OldGameBridge::FindLairSlot(Position.Square.X, Position.Square.Y, static_cast<int>(Position.Plane));
         assert(Slot != ST_UNDEFINED);
-        s_LAIR & Lair = _LAIRS[Slot];
+        const s_LAIR & Lair = _LAIRS[Slot];
         assert(!Monsters.empty() && (Monsters[0].Type == static_cast<EUnitType>(Lair.guard1_unit_type)) && (Monsters[0].Count == (Lair.guard1_count & 0x0F)));
 
         // As Eval_Move_Path() does
@@ -381,7 +381,7 @@ void OldGameBridge::WriteLairs(const std::vector<FLair> & Lairs)
     for(size_t Slot = 0; Slot < std::min<size_t>(Lairs.size(), NUM_LAIRS); Slot++)
     {
         const FLair & Lair = Lairs[Slot];
-        s_LAIR & Old = _LAIRS[Slot];
+        s_LAIR & Old = _LAIRS_writable[Slot];
         Old.intact = Lair.bIsIntact ? ST_TRUE : ST_FALSE;
         if(Lair.Type == ELairType::None)
         {
