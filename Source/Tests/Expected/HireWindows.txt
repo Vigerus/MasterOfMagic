@@ -1,0 +1,179 @@
+== mercenaries hired
+picture a8b32dfd20c86522
+gold 9899
+unit type 43 level 1 experience 20 moves 2 finished 0 hero slot -1
+turn 100 random 716809183 units 20 cities 11
+wizard 0 gold 9899 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 325b42b120ef3ee6
+counts ac1294f12a06d6e5
+wizards 1069721c8834f460
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 124917406181f91b
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units cc1848a818031922
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 52c3ed6079e1f141
+== mercenaries hired, charismatic
+picture 62a5d815d0bc61ae
+gold 9949
+unit type 43 level 1 experience 20 moves 2 finished 0 hero slot -1
+turn 100 random 716809183 units 20 cities 11
+wizard 0 gold 9949 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 325b42b120ef3ee6
+counts ac1294f12a06d6e5
+wizards 0976aa11b93a794b
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 124917406181f91b
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units cc1848a818031922
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 52c3ed6079e1f141
+== mercenaries rejected
+picture 7d16e43862ae5866
+gold 9999
+turn 100 random 716809183 units 19 cities 11
+wizard 0 gold 9999 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 325b42b120ef3ee6
+counts cdda97167b1539da
+wizards e0492280bb990f5f
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 124917406181f91b
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units 90bd49ac7eeaecc3
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 52c3ed6079e1f141
+== hero hired
+picture e5959123777cc3b5
+moving, 18 pictures bf71f629021c0127
+moving, 18 pictures bf71f629021c0127
+gold 9899
+unit type 3 level 0 experience 0 moves 4 finished 0 hero slot 0
+hero B'Shan
+turn 100 random 2407530329 units 20 cities 11
+wizard 0 gold 9899 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 091985ad278da6b3
+counts ac1294f12a06d6e5
+wizards 1cc1a5458ed37789
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 124917406181f91b
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units e30041fa2c118acc
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest d0b1e2137e800646
+== hero rejected
+picture 7bffe851c8e13f21
+gold 9999
+unit type 3 level 1 experience 20 moves 4 finished 1 hero slot 0
+turn 100 random 2407530329 units 20 cities 11
+wizard 0 gold 9999 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 2d04b97d2e1a154b
+counts ac1294f12a06d6e5
+wizards 7d5d4e2c1db01aef
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 124917406181f91b
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units 209b71320390dec4
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 9f1b8d43a1d7953a
+== hero hired, fortress full
+picture 7bffe851c8e13f21
+moving, 18 pictures 03fe6a18b64ef7fe
+moving, 18 pictures 03fe6a18b64ef7fe
+gold 9899
+unit type 3 level 0 experience 0 moves 4 finished 0 hero slot 0
+hero B'Shan
+turn 100 random 2407530329 units 20 cities 11
+wizard 0 gold 9899 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 091985ad278da6b3
+counts ac1294f12a06d6e5
+wizards 1cc1a5458ed37789
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 124917406181f91b
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units 018032c9f716357a
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest d0b1e2137e800646

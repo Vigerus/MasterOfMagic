@@ -9,13 +9,13 @@
 
 #include "OldGameBridge.h"
 #include "OldGameData.h"
+#include "OldGameUnits.h"
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 #include "random.h"
 
 #include "MainScr.h"
-#include "NEXTTURN.h"
 
 #include "Support/ExpectedText.h"
 #include "Support/OldGame.h"
@@ -110,7 +110,7 @@ std::string PlayVisit(const FVisit & Visit)
     std::vector<int16_t> Troops;
     for(int Count = 0; Count < ArmySize; Count++)
     {
-        Create_Unit(static_cast<int16_t>(ToIndex(Visit.Army)), HUMAN_PLAYER_IDX, Neighbour.X, Neighbour.Y, ARCANUS_PLANE, 2000);
+        OldGameBridge::CreateUnitWithoutLimit(Visit.Army, HUMAN_PLAYER_IDX, Neighbour.X, Neighbour.Y, ARCANUS_PLANE);
         Troops.push_back(static_cast<int16_t>(_units - 1));
         _UNITS[_units - 1].moves2 = _UNITS[_units - 1].moves2_max;
         _UNITS[_units - 1].Finished = ST_FALSE;

@@ -276,7 +276,7 @@ void Make_Monsters(void)
     /* Create the units on the map */
     for(itr = 0; itr < n_monsters; itr++)
     {
-        Create_Unit(monster_type_list[itr], NEUTRAL_PLAYER_IDX, adjacent_wx, adjacent_wy, lair_wp, -1);
+        OldGameBridge::CreateUnit(static_cast<EUnitType>(monster_type_list[itr]), NEUTRAL_PLAYER_IDX, adjacent_wx, adjacent_wy, lair_wp);
     }
 
 }
@@ -311,7 +311,7 @@ void Make_Monsters(void)
  *       global player, city, unit, and fortress state.
  * @note Reads from globals including @c _players, @c _CITIES, @c _UNITS,
  *       @c _FORTRESSES, and @c _landmasses, and may call
- *       @c Create_Unit(), @c Kill_Unit(), @c Army_At_Square_2(), and
+ *       @c CreateUnit(), @c Kill_Unit(), @c Army_At_Square_2(), and
  *       @c Adjacent_Free_Square() as part of the spawn attempt.
  */
 void Make_Raiders(void)
@@ -509,7 +509,8 @@ void Make_Raiders(void)
 
             /* Create the raider unit for the neutral player */
             LOG_DEBUG(LOG_CAT_AIMOVE, "AI_NPC: Make_Raiders creating unit type %d at (%d,%d) plane %d, level %d", unit_type, empty_adjacent_x, empty_adjacent_y, city_wp, raiders_level_neg);
-            Create_Unit(unit_type, NEUTRAL_PLAYER_IDX, empty_adjacent_x, empty_adjacent_y, city_wp, raiders_level_neg);
+            OldGameBridge::CreateUnit(static_cast<EUnitType>(unit_type), NEUTRAL_PLAYER_IDX, empty_adjacent_x, empty_adjacent_y, city_wp,
+                TBL_Experience[(abs(raiders_level_neg) - 1)]);
             units_created++;
         }
 

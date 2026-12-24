@@ -856,7 +856,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                         }
                         else
                         {
-                            Create_Unit(spell_data_table[spell_idx].unit_type, player_idx, _players[player_idx].summon_wx, _players[player_idx].summon_wy, _players[player_idx].summon_wp, ST_UNDEFINED);
+                            OldGameBridge::CreateUnit(static_cast<EUnitType>(spell_data_table[spell_idx].unit_type), player_idx, _players[player_idx].summon_wx, _players[player_idx].summon_wy, _players[player_idx].summon_wp);
                             Evict_Weakest_Unit((_units - 1));
                         }
                         /* ~ rarity === {"Weak", "Avg", "Powerful", "Mighty"} - "Creature Summons" in MUSIC.LBX */

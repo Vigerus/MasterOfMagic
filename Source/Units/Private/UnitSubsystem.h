@@ -14,6 +14,7 @@ public:
         FIdGenerator & InIds, FGameEvents & InEvents, std::vector<FUnit> InUnits);
 
     std::optional<FUnitId> Create(const FNewUnit & NewUnit, const FOverlandEnchantmentSet & Enchantments) override;
+    FUnit Make(const FNewUnit & NewUnit, const FOverlandEnchantmentSet & Enchantments) override;
     void Remove(FUnitId Unit, EUnitLoss Loss) override;
 
     const FUnit * Find(FUnitId Unit) const override;

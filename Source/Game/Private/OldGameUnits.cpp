@@ -32,6 +32,7 @@
 #include "Spells132.h"
 #include "STU_GARB.h"
 #include "UnitDefs.h"
+#include "UnitTypes.h"
 
 using namespace OldGameBridge;
 
@@ -152,6 +153,24 @@ void WriteUnit(const FUnit & Unit, int Slot)
         }
         Hero_Slot_Types(Old.type, OldGear.Item_Slots);
     }
+}
+
+FNewUnit Describe(EUnitType Type, int Player, int X, int Y, int Plane)
+{
+    FNewUnit NewUnit;
+    NewUnit.Type = Type;
+    NewUnit.Owner = ToWizardId(Player);
+    NewUnit.Position = MakePosition(X, Y, Plane);
+    return NewUnit;
+}
+
+void AddNewUnit(const FNewUnit & NewUnit)
+{
+    FUnit Unit = Module().Make(NewUnit, ReadOverlandEnchantments());
+    // The original keeps what an earlier unit had there, and saves it.
+    Unit.RoadStart = FMapSquare{_UNITS[_units].Rd_From_X, _UNITS[_units].Rd_From_Y};
+    WriteUnit(Unit, _units);
+    AddUnitSlot();
 }
 
 // As Kill_Unit() leaves it, until Delete_Dead_Units()
@@ -346,6 +365,53 @@ void OldGameBridge::RemoveUnitSlot(int Slot)
     std::memmove(static_cast<void *>(_UNITS + Slot), _UNITS + Slot + 1, Behind * sizeof(s_UNIT));
     _units_writable--;
     UnitIds[static_cast<size_t>(_units)] = FUnitId();
+}
+
+
+bool OldGameBridge::HasRoomForUnit(int Player)
+{
+    constexpr int LimitForComputer = 950;
+    constexpr int LimitForAll = 980;
+    return _units <= ((Player == HUMAN_PLAYER_IDX) ? LimitForAll : LimitForComputer);
+}
+
+
+bool OldGameBridge::CreateUnit(EUnitType Type, int Player, int X, int Y, int Plane, int Experience)
+{
+    if(!HasRoomForUnit(Player))
+    {
+        return false;
+    }
+    FNewUnit NewUnit = Describe(Type, Player, X, Y, Plane);
+    NewUnit.Experience = Experience;
+    AddNewUnit(NewUnit);
+    return true;
+}
+
+
+bool OldGameBridge::CreateUnitWithoutLimit(EUnitType Type, int Player, int X, int Y, int Plane)
+{
+    if(_units >= MAX_UNIT_COUNT)
+    {
+        return false;
+    }
+    AddNewUnit(Describe(Type, Player, X, Y, Plane));
+    return true;
+}
+
+
+bool OldGameBridge::CreateUnitFromTown(EUnitType Type, int Player, int X, int Y, int Plane, int Experience, int Weapons)
+{
+    if(!HasRoomForUnit(Player))
+    {
+        return false;
+    }
+    FNewUnit NewUnit = Describe(Type, Player, X, Y, Plane);
+    NewUnit.Experience = Experience;
+    NewUnit.Weapons = Weapons;
+    NewUnit.bIsFromTown = true;
+    AddNewUnit(NewUnit);
+    return true;
 }
 
 

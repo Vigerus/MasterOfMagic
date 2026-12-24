@@ -47,6 +47,7 @@ public:
     FUnitId Adopt(const FUnit &) override { return FUnitId(); }
     void Forget(FUnitId) override {}
     std::optional<FUnitId> Create(const FNewUnit &, const FOverlandEnchantmentSet &) override { return std::nullopt; }
+    FUnit Make(const FNewUnit &, const FOverlandEnchantmentSet &) override { return {}; }
     void Remove(FUnitId, EUnitLoss) override {}
 
     const FUnit * Find(FUnitId) const override { return nullptr; }

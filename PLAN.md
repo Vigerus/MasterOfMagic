@@ -61,7 +61,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | Module | State |
 |---|---|
 | [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md), [World](Source/World/CLAUDE.md) (lairs) | connected |
-| [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, mercenaries and Chaos Channels come from the module, the rest is still calculated by the old code |
+| [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, mercenaries and Chaos Channels come from the module, the rest is still calculated by the old code |
 | [Towns](Source/Towns/CLAUDE.md) | written and tested on the branch `module/towns`, not merged |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
@@ -69,7 +69,6 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 4 | **Units: create.** First the hiring windows of a person are recorded | `Create_Unit` is gone |
 | 4b | **Units: hire** heroes, also with Resurrection | `Hire_Hero` and `Hero_Slot_Open` are gone |
 | 5 | **Units: lose** | `Kill_Unit` and `Unit_Base_Level` are gone, `Evict_Weakest_Unit` asks the module |
 | 6 | **Towns: corrections and merge.** The decisions below | `module/towns` is in `modules`, its comparisons pass without corrections of their own |

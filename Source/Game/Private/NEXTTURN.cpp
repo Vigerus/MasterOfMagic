@@ -1014,196 +1014,6 @@ void All_Colony_Calculations(void)
     WIZARDS.EXE  ovr121
 */
 
-// WZD o121p01
-// drake178: UNIT_Create()
-// MoO2  Module: COLBLDG  Colbldg_Create_Ship_() |-> Create_Ship_()
-/*
-
-    City_Apply_Production()
-        UNIT_Create((_CITIES[city_idx].construction - 100), _CITIES[city_idx].owner_idx, _CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp, city_idx)
-    Hire_Hero()
-        Create_Unit(unit_type_idx, player_idx, FORTX(), FORTY(), FORTP(), -1);
-    Lair_Make_Guardians()
-        Create_Unit(_LAIRS[lair_idx].guard2_unit_type, NEUTRAL_PLAYER_IDX, _LAIRS[lair_idx].wx, _LAIRS[lair_idx].wy, _LAIRS[lair_idx].wp, 2000)
-wp
-    9 if in combat
-
-R_Param
-    if >= 0 && < 2000
-        treats it as city_idx
-    if < -1
-        takes abs()-1 to index into TBL_Experience[9] = {0, 20, 60, 120, 200, 300, 450, 600, 1000}
-        {-2, -3, -4, -5, -6, -7, -8, -9 }
-        { 1,  2,  3,  4,  5,  6,  7,  8 }
-        then, updates s_UNIT.level from UNIT_GetLevel()
-    if == 2000
-        e.g., Lair_Make_Guardians()
-        ¿ just some number greater than what could be (unit_idx  + city_idx + node_idx ...lair, tower, etc.) ?
-        overrides unit count limit
-        ¿ only way to create units above 980 ?
-        also used by Demon Lord's Summon Demon
-
-*/
-int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy, int16_t wp, int16_t R_Param)
-{
-    int16_t itr = 0;
-    int16_t did_create_unit = 0;  // DNE in Dasm
-
-    did_create_unit = ST_FALSE;
-
-    if(
-        (owner_idx != HUMAN_PLAYER_IDX)
-        &&
-        (_units > 950)
-        &&
-        (R_Param != 2000)
-    )
-    {
-        goto Done_Failure;
-    }
-
-    if(
-        (R_Param != 2000)
-        &&
-        (_units > 980)
-    )
-    {
-        goto Done_Failure;
-    }
-    
-    if(_units == MAX_UNIT_COUNT)
-    {
-        goto Done_Failure;
-    }
-    
-    _UNITS[_units].wx = (int8_t)wx;
-    _UNITS[_units].wy = (int8_t)wy;
-    _UNITS[_units].wp = (int8_t)wp;
-    _UNITS[_units].owner_idx = (int8_t)owner_idx;
-    _UNITS[_units].moves2_max = _unit_type_table[unit_type].moves2_base;
-    _UNITS[_units].type = (uint8_t)unit_type;
-    _UNITS[_units].Hero_Slot = ST_UNDEFINED;
-    _UNITS[_units].in_tower = ST_FALSE;
-    _UNITS[_units].Finished = ST_TRUE;
-    _UNITS[_units].moves2 = 0;
-    _UNITS[_units].Sight_Range = _unit_type_table[unit_type].Sight;
-    _UNITS[_units].dst_wx = 0;
-    _UNITS[_units].dst_wy = 0;
-    _UNITS[_units].Status = us_Ready;
-    _UNITS[_units].Level = 0;
-    _UNITS[_units].XP = 0;
-    _UNITS[_units].Damage = 0;
-    _UNITS[_units].Draw_Priority = 0;
-    _UNITS[_units].enchantments = 0;
-    _UNITS[_units].mutations = 0;
-    _UNITS[_units].Move_Failed = ST_FALSE;
-    _UNITS[_units].Rd_Constr_Left = ST_UNDEFINED;
-
-    if((R_Param < 0) || R_Param >= 2000)
-    {
-        /* ¿ OGBUG: this means level 0 Raiders never get created ? */
-        if(R_Param < -1)
-        {
-            R_Param = (abs(R_Param) - 1);
-            _UNITS[_units].XP = TBL_Experience[R_Param];
-            OldGameBridge::UpdateUnitLevel(_units);
-        }
-    }
-    else  /* ((R_Param >= 0) && R_Param < 2000) */
-    {
-        if(
-            (_CITIES[R_Param].bldg_status[ToIndex(EBuilding::FightersGuild)] == bs_Built) ||
-            (_CITIES[R_Param].bldg_status[ToIndex(EBuilding::FightersGuild)] == bs_Replaced)
-        )
-        {
-            _UNITS[_units].XP = TBL_Experience[UL_REGULAR];
-        }
-
-        if(
-            (_CITIES[R_Param].bldg_status[ToIndex(EBuilding::WarCollege)] == bs_Built) ||
-            (_CITIES[R_Param].bldg_status[ToIndex(EBuilding::WarCollege)] == bs_Replaced)
-        )
-        {
-            _UNITS[_units].XP = TBL_Experience[UL_VETERAN];
-        }
-
-        if(_CITIES[R_Param].enchantments[ToIndex(ECityEnchantment::AltarOfBattle)] > 0)
-        {
-            _UNITS[_units].XP = TBL_Experience[UL_ELITE];
-        }
-
-        _UNITS[_units].mutations = (int8_t)City_Best_Weapon(R_Param);
-
-        /* Special handling for Settlers */
-        if((_unit_type_table[unit_type].Abilities & UA_CREATEOUTPOST) != 0)
-        {
-            _CITIES[R_Param].population -= 1;
-            if(_CITIES[R_Param].population == 0)
-            {
-                _CITIES[R_Param].Pop_10s = 3;
-                if(_CITIES[R_Param].owner_idx >= _num_players)
-                {
-                    for(itr = 0; itr < _num_players; itr++)
-                    {
-                        if(
-                            (_CITIES[R_Param].wx == _FORTRESSES[itr].wx)
-                            &&
-                            (_CITIES[R_Param].wy == _FORTRESSES[itr].wy)
-                            &&
-                            (_CITIES[R_Param].wp == _FORTRESSES[itr].wp)
-                        )
-                        {
-                            _CITIES[R_Param].population += 1;
-                            if(itr == HUMAN_PLAYER_IDX)
-                            {
-                                LBX_Load_Data_Static(message_lbx_file, 0, (SAMB_ptr)GUI_NearMsgString, 11, 1, 150);  // "The last few people are required to maintain your fortress. They may not become settlers.  Settler unit not built."
-                                Warn0(GUI_NearMsgString);
-                            }
-                            goto Done_Failure;  /* Failure: Cannot destroy fortress city */
-                        }
-                    }
-                }
-                Destroy_City(R_Param);
-            }
-        }
-        if(
-            (_players[owner_idx].alchemy > 0)
-            &&
-            (_UNITS[_units].mutations == 0)
-        )
-        {
-            _UNITS[_units].mutations = wq_Magic;                        
-        }
-        if(
-            (_players[owner_idx].Globals[ToIndex(EOverlandEnchantment::ChaosSurge)] > 0)
-            &&
-            ((_unit_type_table[unit_type].Abilities & UA_FANTASTIC) == 0)
-        )
-        {
-            OldGameBridge::ApplyChaosChannels(_units);
-        }
-        OldGameBridge::UpdateUnitLevel(_units);
-    }
-
-    goto Done_Success;
-
-Done_Failure:
-    did_create_unit = ST_FALSE;
-    goto Done;
-
-Done_Success:
-    OldGameBridge::AddUnitSlot();
-    did_create_unit = ST_TRUE;
-    goto Done;
-
-Done:
-    return did_create_unit;
-}
-
-
-// MGC o056p16
-
-
 // WZD o121p03
 // drake178: WIZ_GetCastingCost()
 int16_t Casting_Cost(int16_t player_idx, int16_t spell_idx, int16_t combat_flag)
@@ -1825,6 +1635,75 @@ void Initialize_Reports(void)
 }
 
 
+// False: they are the last ones, and have to stay with the fortress. Otherwise a town without people is gone, and city_idx is another one or none.
+static bool TakeSettlersFromTown(int16_t city_idx)
+{
+    s_CITY & Town = _CITIES[city_idx];
+    Town.population -= 1;
+    if(Town.population != 0)
+    {
+        return true;
+    }
+    Town.Pop_10s = 3;
+    // OGBUG  looks for a fortress only in towns that belong to nobody
+    if(Town.owner_idx >= _num_players)
+    {
+        for(int16_t Player = 0; Player < _num_players; Player++)
+        {
+            const s_FORTRESS & Fortress = _FORTRESSES[Player];
+            if((Town.wx == Fortress.wx) && (Town.wy == Fortress.wy) && (Town.wp == Fortress.wp))
+            {
+                Town.population += 1;
+                if(Player == HUMAN_PLAYER_IDX)
+                {
+                    LBX_Load_Data_Static(message_lbx_file, 0, (SAMB_ptr)GUI_NearMsgString, 11, 1, 150);  // "The last few people are required to maintain your fortress. They may not become settlers.  Settler unit not built."
+                    Warn0(GUI_NearMsgString);
+                }
+                return false;
+            }
+        }
+    }
+    Destroy_City(city_idx);
+    return true;
+}
+
+
+static void FinishUnit(EUnitType Type, int16_t city_idx)
+{
+    // A copy, because settlers can empty the town
+    const s_CITY Town = _CITIES[city_idx];
+    if(!OldGameBridge::HasRoomForUnit(Town.owner_idx))
+    {
+        return;
+    }
+    const auto HasBuilding = [&Town](EBuilding Building)
+    {
+        const int Status = Town.bldg_status[ToIndex(Building)];
+        return (Status == bs_Built) || (Status == bs_Replaced);
+    };
+    int Experience = 0;
+    if(Town.enchantments[ToIndex(ECityEnchantment::AltarOfBattle)] > 0)
+    {
+        Experience = TBL_Experience[UL_ELITE];
+    }
+    else if(HasBuilding(EBuilding::WarCollege))
+    {
+        Experience = TBL_Experience[UL_VETERAN];
+    }
+    else if(HasBuilding(EBuilding::FightersGuild))
+    {
+        Experience = TBL_Experience[UL_REGULAR];
+    }
+    const int Weapons = City_Best_Weapon(city_idx);
+
+    const bool bIsSettlers = (_unit_type_table[ToIndex(Type)].Abilities & UA_CREATEOUTPOST) != 0;
+    if(!bIsSettlers || TakeSettlersFromTown(city_idx))
+    {
+        OldGameBridge::CreateUnitFromTown(Type, Town.owner_idx, Town.wx, Town.wy, Town.wp, Experience, Weapons);
+    }
+}
+
+
 // WZD o140p03
 // MoO2  Module: COLCALC  Apply_Production_()
 /**
@@ -1858,7 +1737,7 @@ void Initialize_Reports(void)
  *
  * @return This function returns no value.
  *
- * @note Unit production uses @c Create_Unit() with unit type encoded as
+ * @note Unit production uses @c FinishUnit() with unit type encoded as
  *       @c construction - 100.
  * @note Production overflow is discarded on completion by resetting
  *       @c _CITIES[city_idx].Prod_Accu to 0.
@@ -1868,7 +1747,7 @@ void Initialize_Reports(void)
  * @note With Grand Vizier enabled, human post-completion selection is automated
  *       through @c Player_Colony_Autobuild_HP().
  *
- * @see City_Current_Product_Cost(), Create_Unit(), Player_Colony_Autobuild_HP()
+ * @see City_Current_Product_Cost(), FinishUnit(), Player_Colony_Autobuild_HP()
  */
 void City_Apply_Production(int16_t city_idx)
 {
@@ -2106,7 +1985,7 @@ void City_Apply_Production(int16_t city_idx)
         {
             if((_units + 1) < MAX_UNIT_COUNT)
             {
-                Create_Unit((_CITIES[city_idx].construction - 100), _CITIES[city_idx].owner_idx, _CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp, city_idx);
+                FinishUnit(static_cast<EUnitType>(_CITIES[city_idx].construction - 100), city_idx);
                 Evict_Weakest_Unit((_units - 1));
                 Army_At_City(city_idx, &uu_troop_count, &uu_troops[0]);
                 if(_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX)
@@ -3084,7 +2963,7 @@ void Apply_City_Changes(void)
 
             City_Apply_Production(itr_cities);
             /* CLAUDE: GD 623_City_Apply_Production -- _UNITS after City_Apply_Production
-             * (line 3141), which calls Create_Unit() for completed unit builds -- bisects
+             * (line 3141), which calls FinishUnit() for completed unit builds -- bisects
              * unit creation WITHIN Apply_City_Changes.  Fire once (first city). */
             STU_GD_ONCE("623_City_Apply_Production_Return_U", STU_GD_Dump_Units("623_City_Apply_Production_Return_U"));  /* CLAUDE */
 
@@ -3356,7 +3235,7 @@ void All_Players_Apply_Spell_Casting(void)
  *       coordinates before unit creation.
  *
  * @see Player_Fame(), Make_Item(), Merchant_Popup(), RollMercenaries(),
- *      Hire_Merc_Popup(), Create_Unit(), Evict_Weakest_Unit(),
+ *      Hire_Merc_Popup(), CreateUnit(), Evict_Weakest_Unit(),
  *      Hero_Slot_Open(), Pick_Random_Hero(), Hire_Hero_Popup(), AI_Accept_Hero()
  */
 void Determine_Offer(void)
@@ -3476,7 +3355,7 @@ void Determine_Offer(void)
                         _players[itr_players].gold_reserve -= Offer->Cost;
                         for(itr = 0; itr < Offer->Count; itr++)
                         {
-                            Create_Unit(static_cast<int16_t>(ToIndex(Offer->Type)), itr_players, wx, wy, wp, -1);
+                            OldGameBridge::CreateUnit(Offer->Type, itr_players, wx, wy, wp);
                             _UNITS[(_units - 1)].Level = Offer->Level;
                             _UNITS[(_units - 1)].XP = TBL_Experience[Offer->Level];
                             _UNITS[(_units - 1)].Finished = ST_FALSE;

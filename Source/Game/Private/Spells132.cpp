@@ -97,7 +97,7 @@ type
 
 Hire_Hero_Popup()
     |-> Hire_Hero()
-        |-> Create_Unit()
+        |-> CreateUnit()
 
 */
 // int16_t Cast_Summon_Hero(int16_t player_idx, int16_t type)
@@ -687,7 +687,7 @@ int16_t Hire_Hero(int16_t player_idx, int16_t unit_type_idx, int16_t hero_slot_i
 {
     int16_t itr = 0;
 
-    Create_Unit(unit_type_idx, player_idx, FORTX(), FORTY(), FORTP(), ST_UNDEFINED);
+    OldGameBridge::CreateUnit(static_cast<EUnitType>(unit_type_idx), player_idx, FORTX(), FORTY(), FORTP());
 
     _UNITS[(_units - 1)].Finished = ST_FALSE;  // default is ST_TRUE
     _UNITS[(_units - 1)].moves2 = _UNITS[(_units - 1)].moves2_max;  // default is 0
@@ -1774,7 +1774,7 @@ void Cast_Floating_Island(int16_t player_idx)
 
     }
 
-    Create_Unit(spell_data_table[ToIndex(ESpell::FloatingIsland)].unit_type, player_idx, wx, wy, wp, ST_UNDEFINED);
+    OldGameBridge::CreateUnit(static_cast<EUnitType>(spell_data_table[ToIndex(ESpell::FloatingIsland)].unit_type), player_idx, wx, wy, wp);
    
 }
 

@@ -7,6 +7,7 @@
 
 #include "OldGameBridge.h"
 #include "OldGameLairs.h"
+#include "OldGameUnits.h"
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
@@ -15,7 +16,6 @@
 
 #include "CITYCALC.h"
 #include "Combat.h"
-#include "NEXTTURN.h"
 #include "UNITTYPE.h"
 
 #include "Support/OldGame.h"
@@ -137,7 +137,7 @@ TEST_F(FOldGameBridgeTest, FightsAsTheOldCode)
         FOldGame::TakeSnapshot();
         for(int Count = 0; Count < 4; Count++)
         {
-            Create_Unit(static_cast<int16_t>(ToIndex((Slot % 2 == 0) ? EUnitType::GreatDrake : EUnitType::Sprites)), Player, X, Y, Plane, 2000);
+            OldGameBridge::CreateUnitWithoutLimit((Slot % 2 == 0) ? EUnitType::GreatDrake : EUnitType::Sprites, Player, X, Y, Plane);
         }
         const uint32_t StartRandom = Get_Random_Seed();
         _combat_environ = cnv_Lair;
@@ -153,7 +153,7 @@ TEST_F(FOldGameBridgeTest, FightsAsTheOldCode)
         FOldGame::RestoreSnapshot();
         for(int Count = 0; Count < 4; Count++)
         {
-            Create_Unit(static_cast<int16_t>(ToIndex((Slot % 2 == 0) ? EUnitType::GreatDrake : EUnitType::Sprites)), Player, X, Y, Plane, 2000);
+            OldGameBridge::CreateUnitWithoutLimit((Slot % 2 == 0) ? EUnitType::GreatDrake : EUnitType::Sprites, Player, X, Y, Plane);
         }
         ASSERT_EQ(Get_Random_Seed(), StartRandom);
         const FMonsterBattleResult Result = OldGameBridge::CreateBattles()->FightMonsters(OldGameBridge::ToWizardId(Player), Lair.Position,
