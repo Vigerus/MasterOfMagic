@@ -146,6 +146,14 @@ struct FSellAnswer
     int Gold = 0;
 };
 
+// Who decides what the towns of a wizard work on
+enum class ETownLeader
+{
+    Person,             // the queue, and Housing at its end
+    PersonWithVizier,   // the queue, and Undecided at its end
+    Computer            // Undecided after every product, or at the end of a queue when it was given one
+};
+
 // All towns and outposts.
 class ITowns
 {
@@ -204,8 +212,8 @@ public:
 
     // Towns whose product is FProduct::EKind::Undecided
     virtual std::vector<FCityId> GetUndecided(FWizardId Wizard) const = 0;
-    // The next product when the queue has nothing left: Undecided for computer players and the Grand Vizier, Housing for others.
-    virtual void SetChoosesProducts(FWizardId Wizard, bool bChooses) = 0;
+    // Person when nothing was set. Independent towns are always led by Computer.
+    virtual void SetLeader(FWizardId Wizard, ETownLeader Leader) = 0;
 
     virtual void SetBonus(FWizardId Wizard, const FTownBonus & Bonus) = 0;
 

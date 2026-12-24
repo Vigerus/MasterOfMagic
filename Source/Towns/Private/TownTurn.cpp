@@ -253,7 +253,7 @@ void FTownSubsystem::Produce(size_t Index, const FTownInput & Input)
     {
         if(bIsLedByComputer)
         {
-            Town.Product = FProduct{FProduct::EKind::Undecided};
+            BecomeUndecided(Town);
         }
         return;
     }

@@ -121,7 +121,8 @@ FNewTowns::FNewTowns()
     {
         const FWizardId Wizard = OldGameBridge::ToWizardId(Player);
         Towns->SetBonus(Wizard, OldGameBridge::ReadTownBonus(Wizard));
-        Towns->SetChoosesProducts(Wizard, (Player != HUMAN_PLAYER_IDX) || (grand_vizier == ST_TRUE));
+        const ETownLeader Person = (grand_vizier == ST_TRUE) ? ETownLeader::PersonWithVizier : ETownLeader::Person;
+        Towns->SetLeader(Wizard, (Player == HUMAN_PLAYER_IDX) ? Person : ETownLeader::Computer);
     }
     for(int Player = 1; Player <= NEUTRAL_PLAYER_IDX; Player++)
     {

@@ -341,7 +341,7 @@ TEST_F(FTownsTurnTest, NothingToRepeatAnyMore)
 
 TEST_F(FTownsTurnTest, ComputerPlayersAreAskedForEveryProduct)
 {
-    Towns->SetChoosesProducts(Raven, true);
+    Towns->SetLeader(Raven, ETownLeader::Computer);
     const FCityId Builder = AddWithProduct(FProduct::Make(EBuilding::Smithy), 5, Home, Raven);
     const FCityId Trainer = AddWithProduct(FProduct::Make(Ship), 5, FarAway, Raven);
     const FCityId Trader = AddWithProduct(TradeGoods, 5, OnMyrror, Raven);
@@ -352,17 +352,16 @@ TEST_F(FTownsTurnTest, ComputerPlayersAreAskedForEveryProduct)
     EXPECT_TRUE(Towns->GetUndecided(FWizardId()).empty());
     Add(0, {{50, 25}, EPlane::Arcanus}, [this](FTown & Edited) { Edited.Owner = Raven; Edited.Product = Undecided; });
     EXPECT_EQ(Towns->GetUndecided(Raven).size(), 3U);       // an outpost can not work on anything
-    Towns->SetChoosesProducts(Raven, false);
+    Towns->SetLeader(Raven, ETownLeader::Person);
     Edit(Builder, [](FTown & Edited) { Edited.Product = TradeGoods; });
     Grow();
     EXPECT_EQ(Towns->GetUndecided(Raven), (std::vector{Trainer, Trader}));
 }
 
 
-// With a queue, so it belongs to a person who lets the Grand Vizier help.
 TEST_F(FTownsTurnTest, TheGrandVizierOnlyChoosesWhenTheQueueIsAtItsEnd)
 {
-    Towns->SetChoosesProducts(Merlin, true);
+    Towns->SetLeader(Merlin, ETownLeader::PersonWithVizier);
     const FProduct Smithy = FProduct::Make(EBuilding::Smithy);
     const FProduct Bank = FProduct::Make(EBuilding::Bank);
     const FCityId Town = AddWithProduct(Smithy);
@@ -376,6 +375,75 @@ TEST_F(FTownsTurnTest, TheGrandVizierOnlyChoosesWhenTheQueueIsAtItsEnd)
     Grow();
     EXPECT_EQ(Get(Town).Product, Undecided);
     EXPECT_TRUE(Get(Town).Queue.empty());
+    Edit(Town, [=](FTown & Edited) { Edited.Product = Bank; });     // the vizier has chosen
+    Grow();
+    EXPECT_EQ(Get(Town).Product, Bank);
+    EXPECT_EQ(Get(Town).Queue, (std::vector{Bank, Housing}));
+}
+
+
+// After a building, a unit, and nothing real, each without a queue
+TEST_F(FTownsTurnTest, WhatComesNextIsUpToTheLeader)
+{
+    const auto GetNext = [this](ETownLeader Leader, const FProduct & Product)
+    {
+        Towns = Make();
+        Towns->SetLeader(Merlin, Leader);
+        const FCityId Town = AddWithProduct(Product);
+        Grow();
+        return Get(Town).Product;
+    };
+    const FProduct Smithy = FProduct::Make(EBuilding::Smithy);
+    EXPECT_EQ(GetNext(ETownLeader::Person, Smithy), Housing);
+    EXPECT_EQ(GetNext(ETownLeader::Person, FProduct::Make(Ship)), FProduct::Make(Ship));
+    EXPECT_EQ(GetNext(ETownLeader::Person, TradeGoods), TradeGoods);
+    EXPECT_EQ(GetNext(ETownLeader::PersonWithVizier, Smithy), Undecided);
+    EXPECT_EQ(GetNext(ETownLeader::PersonWithVizier, FProduct::Make(Ship)), Undecided);
+    EXPECT_EQ(GetNext(ETownLeader::PersonWithVizier, TradeGoods), TradeGoods);
+    EXPECT_EQ(GetNext(ETownLeader::Computer, Smithy), Undecided);
+    EXPECT_EQ(GetNext(ETownLeader::Computer, FProduct::Make(Ship)), Undecided);
+    EXPECT_EQ(GetNext(ETownLeader::Computer, TradeGoods), Undecided);
+}
+
+
+TEST_F(FTownsTurnTest, AComputerPlayerMayUseAQueue)
+{
+    Towns->SetLeader(Raven, ETownLeader::Computer);
+    const FProduct Smithy = FProduct::Make(EBuilding::Smithy);
+    const FProduct Galley = FProduct::Make(Ship);
+    const FProduct Bank = FProduct::Make(EBuilding::Bank);
+    const FCityId Town = AddWithProduct(Smithy, 5, Home, Raven);
+    ASSERT_EQ(Towns->SetQueue(Town, {Smithy, Galley, Bank, Housing}, Input), EActionResult::Done);
+    const auto Finish = [&]
+    {
+        Edit(Town, [](FTown & Edited) { Edited.Production = 90; Edited.Output.Production = 10; });
+        Grow();
+    };
+    Finish();
+    EXPECT_EQ(Get(Town).Queue, (std::vector{Galley, Bank, Housing}));
+    EXPECT_EQ(Get(Town).Product, Galley);
+    Finish();
+    EXPECT_EQ(Get(Town).Queue, (std::vector{Bank, Housing}));
+    EXPECT_EQ(Units.Asked.back().Limit, 950);
+    EXPECT_TRUE(Towns->GetUndecided(Raven).empty());
+    Finish();
+    EXPECT_EQ(Towns->GetUndecided(Raven), std::vector{Town});
+    EXPECT_TRUE(Get(Town).Queue.empty());
+
+    // Nothing real in it from the start
+    ASSERT_EQ(Towns->SetQueue(Town, {TradeGoods}, Input), EActionResult::Done);
+    Grow();
+    EXPECT_EQ(Get(Town).Product, Undecided);
+    EXPECT_TRUE(Get(Town).Queue.empty());
+}
+
+
+TEST_F(FTownsTurnTest, IndependentTownsAreLedByTheComputer)
+{
+    const FCityId Town = AddWithProduct(FProduct::Make(Ship), 5, Home, FWizardId());
+    Grow();
+    EXPECT_EQ(Get(Town).Product, Undecided);
+    EXPECT_EQ(Units.Asked.back().Limit, 950);
 }
 
 
@@ -422,10 +490,14 @@ TEST_F(FTownsTurnTest, UnitsFromATown)
 
 TEST_F(FTownsTurnTest, ComputerPlayersHaveFewerUnits)
 {
-    Towns->SetChoosesProducts(Raven, true);
-    AddWithProduct(FProduct::Make(Ship), 5, Home, Raven);
-    Grow();
-    EXPECT_EQ(Units.Asked.back().Limit, 950);
+    for(const ETownLeader Leader : {ETownLeader::Person, ETownLeader::PersonWithVizier, ETownLeader::Computer})
+    {
+        Towns = Make();
+        Towns->SetLeader(Raven, Leader);
+        AddWithProduct(FProduct::Make(Ship), 5, Home, Raven);
+        Grow();
+        EXPECT_EQ(Units.Asked.back().Limit, (Leader == ETownLeader::Computer) ? 950 : 980);
+    }
 }
 
 
