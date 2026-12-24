@@ -46,7 +46,10 @@ public:
     // Runs old code that opens windows. As soon as a picture stands still, it is noted down and the next input is given, Esc after the last one.
     // Gives one line for every picture, with a hash of its pixels, without the palette, which can be in motion. For one that never
     // stands still it is the hash of all pictures in the movement.
-    static std::string UseWindows(const std::function<void()> & Run, const std::vector<FInput> & Inputs);
+    // With FramesPerInput it does not wait for that, but notes down the picture and gives the next input every so many frames. For
+    // windows that always move, as the one of a city. What moves has to start the same each time.
+    // The pictures go into the folder MAGIC_SAVE_PICTURES of the environment, if there is one.
+    static std::string UseWindows(const std::function<void()> & Run, const std::vector<FInput> & Inputs, int FramesPerInput = 0);
 
     static void Shutdown();
 };

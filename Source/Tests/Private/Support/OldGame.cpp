@@ -4,6 +4,7 @@
 #include <array>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -93,6 +94,9 @@ std::set<uint64_t> MovingPictures;
 std::chrono::steady_clock::time_point LastChange;
 std::chrono::steady_clock::time_point LastNewPicture;
 std::chrono::steady_clock::time_point LastInput;
+int FramesPerPicture = 0;       // 0 waits until the picture stands still
+int FramesSincePicture = 0;
+int SavedPictureCount = 0;
 
 uint64_t HashPicture()
 {
@@ -109,6 +113,84 @@ void Click(int16_t X, int16_t Y)
     Set_Pointer_Position(X, Y);
     Platform_Set_Synthetic_Mouse_Button(ST_LEFT_BUTTON);
     User_Mouse_Handler(ST_LEFT_BUTTON, static_cast<int16_t>(WindowX), static_cast<int16_t>(WindowY));
+}
+
+// To look at what a test has recorded: a BMP file for every picture, in the folder MAGIC_SAVE_PICTURES of the environment.
+void SavePicture()
+{
+    const char * Folder = std::getenv("MAGIC_SAVE_PICTURES");
+    if(Folder == nullptr)
+    {
+        return;
+    }
+
+    constexpr uint32_t PixelsAt = 14 + 40 + (256 * 4);
+    constexpr uint32_t PixelCount = PLATFORM_SCREEN_WIDTH * PLATFORM_SCREEN_HEIGHT;
+    std::vector<char> Data = {'B', 'M'};
+    const auto Add = [&Data](uint32_t Value, int ByteCount)
+    {
+        for(int Byte = 0; Byte < ByteCount; Byte++)
+        {
+            Data.push_back(static_cast<char>((Value >> (8 * Byte)) & 0xFF));
+        }
+    };
+    Add(PixelsAt + PixelCount, 4);
+    Add(0, 4);
+    Add(PixelsAt, 4);
+    Add(40, 4);
+    Add(PLATFORM_SCREEN_WIDTH, 4);
+    Add(PLATFORM_SCREEN_HEIGHT, 4);
+    Add(1, 2);
+    Add(8, 2);
+    for(int Unused = 0; Unused < 6; Unused++)
+    {
+        Add(0, 4);
+    }
+    for(int Color = 0; Color < 256; Color++)
+    {
+        const uint8_t * Entry = current_palette + (3 * Color);      // 6 bits per channel
+        Add((uint32_t{Entry[2]} << 2) | (uint32_t{Entry[1]} << 10) | (uint32_t{Entry[0]} << 18), 4);
+    }
+    const uint8_t * Page = video_page_buffer[1 - draw_page_num];
+    for(int Row = PLATFORM_SCREEN_HEIGHT - 1; Row >= 0; Row--)
+    {
+        const uint8_t * Pixels = Page + (Row * PLATFORM_SCREEN_WIDTH);
+        Data.insert(Data.end(), Pixels, Pixels + PLATFORM_SCREEN_WIDTH);
+    }
+
+    std::filesystem::create_directories(Folder);
+    const std::string Name = std::to_string(1000 + SavedPictureCount) + ".bmp";
+    SavedPictureCount++;
+    std::ofstream File(std::filesystem::path(Folder) / Name, std::ios::binary);
+    File.write(Data.data(), static_cast<std::streamsize>(Data.size()));
+}
+
+void GiveNextInput()
+{
+    const FInput Input = (WindowInputCount < WindowInputs.size()) ? WindowInputs[WindowInputCount] : FInput{27};
+    WindowInputCount++;
+    if(Input.Key == 0)
+    {
+        Click(Input.X, Input.Y);
+    }
+    else
+    {
+        const int Key = (Input.Key == 27) ? int{MOX_KEY_ESCAPE} : ((Input.Key == 13) ? int{MOX_KEY_ENTER} : int{MOX_KEY_UNKNOWN});
+        Platform_Keyboard_Buffer_Add_Key_Press(Key, 0, Input.Key);
+    }
+}
+
+void UseNextMovingWindow()
+{
+    FramesSincePicture++;
+    if(FramesSincePicture < FramesPerPicture)
+    {
+        return;
+    }
+    FramesSincePicture = 0;
+    WindowText << "picture " << ToHex(HashPicture()) << "\n";
+    SavePicture();
+    GiveNextInput();
 }
 
 void UseNextWindow()
@@ -136,8 +218,6 @@ void UseNextWindow()
     LastChange = Now;
     LastInput = Now;
 
-    const FInput Input = (WindowInputCount < WindowInputs.size()) ? WindowInputs[WindowInputCount] : FInput{27};
-    WindowInputCount++;
     if(bStandsStill)
     {
         WindowText << "picture " << ToHex(Picture) << "\n";
@@ -148,15 +228,8 @@ void UseNextWindow()
         WindowText << "moving, " << All.size() << " pictures " << ToHex(HashBytes(All.data(), All.size() * sizeof(uint64_t))) << "\n";
     }
     MovingPictures.clear();
-    if(Input.Key == 0)
-    {
-        Click(Input.X, Input.Y);
-    }
-    else
-    {
-        const int Key = (Input.Key == 27) ? int{MOX_KEY_ESCAPE} : ((Input.Key == 13) ? int{MOX_KEY_ENTER} : int{MOX_KEY_UNKNOWN});
-        Platform_Keyboard_Buffer_Add_Key_Press(Key, 0, Input.Key);
-    }
+    SavePicture();
+    GiveNextInput();
 }
 
 // Some windows close on "cancelled", others on their field with the hotkey Esc, so it alternates between the two.
@@ -164,6 +237,11 @@ void OnFrame()
 {
     if(bUsesWindows)
     {
+        if(FramesPerPicture > 0)
+        {
+            UseNextMovingWindow();
+            return;
+        }
         UseNextWindow();
         return;
     }
@@ -386,7 +464,7 @@ uint64_t FOldGame::CaptureScreen(void (*ShowScreen)(), bool bLeaveByQuitting)
 }
 
 
-std::string FOldGame::UseWindows(const std::function<void()> & Run, const std::vector<FInput> & Inputs)
+std::string FOldGame::UseWindows(const std::function<void()> & Run, const std::vector<FInput> & Inputs, int FramesPerInput)
 {
     // The glow of magic things does not move here, or a window opened over them would show it in any state.
     for(auto & Phases : enchantment_outline_colors)
@@ -399,6 +477,8 @@ std::string FOldGame::UseWindows(const std::function<void()> & Run, const std::v
 
     WindowInputs = Inputs;
     WindowInputCount = 0;
+    FramesPerPicture = FramesPerInput;
+    FramesSincePicture = 0;
     WindowText.str({});
     LastPicture = 0;
     MovingPictures.clear();
