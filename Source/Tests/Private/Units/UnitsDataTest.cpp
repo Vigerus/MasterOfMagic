@@ -94,14 +94,11 @@ TEST_F(FUnitsTest, ThereIsALimitForUnits)
 TEST_F(FUnitsTest, AlchemyIsOnlyForTownsWithoutBetterWeapons)
 {
     Wizards->AddRetort(Merlin, ERetort::Alchemy);
-    const auto GetWeapons = [&](FWizardId Owner, bool bIsFromTown, int Weapons)
-    {
-        return Get(*Units->Create({.Type = Soldier, .Owner = Owner, .Position = Home, .Weapons = Weapons, .bIsFromTown = bIsFromTown}, None)).Weapons;
-    };
-    EXPECT_EQ(GetWeapons(Merlin, true, wq_Normal), wq_Magic);
-    EXPECT_EQ(GetWeapons(Merlin, true, wq_Mithril), wq_Mithril);
-    EXPECT_EQ(GetWeapons(Merlin, false, wq_Normal), wq_Normal);
-    EXPECT_EQ(GetWeapons(Raven, true, wq_Normal), wq_Normal);
+    const auto GetWeapons = [&](const FNewUnit & NewUnit) { return Get(*Units->Create(NewUnit, None)).Weapons; };
+    EXPECT_EQ(GetWeapons(FromTown(Soldier, Merlin, wq_Normal)), wq_Magic);
+    EXPECT_EQ(GetWeapons(FromTown(Soldier, Merlin, wq_Mithril)), wq_Mithril);
+    EXPECT_EQ(GetWeapons(WithExperience(Soldier, Merlin, 0)), wq_Normal);
+    EXPECT_EQ(GetWeapons(FromTown(Soldier, Raven, wq_Normal)), wq_Normal);
 }
 
 
@@ -109,12 +106,12 @@ TEST_F(FUnitsTest, ChaosSurgeChangesNewUnitsFromTowns)
 {
     const FOverlandEnchantmentSet Surge = With(Merlin, EOverlandEnchantment::ChaosSurge);
     Random.Rolls = {3};
-    EXPECT_EQ(Get(*Units->Create({.Type = Soldier, .Owner = Merlin, .Position = Home, .bIsFromTown = true}, Surge)).Mutations, CC_BREATH);
+    EXPECT_EQ(Get(*Units->Create(FromTown(Soldier, Merlin), Surge)).Mutations, CC_BREATH);
 
     // No more rolls for these
-    EXPECT_EQ(Get(*Units->Create({.Type = Soldier, .Owner = Merlin, .Position = Home}, Surge)).Mutations, 0);
-    EXPECT_EQ(Get(*Units->Create({.Type = Soldier, .Owner = Raven, .Position = Home, .bIsFromTown = true}, Surge)).Mutations, 0);
-    EXPECT_EQ(Get(*Units->Create({.Type = Monster, .Owner = Merlin, .Position = Home, .bIsFromTown = true}, Surge)).Mutations, 0);
+    EXPECT_EQ(Get(*Units->Create(WithExperience(Soldier, Merlin, 0), Surge)).Mutations, 0);
+    EXPECT_EQ(Get(*Units->Create(FromTown(Soldier, Raven), Surge)).Mutations, 0);
+    EXPECT_EQ(Get(*Units->Create(FromTown(Monster, Merlin), Surge)).Mutations, 0);
     EXPECT_EQ(Random.AskedSides, std::vector<int>{3});
 }
 
@@ -146,13 +143,15 @@ TEST_F(FUnitsTest, TheLevelOfANewUnit)
     const FOverlandEnchantmentSet Crusade = With(Merlin, EOverlandEnchantment::Crusade);
     const auto GetLevel = [&](const FNewUnit & NewUnit) { return Get(*Units->Create(NewUnit, Crusade)).Level; };
 
-    EXPECT_EQ(GetLevel({.Type = Soldier, .Owner = Merlin, .Position = Home}), 0);     // no bonus without experience
-    EXPECT_EQ(GetLevel({.Type = Soldier, .Owner = Merlin, .Position = Home, .bIsFromTown = true}), 2);
-    EXPECT_EQ(GetLevel({.Type = Soldier, .Owner = Merlin, .Position = Home, .Experience = 20}), 3);
-    EXPECT_EQ(GetLevel({.Type = Soldier, .Owner = Raven, .Position = Home, .Experience = 60}), 2);
-    EXPECT_EQ(GetLevel({.Type = Monster, .Owner = Merlin, .Position = Home, .Experience = 60, .bIsFromTown = true}), 0);
+    EXPECT_EQ(GetLevel(WithExperience(Soldier, Merlin, 0)), 0);     // no bonus without experience
+    EXPECT_EQ(GetLevel(FromTown(Soldier, Merlin)), 2);
+    EXPECT_EQ(GetLevel(WithExperience(Soldier, Merlin, 20)), 3);
+    EXPECT_EQ(GetLevel(WithExperience(Soldier, Raven, 60)), 2);
+    EXPECT_EQ(GetLevel(WithExperience(Monster, Merlin, 60)), 0);
 
-    const FUnit Mercenary = Get(*Units->Create({.Type = Soldier, .Owner = Merlin, .Position = Home, .Level = 2}, Crusade));
+    FNewUnit NewMercenary = WithExperience(Soldier, Merlin, 0);
+    NewMercenary.Level = 2;
+    const FUnit Mercenary = Get(*Units->Create(NewMercenary, Crusade));
     EXPECT_EQ(Mercenary.Level, 2);
     EXPECT_EQ(Mercenary.Experience, 60);
 }

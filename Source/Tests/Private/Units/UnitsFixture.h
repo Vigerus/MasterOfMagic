@@ -113,11 +113,27 @@ protected:
 
     FUnitTypeInfo & Info(EUnitType Type) { return UnitTypes[static_cast<size_t>(ToIndex(Type))]; }
 
-    FUnitId Add(EUnitType Type, FMapPosition Position = Home, FWizardId Owner = FWizardId())
+    static FNewUnit FromTown(EUnitType Type, FWizardId Owner, int Weapons = wq_Normal)
+    {
+        FNewUnit NewUnit = WithExperience(Type, Owner, 0);
+        NewUnit.Weapons = Weapons;
+        NewUnit.bIsFromTown = true;
+        return NewUnit;
+    }
+
+    static FNewUnit WithExperience(EUnitType Type, FWizardId Owner, int Experience)
     {
         FNewUnit NewUnit;
         NewUnit.Type = Type;
         NewUnit.Owner = Owner;
+        NewUnit.Position = Home;
+        NewUnit.Experience = Experience;
+        return NewUnit;
+    }
+
+    FUnitId Add(EUnitType Type, FMapPosition Position = Home, FWizardId Owner = FWizardId())
+    {
+        FNewUnit NewUnit = WithExperience(Type, Owner, 0);
         NewUnit.Position = Position;
         const std::optional<FUnitId> Id = Units->Create(NewUnit, None);
         EXPECT_TRUE(Id.has_value());
