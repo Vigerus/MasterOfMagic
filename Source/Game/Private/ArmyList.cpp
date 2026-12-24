@@ -37,6 +37,7 @@
 #include <string.h>
 
 #include "ArmyList.h"
+#include "OldGameUnits.h"
 
 
 
@@ -209,9 +210,9 @@ void ArmyList_Screen(void)
 
     ArmyList_Draw_Reduced_Map();
 
-    armylist_upkeep_gold = Player_Armies_Gold_Upkeep(_current_player_idx);
+    armylist_upkeep_gold = OldGameBridge::GetArmyGoldUpkeep(_current_player_idx);
     armylist_upkeep_mana = Player_Armies_And_Enchantments_Mana_Upkeep(_current_player_idx);
-    armylist_upkeep_food = Player_Armies_Food_Upkeep(_current_player_idx);
+    armylist_upkeep_food = OldGameBridge::GetArmyFoodUpkeep(_current_player_idx);
 
     Load_Palette_From_Animation(armylist_up_button_seg);
 
@@ -383,9 +384,9 @@ void ArmyList_Screen(void)
                 Build_Army_List_Counts();
                 ArmyList_Draw_Reduced_Map();
                 Set_Input_Delay(1);
-                armylist_upkeep_gold = Player_Armies_Gold_Upkeep(_current_player_idx);
+                armylist_upkeep_gold = OldGameBridge::GetArmyGoldUpkeep(_current_player_idx);
                 armylist_upkeep_mana = Player_Armies_And_Enchantments_Mana_Upkeep(_current_player_idx);
-                armylist_upkeep_food = Player_Armies_Food_Upkeep(_current_player_idx);
+                armylist_upkeep_food = OldGameBridge::GetArmyFoodUpkeep(_current_player_idx);
                 Deactivate_Help_List();
                 Set_ArmyList_Screen_Help();
                 screen_changed = ST_TRUE;
@@ -451,9 +452,9 @@ void ArmyList_Screen(void)
                 Build_Army_List();
                 Build_Army_List_Counts();
                 ArmyList_Draw_Reduced_Map();
-                armylist_upkeep_gold = Player_Armies_Gold_Upkeep(_current_player_idx);
+                armylist_upkeep_gold = OldGameBridge::GetArmyGoldUpkeep(_current_player_idx);
                 armylist_upkeep_mana = Player_Armies_And_Enchantments_Mana_Upkeep(_current_player_idx);
-                armylist_upkeep_food = Player_Armies_Food_Upkeep(_current_player_idx);
+                armylist_upkeep_food = OldGameBridge::GetArmyFoodUpkeep(_current_player_idx);
                 Deactivate_Help_List();
                 Set_ArmyList_Screen_Help();
                 ArmyList_Set_List_Item_Count();

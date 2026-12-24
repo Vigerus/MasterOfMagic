@@ -18,6 +18,7 @@
 #include "CITYCALC.h"
 #include "MainScr.h"
 #include "NewGame.h"
+#include "LOADER.h"
 #include "NEXTTURN.h"
 #include "Spells129.h"
 #include "Spells130.h"
@@ -100,6 +101,10 @@ public:
     int GetManaUpkeep(FUnitId Unit) const override { return Module().GetManaUpkeep(Unit); }
     int GetMoves(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) const override { return Module().GetMoves(Unit, Enchantments); }
     int GetMaxHits(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) const override { return Module().GetMaxHits(Unit, Enchantments); }
+    int GetGoldUpkeep(const FUnit & Unit) const override { return Module().GetGoldUpkeep(Unit); }
+    int GetManaUpkeep(const FUnit & Unit) const override { return Module().GetManaUpkeep(Unit); }
+    int GetMoves(const FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const override { return Module().GetMoves(Unit, Enchantments); }
+    int GetMaxHits(const FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const override { return Module().GetMaxHits(Unit, Enchantments); }
     int GetFame(FWizardId Wizard, const FOverlandEnchantmentSet & Enchantments) const override { return Module().GetFame(Wizard, Enchantments); }
     FStackMoves GetStackMoves(const std::vector<FUnitId> & Stack) const override { return Module().GetStackMoves(Stack); }
     std::vector<FUnitId> GetBoatRiders(const std::vector<FUnitId> & Stack) const override { return Module().GetBoatRiders(Stack); }
@@ -186,8 +191,9 @@ public:
 
 FUnitTypeTable OldGameBridge::MakeUnitTypeTable()
 {
-    // The old code calculates the upkeep when a game is loaded, and until then others may still use the numbers from before.
+    // The old code calculates the upkeep when its resources and a game are loaded, and until then others may still use the numbers from before.
     const std::vector<s_UNIT_TYPE> Before(std::begin(_unit_type_table), std::end(_unit_type_table));
+    Units_Upkeeps();
     Patch_Units_Upkeep_And_Sound();
     const std::vector<s_UNIT_TYPE> OldTable(std::begin(_unit_type_table), std::end(_unit_type_table));
     std::copy(Before.begin(), Before.end(), std::begin(_unit_type_table));

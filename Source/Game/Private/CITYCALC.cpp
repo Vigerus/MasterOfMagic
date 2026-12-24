@@ -39,6 +39,7 @@
 #include <string.h>     /* memcpy() memset(), stu_strcat(), stu_strcpy(), stricmp() */
 
 #include "CITYCALC.h"
+#include "OldGameUnits.h"
 #include "OldGameWizards.h"
 #include "OldGameHeroes.h"
 #include "OldGameItems.h"
@@ -100,180 +101,6 @@ void Do_City_Calculations(int16_t city_idx)
 }
 
 
-// WZD o120p03
-int16_t Unit_Gold_Upkeep(int16_t unit_idx)
-{
-    int16_t unit_gold_upkeep = 0;
-    int16_t unit_owner_idx = 0;
-    unit_owner_idx = _UNITS[unit_idx].owner_idx;
-    unit_gold_upkeep = 0;
-    if( (_unit_type_table[_UNITS[unit_idx].type].Abilities & UA_FANTASTIC) == 0)
-    {
-        if(_UNITS[unit_idx].type > ToIndex(EUnitType::HeroChosen))
-        {
-            unit_gold_upkeep += _unit_type_table[_UNITS[unit_idx].type].Upkeep;
-        }
-        else
-        {
-            // Yay Hero, Nay Noble, Nay 'Toren The Chosen'
-            if(
-                /* OGBUG  dead hero (owner_idx -1): _HEROES2[-1] is the far pointer combat_enchantments (the dd below _HEROES2 in dseg), so the OG tests a bit of whatever lies */
-                /* OGBUG  at combat_enchantments + type * sizeof(s_HERO) */
-                // (!HERO_NOBLE(unit_owner_idx, _UNITS[unit_idx].type))
-                /* HACK */  (!((unit_owner_idx == ST_UNDEFINED) ? ((Stack_Garbage() & 1) != 0) : HERO_NOBLE(unit_owner_idx, _UNITS[unit_idx].type)))
-                &&
-                (_UNITS[unit_idx].type != ToIndex(EUnitType::HeroChosen))
-            )
-            {
-                unit_gold_upkeep += _unit_type_table[_UNITS[unit_idx].type].Upkeep;
-            }
-        }
-    }
-    if((_UNITS[unit_idx].mutations & UM_UNDEAD) != 0)
-    {
-        unit_gold_upkeep = 0;
-    }
-    if(_UNITS[unit_idx].owner_idx != HUMAN_PLAYER_IDX)
-    {
-        if(_difficulty == god_Impossible)
-        {
-            unit_gold_upkeep = (unit_gold_upkeep / 2);  /* -50% */
-        }
-        if(_difficulty == god_Hard)
-        {
-            unit_gold_upkeep = ((unit_gold_upkeep * 3) / 4);  /* -25% */
-        }
-    }
-    return unit_gold_upkeep;
-}
-
-
-// WZD o120p04
-/*
-    Calculate Normal Units Food Maintenance
-    Normal Units
-    Maintenance Cost / Upkeep Cost
-    Gold
-    (normal units - one gold piece for every 50 production units)
-*/
-int16_t Player_Armies_Gold_Upkeep(int16_t player_idx)
-{
-    int16_t fame_points;
-    int16_t gold_upkeep_cost;
-    int16_t itr_units;
-    
-    gold_upkeep_cost = 0;
-
-    fame_points = Player_Fame(player_idx);
-
-    for(itr_units = 0; itr_units < _units; itr_units++)
-    {
-        if(_UNITS[itr_units].owner_idx == player_idx)
-        {
-            gold_upkeep_cost += Unit_Gold_Upkeep(itr_units);
-        }
-    }
-
-    gold_upkeep_cost -= fame_points;
-
-    SETMIN(gold_upkeep_cost, 0);
-
-    return gold_upkeep_cost;
-}
-
-// WZD o120p05
-// drake178: WIZ_ArmyUpkeep_Food()
-/*
-    Calculate Normal Units Food Maintenance
-    Normal Units
-    Maintenance Cost / Upkeep Cost
-    Food
-    (normal units - one food unit)
-*/
-int16_t Player_Armies_Food_Upkeep(int16_t player_idx)
-{
-    int16_t food_upkeep_cost;
-    int16_t itr_units;
-
-    food_upkeep_cost = 0;
-
-    for(itr_units = 0; itr_units < _units; itr_units++)
-    {
-        if(_UNITS[itr_units].owner_idx == player_idx)
-        {
-            if(
-                ((_unit_type_table[_UNITS[itr_units].type].Abilities & 0x1 /* Ab_Summoned */) == 0) &&
-                (_UNITS[itr_units].type > ToIndex(EUnitType::HeroChosen)) &&
-                ((_UNITS[itr_units].mutations & 0x20 /* R_Undead */) == 0)
-            )
-            {
-                food_upkeep_cost++;
-            }
-        }
-    }
-
-    return food_upkeep_cost;
-}
-
-
-// WZD o120p06
-// drake178: WIZ_GetNUCounts()
-/*
-*/
-/*
-
-*/
-void Players_Normal_Units(int16_t normal_units[])
-{
-    int16_t itr_players = 0;  // _SI_
-    int16_t itr_units = 0;  // _SI_
-
-    for(itr_players = 0; itr_players < NUM_PLAYERS; itr_players++)
-    {
-
-        normal_units[itr_players] = 0;
-
-    }
-
-    for(itr_units = 0; itr_units < _units; itr_units++)
-    {
-
-        /* CLAUDE */  /* REBUG */  /* asm: no skip for dead units (owner_idx -1 / wp -1); the normal_units[-1] write it hid is bounded below */
-        // /* HACK */  if(
-        // /* HACK */      (_UNITS[itr_units].owner_idx == ST_UNDEFINED)
-        // /* HACK */      ||
-        // /* HACK */      (_UNITS[itr_units].wp == ST_UNDEFINED)
-        // /* HACK */  )
-        // /* HACK */  {
-        // /* HACK */      continue;
-        // /* HACK */  }
-
-        if(
-            ((_unit_type_table[_UNITS[itr_units].type].Abilities & UA_FANTASTIC) == 0)
-            &&
-            (_UNITS[itr_units].type > ToIndex(EUnitType::HeroChosen))
-            &&
-            // (_UNITS[itr_units].owner_idx < _num_players)
-            (_UNITS[itr_units].owner_idx <= _num_players)  /* CLAUDE */  /* REBUG */  /* asm: cmp ax, [_num_players] / jg @@NextUnit */
-            &&
-            ((_UNITS[itr_units].mutations & UM_UNDEAD) == 0)
-        )
-        {
-
-            /* OGBUG  owner_idx -1 (a dead unit) passes the '<= _num_players' test: the OG increments normal_units[-1], the word below the caller's array */
-            // normal_units[_UNITS[itr_units].owner_idx] += 1;
-            /* HACK */  if(_UNITS[itr_units].owner_idx != ST_UNDEFINED)  /* bounded: no normal_units[-1] write */
-            /* HACK */  {
-            normal_units[_UNITS[itr_units].owner_idx] += 1;
-            /* HACK */  }
-
-        }
-
-    }
-
-}
-
-
 // WZD o120p07
 /*
     Player
@@ -322,9 +149,9 @@ void Player_Resource_Income_Total(int16_t player_idx, int16_t * gold_total, int1
 
     mana_expense = Player_Armies_And_Enchantments_Mana_Upkeep(player_idx);
 
-    gold_expense = Player_Armies_Gold_Upkeep(player_idx);
+    gold_expense = OldGameBridge::GetArmyGoldUpkeep(player_idx);
 
-    food_expense = Player_Armies_Food_Upkeep(player_idx);
+    food_expense = OldGameBridge::GetArmyFoodUpkeep(player_idx);
 
     if(player_idx != HUMAN_PLAYER_IDX)
     {
@@ -392,22 +219,9 @@ void Player_Resource_Income_Total(int16_t player_idx, int16_t * gold_total, int1
 int16_t Player_Armies_And_Enchantments_Mana_Upkeep(int16_t player_idx)
 {
     int16_t mana_upkeep_cost = 0;
-    int16_t itr_units = 0;
     int16_t itr_cities = 0;
 
-    mana_upkeep_cost = 0;
-
-    for(itr_units = 0; itr_units < _units; itr_units++)
-    {
-
-        if(_UNITS[itr_units].owner_idx == player_idx)
-        {
-
-            mana_upkeep_cost += Unit_Mana_Upkeep(itr_units);
-
-        }
-
-    }
+    mana_upkeep_cost = OldGameBridge::GetArmyManaUpkeep(player_idx);
 
     for(itr_cities = 0; itr_cities < _cities; itr_cities++)
     {
@@ -427,74 +241,6 @@ int16_t Player_Armies_And_Enchantments_Mana_Upkeep(int16_t player_idx)
 
     return mana_upkeep_cost;
     
-}
-
-// WZD o120p09
-// drake178: UNIT_GetManaUpkeep()
-/*
-
-    +50% Undead Fantastic Unit
-*/
-int16_t Unit_Mana_Upkeep(int16_t unit_idx)
-{
-    int16_t mana_upkeep;
-    int16_t Enchant_Bit;
-    uint32_t unit_enchantments;
-    int16_t itr_unit_enchantments;
-
-    mana_upkeep = 0;
-
-    unit_enchantments = _UNITS[unit_idx].enchantments;
-
-    if((_unit_type_table[_UNITS[unit_idx].type].Abilities & UA_FANTASTIC) != 0)
-    {
-        if((_UNITS[unit_idx].mutations & UM_UNDEAD) != 0)
-        {
-            mana_upkeep += ((_unit_type_table[_UNITS[unit_idx].type].Upkeep * 3) / 2);  /* + 50% */
-        }
-        else
-        {
-            mana_upkeep += _unit_type_table[_UNITS[unit_idx].type].Upkeep;
-        }
-    }
-
-    // TODO  ¿ Torin The Chosen has no mana upkeep ?  ¿ why not just get it from the table ?
-    if((_UNITS[unit_idx].type & 0x22) == 0)  /* _Chosen */
-    {
-        mana_upkeep += _unit_type_table[_UNITS[unit_idx].type].Upkeep;
-    }
-
-    if(
-        (_UNITS[unit_idx].owner_idx < _num_players) &&
-        (_players[_UNITS[unit_idx].owner_idx].conjurer > 0)
-    )
-    {
-        mana_upkeep = (((mana_upkeep * 3) + 3) / 4);
-    }
-
-    for(itr_unit_enchantments = 0; itr_unit_enchantments < NUM_UNIT_ENCHANTMENTS; itr_unit_enchantments++)
-    {
-        Enchant_Bit = (unit_enchantments & 0x1);
-
-        if(Enchant_Bit == 1)
-        {
-            mana_upkeep += unit_enchantment_upkeep_table[itr_unit_enchantments];
-
-            // TODO  sup? different than the logic elsewhere of iterating over the bit placement?
-// mov     ax, [bp+Enchants_HI]
-// mov     dx, [bp+Enchants_LO]
-// sar     ax, 1
-// rcr     dx, 1
-// mov     [bp+Enchants_HI], ax
-// mov     [bp+Enchants_LO], dx
-            // Enchants_LO >>= Enchants_LO;
-            unit_enchantments = (unit_enchantments >> 1);
-
-        }
-
-    }
-
-    return mana_upkeep;
 }
 
 // WZD o120p10
@@ -735,66 +481,6 @@ void Army_At_Square_1(int16_t wx, int16_t wy, int16_t wp, int16_t * troop_count,
 // WZD o120p16
 // drake178: UU_WIZ_GetReligion()
 // UU_WIZ_GetReligion()
-
-
-// WZD o120p20
-// drake178: WIZ_GetFame()
-/*
-    Calculate Fame Points
-        Hero - Legendary
-        Hero - Super Legendary
-        Global Enchantment - Just Cause
-        Wizard's Fame Points
-        NOT 'Famous'
-*/
-int16_t Player_Fame(int16_t player_idx)
-{
-    int16_t hero_unit_idx;
-    int16_t fame_points;
-    int16_t itr_heroes;
-
-    int16_t hero_unit_type;  // DNE in Dasm
-
-    fame_points = 0;
-
-    for(itr_heroes = 0; itr_heroes < NUM_HEROES; itr_heroes++)
-    {
-        if(_players[player_idx].Heroes[itr_heroes].unit_idx > -1)
-        {
-            hero_unit_idx = _players[player_idx].Heroes[itr_heroes].unit_idx;
-            hero_unit_type = _UNITS[hero_unit_idx].type;
-// TODO              // p_heroes + (player_idx * 35 hero structs) + (type * sizeof s_HERO) + offset in struct to Abilities_LO
-// TODO              if( ((((struct s_HERO *)( (p0_heroes + (player_idx * sizeof(p0_heroes))) + (_UNITS[_players[player_idx].Heroes[itr_heroes].unit_idx].type * sizeof(struct s_HERO)) ))->Abilities_LO) & 0x08) != 0 )  /* Ab_Legendary */
-// TODO              {
-// TODO                  fame_points += ((_UNITS[hero_unit_idx].Level + 1) * 3);
-// TODO              }
-// TODO              if( ((((struct s_HERO *)( (p0_heroes + (player_idx * sizeof(p0_heroes))) + (_UNITS[_players[player_idx].Heroes[itr_heroes].unit_idx].type * sizeof(struct s_HERO)) ))->Abilities_LO) & 0x10) != 0 )  /* Ab_Legendary2 */
-// TODO              {
-// TODO                  fame_points += (((_UNITS[hero_unit_idx].Level + 1) * 9) / 2);
-// TODO              }
-        }
-    }
-
-// mov     ax, _DI_player_idx
-// mov     dx, 4C8h
-// imul    dx
-// mov     bx, ax
-// cmp     [_players.Globals.Just_Cause+bx], 0
-// ...
-// cmp     [byte ptr bx-5CA2h], 0
-// ...
-// ~== ((address of _players + (offset to .Globals.Just_Cause)) + (player_idx * sizeof(s_WIZARD)
-    // if(_players[player_idx].Globals.Just_Cause > 0)
-    // if(_players[player_idx].Globals[0x12] > 0)  /* Just_Cause */
-    if(_players[player_idx].Globals[ToIndex(EOverlandEnchantment::JustCause)] > 0)  /* Just_Cause */
-    {
-        fame_points += 10;
-    }
-
-    fame_points += _players[player_idx].fame;
-
-    return fame_points;
-}
 
 
 // WZD o120p21
@@ -1054,7 +740,7 @@ void Evict_Weakest_Unit(int16_t unit_idx)
     {
         for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
         {
-            trooper_value = Unit_Gold_Upkeep(troops[itr_troops]) + Unit_Mana_Upkeep(troops[itr_troops]);
+            trooper_value = OldGameBridge::GetUnitGoldUpkeep(troops[itr_troops]) + OldGameBridge::GetUnitManaUpkeep(troops[itr_troops]);
             trooper_value += _UNITS[troops[itr_troops]].Level;
             if(trooper_value <= lowest_trooper_value)
             {
@@ -2556,7 +2242,7 @@ void Generate_Mercenaries(int16_t player_idx, int16_t * wx, int16_t * wy, int16_
 
     }
 
-    player_fame = Player_Fame(player_idx);
+    player_fame = OldGameBridge::GetFame(player_idx);
 
     Roll_Total = (Random(100) + player_fame);
 
@@ -3174,15 +2860,7 @@ int16_t Astrologer_Power(int16_t player_idx)
 int16_t Astrologer_Strength(int16_t player_idx)
 {
     int32_t total_unit_upkeep = 0;
-    int16_t itr_units = 0;
-    total_unit_upkeep = 0;
-    for(itr_units = 0; itr_units < _units; itr_units++)
-    {
-        if(_UNITS[itr_units].owner_idx == player_idx)
-        {
-            total_unit_upkeep += (Unit_Gold_Upkeep(itr_units) + (2 * Unit_Mana_Upkeep(itr_units)));
-        }
-    }
+    total_unit_upkeep = OldGameBridge::GetArmyGoldUpkeepBeforeFame(player_idx) + (2 * OldGameBridge::GetArmyManaUpkeep(player_idx));
     return (total_unit_upkeep / 5);
 }
 

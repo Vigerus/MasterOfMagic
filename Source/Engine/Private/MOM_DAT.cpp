@@ -395,12 +395,6 @@ char * _city_enchantment_names[26] =
 
 
 
-// WZD dseg:1F18
-/*
-Unit Enchantment upkeeps in bit order, from Immolation to Invulnerability
-*/
-int16_t unit_enchantment_upkeep_table[32] = {2, 2, 0, 1, 1, 3, 10, 1, 1, 1, 5, 1, 5, 1, 1, 10, 10, 3, 1, 5, 2, 1, 2, 1, 2, 1, 4, 1, 5, 2, 2, 5};
-
 // WZD dseg:1F58
 /*
 City Enchantment upkeeps in byte order, from Wall of Fire to Altar of Battle, plus Nightshade

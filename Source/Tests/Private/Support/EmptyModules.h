@@ -76,6 +76,10 @@ public:
     int GetManaUpkeep(FUnitId) const override { return 0; }
     int GetMoves(FUnitId, const FOverlandEnchantmentSet &) const override { return 0; }
     int GetMaxHits(FUnitId, const FOverlandEnchantmentSet &) const override { return 0; }
+    int GetGoldUpkeep(const FUnit &) const override { return 0; }
+    int GetManaUpkeep(const FUnit &) const override { return 0; }
+    int GetMoves(const FUnit &, const FOverlandEnchantmentSet &) const override { return 0; }
+    int GetMaxHits(const FUnit &, const FOverlandEnchantmentSet &) const override { return 0; }
     int GetFame(FWizardId, const FOverlandEnchantmentSet &) const override { return 0; }
     FStackMoves GetStackMoves(const std::vector<FUnitId> &) const override { return {}; }
     std::vector<FUnitId> GetBoatRiders(const std::vector<FUnitId> &) const override { return {}; }

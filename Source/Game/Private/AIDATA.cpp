@@ -29,6 +29,7 @@
 #include "AI_METRICS.h"
 #include "STU_DBG.h"
 #include "STU_LOG.h"
+#include "OldGameUnits.h"
 #include "OldGameWizards.h"
 
 #include <stdlib.h>
@@ -797,8 +798,8 @@ void AI_Evaluate_Magic_Power_Strategy(int16_t player_idx)
 
     /* Compare Military/Economic Strength (AI vs Human [player 0]) */
     /* Strength = Gold Upkeep + (Mana Upkeep * 2) */
-    ai_strength = Player_Armies_Gold_Upkeep(player_idx) + (Player_Armies_And_Enchantments_Mana_Upkeep(player_idx) * 2);
-    human_strength = Player_Armies_Gold_Upkeep(HUMAN_PLAYER_IDX) + (Player_Armies_And_Enchantments_Mana_Upkeep(HUMAN_PLAYER_IDX) * 2);
+    ai_strength = OldGameBridge::GetArmyGoldUpkeep(player_idx) + (Player_Armies_And_Enchantments_Mana_Upkeep(player_idx) * 2);
+    human_strength = OldGameBridge::GetArmyGoldUpkeep(HUMAN_PLAYER_IDX) + (Player_Armies_And_Enchantments_Mana_Upkeep(HUMAN_PLAYER_IDX) * 2);
     if(ai_strength < human_strength)
     {
         human_stronger = ST_TRUE;
@@ -849,7 +850,7 @@ void AI_Evaluate_Magic_Power_Strategy(int16_t player_idx)
     {
         niu_strategy_variable = 1;  /* ¿ Skill ... for combat, to compensate ? */
     }
-    if((Player_Armies_Gold_Upkeep(player_idx) * 2) > _players[player_idx].gold_reserve)
+    if((OldGameBridge::GetArmyGoldUpkeep(player_idx) * 2) > _players[player_idx].gold_reserve)
     {
         niu_strategy_variable = 2;  /* ¿ income deficit, so more mana for alchemy ? */
     }

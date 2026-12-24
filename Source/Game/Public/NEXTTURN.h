@@ -84,9 +84,6 @@ int16_t Casting_Cost(int16_t player_idx, int16_t spell_idx, int16_t combat_flag)
 // WZD o121p05
 int16_t Player_Hero_Count(int16_t player_idx);
 
-// WZD o121p08
-int16_t Unit_Moves2(int16_t unit_idx);
-
 // WZD o121p09
 int16_t Unit_Is_Normal(int16_t unit_idx);
 

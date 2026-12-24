@@ -2,6 +2,7 @@
 
 #include "OldGameBridge.h"
 #include "OldGameBridgeHelpers.h"
+#include "OldGameUnits.h"
 
 #include <algorithm>
 #include <cassert>
@@ -15,7 +16,6 @@
 
 #include "CMBMAGIC.h"
 #include "CMBTDEF.h"
-#include "NEXTTURN.h"
 #include "UNITTYPE.h"
 
 static_assert((BattleTownX == MIN_CGX_CITY) && (BattleTownX + BattleTownSize - 1 == MAX_CGX_CITY));
@@ -81,7 +81,7 @@ FBattleUnitSource OldGameBridge::ReadBattleUnitSource(int UnitSlot)
     Source.Type = static_cast<EUnitType>(static_cast<uint8_t>(Old.type));
     Source.Level = Old.Level;
     Source.Damage = Old.Damage;
-    Source.Moves = Unit_Moves2(static_cast<int16_t>(UnitSlot));
+    Source.Moves = GetUnitMoves(UnitSlot);
     Source.Weapons = Old.mutations & WeaponMask;
     Source.Mutations = static_cast<uint8_t>(Old.mutations & ~WeaponMask);
     Source.Enchantments = Old.enchantments;

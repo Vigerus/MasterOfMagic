@@ -41,6 +41,10 @@ public:
     int GetManaUpkeep(FUnitId Unit) const override;
     int GetMoves(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) const override;
     int GetMaxHits(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) const override;
+    int GetGoldUpkeep(const FUnit & Unit) const override;
+    int GetManaUpkeep(const FUnit & Unit) const override;
+    int GetMoves(const FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const override;
+    int GetMaxHits(const FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const override;
     int GetFame(FWizardId Wizard, const FOverlandEnchantmentSet & Enchantments) const override;
     FStackMoves GetStackMoves(const std::vector<FUnitId> & Stack) const override;
     std::vector<FUnitId> GetBoatRiders(const std::vector<FUnitId> & Stack) const override;
@@ -96,11 +100,6 @@ private:
     void ApplyChaosChannels(FUnit & Unit);
     void UpdateLevelOf(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const;
     void ReleaseHero(FUnit & Unit, EUnitLoss Loss);
-
-    int GetGoldUpkeep(const FUnit & Unit) const;
-    int GetManaUpkeep(const FUnit & Unit) const;
-    int GetMoves(const FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const;
-    int GetMaxHits(const FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const;
 
     std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const;
     std::optional<FUnitId> AddHero(FWizardId Wizard, EUnitType Hero, FMapPosition Position);
