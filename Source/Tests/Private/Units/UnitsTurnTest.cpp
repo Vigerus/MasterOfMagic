@@ -235,6 +235,31 @@ TEST_F(FUnitsTest, HealsFasterInATownOfItsOwn)
 }
 
 
+TEST_F(FUnitsTest, OnlyNineHealFasterInATown)
+{
+    for(int Index = 0; Index < 10; Index++)
+    {
+        Units->SetDamage(Add(Ship, Home, Merlin), 10);
+    }
+    Random.Rolls.assign(10, 1);
+    Units->Heal(None, NoTimeStop, {{Merlin, Home, false}});
+    std::vector<int> Expected(9, 10);
+    Expected.push_back(20);
+    EXPECT_EQ(Random.AskedSides, Expected);
+}
+
+
+TEST_F(FUnitsTest, AHealerCountsWithEightBitsAsTheOriginal)
+{
+    Info(Ship).Hits = 200;
+    const FUnitId Id = Add(Ship, Home, Merlin);
+    Add(Shaman, Home, Merlin);
+    Units->SetDamage(Id, 156);      // -100
+    Units->Heal(None, NoTimeStop, {});
+    EXPECT_EQ(Get(Id).Damage, 116);
+}
+
+
 TEST_F(FUnitsTest, AHealerHealsTheWholeSquareOnce)
 {
     const FUnitId Before = Add(Ship, Home, Merlin);

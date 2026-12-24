@@ -365,6 +365,7 @@ protected:
     }
 
     void CompareValues();
+    void CompareEnchantmentUpkeep();
     void CompareSquares();
     void CompareStacks();
     void CompareLevels();
@@ -417,6 +418,19 @@ void FUnitsAgainstOldGame::CompareValues()
         EXPECT_EQ(std::max(Totals.GoldUpkeep - New.Units->GetFame(Wizard, New.Enchantments), 0), Player_Armies_Gold_Upkeep(Player));
         EXPECT_EQ(New.Units->HasFreeHeroSlot(Wizard), Hero_Slot_Open(Player) != ST_UNDEFINED);
     }
+}
+
+
+// Only the first enchantments without a gap cost mana, so this needs every length.
+void FUnitsAgainstOldGame::CompareEnchantmentUpkeep()
+{
+    const FOldState Before;
+    for(int Count = 0; Count <= NUM_UNIT_ENCHANTMENTS; Count++)
+    {
+        _UNITS[0].enchantments = static_cast<uint32_t>((uint64_t{1} << Count) - 1);
+        ASSERT_EQ(FNewUnits().Units->GetManaUpkeep(ToUnitId(0)), Unit_Mana_Upkeep(0)) << Count;
+    }
+    Before.Restore();
 }
 
 
@@ -939,6 +953,7 @@ TEST_P(FUnitsAgainstOldGame, EveryTurn)
 {
     SKIP_WITHOUT_OLD_GAME();
     FOldGame::StartNewWorld(static_cast<uint32_t>(GetParam()));
+    CompareEnchantmentUpkeep();
     for(int Turn = 1; Turn <= 60; Turn++)
     {
         SCOPED_TRACE("turn " + std::to_string(Turn));

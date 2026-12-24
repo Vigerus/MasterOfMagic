@@ -136,6 +136,9 @@ TEST_F(FUnitsTest, WindMasteryIsForShipsOfAllWizards)
     EXPECT_EQ(Units->GetMoves(Neutral, Winds), 2);
     EXPECT_EQ(Units->GetMoves(AddSoldier(Merlin), Winds), 2);
 
+    Info(EUnitType::WarBears) = {.Moves = 5, .TransportCapacity = 2, .MoveFlags = MV_FLYING};     // a ship that flies
+    EXPECT_EQ(Units->GetMoves(Add(EUnitType::WarBears, Home, Merlin), Winds), 7);
+
     Winds.Add(Raven, EOverlandEnchantment::WindMastery);
     EXPECT_EQ(Units->GetMoves(Own, Winds), 5);
     Winds.Add(FWizardId(100), EOverlandEnchantment::WindMastery);
@@ -243,6 +246,13 @@ TEST_F(FUnitsTest, HowAStackMoves)
     EXPECT_EQ(GetFlags({Walker, WindWalker}), (FFlags{false, false, false, false, true}));
     EXPECT_EQ(GetFlags({Ghost}), (FFlags{true, true, true, false, false}));
     EXPECT_EQ(GetFlags({Walker, Transport}), (FFlags{false, false, false, true, false}));
+
+    // Two ghosts that fly by nature, one also with the spell: this gives the original less than no swimmers.
+    Info(EUnitType::WarBears) = {.MoveFlags = MV_FLYING, .Abilities = UA_NONCORPOREAL};
+    const FUnitId FlyingGhost = Add(EUnitType::WarBears, Home, Merlin);
+    const FUnitId EnchantedGhost = Add(EUnitType::WarBears, Home, Merlin);
+    Units->SetEnchantments(EnchantedGhost, UE_FLIGHT);
+    EXPECT_EQ(GetFlags({FlyingGhost, EnchantedGhost}), (FFlags{true, true, true, false, true}));
 
     // The original counts one with two ways to swim twice.
     Units->SetEnchantments(Swimmer, UE_WATER_WALKING | UE_WRAITH_FORM);
