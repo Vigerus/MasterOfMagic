@@ -448,6 +448,22 @@ TEST_F(FWizardsTest, ManaFocusingAndResearchBonus)
 }
 
 
+TEST_F(FWizardsTest, MagicIncomeWrapsAroundAsIn16Bits)
+{
+    FWizard Wizard;
+    Wizard.Power = 32767;
+    Wizard.Shares = {.Mana = 0, .Research = 100, .Skill = 0};
+    const FWizardId Id = Add(Wizard);
+    EXPECT_EQ(Wizards->GetMagicIncome(Id, {}).Research, 32767);
+    EXPECT_EQ(Wizards->GetMagicIncome(Id, {.ExtraResearch = 1}).Research, 0);
+
+    Wizard.Shares = {.Mana = 100, .Research = 0, .Skill = 0};
+    const FWizardId Focusing = Add(Wizard);
+    Wizards->AddRetort(Focusing, ERetort::ManaFocusing);
+    EXPECT_EQ(Wizards->GetMagicIncome(Focusing, {}).Mana, 0);
+}
+
+
 TEST_F(FWizardsTest, MagicIncomeStopsAtTheLimit)
 {
     const FWizardId Id = AddWithReserves(0, 31990);
@@ -466,7 +482,7 @@ TEST_F(FWizardsTest, UpkeepStopsAtZero)
     const FWizardId Id = AddWithReserves(100, 100);
     Wizards->PayUpkeep(Id, 40, 100);
     EXPECT_EQ(GetReserves(Id), std::pair(60, 0));
-    Wizards->PayUpkeep(Id, 61, 0);
+    Wizards->PayUpkeep(Id, 61, 1);
     EXPECT_EQ(GetReserves(Id), std::pair(0, 0));
 }
 
@@ -571,6 +587,17 @@ TEST_F(FWizardsTest, PowerOfEverythingTogether)
     Wizards->UpdatePower(Input);
     EXPECT_EQ(Wizards->Get(First).Power, 0);
     EXPECT_EQ(Wizards->Get(Second).Power, 0);
+}
+
+
+TEST_F(FWizardsTest, PowerWrapsAroundAsIn16Bits)
+{
+    FPowerInput Input = WithMagicStrength(1);
+    Input.Nodes = {MakeNode(ENodeType::Chaos, 40000)};
+    Input.Nodes.front().Owner = Add(FWizard());
+    Input.Wizards = {{.Wizard = Input.Nodes.front().Owner, .NodePercent = 50}};
+    Wizards->UpdatePower(Input);
+    EXPECT_EQ(Wizards->Get(Input.Wizards.front().Wizard).Power, 0);
 }
 
 
