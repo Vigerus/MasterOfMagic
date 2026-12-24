@@ -72,13 +72,6 @@ bool IsIn(const FPointPowers & Group, int Power)
 }
 
 
-// To do: FSpellInfo gets a Name, then this is Spells[ToIndex(Spell)].Name.
-std::string GetSpellName(const FSpellTable &, ESpell)
-{
-    return std::string();
-}
-
-
 int GetPowerCost(const FItemDesign & Design, int Power, const FItemTables & Tables, const FSpellTable & Spells)
 {
     if(Power == FItemDesign::SpellChargesPower)
@@ -117,7 +110,7 @@ std::string GetPowerName(const FItemDesign & Design, int Power, const FItemTable
 {
     if(Power == FItemDesign::SpellChargesPower)
     {
-        return GetSpellName(Spells, Design.Spell);
+        return At(Spells, ToIndex(Design.Spell)).Name;
     }
     const FItemPowerInfo & Info = At(Tables.Powers, Power);
     return (Power < NUM_ITEM_POWER_BASIC) ? At(KindNames, Info.Kind) : Info.Name;

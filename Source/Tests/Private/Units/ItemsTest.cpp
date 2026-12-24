@@ -417,6 +417,22 @@ TEST_F(FItemsTest, ALongNameLosesItsPlusAndItsEnd)
 }
 
 
+TEST_F(FItemsTest, TheNameHasTheSpellAndItsChargesWhenThereIsRoom)
+{
+    std::string & SpellName = Spells[static_cast<size_t>(ToIndex(ESpell::Fireball))].Name;
+    FItemDesign Design = {it_Sword, 0, {Attack + 2, FItemDesign::SpellChargesPower}, ESpell::Fireball, 2};
+    SpellName = "Fireball";
+    EXPECT_EQ(Items->Calculate(Design).Name, "+3 Sword of Fireball x2");
+
+    // Room is below 26 characters without the charges.
+    Design.Powers = {FItemDesign::SpellChargesPower};
+    SpellName = "abcdefghijklmnop";
+    EXPECT_EQ(Items->Calculate(Design).Name, "Sword of abcdefghijklmnop x2");
+    SpellName += "q";
+    EXPECT_EQ(Items->Calculate(Design).Name, "Sword of abcdefghijklmnopq");
+}
+
+
 TEST(FItemSlots, WhatFitsWhere)
 {
     const std::vector<std::pair<int, std::vector<int>>> Expected =
