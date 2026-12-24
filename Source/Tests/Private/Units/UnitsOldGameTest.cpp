@@ -368,7 +368,7 @@ protected:
         Before.Restore();
     }
 
-    void CompareValues();
+    void CompareFreeHeroSlots();
     void CompareSquares();
     void CompareStacks();
     void CompareLevels();
@@ -391,16 +391,9 @@ protected:
 };
 
 
-void FUnitsAgainstOldGame::CompareValues()
+void FUnitsAgainstOldGame::CompareFreeHeroSlots()
 {
     const FNewUnits New;
-    for(int16_t Slot = 0; Slot < _units; Slot++)
-    {
-        const FUnitId Id = ToUnitId(Slot);
-        ASSERT_EQ(New.Units->GetMoves(Id, New.Enchantments), Unit_Moves2(Slot));
-        ASSERT_EQ(New.Units->GetMaxHits(Id, New.Enchantments), Unit_Hit_Points(Slot));
-    }
-
     for(int16_t Player = 0; Player < _num_players; Player++)
     {
         EXPECT_EQ(New.Units->HasFreeHeroSlot(OldGameBridge::ToWizardId(Player)), Hero_Slot_Open(Player) != ST_UNDEFINED);
@@ -912,7 +905,7 @@ void FUnitsAgainstOldGame::CompareTurn()
 
 void FUnitsAgainstOldGame::CompareAll()
 {
-    CompareValues();
+    CompareFreeHeroSlots();
     CompareSquares();
     CompareStacks();
     CompareLevels();

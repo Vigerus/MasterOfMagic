@@ -81,6 +81,7 @@
 #include "STU_GARB.h"  /* Stack_Garbage(), Stack_Garbage_Range() */  /* CLAUDE */
 
 #include "MainScr.h"
+#include "OldGameUnits.h"
 
 
 
@@ -4341,7 +4342,7 @@ void Unit_Window_Draw_Unit_Attributes(int16_t x, int16_t y, int16_t unit_idx)
     // MoO2  Module: AIPOWER  Current_Ship_Hits_  Address: 01:0005F2C3
     // MoO2  Module: AIPOWER  Max_Ship_Hits_      Address: 01:0005F2F6
     // MoO2  Module: CMBTAI   Get_Total_Hits_     Address: 01:0002BB06
-    max_hits = Unit_Hit_Points(unit_idx) * _unit_type_table[unit_type].Figures;
+    max_hits = OldGameBridge::GetUnitMaxHits(unit_idx) * _unit_type_table[unit_type].Figures;
 
     current_hits = max_hits - _UNITS[unit_idx].Damage;
 

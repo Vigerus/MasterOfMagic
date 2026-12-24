@@ -35,9 +35,6 @@ void Item_Powers_To_Unit_Enchantments(int16_t item_idx, struct s_BATTLE_UNIT * b
 // WZD o116p03
 void Item_Powers_To_Attack_Attributes(uint16_t * attack_flags, int16_t item_idx);
 
-// WZD o116p04
-int16_t Unit_Hit_Points(int16_t unit_idx);
-
 // WZD o116p05
 int16_t Battle_Unit_Hit_Points(struct s_BATTLE_UNIT * battle_unit);
 

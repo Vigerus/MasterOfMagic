@@ -28,6 +28,7 @@
 #include "CITYCALC.h"
 #include "NEXTTURN.h"
 #include "Spells132.h"
+#include "UNITTYPE.h"
 
 #include "Support/OldGame.h"
 
@@ -110,6 +111,22 @@ void StartWithUnits()
     }
     ASSERT_GE(_units, 12);
     ASSERT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+struct FNumbers
+{
+    int GoldUpkeep = 0;
+    int ManaUpkeep = 0;
+    int Moves = 0;
+    int MaxHits = 0;
+
+    bool operator==(const FNumbers &) const = default;
+};
+
+FNumbers GetNumbers(int Slot)
+{
+    return {OldGameBridge::GetUnitGoldUpkeep(Slot), OldGameBridge::GetUnitManaUpkeep(Slot), OldGameBridge::GetUnitMoves(Slot),
+        OldGameBridge::GetUnitMaxHits(Slot)};
 }
 
 } // namespace
@@ -436,6 +453,135 @@ TEST(FOldGameUnits, TheWindowFollowsTheModule)
     ASSERT_NE(_UNITS[HiredSlot].Hero_Slot, ST_UNDEFINED);
     EXPECT_EQ(GetGear(Person, HiredSlot).unit_idx, HiredSlot);
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+TEST(FOldGameUnits, HaveTheSameNumbersInABattle)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const auto GetType = [](EUnitType Type) -> const s_UNIT_TYPE & { return _unit_type_table[ToIndex(Type)]; };
+
+    // Paid with gold
+    const int16_t Bowmen = AddUnit(Person, EUnitType::HighManBowmen);
+    _UNITS[Bowmen].Level = UL_ELITE;
+    _UNITS[Bowmen].enchantments = UE_ENDURANCE;
+    const s_UNIT_TYPE & BowmenType = GetType(EUnitType::HighManBowmen);
+    ASSERT_GT(BowmenType.Upkeep, 0);
+    EXPECT_EQ(GetNumbers(Bowmen).GoldUpkeep, BowmenType.Upkeep);
+    EXPECT_EQ(GetNumbers(Bowmen).Moves, BowmenType.moves2_base + 2);
+    EXPECT_EQ(GetNumbers(Bowmen).MaxHits, BowmenType.Hits + 1);
+
+    // Paid with mana
+    const int16_t Phantoms = AddUnit(Person, EUnitType::PhantomWarriors);
+    _UNITS[Phantoms].enchantments = UE_LION_HEART | UE_FLIGHT;
+    const s_UNIT_TYPE & PhantomType = GetType(EUnitType::PhantomWarriors);
+    const FNumbers PhantomNumbers = GetNumbers(Phantoms);
+    ASSERT_GT(PhantomType.Upkeep, 0);
+    EXPECT_EQ(PhantomNumbers.GoldUpkeep, 0);
+    EXPECT_GE(PhantomNumbers.ManaUpkeep, PhantomType.Upkeep);
+    EXPECT_EQ(PhantomNumbers.Moves, 6);
+    EXPECT_EQ(PhantomNumbers.MaxHits, PhantomType.Hits + 3);
+
+    // What all have from overland enchantments
+    const int16_t Ship = AddUnit(Person, EUnitType::Trireme);
+    _players[Person].Globals[ToIndex(EOverlandEnchantment::WindMastery)] = 1;
+    _players[Person].Globals[ToIndex(EOverlandEnchantment::CharmOfLife)] = 1;
+    const s_UNIT_TYPE & ShipType = GetType(EUnitType::Trireme);
+    EXPECT_EQ(GetNumbers(Ship).Moves, (ShipType.moves2_base * 3) / 2);
+    EXPECT_EQ(GetNumbers(Ship).MaxHits, ShipType.Hits + std::max(ShipType.Hits / 4, 1));
+
+    for(const int16_t Slot : {Bowmen, Phantoms, Ship})
+    {
+        const FNumbers Before = GetNumbers(Slot);
+        _UNITS[Slot].wp = BattlePlane;
+        ASSERT_FALSE(OldGameBridge::ToUnitId(Slot).IsValid());
+        EXPECT_EQ(GetNumbers(Slot), Before) << "slot " << Slot;
+    }
+
+    // Recalled: the module still has it with its owner.
+    const int16_t Computers = AddUnit(Computer, EUnitType::Trireme);
+    const FNumbers BeforeRecall = GetNumbers(Computers);
+    EXPECT_EQ(BeforeRecall.Moves, ShipType.moves2_base / 2);
+    _UNITS[Computers].owner_idx = Recalled;
+    EXPECT_EQ(GetNumbers(Computers), BeforeRecall);
+}
+
+
+TEST(FOldGameUnits, HaveNumbersWithoutBeingThere)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+
+    // What is left behind the last one still looks like a unit.
+    const int16_t Behind = AddUnit(Person, EUnitType::PhantomWarriors);
+    const FNumbers Before = GetNumbers(Behind);
+    ASSERT_GT(Before.ManaUpkeep, 0);
+    OldGameBridge::DropLastUnitSlot();
+    ASSERT_EQ(_units, Behind);
+    EXPECT_EQ(GetNumbers(Behind), Before);
+
+    // The items change the moves, but not those of a dead hero, who has none any more.
+    const int16_t Hero = static_cast<int16_t>(_units - 2);
+    const int BaseMoves = _unit_type_table[HeroType].moves2_base;
+    EXPECT_EQ(GetNumbers(Hero).Moves, BaseMoves);
+    const int16_t Item = OldGameBridge::MakeItem(0, Person, 0);
+    ASSERT_NE(Item, ST_UNDEFINED);
+    _ITEMS_writable[Item].powers = 0;
+    _ITEMS_writable[Item].moves2 = 4;
+    OldGameBridge::TakeOverGame();
+    GetGear(Person, Hero).Items[1] = Item;
+    EXPECT_EQ(GetNumbers(Hero).Moves, BaseMoves + 4);
+
+    Kill_Unit(Hero, kt_Normal);
+    ASSERT_EQ(_UNITS[Hero].owner_idx, ST_UNDEFINED);
+    ASSERT_NE(_UNITS[Hero].Hero_Slot, ST_UNDEFINED);
+    const FNumbers Dead = GetNumbers(Hero);
+    EXPECT_EQ(Dead.Moves, BaseMoves);
+    EXPECT_GE(Dead.MaxHits, _unit_type_table[HeroType].Hits);
+}
+
+
+TEST(FOldGameUnits, CostTheirWizard)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    using namespace OldGameBridge;
+    _players[Person].fame = 0;
+    const int Gold = GetArmyGoldUpkeep(Person);
+    const int Mana = GetArmyManaUpkeep(Person);
+    const int Food = GetArmyFoodUpkeep(Person);
+    ASSERT_GT(Gold, 0);
+
+    const int16_t Bowmen = AddUnit(Person, EUnitType::HighManBowmen);
+    const int NewGold = Gold + GetUnitGoldUpkeep(Bowmen);
+    EXPECT_GT(NewGold, Gold);
+    EXPECT_EQ(GetArmyGoldUpkeep(Person), NewGold);
+    EXPECT_EQ(GetArmyFoodUpkeep(Person), Food + 1);
+    const int16_t Phantoms = AddUnit(Person, EUnitType::PhantomWarriors);
+    EXPECT_EQ(GetArmyGoldUpkeep(Person), NewGold);
+    EXPECT_EQ(GetArmyManaUpkeep(Person), Mana + GetUnitManaUpkeep(Bowmen) + GetUnitManaUpkeep(Phantoms));
+    EXPECT_EQ(GetArmyFoodUpkeep(Person), Food + 1);
+
+    _players[Person].fame = 1;
+    EXPECT_EQ(GetFame(Person), 1);
+    EXPECT_EQ(GetArmyGoldUpkeep(Person), NewGold - 1);
+    EXPECT_EQ(GetArmyGoldUpkeepBeforeFame(Person), NewGold);
+    _players[Person].Globals[ToIndex(EOverlandEnchantment::JustCause)] = 1;
+    EXPECT_EQ(GetFame(Person), 11);
+    EXPECT_EQ(GetArmyGoldUpkeep(Person), std::max(NewGold - 11, 0));
+    _players[Person].fame = static_cast<uint16_t>(NewGold + 5);
+    EXPECT_EQ(GetArmyGoldUpkeep(Person), 0);
+
+    // Below 0 after a big loss, and then it costs more.
+    _players[Person].fame = 65000;
+    EXPECT_EQ(GetFame(Person), 65010 - 65536);
+    EXPECT_EQ(GetArmyGoldUpkeep(Person), NewGold + 526);
+
+    // The neutral player is no wizard.
+    EXPECT_EQ(GetFame(NEUTRAL_PLAYER_IDX), 0);
+    EXPECT_GT(GetArmyFoodUpkeep(NEUTRAL_PLAYER_IDX), 0);
+    EXPECT_EQ(GetArmyGoldUpkeep(NEUTRAL_PLAYER_IDX), GetArmyGoldUpkeepBeforeFame(NEUTRAL_PLAYER_IDX));
 }
 
 

@@ -20,8 +20,6 @@
 #include "random.h"    /* Random() */
 #include "STU_GARB.h"  /* Stack_Garbage(), Stack_Garbage_Range() */  /* CLAUDE */
 
-#include "CITYCALC.h"                /* Unit_Gold_Upkeep() */
-#include "NEXTTURN.h"                /* Unit_Moves2() */
 #include "RACETYPE.h"                /* rt_* */
 #include "UNITTYPE.h"                /* _unit_type_table, struct s_UNIT_TYPE, rag_*, srat_* */
 
@@ -267,98 +265,6 @@ void Item_Powers_To_Attack_Attributes(uint16_t * attack_flags, int16_t item_idx)
     }
 }
 
-
-// WZD o116p04
-int16_t Unit_Hit_Points(int16_t unit_idx)
-{
-    int16_t unit_level = 0;
-    int16_t charm_of_life_bonus = 0;
-    int16_t hit_points = 0;
-    unit_level = _UNITS[unit_idx].Level;
-    if(
-        ((_UNITS[unit_idx].enchantments & UE_HEROISM) != 0)
-        &&
-        (unit_level < 3)
-    )
-    {
-        unit_level = 3;
-    }
-    hit_points = _unit_type_table[_UNITS[unit_idx].type].Hits;
-    if((_UNITS[unit_idx].enchantments & UE_BLACK_CHANNELS) != 0)
-    {
-        hit_points += 1;
-    }
-    /* OGBUG  Lion Heart is tested only in _UNITS[].enchantments, never in the hero's item powers, so a Lion Heart item adds no +3 hits to this maximum (Battle_Unit_Hit_Points() does see it, through battle_unit->item_enchantments) */
-    if((_UNITS[unit_idx].enchantments & UE_LION_HEART) != 0)
-    {
-        hit_points += 3;
-    }
-    /*
-        BEGIN: Unit is Hero-Unit
-    */
-    if(_UNITS[unit_idx].Hero_Slot > ST_UNDEFINED)
-    {
-        if(unit_level > 0)
-        {
-            hit_points += 1;
-        }
-        /* OGBUG  dead hero (owner_idx -1): _HEROES2[-1] is the far pointer combat_enchantments (the dd below _HEROES2 in dseg), so the OG tests a bit of whatever lies at */
-        /* OGBUG  combat_enchantments + type * sizeof(s_HERO) */
-        // if(HERO_CONSTITUTION(_UNITS[unit_idx].owner_idx, _UNITS[unit_idx].type))
-        /* HACK */  if((_UNITS[unit_idx].owner_idx == ST_UNDEFINED) ? ((Stack_Garbage() & 1) != 0) : HERO_CONSTITUTION(_UNITS[unit_idx].owner_idx, _UNITS[unit_idx].type))
-        {
-            hit_points += (unit_level + 1);
-        }
-        // if(HERO_CONSTITUTION2(_UNITS[unit_idx].owner_idx, _UNITS[unit_idx].type))
-        /* HACK */  if((_UNITS[unit_idx].owner_idx == ST_UNDEFINED) ? ((Stack_Garbage() & 1) != 0) : HERO_CONSTITUTION2(_UNITS[unit_idx].owner_idx, _UNITS[unit_idx].type))
-        {
-            hit_points += (((unit_level + 1) * 3) / 2);
-        }
-        if(unit_level > 1)
-        {
-            hit_points += 1;
-        }
-        if(unit_level > 3)
-        {
-            hit_points += 1;
-        }
-    }
-    /*
-        END: Unit is Hero-Unit
-    */
-    if(unit_level > 2)
-    {
-        hit_points += 1;
-    }
-    if(unit_level > 4)
-    {
-        hit_points += 1;
-    }
-    if(unit_level > 5)
-    {
-        hit_points += 1;
-    }
-    if(unit_level > 6)
-    {
-        hit_points += 1;
-    }
-    if(unit_level > 7)
-    {
-        hit_points += 1;
-    }
-    /* OGBUG  dead unit (owner_idx -1): the OG reads _players[-1].Globals[EOverlandEnchantment::CharmOfLife], the byte sizeof(s_WIZARD) below _players[0].Globals[EOverlandEnchantment::CharmOfLife] */
-    // if(_players[_UNITS[unit_idx].owner_idx].Globals[EOverlandEnchantment::CharmOfLife] > 0)
-    /* HACK */  if(((_UNITS[unit_idx].owner_idx == ST_UNDEFINED) ? Stack_Garbage() : _players[_UNITS[unit_idx].owner_idx].Globals[ToIndex(EOverlandEnchantment::CharmOfLife)]) > 0)
-    {
-        charm_of_life_bonus = hit_points / 4;
-        if(charm_of_life_bonus < 1)
-        {
-            charm_of_life_bonus = 1;
-        }
-        hit_points += charm_of_life_bonus;
-    }
-    return hit_points;
-}
 
 // WZD o116p05
 int16_t Battle_Unit_Hit_Points(struct s_BATTLE_UNIT * battle_unit)
@@ -713,7 +619,7 @@ void Battle_Unit_Regular_Stats(struct s_BATTLE_UNIT * battle_unit)
         battle_unit->Move_Flags |= MV_SWIMMING;
     }
     Apply_Enchantment_And_Mutation_Effects(battle_unit, battle_unit_enchantments, unit_mutations);
-    battle_unit->movement_points = (int8_t)Unit_Moves2(unit_idx);
+    battle_unit->movement_points = (int8_t)OldGameBridge::GetUnitMoves(unit_idx);
     battle_unit_enchantments = battle_unit->item_enchantments | _UNITS[unit_idx].enchantments;
     /* OGBUG: could cause a display discrepancy by overriding Wind Mastery malus overland ... only if an opposing Wind Mastery has reduced the moves of a ship with Flight */
     if(battle_unit->movement_points < 3)  /* OGBUG: tests moves, sets moves2 */
@@ -723,7 +629,7 @@ void Battle_Unit_Regular_Stats(struct s_BATTLE_UNIT * battle_unit)
             battle_unit->movement_points = 6;
         }
     }
-    battle_unit->hits = (int8_t)Unit_Hit_Points(unit_idx);
+    battle_unit->hits = (int8_t)OldGameBridge::GetUnitMaxHits(unit_idx);
 }
 
 

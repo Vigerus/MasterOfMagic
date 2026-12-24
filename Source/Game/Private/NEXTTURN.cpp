@@ -18,7 +18,6 @@
 
 #include "STU_DBG.h"
 #include "STU_LOG.h"
-#include "STU_GARB.h"  /* Stack_Garbage_Range() */  /* CLAUDE */
 #include "STU_GD_MoM.h"  /* STU_GD_ONCE(), STU_GD_DO(), STU_GD_Dump_*() */  /* CLAUDE */
 
 #include "Platform.h"  /* Platform_Get_Millies() */
@@ -534,7 +533,7 @@ void All_AI_Refresh_Units_Movement(void)
             )
             {
 
-                _UNITS[itr_units].moves2_max = (int8_t)Unit_Moves2(itr_units);
+                _UNITS[itr_units].moves2_max = (int8_t)OldGameBridge::GetUnitMoves(itr_units);
 
                 _UNITS[itr_units].moves2 = _UNITS[itr_units].moves2_max;
 
@@ -585,7 +584,7 @@ void Update_Units_MvsSts(void)
             _UNITS[itr_units].Status = us_Ready;
         }
 
-        _UNITS[itr_units].moves2_max = (int8_t)Unit_Moves2(itr_units);
+        _UNITS[itr_units].moves2_max = (int8_t)OldGameBridge::GetUnitMoves(itr_units);
 
         _UNITS[itr_units].moves2 = _UNITS[itr_units].moves2_max;
 
@@ -1316,120 +1315,6 @@ int16_t Player_Hero_Count(int16_t player_idx)
     }
 
     return hero_count;
-}
-
-
-// WZD o121p08
-int16_t Unit_Moves2(int16_t unit_idx)
-{
-    uint32_t enchantments = 0;  // Unit & Item
-    const TOldUnitField<int16_t> * hero_items = NULL;
-    int16_t wind_mastery = 0;
-    int16_t item_moves2 = 0;
-    int16_t endurance = 0;
-    int16_t moves2 = 0;
-    int16_t itr_hero_items = 0;
-    int16_t itr_players = 0;
-    item_moves2 = 0;
-    endurance = ST_FALSE;
-    enchantments = 0;
-    /*
-        BEGIN: Hero Items
-    */
-    if(_UNITS[unit_idx].Hero_Slot > -1)
-    {
-        /* OGBUG  dead hero (owner_idx -1): the OG points hero_items at _players[-1].Heroes[Hero_Slot].Items[], words sizeof(s_WIZARD) below _players[0]'s, and uses them as */
-        /* OGBUG  _ITEMS[] indexes */
-        // hero_items = &(_players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].Items[0]);
-        /* HACK */  if(_UNITS[unit_idx].owner_idx == ST_UNDEFINED)
-        /* HACK */  {
-        /* HACK */      static TOldUnitField<int16_t> garbage_hero_items[NUM_HERO_ITEMS];
-        /* HACK */      for(itr_hero_items = 0; itr_hero_items < NUM_HERO_ITEMS; itr_hero_items++)
-        /* HACK */      {
-        /* HACK */          garbage_hero_items[itr_hero_items] = Stack_Garbage_Range(ST_UNDEFINED, (NUM_ITEMS - 1));
-        /* HACK */      }
-        /* HACK */      hero_items = &garbage_hero_items[0];
-        /* HACK */  }
-        /* HACK */  else
-        /* HACK */  {
-        /* HACK */      hero_items = &(_players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].Items[0]);
-        /* HACK */  }
-        for(itr_hero_items = 0; itr_hero_items < NUM_HERO_ITEMS; itr_hero_items++)
-        {
-            if(hero_items[itr_hero_items] > -1)
-            {
-                if(ITEM_POWER(hero_items[itr_hero_items], ip_Endurance))
-                {
-                    endurance = ST_TRUE;
-                }
-                enchantments |= _ITEMS[hero_items[itr_hero_items]].powers;
-                item_moves2 += _ITEMS[hero_items[itr_hero_items]].moves2;
-            }
-        }
-    }
-    /*
-        END: Hero Items
-    */
-    moves2 = _unit_type_table[_UNITS[unit_idx].type].moves2_base;
-    enchantments |= _UNITS[unit_idx].enchantments;
-    if(moves2 < 6)
-    {
-        if((enchantments & UE_FLIGHT) != 0)
-        {
-            moves2 = 6;
-        }
-    }
-    if((_UNITS[unit_idx].mutations & CC_FLIGHT) != 0)
-    {
-        if(moves2 < 4)
-        {
-            moves2 = 4;
-        }
-    }
-    if(
-        ((enchantments & UE_ENDURANCE) != 0)
-        ||
-        (endurance == ST_TRUE)
-    )
-    {
-        moves2 += 2;
-    }
-    moves2 += item_moves2;
-    /*
-        BEGIN: Wind Mastery
-    */
-    /* OGBUG  overland the Wind Mastery ship factor (x1.5 own, / 2 enemy) comes LAST, after Flight 6 / Chaos Channels wings 4 / Endurance +2 / item moves; Battle_Unit_Moves2 applies it right after type + item moves, before the minimums and Endurance: */
-    /* OGBUG  e.g. an Endurance ship under its owner's Wind Mastery: overland (base + 2) x 1.5, in combat base x 1.5 + 2; a flying ship under an enemy Wind Mastery: overland 6 / 2 = 3, in combat at least 6 */
-    if(_unit_type_table[_UNITS[unit_idx].type].Transport > 0)
-    {
-        wind_mastery = 0;
-        for(itr_players = 0; itr_players < _num_players; itr_players++)
-        {
-            if(_players[itr_players].Globals[ToIndex(EOverlandEnchantment::WindMastery)] > 0)
-            {
-                if(_UNITS[unit_idx].owner_idx == itr_players)
-                {
-                    wind_mastery++;
-                }
-                else
-                {
-                    wind_mastery--;
-                }
-            }
-        }
-        if(wind_mastery > 0)
-        {
-            moves2 = ((moves2 * 3) / 2);  /* +50% */
-        }
-        if(wind_mastery < 0)
-        {
-            moves2 = (moves2 / 2);  /* -50% */
-        }
-    }
-    /*
-        END: Wind Mastery
-    */
-    return moves2;
 }
 
 
@@ -3976,7 +3861,7 @@ Finally, when units occupy map squares with Natural Healers (see Special Unit Ab
 void Heal_Unit(int16_t unit_idx, int16_t fraction, int16_t flag)
 {
     int16_t hits_total = 0;
-    hits_total = _unit_type_table[_UNITS[unit_idx].type].Figures * Unit_Hit_Points(unit_idx);
+    hits_total = _unit_type_table[_UNITS[unit_idx].type].Figures * OldGameBridge::GetUnitMaxHits(unit_idx);
     // if(flag == ST_FALSE)
     // {
     //     if(_UNITS[unit_idx].Damage < hits_total)

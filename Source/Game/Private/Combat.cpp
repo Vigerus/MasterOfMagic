@@ -2916,7 +2916,6 @@ void Assign_Combat_Grids(void)
     int16_t has_instant_movement_mode = 0;
     int16_t instant_movement_mode = 0;
     int16_t moves2 = 0;
-    int16_t uu_max_moves2 = 0;
     int16_t uu_count_of_reachable_cells = 0;
     int16_t uu_cgy = 0;
     int16_t uu_cgx = 0;
@@ -2961,7 +2960,6 @@ void Assign_Combat_Grids(void)
         has_instant_movement_mode = ST_TRUE;
     }
     moves2 = battle_units[_active_battle_unit].movement_points;
-    uu_max_moves2 = Unit_Moves2(battle_units[_active_battle_unit].unit_idx);
     uu_cgx = battle_units[_active_battle_unit].cgx;
     uu_cgy = battle_units[_active_battle_unit].cgy;
     for(itr_y = 0; itr_y < COMBAT_GRID_HEIGHT; itr_y++)
