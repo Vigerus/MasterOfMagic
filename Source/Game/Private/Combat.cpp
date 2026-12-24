@@ -95,6 +95,7 @@
 #include "CMBTMVPT.h"
 #include "Combat.h"
 #include "COMBINIT.h"
+#include "OldGameWizards.h"
 
 
 
@@ -16140,7 +16141,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
                 combat_results_gold = City_Gold(_combat_environ_idx);  // the conquering wizard gets a portion of the previous owner's gold reserve as loot.
                 if(winner_player_idx < _num_players)
                 {
-                    Player_Add_Gold(winner_player_idx, combat_results_gold);
+                    OldGameBridge::AddGold(winner_player_idx, combat_results_gold);
                 }
                 if(_CITIES[_combat_environ_idx].owner_idx < _num_players)
                 {
@@ -16176,7 +16177,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
                 }
                 if(winner_player_idx < _num_players)
                 {
-                    Player_Add_Gold(winner_player_idx, combat_results_gold);
+                    OldGameBridge::AddGold(winner_player_idx, combat_results_gold);
                 }
             }
         }  /* if(winner_player_idx == _combat_attacker_player) */
@@ -16967,7 +16968,7 @@ void Combat_Results_Scroll(void)
                                 combat_results_gold += (bldg_data_table[display_frame_count].construction_cost / 10);
                             }
                         }
-                        Player_Add_Gold(HUMAN_PLAYER_IDX, combat_results_gold);
+                        OldGameBridge::AddGold(HUMAN_PLAYER_IDX, combat_results_gold);
                         _scroll_text_height = Combat_Results_Scroll_Text();
                         _scroll_text_top = ((SCREEN_YMAX - (22 + _scroll_text_height)) / 2);
                     }
@@ -18313,7 +18314,7 @@ void Combat_City_Capture(int16_t troop_count, int16_t * troops)
         combat_results_gold = City_Gold(_combat_environ_idx);
         if(troop_owner_idx < _num_players)
         {
-            Player_Add_Gold(troop_owner_idx, combat_results_gold);
+            OldGameBridge::AddGold(troop_owner_idx, combat_results_gold);
         }
         /* Loser loses the same amount of gold */
         if(city_owner_idx < _num_players)
@@ -18364,7 +18365,7 @@ void Combat_City_Capture(int16_t troop_count, int16_t * troops)
         }
         if(troop_owner_idx < _num_players)
         {
-            Player_Add_Gold(troop_owner_idx, combat_results_gold);
+            OldGameBridge::AddGold(troop_owner_idx, combat_results_gold);
         }
     }
     battle_units = (struct s_BATTLE_UNIT *)Allocate_First_Block(_screen_seg, 63);  // 63 PR, 1008 B
@@ -20179,7 +20180,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
             }
             break;
     }
-    spell_value += (Casting_Cost_Reduction(player_idx, spell_idx) / 2);
+    spell_value += (OldGameBridge::GetCastingCostReduction(player_idx, spell_idx) / 2);
     spell_value += Random(20);
     return spell_value;
 }

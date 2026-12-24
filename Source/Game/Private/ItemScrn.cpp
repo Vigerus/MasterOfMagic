@@ -36,6 +36,7 @@
 #include <stdlib.h>
 
 #include "stu_compat.h"
+#include "OldGameWizards.h"
 
 
 
@@ -808,7 +809,7 @@ void Destroy_Item(void)
     Set_Mouse_List(1, mouse_list_default);
     if(Confirmation_Box(GUI_String_1) == ST_TRUE)
     {
-        Player_Add_Mana(_current_player_idx, item_cost_mana);
+        OldGameBridge::AddMana(_current_player_idx, item_cost_mana);
         _ITEMS[m_cursor_item_idx].cost = -1;  // NOTE:  Remove_Item() sets cost to 0
         m_item_slot_idx = -1;
         m_cursor_item_idx = -1;

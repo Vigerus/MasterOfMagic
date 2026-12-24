@@ -29,6 +29,7 @@
 #include "AI_METRICS.h"
 #include "STU_DBG.h"
 #include "STU_LOG.h"
+#include "OldGameWizards.h"
 
 #include <stdlib.h>
 
@@ -861,9 +862,9 @@ void AI_Evaluate_Magic_Power_Strategy(int16_t player_idx)
     }
 
     if(
-        (Player_Base_Casting_Skill(player_idx) < Player_Base_Casting_Skill(HUMAN_PLAYER_IDX) * 3 / 2)
+        (OldGameBridge::GetCastingSkill(player_idx) < OldGameBridge::GetCastingSkill(HUMAN_PLAYER_IDX) * 3 / 2)
         ||
-        (Player_Base_Casting_Skill(player_idx) < 20)
+        (OldGameBridge::GetCastingSkill(player_idx) < 20)
     )
     {
         magic_power_strategy = 2;

@@ -107,10 +107,6 @@ struct s_POWER_BREAKDOWN
 // drake178: CTY_Recalculate()
 void Do_City_Calculations(int16_t city_idx);
 
-// WZD o120p02
-// drake178: WIZ_SetPowerBases()
-void Players_Update_Magic_Power(void);
-
 // WZD o120p03
 int16_t Unit_Gold_Upkeep(int16_t unit_idx);
 
@@ -160,15 +156,6 @@ void Army_At_Square_1(int16_t wx, int16_t wy, int16_t wp, int16_t * troop_count,
 // WZD o120p16
 // drake178: UU_WIZ_GetReligion()
 // UU_WIZ_GetReligion()
-
-// WZD o120p17
-void Player_Magic_Power_Distribution(int16_t * Base_Research_Income, int16_t * Base_Skill_Income, int16_t * Base_Mana_Income, int16_t player_idx);
-
-// WZD o120p18
-void Player_Magic_Power_Income_Total(int16_t * Mana, int16_t * City_Food_Surplus, int16_t * City_Gold_Balance, int16_t player_idx);
-
-// WZD o120p19
-int16_t Player_Spell_Research_Bonus(int16_t player_idx, int16_t spell_idx);
 
 // WZD o120p20
 int16_t Player_Fame(int16_t player_idx);

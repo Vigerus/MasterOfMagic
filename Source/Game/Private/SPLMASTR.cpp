@@ -47,6 +47,7 @@ MoO2
 #include <string.h>
 
 #include "SPLMASTR.h"
+#include "OldGameWizards.h"
 
 
 
@@ -529,7 +530,7 @@ void Spellbook_Mana_Adder_Draw(void)
     
     g_spell_scratch_int += spell_data_table[g_active_spell_idx].casting_cost;
     _players[HUMAN_PLAYER_IDX].casting_cost_original = g_spell_scratch_int;
-    _players[HUMAN_PLAYER_IDX].casting_cost_remaining = (uint16_t)(g_spell_scratch_int - ((int32_t)g_spell_scratch_int * Casting_Cost_Reduction(HUMAN_PLAYER_IDX, g_active_spell_idx)) / 100);
+    _players[HUMAN_PLAYER_IDX].casting_cost_remaining = (uint16_t)(g_spell_scratch_int - ((int32_t)g_spell_scratch_int * OldGameBridge::GetCastingCostReduction(HUMAN_PLAYER_IDX, g_active_spell_idx)) / 100);
 
     Draw_Picture_To_Bitmap(mana_slider_arrow_bar_seg, g_gui_scratch_bitmap);
 
@@ -606,7 +607,7 @@ void Spellbook_Mana_Adder_Screen(int16_t spell_idx, int16_t spellbook_field_idx)
     g_total_casting_cost += spell_data_table[g_active_spell_idx].casting_cost;
     _players[HUMAN_PLAYER_IDX].casting_cost_original = g_total_casting_cost;
     /* OGBUG  the cost is base + extra, less Casting_Cost_Reduction(); Casting_Cost()'s x 3 / 2 for Life / Nature spells while any wizard has Evil Omens is never applied, so a variable-power Life / Nature spell escapes it (Spellbook_Mana_Adder_Draw() does the same each frame) */
-    _players[HUMAN_PLAYER_IDX].casting_cost_remaining = (uint16_t)(g_total_casting_cost - ((int32_t)g_total_casting_cost * Casting_Cost_Reduction(HUMAN_PLAYER_IDX, g_active_spell_idx)) / 100);
+    _players[HUMAN_PLAYER_IDX].casting_cost_remaining = (uint16_t)(g_total_casting_cost - ((int32_t)g_total_casting_cost * OldGameBridge::GetCastingCostReduction(HUMAN_PLAYER_IDX, g_active_spell_idx)) / 100);
 
     while(_osc_leave_screen == ST_FALSE)
     {
@@ -714,7 +715,7 @@ void Combat_Spellbook_Mana_Adder_Draw(void)
     g_total_casting_cost += spell_data_table[g_active_spell_idx].casting_cost;  // extra mana amount
     if(_mana_adder_caster_idx > (CASTER_IDX_BASE - 1))
     {
-        _players[HUMAN_PLAYER_IDX].casting_cost_remaining = (uint16_t)(g_total_casting_cost - ((int32_t)g_total_casting_cost * Casting_Cost_Reduction(HUMAN_PLAYER_IDX, g_active_spell_idx)) / 100);
+        _players[HUMAN_PLAYER_IDX].casting_cost_remaining = (uint16_t)(g_total_casting_cost - ((int32_t)g_total_casting_cost * OldGameBridge::GetCastingCostReduction(HUMAN_PLAYER_IDX, g_active_spell_idx)) / 100);
     }
     else
     {
@@ -745,7 +746,7 @@ int16_t Combat_Spellbook_Mana_Adder_Screen(int16_t spell_idx, int16_t spellbook_
     if(caster_idx > (CASTER_IDX_BASE - 1))
     {
         /* OGBUG  the slider and the charged cost (Combat_Spellbook_Mana_Adder_Draw()) are base + extra, less Casting_Cost_Reduction(); Casting_Cost()'s x 3 / 2 for Life / Nature spells while any wizard has Evil Omens is used only for the mana-reserve limit below, never for the cost, so a variable-power Life / Nature spell escapes it */
-        cost_reduction = Casting_Cost_Reduction(HUMAN_PLAYER_IDX, g_active_spell_idx);
+        cost_reduction = OldGameBridge::GetCastingCostReduction(HUMAN_PLAYER_IDX, g_active_spell_idx);
         combat_max_extra_casting_cost = (spell_data_table[g_active_spell_idx].casting_cost * 4);
         if((int16_t)(((int32_t)_players[HUMAN_PLAYER_IDX].Cmbt_Skill_Left * (cost_reduction + 100)) / 100) < combat_max_extra_casting_cost)
         {

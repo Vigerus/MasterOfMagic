@@ -55,6 +55,7 @@
 #include "stu_compat.h"
 
 #include "City_ovr55.h"
+#include "OldGameWizards.h"
 
 
 
@@ -1105,7 +1106,7 @@ int16_t City_Sell_Building(int16_t bldg_idx, int16_t city_idx, int16_t gold_amou
     }
     else
     {
-        Player_Add_Gold(_CITIES[city_idx].owner_idx, gold_amount);
+        OldGameBridge::AddGold(_CITIES[city_idx].owner_idx, gold_amount);
         sold_building = ST_TRUE;
     }
     return sold_building;
@@ -2367,61 +2368,6 @@ void All_City_Removed_Buildings(void)
 
     }
 
-}
-
-// WZD o55p34
-// drake178: WIZ_AddGold()
-void Player_Add_Gold(int16_t player_idx, int16_t amount)
-{
-    if(_players[player_idx].gold_reserve < MAX_GOLD_RESERVE)
-    {
-        if((MAX_GOLD_RESERVE - _players[player_idx].gold_reserve) >= amount)
-        {
-            _players[player_idx].gold_reserve += amount;
-        }
-        else
-        {
-            _players[player_idx].gold_reserve = MAX_GOLD_RESERVE;
-        }
-    }
-    else
-    {
-        if(amount > 0)
-        {
-            _players[player_idx].gold_reserve = MAX_GOLD_RESERVE;
-        }
-        else
-        {
-            _players[player_idx].gold_reserve += amount;
-        }
-    }
-}
-
-// WZD o55p35
-void Player_Add_Mana(int16_t player_idx, int16_t amount)
-{
-    if(_players[player_idx].mana_reserve < MAX_MANA_RESERVE)
-    {
-        if((MAX_MANA_RESERVE - _players[player_idx].mana_reserve) >= amount)
-        {
-            _players[player_idx].mana_reserve += amount;
-        }
-        else
-        {
-            _players[player_idx].mana_reserve = MAX_MANA_RESERVE;
-        }
-    }
-    else
-    {
-        if(amount > 0)
-        {
-            _players[player_idx].mana_reserve = MAX_MANA_RESERVE;
-        }
-        else
-        {
-            _players[player_idx].mana_reserve += amount;
-        }
-    }
 }
 
 

@@ -341,7 +341,7 @@ Decided on 2026-12-23: an architect agent and module agents build the new module
 
 1. Collect the functions of the feature in a namespace (`LairUtils`), still with the old globals.
 2. Split every function that mixes rules with drawing or input: the rule, the question, the window.
-3. Create the class and its interface. It takes over the data; the old global becomes a deprecated window onto it.
+3. Create the class and its interface. It takes over the data; the old global becomes a deprecated window onto it. Its fields get a type that passes every write on to the module (`TOldWizardField`), so the old code does not have to be changed, and nothing is kept twice that could differ.
 4. Replace questions with `IPlayerDecisions` and pictures with events.
 5. Add `Serialize` and tests.
 6. Move the remaining users from the global to the interface, file by file.

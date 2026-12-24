@@ -60,6 +60,7 @@ MoO2
 #include "stu_compat.h"
 
 #include "DIPLOMAC.h"
+#include "OldGameWizards.h"
 
 
 
@@ -2073,7 +2074,7 @@ static int16_t Diplomacy_Ask_For_Sweetener(int16_t diplomacy_test_result)
 
         _players[HUMAN_PLAYER_IDX].gold_reserve -= gold_amount;
 
-        Player_Add_Gold(m_diplomac_player_idx, gold_amount);
+        OldGameBridge::AddGold(m_diplomac_player_idx, gold_amount);
 
     }
 
@@ -2329,7 +2330,7 @@ static void Diplomacy_Break_Treaty(void)
                                 _players[HUMAN_PLAYER_IDX].peace_duration[m_diplomac_player_idx] = (uint8_t)(Random(15) + 5);
 
                                 /* OGBUG  the reparations are created from nothing: his gold_reserve is only read to cap Amount, it is never reduced */
-                                Player_Add_Gold(_current_player_idx, Amount);
+                                OldGameBridge::AddGold(_current_player_idx, Amount);
 
                                 diplomacy_message_id = 69;
 
@@ -4533,7 +4534,7 @@ static void Diplomacy_Offer_Tribute(void)
 
             _players[HUMAN_PLAYER_IDX].gold_reserve -= gold_amounts[_variable];
 
-            Player_Add_Gold(m_diplomac_player_idx, gold_amounts[_variable]);
+            OldGameBridge::AddGold(m_diplomac_player_idx, gold_amounts[_variable]);
 
             SETMAX(var_8, 100);
 
@@ -5146,7 +5147,7 @@ static void Npc_Diplomacy_Screen(void)
                         )
                         {
 
-                            Player_Add_Gold(_current_player_idx, _players[HUMAN_PLAYER_IDX].Dipl.offer_gold[m_diplomac_player_idx]);
+                            OldGameBridge::AddGold(_current_player_idx, _players[HUMAN_PLAYER_IDX].Dipl.offer_gold[m_diplomac_player_idx]);
 
                             if(_players[HUMAN_PLAYER_IDX].Dipl.offer_spell[m_diplomac_player_idx] != ToIndex(ESpell::None))
                             {

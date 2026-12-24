@@ -21,6 +21,7 @@
 #include "MOM_SCR.h"
 #include "SBookScr.h"
 #include "UNITTYPE.h"  /* srat_Thrown */
+#include "OldGameWizards.h"
 
 
 
@@ -208,7 +209,7 @@ void AI_Process_Item_Pool(int16_t player_idx, int16_t item_count, int16_t item_l
     for(itr = 0; itr < pool_count; itr++)
     {
 
-        Player_Add_Mana(player_idx, (_ITEMS[pool_list[itr]].cost / 2));
+        OldGameBridge::AddMana(player_idx, (_ITEMS[pool_list[itr]].cost / 2));
 
         Remove_Item(pool_list[itr]);
 

@@ -23,6 +23,7 @@ Module: INITGAME
 #include "INITGAME.h"
 
 #include "stu_compat.h"
+#include "OldGameWizards.h"
 
 #include <string.h>
 #include <stdio.h>
@@ -90,11 +91,11 @@ void Init_Computer_Players(void)
     {
         LOG_TRACE(LOG_CAT_GENERAL, "DEBUG: _players[%d].spellranks[]: N%d, S%d, C%d, L%d, D%d",
                 itr_players,
-                _players[itr_players].spellranks[sbr_Nature],
-                _players[itr_players].spellranks[sbr_Sorcery],
-                _players[itr_players].spellranks[sbr_Chaos],
-                _players[itr_players].spellranks[sbr_Life],
-                _players[itr_players].spellranks[sbr_Death]);
+                (int)_players[itr_players].spellranks[sbr_Nature],
+                (int)_players[itr_players].spellranks[sbr_Sorcery],
+                (int)_players[itr_players].spellranks[sbr_Chaos],
+                (int)_players[itr_players].spellranks[sbr_Life],
+                (int)_players[itr_players].spellranks[sbr_Death]);
     }
     // HERE:  We have logged and verified the spellranks values betwen OG-MoM and ReMoM, 100% match.
 
@@ -845,7 +846,7 @@ void Init_Players(void)
         while(_players[itr_players].Nominal_Skill < spell_skill)
         {
             _players[itr_players].spell_casting_skill += 1;
-            _players[itr_players].Nominal_Skill = Player_Base_Casting_Skill(itr_players);
+            _players[itr_players].Nominal_Skill = OldGameBridge::GetCastingSkill(itr_players);
         }
         _players[itr_players].researching_spell_idx = ToIndex(ESpell::None);
         _players[itr_players].mana_reserve = 0;
@@ -1586,7 +1587,7 @@ void Init_Computer_Players_Spell_Library(void)
                         Available_Spells++;
                     }
                 }
-                LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @before-common    p=%d sbr=%d rank=%d limit=%d  initial=%d  rng_call=%llu", itr, sbr, _players[itr].spellranks[sbr], Availability_Limit, Available_Spells, (unsigned long long)g_random_call_count);
+                LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @before-common    p=%d sbr=%d rank=%d limit=%d  initial=%d  rng_call=%llu", itr, sbr, (int)_players[itr].spellranks[sbr], Availability_Limit, Available_Spells, (unsigned long long)g_random_call_count);
                 while(Available_Spells < Availability_Limit)
                 {
                     itr2 = (Random(NUM_SPELLS_PER_MAGIC_RARITY) - 1);
@@ -1603,7 +1604,7 @@ void Init_Computer_Players_Spell_Library(void)
                         }
                     }
                 }
-                LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @after-common     p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, _players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
+                LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @after-common     p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, (int)_players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
 
 /*
 END: Knowable - Common
@@ -1640,7 +1641,7 @@ BEGIN: Knowable - Uncommon
                         case 10: { Availability_Limit = 10; } break;
                     }
                     itr2 = 0;
-                    LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @before-uncommon  p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, _players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
+                    LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @before-uncommon  p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, (int)_players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
                     while(itr2 < Availability_Limit)
                     {
                         InRarity_Index = (Random(NUM_SPELLS_PER_MAGIC_RARITY) - 1);
@@ -1650,7 +1651,7 @@ BEGIN: Knowable - Uncommon
                             itr2++;
                         }
                     }
-                    LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @after-uncommon   p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, _players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
+                    LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @after-uncommon   p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, (int)_players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
                     for(itr2 = 0; itr2 < NUM_SPELLS_PER_MAGIC_RARITY; itr2++)
                     {
                         if(Availability_Array[itr2] == 1)
@@ -1695,7 +1696,7 @@ BEGIN: Knowable - Rare
                         // WTF  DNE  case 10: { Availability_Limit = ; } break;
                     }
                     itr2 = 0;
-                    LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @before-rare      p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, _players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
+                    LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @before-rare      p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, (int)_players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
                     while(itr2 < Availability_Limit)
                     {
                         InRarity_Index = (Random(NUM_SPELLS_PER_MAGIC_RARITY) - 1);
@@ -1705,7 +1706,7 @@ BEGIN: Knowable - Rare
                             itr2++;
                         }
                     }
-                    LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @after-rare       p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, _players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
+                    LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @after-rare       p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, (int)_players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
                     for(itr2 = 0; itr2 < NUM_SPELLS_PER_MAGIC_RARITY; itr2++)
                     {
                         if(Availability_Array[itr2] == 1)
@@ -1750,7 +1751,7 @@ BEGIN: Knowable - Very Rare
                         // WTF  DNE  case 10: { Availability_Limit = ; } break;
                     }
                     itr2 = 0;
-                    LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @before-very_rare p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, _players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
+                    LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @before-very_rare p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, (int)_players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
                     while(itr2 < Availability_Limit)
                     {
                         InRarity_Index = (Random(NUM_SPELLS_PER_MAGIC_RARITY) - 1);
@@ -1760,7 +1761,7 @@ BEGIN: Knowable - Very Rare
                             itr2++;
                         }
                     }
-                    LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @after-very_rare  p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, _players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
+                    LOG_TRACE(LOG_CAT_GENERAL, "[ICPSL] @after-very_rare  p=%d sbr=%d rank=%d limit=%d  rng_call=%llu", itr, sbr, (int)_players[itr].spellranks[sbr], Availability_Limit, (unsigned long long)g_random_call_count);
                     for(itr2 = 0; itr2 < NUM_SPELLS_PER_MAGIC_RARITY; itr2++)
                     {
                         if(Availability_Array[itr2] == 1)

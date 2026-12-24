@@ -53,6 +53,7 @@
 #include "STU_GARB.h"  /* Stack_Garbage() */  /* CLAUDE */
 
 #include "Spells129.h"
+#include "OldGameWizards.h"
 
 
 
@@ -125,7 +126,7 @@ int16_t Apply_Cruel_Unminding(int16_t player_idx)
     int16_t count = 0;
     int16_t random_skill = 0;  // _SI_
 
-    current_skill = Player_Base_Casting_Skill(player_idx);
+    current_skill = OldGameBridge::GetCastingSkill(player_idx);
 
     random_skill = Random(10);
 

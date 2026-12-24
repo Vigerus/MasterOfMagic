@@ -29,6 +29,7 @@
 #include "stu_compat.h"
 
 #include "Spells128.h"
+#include "OldGameWizards.h"
 
 
 
@@ -955,15 +956,15 @@ void Sort_Research_List(int16_t player_idx, int16_t count)
     int16_t research_idx1 = 0;
     int16_t spell_idx1 = 0;  // DNE in Dasm
 
-    Players_Update_Magic_Power();
+    OldGameBridge::UpdateMagicPower();
 
-    Player_Magic_Power_Distribution(&research_bonus_percentage, &research_bonus_percentage, &research_points, player_idx);
+    research_points = OldGameBridge::GetResearchPoints(player_idx);
 
     // ~== Build_Spellbook()
     for(itr = 0; itr < NUM_MAGIC_REALMS; itr++)
     {
         /* OGBUG: research bonus calculated using an arbitrary spell of the realm, which won't always include all relevant bonuses, and may also add wrong ones */
-        research_bonus_percentage = Player_Spell_Research_Bonus(player_idx, ((itr * NUM_SPELLS_PER_MAGIC_REALM) + 1));
+        research_bonus_percentage = OldGameBridge::GetResearchBonus(player_idx, ((itr * NUM_SPELLS_PER_MAGIC_REALM) + 1));
         realm_research_incomes[itr] = research_points + ((research_points * research_bonus_percentage) / 100);
     }
 

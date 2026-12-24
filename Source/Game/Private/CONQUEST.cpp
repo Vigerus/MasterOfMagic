@@ -44,6 +44,7 @@ Module: ERIC
 #include "stu_compat.h"
 
 #include "CONQUEST.h"
+#include "OldGameWizards.h"
 
 
 
@@ -288,9 +289,9 @@ void Resolve_Wizard_Conquest(int16_t loser_Idx, int16_t winner_idx, int16_t city
         }
     }
     // Finally, when enemy cities are conquered, the conquering wizard gets a portion of the previous owner's gold reserve as loot.
-    Player_Add_Gold(winner_idx, (_players[loser_Idx].gold_reserve / 2));
+    OldGameBridge::AddGold(winner_idx, (_players[loser_Idx].gold_reserve / 2));
     // When a wizard's enchanted fortress is captured by another wizard, the conqueror steals 50% of his opponent’s mana reserves, ...
-    Player_Add_Mana(winner_idx, (_players[loser_Idx].mana_reserve / 2));
+    OldGameBridge::AddMana(winner_idx, (_players[loser_Idx].mana_reserve / 2));
     // ; dismiss the target's remaining units (i.e. those that were not in cities)
     for(itr_units = 0; itr_units < _units; itr_units++)
     {
@@ -1119,7 +1120,7 @@ int16_t Banish_Wizard(int16_t loser_idx, int16_t winner_idx)
     if(loser_idx != _current_player_idx)
     {
         if(
-            (Player_Base_Casting_Skill(loser_idx) + Player_Hero_Casting_Skill(loser_idx) < 40)
+            (OldGameBridge::GetCastingSkill(loser_idx) + Player_Hero_Casting_Skill(loser_idx) < 40)
             ||
             (_players[loser_idx].mana_reserve < 1)
         )
@@ -1130,7 +1131,7 @@ int16_t Banish_Wizard(int16_t loser_idx, int16_t winner_idx)
     _FORTRESSES[loser_idx].active = ST_FALSE;
     _players[winner_idx].fame += 5;
     _players[loser_idx].mana_reserve /= 2;
-    Player_Add_Mana(winner_idx, _players[loser_idx].mana_reserve);
+    OldGameBridge::AddMana(winner_idx, _players[loser_idx].mana_reserve);
     Conquest_Animation(loser_idx, winner_idx);
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {

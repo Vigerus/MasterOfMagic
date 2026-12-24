@@ -12,7 +12,16 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 
 - It reads and writes the globals as the data of the new modules (`ReadLairs()`, `WriteLairs()`), and fills the static data.
 - It has the old functions behind the new interfaces (`CreateUnits()`, `CreateBattles()`), so a new module can run on a real world before the modules it needs are converted.
-- When a module is connected, the old code reaches it through the bridge, and the old global becomes a window onto it that the bridge fills. For that the bridge will need one pointer to the session, set by `FGameInstance`. It is the only one allowed, and only for old functions.
+- `Connect()` gives it the one pointer to the session. `FGameInstance` calls it (`FOldGame` in the tests). It is the only one allowed, and only for old code.
+
+**A connected module owns its data, and the old global is a window onto it.** So far this is `_players` with the module Wizards:
+
+- The fields have the type `TOldWizardField` (Engine, `OldWizardField.h`) and are used as before. Reading reads the window. Writing goes to the module at once.
+- `OldGameBridge::GetWizards()` is the module. What is changed through it is in the window at once, too. Never change the module of the session past it while old code runs.
+- After loading or starting a game, `TakeOverGame()` fills the module from the globals.
+- A pointer to a field needs `TOldWizardField<...> *`, or `AsArray()` for reading. Do not cast it, that goes past the module. Cast to `int` when a field goes to `printf` or `LOG_...`.
+- `AreWizardsInStep()` checks both; the recorded games do it after every turn.
+- `OldGameWizards.h` has the rules of the module for old code that knows players by their index.
 
 ## Rules
 

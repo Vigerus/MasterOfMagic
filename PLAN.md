@@ -56,7 +56,7 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 
 ## Next
 
-The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** The tasks are in the `CLAUDE.md` of the modules. [Wizards](Source/Wizards/CLAUDE.md) is finished and merged, [World](Source/World/CLAUDE.md) (lairs) and [Pathfinding](Source/Pathfinding/CLAUDE.md) are being built, and [Units](Source/Units/CLAUDE.md) is ready to start, in two tasks: units, and heroes with items.
+The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** The tasks are in the `CLAUDE.md` of the modules. [Wizards](Source/Wizards/CLAUDE.md) is finished, merged and connected, [World](Source/World/CLAUDE.md) (lairs) and [Pathfinding](Source/Pathfinding/CLAUDE.md) are being built, and [Units](Source/Units/CLAUDE.md) is ready to start, in two tasks: units, and heroes with items.
 
 | Step | State |
 |---|---|
@@ -89,6 +89,8 @@ The architecture is built by an architect agent and up to three module agents at
 - Wizards depends on nothing, and dependencies only go one way (ARCHITECTURE.md, part 2). `IWizards` therefore gets power sources and income from towns and heroes as numbers.
 - Static data goes to a module as a `const` table in its constructor (`FUnitTypeTable`, `FSpellTable`), with only the fields that are used. The bridge fills them from the old tables.
 - Old and new side by side: `OldGameBridge` in Game. See its [CLAUDE.md](Source/Game/CLAUDE.md).
+- A connected module owns its data. The old global keeps its place and size, but writing to one of its fields goes to the module (`TOldWizardField`). Tried with Wizards: about 270 places in 26 files write these fields, and only about 45 lines had to be changed (pointers to a field, and text output).
+- An old function that a module replaces is removed when the module is connected, and so are the tests that compare with it. The unit tests and the recorded games stay.
 - Magic realms are plain numbers in the `sbr_` order in the new interfaces, until `ERealm` is decided.
 - Overland enchantments belong to Spells, but Units needs them. They are passed in as `FOverlandEnchantmentSet`, a plain set.
 - All static data is in one `FStaticData`, created by `FGameInstance`.

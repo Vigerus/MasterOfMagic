@@ -45,6 +45,7 @@ NOTE: IDGI, but the FanDom MoM Wiki uses the term "Encounter Zone"
 #include "stu_compat.h"
 
 #include "Lair.h"
+#include "OldGameWizards.h"
 
 
 
@@ -784,8 +785,8 @@ void Lair_Treasure_Popup(int16_t lair_idx, int16_t window_y, int16_t item_list[]
 // WZD o83p07
 void Lair_Loot_Gold_And_Mana(int16_t lair_idx, int16_t player_idx)
 {
-    Player_Add_Gold(player_idx, _LAIRS[lair_idx].Loot_Gold);
-    Player_Add_Mana(player_idx, _LAIRS[lair_idx].Loot_Mana);
+    OldGameBridge::AddGold(player_idx, _LAIRS[lair_idx].Loot_Gold);
+    OldGameBridge::AddMana(player_idx, _LAIRS[lair_idx].Loot_Mana);
 }
 
 

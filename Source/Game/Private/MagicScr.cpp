@@ -36,6 +36,7 @@
 #include "stu_compat.h"
 
 #include "MagicScr.h"
+#include "OldGameWizards.h"
 
 
 
@@ -514,7 +515,7 @@ void Magic_Screen(void)
     skill_stave_pct = skill_stave_pct_pos;
     research_stave_pct = research_stave_pct_pos;
     mana_stave_pct = mana_stave_pct_pos;
-    Players_Update_Magic_Power();
+    OldGameBridge::UpdateMagicPower();
     /*
         END:  rebase MP, RP, SP
     */
@@ -1144,7 +1145,10 @@ void Magic_Screen_Draw(void)
     */
 
     
-    Player_Magic_Power_Income_Total(&mana, &research, &skill, 0);
+    const OldGameBridge::FOldMagicIncome income = OldGameBridge::GetMagicIncome(HUMAN_PLAYER_IDX);
+    mana = income.Mana;
+    research = income.Research;
+    skill = income.Skill;
 
     Set_Font_Style_Shadow_Down(2, 3, 0, 0);
     Set_Outline_Color(19);
@@ -1179,8 +1183,8 @@ void Magic_Screen_Draw(void)
         "Casting Skill:"
     */
     Print(5, 177, aCastingSkill);
-    stu_itoa((Player_Base_Casting_Skill(_current_player_idx) + Player_Hero_Casting_Skill(_current_player_idx)), GUI_String_1, 10);
-    stu_itoa(Player_Base_Casting_Skill(_current_player_idx), GUI_String_2, 10);
+    stu_itoa((OldGameBridge::GetCastingSkill(_current_player_idx) + Player_Hero_Casting_Skill(_current_player_idx)), GUI_String_1, 10);
+    stu_itoa(OldGameBridge::GetCastingSkill(_current_player_idx), GUI_String_2, 10);
     stu_strcat(GUI_String_1, cnst_OpeningBrace_2);
     stu_strcat(GUI_String_1, GUI_String_2);
     stu_strcat(GUI_String_1, cnst_ClosingBrace_2);
@@ -1690,13 +1694,11 @@ void Alchemy_Popup(int16_t start_x, int16_t y_start)
 
             if(m_alchemy_conversion_direction == 1)
             {
-                _players[HUMAN_PLAYER_IDX].gold_reserve -= m_alchemy_amount;
-                Player_Add_Mana(_current_player_idx, (m_alchemy_amount / m_alchemy_divisor));
+                OldGameBridge::ExchangeGoldForMana(_current_player_idx, m_alchemy_amount);
             }
             else
             {
-                Player_Add_Gold(_current_player_idx, (m_alchemy_amount / m_alchemy_divisor));
-                _players[HUMAN_PLAYER_IDX].mana_reserve -= m_alchemy_amount;
+                OldGameBridge::ExchangeManaForGold(_current_player_idx, m_alchemy_amount);
             }
         }
 

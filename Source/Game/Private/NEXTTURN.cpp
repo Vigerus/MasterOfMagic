@@ -82,6 +82,7 @@
 #include <string.h>
 
 #include "Spells132.h"
+#include "OldGameWizards.h"
 
 
 
@@ -745,15 +746,15 @@ void Next_Turn_Calc(void)
 /* CLAUDE */ PERF_CALL(Decrease_Peace_Duration());
 
         // Update_Players_Gold_Reserve();
-/* CLAUDE */ LOG_INFO(LOG_CAT_NEXTTURN, "[GOLD] BEFORE Update_Players_Gold_Reserve: gold_reserve=%d", _players[0].gold_reserve);
-/* CLAUDE */ PERF_CALL(Update_Players_Gold_Reserve());
-/* CLAUDE */ LOG_INFO(LOG_CAT_NEXTTURN, "[GOLD] AFTER  Update_Players_Gold_Reserve: gold_reserve=%d", _players[0].gold_reserve);
+/* CLAUDE */ LOG_INFO(LOG_CAT_NEXTTURN, "[GOLD] BEFORE Update_Players_Gold_Reserve: gold_reserve=%d", (int)_players[0].gold_reserve);
+/* CLAUDE */ PERF_CALL(OldGameBridge::ApplyGoldIncome());
+/* CLAUDE */ LOG_INFO(LOG_CAT_NEXTTURN, "[GOLD] AFTER  Update_Players_Gold_Reserve: gold_reserve=%d", (int)_players[0].gold_reserve);
 
         // Players_Update_Magic_Power();
-/* CLAUDE */ PERF_CALL(Players_Update_Magic_Power());
+/* CLAUDE */ PERF_CALL(OldGameBridge::UpdateMagicPower());
 
         // Players_Apply_Magic_Power();
-/* CLAUDE */ PERF_CALL(Players_Apply_Magic_Power());
+/* CLAUDE */ PERF_CALL(OldGameBridge::ApplyMagicIncome());
 
         // Players_Check_Spell_Research();
 /* CLAUDE */ PERF_CALL(Players_Check_Spell_Research());
@@ -777,10 +778,10 @@ void Next_Turn_Calc(void)
         /* CLAUDE */ PERF_CALL(Event_Twiddle());
         /* EOG_HACK */  if(magic_master_idx != ST_UNDEFINED) { return; }  /* OG-MoM: rebellion Respawned here; skip the post-endgame tail */
 
-/* CLAUDE */ LOG_INFO(LOG_CAT_NEXTTURN, "[GOLD] BEFORE Players_Apply_Upkeeps: gold_reserve=%d", _players[0].gold_reserve);
+/* CLAUDE */ LOG_INFO(LOG_CAT_NEXTTURN, "[GOLD] BEFORE Players_Apply_Upkeeps: gold_reserve=%d", (int)_players[0].gold_reserve);
         // Players_Apply_Upkeeps();
 /* CLAUDE */ PERF_CALL(Players_Apply_Upkeeps());
-/* CLAUDE */ LOG_INFO(LOG_CAT_NEXTTURN, "[GOLD] AFTER  Players_Apply_Upkeeps: gold_reserve=%d", _players[0].gold_reserve);
+/* CLAUDE */ LOG_INFO(LOG_CAT_NEXTTURN, "[GOLD] AFTER  Players_Apply_Upkeeps: gold_reserve=%d", (int)_players[0].gold_reserve);
 
         EMMDATAH_Map();
 
@@ -969,23 +970,7 @@ void Next_Turn_Calc(void)
     _turn++;
 
 
-    for(itr_players = 0; itr_players < _num_players; itr_players++)
-    {
-
-        /* CLAUDE */  // SETMAX(_players[itr_players].gold_reserve, MAX_GOLD_RESERVE);
-        /* CLAUDE */  // SETMAX(_players[itr_players].mana_reserve, MAX_MANA_RESERVE);
-        /* CLAUDE */  /* REBUG */  // gold_reserve / mana_reserve are uint16_t in ReMoM; the asm (ovr119/Next_Turn_Calc.asm 201-202, 213-214 'cmp ..., 30000 / jle') compares them signed, so a negative reserve is not clamped
-        if(_players[itr_players].gold_reserve > MAX_GOLD_RESERVE)
-        {
-            _players[itr_players].gold_reserve = MAX_GOLD_RESERVE;
-        }
-
-        if(_players[itr_players].mana_reserve > MAX_MANA_RESERVE)
-        {
-            _players[itr_players].mana_reserve = MAX_MANA_RESERVE;
-        }
-
-    }
+    OldGameBridge::LimitReserves();
 
 
 
@@ -1017,7 +1002,7 @@ void Next_Turn_Calc(void)
     {
         uint64_t ntc_end_ms = Platform_Get_Millies();
         uint64_t ntc_dur_ms = ntc_end_ms - ntc_start_ms;
-        LOG_INFO(LOG_CAT_NEXTTURN, "[GOLD] END Next_Turn_Calc: gold_reserve=%d", _players[0].gold_reserve);
+        LOG_INFO(LOG_CAT_NEXTTURN, "[GOLD] END Next_Turn_Calc: gold_reserve=%d", (int)_players[0].gold_reserve);
 /* CLAUDE */ #undef PHASE
     }
 #endif
@@ -1250,60 +1235,6 @@ Done:
 
 
 // MGC o056p16
-// WZD o121p02
-// AKA Player_Nominal_Skill()
-// BinAlgo: Wizard_Casting_Skill()
-/*
-    Nope. ¿ estimate the square root of a number ?
-    Nope. ¿ the Babylonian method AKA the Newton-Raphson method ?
-    Nope. ¿ CORDIC Algorithm - Successive Approximation?
-    https://www.kindfortress.com/2018/04/24/design-patterns-triangular-scoring/
-    https://en.wikipedia.org/wiki/Triangular_number
-    https://en.wikipedia.org/wiki/File:Triangular_Numbers_Plot.svg
-*/
-/**
- * @brief Converts stored casting-skill investment into nominal base skill.
- *
- * @details
- * Reads `_players[player_idx].spell_casting_skill` as the invested skill-point
- * total and walks upward through the triangular growth thresholds used by the
- * game to derive the corresponding base casting skill. Each loop iteration
- * adds the next even increment to an accumulator until the stored investment
- * is no longer greater than the running threshold, then applies the Archmage
- * bonus if present.
- *
- * This makes the function the inverse of the startup skill-growth loop used
- * when initializing player casting skill from a target nominal value.
- *
- * @param player_idx Index into the global `_players[]` table.
- *
- * @return The player's nominal base casting skill, including the +10 Archmage
- *         bonus when `_players[player_idx].archmage > 0`.
- *
- * @note The computation uses `_players[player_idx].spell_casting_skill` as a
- *       cumulative investment total rather than a direct displayed skill value.
- */
-int16_t Player_Base_Casting_Skill(int16_t player_idx)
-{
-    int32_t num;
-    int16_t casting_skill;
-    int16_t twos;
-    twos = 0;
-    casting_skill = 0;
-    num = 0;
-    while(_players[player_idx].spell_casting_skill > num)
-    {
-        casting_skill++;
-        twos += 2;      // { 2, 4,  6,  8, 10, 12, 14, 16, 18,  20 ... }
-        num += twos;    // { 2, 6, 12, 20, 30, 42, 56, 72, 90, 110, ... }
-        // count of twos   { 1, 3,  6, 10, 15, 21, 28, 36, 45,  55, ... }
-    }
-    if(_players[player_idx].archmage > 0)
-    {
-        casting_skill += 10;
-    }
-    return casting_skill;
-}
 
 
 // WZD o121p03
@@ -1315,7 +1246,7 @@ int16_t Casting_Cost(int16_t player_idx, int16_t spell_idx, int16_t combat_flag)
     int16_t itr_players;
     int16_t casting_cost;  // _SI_
 
-    cast_cost_reduction = Casting_Cost_Reduction(player_idx, spell_idx);
+    cast_cost_reduction = OldGameBridge::GetCastingCostReduction(player_idx, spell_idx);
 
     casting_cost = spell_data_table[spell_idx].casting_cost;
 
@@ -1362,83 +1293,6 @@ int16_t Casting_Cost(int16_t player_idx, int16_t spell_idx, int16_t combat_flag)
     /* CLAUDE */  /* REBUG */  casting_cost = (casting_cost - (((int32_t)casting_cost * (int32_t)cast_cost_reduction) / 100));  /* asm: LXMUL@ / LDIV@ */
 
     return casting_cost;
-}
-
-
-// WZD o121p04
-// drake178: WIZ_CastingCostBonus()
-int16_t Casting_Cost_Reduction(int16_t player_idx, int16_t spell_idx)
-{
-    int16_t Spellbooks;
-    int16_t Over7_Books;
-    int16_t casting_cost_reduction;  // _CX_
-
-    casting_cost_reduction = 0;
-
-    if(spell_data_table[spell_idx].magic_realm == 5)  /* _Arcane */
-    {
-        Spellbooks = 0;
-    }
-    else
-    {
-        Spellbooks = _players[player_idx].spellranks[spell_data_table[spell_idx].magic_realm];
-    }
-
-    if(Spellbooks > 7)
-    {
-        Over7_Books = (Spellbooks - 7);
-        casting_cost_reduction = (Over7_Books * 10);
-    }
-
-    if(
-        (spell_data_table[spell_idx].magic_realm == 0) &&  /* _Nature */
-        (_players[player_idx].nature_mastery > 0)
-    )
-    {
-        casting_cost_reduction += 15;
-    }
-
-    if(
-        (spell_data_table[spell_idx].magic_realm == 1) &&  /* _Sorcery */
-        (_players[player_idx].sorcery_mastery > 0)
-    )
-    {
-        casting_cost_reduction += 15;
-    }
-
-    if(
-        (spell_data_table[spell_idx].magic_realm == 2) &&  /* _Chaos */
-        (_players[player_idx].chaos_mastery > 0)
-    )
-    {
-        casting_cost_reduction += 15;
-    }
-
-    if(
-        (_players[player_idx].artificer > 0) &&
-        (spell_data_table[spell_idx].type == 11)  /* scc_Crafting_Spell */
-    )
-    {
-        casting_cost_reduction += 50;
-    }
-
-    if(
-        (_players[player_idx].conjurer > 0) &&
-        (spell_data_table[spell_idx].type == 0)  /* scc_Summoning */
-    )
-    {
-        casting_cost_reduction += 25;
-    }
-
-    if(
-        (spell_data_table[spell_idx].magic_realm == 5) &&  /* _Arcane */
-        (_players[player_idx].runemaster > 0)
-    )
-    {
-        casting_cost_reduction += 25;
-    }
-
-    return casting_cost_reduction;
 }
 
 
@@ -1772,7 +1626,7 @@ void Cheat_Power(void)
         _players[itr1].mana_reserve = 10000;
         _players[itr1].gold_reserve = 10000;
         _players[itr1].spell_casting_skill = 10000;
-        _players[itr1].Nominal_Skill = Player_Base_Casting_Skill(itr1);
+        _players[itr1].Nominal_Skill = OldGameBridge::GetCastingSkill(itr1);
         _players[itr1].Skill_Left = _players[itr1].Nominal_Skill;
         for(itr2 = 0; itr2 <= 5; itr2++)
         {
@@ -2594,149 +2448,6 @@ void City_Apply_Production(int16_t city_idx)
 }
 
 
-// WZD o140p04
-// drake178: WIZ_GoldIncomes()
-void Update_Players_Gold_Reserve(void)
-{
-    int16_t normal_units[NUM_PLAYERS] = { 0, 0, 0, 0, 0, 0 };
-    int16_t food_incomes[NUM_PLAYERS] = { 0, 0, 0, 0, 0, 0 };
-    int16_t gold_incomes[NUM_PLAYERS] = { 0, 0, 0, 0, 0, 0 };
-    int16_t Excess_Food = 0;
-    int16_t itr_players = 0;  // _SI_
-    int16_t itr_heroes = 0;  // _DI_
-    int16_t itr_cities = 0;  // _SI_
-
-    // for(itr_players = 0; itr_players < _num_players; itr_players++)
-    // VS complains about leaving elements in the array uninitialized, even though they can never be accessed
-    // for (itr_players = 0; itr_players < 6; itr_players++)
-    // NM. Access Violation for player 5
-    for(itr_players = 0; itr_players < _num_players; itr_players++)
-    {
-        gold_incomes[itr_players] = 0;
-        food_incomes[itr_players] = 0;
-
-        for(itr_heroes = 0; itr_heroes < NUM_HEROES; itr_heroes++)
-        {
-            if(_players[itr_players].Heroes[itr_heroes].unit_idx > -1)
-            {
-
-                if(HERO_NOBLE(itr_players, _UNITS[_players[itr_players].Heroes[itr_heroes].unit_idx].type))
-                {
-                    gold_incomes[itr_players] += 10;
-                }
-            }
-        }
-    }
-
-    for(itr_cities = 0; itr_cities < _cities; itr_cities++)
-    {
-        if(_CITIES[itr_cities].owner_idx != -1)
-        {
-            gold_incomes[_CITIES[itr_cities].owner_idx] += (_CITIES[itr_cities].gold_units - _CITIES[itr_cities].building_maintenance);
-            Excess_Food = _CITIES[itr_cities].food_units - _CITIES[itr_cities].population;
-            if(Excess_Food < 0) { Excess_Food = 0; }
-            food_incomes[_CITIES[itr_cities].owner_idx] += (Excess_Food / 2);
-        }
-    }
-
-    Players_Normal_Units(&normal_units[0]);
-
-    for(itr_players = 0; itr_players < _num_players; itr_players++)
-    {
-        food_incomes[itr_players] -= (normal_units[itr_players] / 2);
-        
-        if(food_incomes[itr_players] < 0)
-        {
-            food_incomes[itr_players] = 0;
-        }
-
-        /* CLAUDE */  // if((gold_incomes[itr_players] + food_incomes[itr_players]) < MAX_SINT2)
-        /* CLAUDE */  // {
-        /* CLAUDE */  //     _players[itr_players].gold_reserve += (gold_incomes[itr_players] + food_incomes[itr_players]);
-        /* CLAUDE */  // }
-        /* CLAUDE */  // else
-        /* CLAUDE */  // {
-        /* CLAUDE */  //     _players[itr_players].gold_reserve = MAX_SINT2;
-        /* CLAUDE */  // }
-        /* CLAUDE */  /* REBUG */  // asm (ovr140/Update_Players_Gold_Reserve.asm 246-288): 'mov dx, 32000 / sub dx, [gold_reserve] / cmp ax, dx / jle' - the income is compared with the room left below 32000, not with 32000
-        if((gold_incomes[itr_players] + food_incomes[itr_players]) > (MAX_SINT2 - _players[itr_players].gold_reserve))
-        {
-            _players[itr_players].gold_reserve = MAX_SINT2;
-        }
-        else
-        {
-            _players[itr_players].gold_reserve += (gold_incomes[itr_players] + food_incomes[itr_players]);
-        }
-
-        /* CLAUDE */  // if(_players[itr_players].gold_reserve < 0)
-        /* CLAUDE */  /* REBUG */  // gold_reserve is uint16_t in ReMoM, so '< 0' was never true; the asm (294-295 'cmp [gold_reserve], 0 / jge') is a signed compare
-        if(_players[itr_players].gold_reserve < 0)
-        {
-            _players[itr_players].gold_reserve = 0;
-        }
-
-    }
-
-}
-
-
-// WZD o140p05
-// drake178: WIZ_PowerIncomes()
-// OON XREF: Next_Turn_Calc()
-/*
-    sets
-    _players[itr_players].research_cost_remaining
-    _players[itr_players].mana_reserve
-    _players[itr_players].spell_casting_skill
-
-*/
-void Players_Apply_Magic_Power(void)
-{
-    int16_t research_income = 0;
-    int16_t mana_income = 0;
-    int16_t skill_income = 0;
-    int16_t itr_players = 0;  // _SI_
-
-    for(itr_players = 0; itr_players < _num_players; itr_players++)
-    {
-        if(_players[itr_players].casting_spell_idx != ToIndex(ESpell::SpellOfReturn))
-        {
-            Player_Magic_Power_Income_Total(&mana_income, &research_income, &skill_income, itr_players);
-        }
-
-        if(_players[itr_players].research_cost_remaining <= research_income)
-        {
-            _players[itr_players].research_cost_remaining = 0;
-        }
-        else
-        {
-            _players[itr_players].research_cost_remaining -= research_income;
-        }
-
-        if((MAX_SINT2 - _players[itr_players].mana_reserve) >= mana_income)
-        {
-            _players[itr_players].mana_reserve += mana_income;
-        }
-        else
-        {
-            _players[itr_players].mana_reserve = MAX_SINT2;
-        }
-
-        // 'Archmage' Special Ability 50% bonus to all mana spent on increasing skill
-        // ¿ vs. Calc_Nominal_Skill() ?
-        if(_players[itr_players].archmage > 0)
-        {
-            _players[itr_players].spell_casting_skill += ((skill_income * 3) / 2);
-        }
-        else
-        {
-            _players[itr_players].spell_casting_skill += skill_income;
-        }
-    }
-
-}
-
-
 // WZD o140p06
 // drake178: WIZ_ProcessUpkeep()
 /*
@@ -2806,16 +2517,6 @@ void Players_Apply_Upkeeps(void)
 
         }
 
-        _players[itr].gold_reserve = (_players[itr].gold_reserve - gold_upkeeps[itr]);
-
-        /* CLAUDE */  // if(_players[itr].gold_reserve < 0)
-        /* CLAUDE */  /* REBUG */  // gold_reserve is uint16_t in ReMoM, so '< 0' was never true; the asm (ovr140/Players_Apply_Upkeeps.asm 177-178 'cmp [gold_reserve], 0 / jge') is a signed compare  /* CLAUDE: fixed in MOM_DAT.h, s_WIZARD.gold_reserve is now int16_t, so the line below is the asm's signed compare */
-        if(_players[itr].gold_reserve < 0)
-        {
-
-            _players[itr].gold_reserve = 0;
-
-        }
 
         mana_upkeeps[itr] = Player_Armies_And_Enchantments_Mana_Upkeep(itr);
 
@@ -2830,16 +2531,7 @@ void Players_Apply_Upkeeps(void)
 
         }
 
-        _players[itr].mana_reserve = (_players[itr].mana_reserve - mana_upkeeps[itr]);
-
-        /* CLAUDE */  // if(_players[itr].mana_reserve < 0)
-        /* CLAUDE */  /* REBUG */  // mana_reserve is uint16_t in ReMoM, so '< 0' was never true; the asm (ovr140/Players_Apply_Upkeeps.asm 246-247 'cmp [mana_reserve], 0 / jge') is a signed compare  /* CLAUDE: fixed in MOM_DAT.h, s_WIZARD.mana_reserve is now int16_t, so the line below is the asm's signed compare */
-        if(_players[itr].mana_reserve < 0)
-        {
-
-            _players[itr].mana_reserve = 0;
-
-        }
+        OldGameBridge::PayUpkeep(itr, gold_upkeeps[itr], mana_upkeeps[itr]);
 
     }
 
@@ -3404,7 +3096,7 @@ int16_t Human_Mana_Upkeep_Shortfall__NIU(void)
     int16_t mana_income = 0;  // _SI_
     int16_t mana_upkeep = 0;  // _DI_
 
-    Players_Update_Magic_Power();
+    OldGameBridge::UpdateMagicPower();
 
     mana_income = ((_players[HUMAN_PLAYER_IDX].mana_ratio * _players[HUMAN_PLAYER_IDX].Power_Base) / 100);
 
@@ -3795,7 +3487,7 @@ void All_Players_Apply_Spell_Casting(void)
 
             _players[itr_players].Skill_Left += Player_Hero_Casting_Skill(itr_players);
 
-            _players[itr_players].Nominal_Skill = Player_Base_Casting_Skill(itr_players);
+            _players[itr_players].Nominal_Skill = OldGameBridge::GetCastingSkill(itr_players);
 
             if(_players[itr_players].casting_spell_idx > 0)
             {

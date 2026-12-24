@@ -78,14 +78,8 @@ void All_Colony_Calculations(void);
 // WZD o121p01
 int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy, int16_t wp, int16_t R_Param);
 
-// WZD o121p02
-int16_t Player_Base_Casting_Skill(int16_t player_idx);
-
 // WZD o121p03
 int16_t Casting_Cost(int16_t player_idx, int16_t spell_idx, int16_t combat_flag);
-
-// WZD o121p04
-int16_t Casting_Cost_Reduction(int16_t player_idx, int16_t spell_idx);
 
 // WZD o121p05
 int16_t Player_Hero_Count(int16_t player_idx);
@@ -131,12 +125,6 @@ void Initialize_Reports(void);
 
 // WZD o140p03
 void City_Apply_Production(int16_t city_idx);
-
-// WZD o140p04
-void Update_Players_Gold_Reserve(void);
-
-// WZD o140p05
-void Players_Apply_Magic_Power(void);
 
 // WZD o140p06
 void Players_Apply_Upkeeps(void);

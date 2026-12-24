@@ -15,6 +15,7 @@
 #include "MainScr.h"  /* Build_Unit_Stack() */
 #include "Spellbook.h"
 #include "NEXTTURN.h" /* Delete_Dead_Units() */
+#include "OldGameWizards.h"
 #include "UNITSTK.h"  /* WIZ_NextIdleStack() */
 
 #include "stu_compat.h"  /* stu_strcmp -- scenario selection */
@@ -37,7 +38,7 @@ void TST_Cheat_Power(int16_t player_idx)
     _players[player_idx].mana_reserve = 32767;  // MAX_SINT32
 
     _players[player_idx].spell_casting_skill = 32767;  // MAX_SINT32
-    _players[player_idx].Nominal_Skill = Player_Base_Casting_Skill(player_idx);  // 181
+    _players[player_idx].Nominal_Skill = OldGameBridge::GetCastingSkill(player_idx);  // 181
     _players[player_idx].Skill_Left = _players[player_idx].Nominal_Skill;
 
 }
@@ -111,7 +112,7 @@ static void TST_Scenario_Som_Ready(int16_t player_idx)
     TST_Learn_Spell(player_idx, ToIndex(ESpell::SpellOfMastery));
     TST_Cheat_Power(player_idx);
 
-    LOG_INFO(LOG_CAT_GENERAL, "[TST] scenario 'som_ready': player %d knows Spell of Mastery; mana=%d skill=%d skill_left=%d", player_idx, _players[player_idx].mana_reserve, _players[player_idx].spell_casting_skill, _players[player_idx].Skill_Left);
+    LOG_INFO(LOG_CAT_GENERAL, "[TST] scenario 'som_ready': player %d knows Spell of Mastery; mana=%d skill=%d skill_left=%d", player_idx, (int)_players[player_idx].mana_reserve, (int)_players[player_idx].spell_casting_skill, (int)_players[player_idx].Skill_Left);
 }
 
 
@@ -156,7 +157,7 @@ static void TST_Scenario_Som_Casting(int16_t player_idx)
     _players[player_idx].casting_cost_original = (uint16_t)spell_data_table[ToIndex(ESpell::SpellOfMastery)].casting_cost;
     _players[player_idx].casting_cost_remaining = (uint16_t)one_turn_of_casting;
 
-    LOG_INFO(LOG_CAT_GENERAL, "[TST] scenario 'som_casting': player %d mid-cast on Spell of Mastery; cost_original=%d cost_remaining=%d nominal_skill=%d", player_idx, _players[player_idx].casting_cost_original, _players[player_idx].casting_cost_remaining, _players[player_idx].Nominal_Skill);
+    LOG_INFO(LOG_CAT_GENERAL, "[TST] scenario 'som_casting': player %d mid-cast on Spell of Mastery; cost_original=%d cost_remaining=%d nominal_skill=%d", player_idx, _players[player_idx].casting_cost_original, _players[player_idx].casting_cost_remaining, (int)_players[player_idx].Nominal_Skill);
 }
 
 

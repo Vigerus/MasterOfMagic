@@ -69,6 +69,7 @@
 #include "CMBTDEF.h"
 #include "CMBTMVPT.h"
 #include "Combat.h"
+#include "OldGameWizards.h"
 
 
 
@@ -551,7 +552,7 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
                 available_mana_pool = Combat_Spellbook_Mana_Adder_Screen(spell_idx, selected_page_slot, caster_idx);
                 if(caster_idx >= CASTER_IDX_BASE)
                 {
-                    effective_cost = (available_mana_pool - ((available_mana_pool * Casting_Cost_Reduction(player_idx, spell_idx)) / 100));
+                    effective_cost = (available_mana_pool - ((available_mana_pool * OldGameBridge::GetCastingCostReduction(player_idx, spell_idx)) / 100));
                 }
                 else
                 {
@@ -645,7 +646,7 @@ int16_t Combat_Cast_Spell(int16_t caster_idx, int16_t wx, int16_t wy, int16_t wp
                 if(caster_idx >= CASTER_IDX_BASE)
                 {
                     /* OGBUG: ignores Evil Omens */
-                    effective_cost = (available_mana_pool - ((available_mana_pool * Casting_Cost_Reduction(player_idx, spell_idx)) / 100));
+                    effective_cost = (available_mana_pool - ((available_mana_pool * OldGameBridge::GetCastingCostReduction(player_idx, spell_idx)) / 100));
                 }
                 else
                 {

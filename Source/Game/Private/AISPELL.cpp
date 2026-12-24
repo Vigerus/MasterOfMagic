@@ -42,6 +42,7 @@ Module: AITECH
 #include <string.h>
 
 #include "AISPELL.h"
+#include "OldGameWizards.h"
 
 
 // WZD dseg:70F8                                                 BEGIN:  ovr156 - Initialized Data
@@ -309,8 +310,6 @@ int16_t AI_Spell_Research_Select(int16_t player_idx)
     int32_t highest_cost = 0;
     int32_t weight_long_total = 0;
     int16_t cnd_category = 0;
-    int16_t skill_income = 0;
-    int16_t mana_income = 0;
     int16_t research_income = 0;
     int16_t itr2 = 0;
     int16_t research_bonus = 0;
@@ -352,7 +351,7 @@ int16_t AI_Spell_Research_Select(int16_t player_idx)
     AI_Update_Magic_Power(player_idx);
 
     /* OGBUG  research_income comes back including the research bonus of the spell set just above (ESpell::EarthToMud: Sage Master, Nature Mastery, Nature books), not of any candidate; the candidate_costs below are also divided by a research bonus, so the (cost / 20) and (cost / 50) vs research_income tests count a research bonus on both sides */
-    Player_Magic_Power_Income_Total(&mana_income, &research_income, &skill_income, player_idx);
+    research_income = OldGameBridge::GetMagicIncome(player_idx).Research;
 
     for(itr = 0; itr < candidate_count; itr++)
     {
@@ -366,7 +365,7 @@ int16_t AI_Spell_Research_Select(int16_t player_idx)
         }
 
         /* OGBUG  passes the candidate's magic_realm (sbr_Nature 0 .. sbr_Arcane 5) where Player_Spell_Research_Bonus() takes a spell index, so each candidate gets the bonus of spell #<realm>: a Nature candidate gets spell 0 'None' (realm -1, so no realm bonus); a Sorcery / Chaos / Life / Death / Arcane candidate gets one of spells 1-5 (all Nature, none a summoning), so Nature Mastery and Nature books apply to it; the candidate's own Mastery / books / Runemaster and Conjurer never apply; only Sage Master is applied as intended */
-        research_bonus = Player_Spell_Research_Bonus(player_idx, spell_data_table[research_spells[itr]].magic_realm);
+        research_bonus = OldGameBridge::GetResearchBonus(player_idx, spell_data_table[research_spells[itr]].magic_realm);
 
         candidate_costs[itr] = (uint16_t)(((int32_t)candidate_costs[itr] * 100) / ((int32_t)research_bonus + 100));
     }

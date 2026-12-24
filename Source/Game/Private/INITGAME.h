@@ -66,9 +66,6 @@ void Hero_Slot_Types_MGC(int16_t unit_type_idx, int16_t item_slots[]);
 // WIZ_ConsolidateBooks()
 void Consolidate_Spell_Book_Realms(int16_t player_idx);
 
-// MGC o56p16
-int16_t Player_Base_Casting_Skill(int16_t player_idx);
-
 // MGC o56p17
 // RNG_WeightedPick16()
 

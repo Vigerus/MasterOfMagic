@@ -27,6 +27,7 @@
 #include "UNITTYPE.h"   // WTFMATE
 
 #include "stu_compat.h"
+#include "OldGameWizards.h"
 
 #include <string.h>     /* memcpy() memset(), stu_strcat(), stu_strcpy(); */
 
@@ -190,7 +191,7 @@ void Mirror_Screen(int16_t player_idx, int16_t origin_x1, int16_t origin_y1, int
 
     Deactivate_Help_List();
 
-    Players_Update_Magic_Power();
+    OldGameBridge::UpdateMagicPower();
 
     Deactivate_Auto_Function();
 

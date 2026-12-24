@@ -36,6 +36,7 @@
 #include "UnitMove.h"
 
 #include "AIDUDES.h"
+#include "OldGameWizards.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -135,8 +136,8 @@ static void AI_Log_Metrics(void)
         _players[HUMAN_PLAYER_IDX].name,
         unit_counts[HUMAN_PLAYER_IDX],
         city_counts[HUMAN_PLAYER_IDX],
-        _players[HUMAN_PLAYER_IDX].gold_reserve,
-        _players[HUMAN_PLAYER_IDX].mana_reserve);
+        (int)_players[HUMAN_PLAYER_IDX].gold_reserve,
+        (int)_players[HUMAN_PLAYER_IDX].mana_reserve);
 
     for (player_idx = 1; player_idx < _num_players; player_idx++)
     {
@@ -145,8 +146,8 @@ static void AI_Log_Metrics(void)
             _players[player_idx].name,
             unit_counts[player_idx],
             city_counts[player_idx],
-            _players[player_idx].gold_reserve,
-            _players[player_idx].mana_reserve,
+            (int)_players[player_idx].gold_reserve,
+            (int)_players[player_idx].mana_reserve,
             _FORTRESSES[player_idx].active);
     }
 
@@ -590,7 +591,7 @@ void AI_Update_Magic_Power(int16_t player_idx)
     int16_t itr_realms = 0;
     int16_t desired_magic_investment_type = 0;
 
-    base_casting_skill = Player_Base_Casting_Skill(player_idx);
+    base_casting_skill = OldGameBridge::GetCastingSkill(player_idx);
 
     mana_reserve = _players[player_idx].mana_reserve;
 
@@ -665,7 +666,7 @@ void AI_Update_Magic_Power(int16_t player_idx)
             }
 
             if(
-                (Player_Base_Casting_Skill(player_idx) > 100)
+                (OldGameBridge::GetCastingSkill(player_idx) > 100)
                 &&
                 (Random(3) == 1)
             )

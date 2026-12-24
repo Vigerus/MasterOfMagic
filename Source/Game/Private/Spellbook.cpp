@@ -40,6 +40,7 @@
 
 #include "Spellbook.h"
 #include "STU_LOG.h"
+#include "OldGameWizards.h"
 
 // Combat.C
 // WZD dseg:C520
@@ -592,7 +593,6 @@ void Build_Spellbook(int16_t spell_list_type, int16_t page_spell_count)
     int16_t hero_casting_skill = 0;
     int16_t itr2 = 0;
     int16_t total_pages = 0;
-    int16_t bogus_placeholder = 0;  // DNE in Dasm;  uses total_pages
     int16_t research_bonus_percentage;  // DNE in Dasm;  uses total_pages
     int16_t research_points = 0;
     int16_t itr1 = 0;
@@ -609,15 +609,15 @@ void Build_Spellbook(int16_t spell_list_type, int16_t page_spell_count)
     SBK_Group_6_Count = 0;      // Combat Spells or Sorcery
     m_spell_list_count = 0;
     m_spellbook_page_count = 0;
-    Players_Update_Magic_Power();
-    Player_Magic_Power_Distribution(&bogus_placeholder, &bogus_placeholder, &research_points, HUMAN_PLAYER_IDX);
+    OldGameBridge::UpdateMagicPower();
+    research_points = OldGameBridge::GetResearchPoints(HUMAN_PLAYER_IDX);
     for(itr_magic_realms = 0; itr_magic_realms < NUM_MAGIC_REALMS; itr_magic_realms++)
     {
         /* OGBUG  the realm's rate is taken from its FIRST spell (spell_idx 1, 41, 81, 121, 161, 201); Player_Spell_Research_Bonus() adds Conjurer's +25% for a summoning spell, and the first Death (ESpell::Skeletons) and Arcane (ESpell::MagicSpirit) spells are summons, so every Death and Arcane research estimate gets Conjurer's +25% */
-        research_bonus_percentage = Player_Spell_Research_Bonus(HUMAN_PLAYER_IDX, ((itr_magic_realms * NUM_SPELLS_PER_MAGIC_REALM) + 1));  // {1, 41, 81, 121, 161, 201}
+        research_bonus_percentage = OldGameBridge::GetResearchBonus(HUMAN_PLAYER_IDX, ((itr_magic_realms * NUM_SPELLS_PER_MAGIC_REALM) + 1));  // {1, 41, 81, 121, 161, 201}
         g_research_income_by_realm[itr_magic_realms] = research_points + ((research_points * research_bonus_percentage) / 100);
     }
-    _players[HUMAN_PLAYER_IDX].Nominal_Skill = Player_Base_Casting_Skill(HUMAN_PLAYER_IDX);
+    _players[HUMAN_PLAYER_IDX].Nominal_Skill = OldGameBridge::GetCastingSkill(HUMAN_PLAYER_IDX);
     // WIZ_ManaPerTurn = (((_players[HUMAN_PLAYER_IDX].mana_ratio * _players[HUMAN_PLAYER_IDX].Power_Base) / 100) - Player_Armies_And_Enchantments_Mana_Upkeep(HUMAN_PLAYER_IDX));
     /* OGBUG  the product is a 16-bit imul whose high word the cwd before idiv throws away: once mana_ratio x Power_Base passes 32767 (e.g. Power_Base 328+ at 100% mana) the dividend wraps negative, so WIZ_ManaPerTurn and the g_spellbook_cast_mana_limit / turns-to-cast figures built from it use a wrong, negative mana income */
     /* CLAUDE */  /* REBUG */  WIZ_ManaPerTurn = (((int16_t)(_players[HUMAN_PLAYER_IDX].mana_ratio * _players[HUMAN_PLAYER_IDX].Power_Base) / 100) - Player_Armies_And_Enchantments_Mana_Upkeep(HUMAN_PLAYER_IDX));  /* asm: imul [Power_Base] / cwd / idiv bx */
@@ -712,7 +712,7 @@ int16_t Player_Spell_Turns_To_Cast(int16_t player_idx, int16_t spell_idx)
     int16_t spell_cost = 0;
     int16_t useable_mana = 0;  // _DI_
 
-    _players[player_idx].Nominal_Skill = Player_Base_Casting_Skill(player_idx);
+    _players[player_idx].Nominal_Skill = OldGameBridge::GetCastingSkill(player_idx);
 
     mana_income = (((_players[player_idx].mana_ratio * _players[player_idx].Power_Base) / 100) - Player_Armies_And_Enchantments_Mana_Upkeep(player_idx));
 

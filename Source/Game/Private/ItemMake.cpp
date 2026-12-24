@@ -35,6 +35,7 @@
 #include <string.h>
 
 #include "ItemMake.h"
+#include "OldGameWizards.h"
 
 
 
@@ -646,7 +647,7 @@ static void Item_Make_Screen_Draw(void)
 
     x_start = Print(198, 185, cnst_Cost_Col);
 
-    cost_reduction = Casting_Cost_Reduction(HUMAN_PLAYER_IDX, ToIndex(ESpell::EnchantItem));
+    cost_reduction = OldGameBridge::GetCastingCostReduction(HUMAN_PLAYER_IDX, ToIndex(ESpell::EnchantItem));
 
     item_cost = m_itemmake_item_cost;
 
@@ -1646,7 +1647,7 @@ Item_Make_Screen_Loop:  /* CLAUDE */  /* REBUG */  // asm: loc_95F5C: jmp loc_96
 
     /* CLAUDE */  /* REBUG */  // asm: loc_9652E follows the while test (loc_96525); a declined confirmation jumps back to loc_95F5C, the while test
     /* OGBUG  the Artificer / Runemaster discount comes off the returned casting cost only; the item already built in _ITEMS[137] by Create_Item_Record() keeps its full cost, and Destroy_Item() pays half of that, so with both retorts (25% paid) smashing the item returns more mana than it cost */
-    cost_reduction = Casting_Cost_Reduction(HUMAN_PLAYER_IDX, ToIndex(ESpell::EnchantItem));
+    cost_reduction = OldGameBridge::GetCastingCostReduction(HUMAN_PLAYER_IDX, ToIndex(ESpell::EnchantItem));
 
     m_itemmake_item_cost -= ((m_itemmake_item_cost * cost_reduction) / 100);
 

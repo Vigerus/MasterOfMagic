@@ -47,7 +47,7 @@ MoO2  Module: LOADSAVE
 #include "CITYCALC.h"
 #include "Combat.h"
 #include "Explore.h"
-#include "INITGAME.h"  /* Player_Base_Casting_Skill() */
+#include "INITGAME.h"
 #include "LOADER.h"
 #include "MainScr.h"
 #include "MainScr_Maps.h"
@@ -68,6 +68,7 @@ MoO2  Module: LOADSAVE
 
 #include "LoadScr.h"
 #include "OldGameData.h"
+#include "OldGameWizards.h"
 
 
 
@@ -959,7 +960,7 @@ void Init_Overland(void)
     skill_staff_locked = 0;
     mana_staff_locked = 0;
     research_staff_locked = 0;
-    _players[HUMAN_PLAYER_IDX].Nominal_Skill = Player_Base_Casting_Skill(HUMAN_PLAYER_IDX);
+    _players[HUMAN_PLAYER_IDX].Nominal_Skill = OldGameBridge::GetCastingSkill(HUMAN_PLAYER_IDX);
 
     // NIU?  CRP_OVL_MapWindowX = 0;
     // NIU?  CRP_OVL_MapWindowY = 0;
@@ -1106,7 +1107,7 @@ MoO2
     }
 
 
-    Players_Update_Magic_Power();  /* first set of _players[].Power_Base */
+    OldGameBridge::UpdateMagicPower();  /* first set of _players[].Power_Base */
     g_spellbook_last_left_page = 0;
     g_combat_spellbook_left_page = 0;
     g_first_research_page = 0;

@@ -124,12 +124,6 @@ void City_Screen_Garrison_Window_Picture_Coords(int16_t stack_idx, int16_t * x1,
 // WZD o55p33
 void All_City_Removed_Buildings(void);
 
-// WZD o55p34
-void Player_Add_Gold(int16_t player_idx, int16_t gold_amount);
-
-// WZD o55p35
-void Player_Add_Mana(int16_t player_idx, int16_t mana);
-
 // WZD o55p36
 int16_t City_Enchantment_HelpIdx(int16_t city_enchantment_idx);
 
