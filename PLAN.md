@@ -69,8 +69,8 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 3b | **Units: mercenaries** | `Generate_Mercenaries` is gone |
-| 4 | **Units: create and hire** | `Create_Unit`, `Hire_Hero` and `Apply_Chaos_Channels` are gone |
+| 3b | **Units: mercenaries and Chaos Channels** | `Generate_Mercenaries` and `Apply_Chaos_Channels` are gone |
+| 4 | **Units: create and hire** | `Create_Unit` and `Hire_Hero` are gone |
 | 5 | **Units: lose** | `Kill_Unit` and `Unit_Base_Level` are gone, `Evict_Weakest_Unit` asks the module |
 | 6 | **Towns: corrections and merge.** The decisions below | `module/towns` is in `modules`, its comparisons pass without corrections of their own |
 | 7 | **Towns: connect** | the module owns the towns, `_CITIES`, `_city_queues` and `_FORTRESSES` are windows |
