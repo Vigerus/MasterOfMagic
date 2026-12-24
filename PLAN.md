@@ -61,7 +61,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | Module | State |
 |---|---|
 | [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md), [World](Source/World/CLAUDE.md) (lairs) | connected |
-| [Units](Source/Units/CLAUDE.md) | heroes, items and vaults connected. The units themselves work on the branch `wip/units`, with tests, games and battles the same as before; tests of their own are missing. The old code still calculates most of it |
+| [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. The old code still calculates most of it |
 | [Towns](Source/Towns/CLAUDE.md) | written and tested on the branch `module/towns`, not merged |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
@@ -69,7 +69,6 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 1 | **Units: connect.** Finish `wip/units` | everything written to `_UNITS` goes to the module, also in battles, with tests for dead, recalled and summoned units |
 | 2 | **Units: numbers.** Upkeep, food, fame, moves, hits, movement of a stack, boat riders come from the module | `Unit_Gold_Upkeep`, `Unit_Mana_Upkeep`, `Player_Armies_...`, `Player_Fame`, `Unit_Moves2`, `Unit_Hit_Points`, `Army_Moves2`, `Army_Movement_Modes`, `Army_Boatriders` are gone |
 | 3 | **Units: the turn.** Moves, healing, levels, mercenaries | `Heal_All_Units`, `Do_All_Units_XP_Check`, `Generate_Mercenaries`, `Calc_Unit_Level` and the unit part of `Update_Units_MvsSts` are gone. The window for a hero's new level comes from the event |
 | 4 | **Units: create and hire** | `Create_Unit`, `Hire_Hero` and `Apply_Chaos_Channels` are gone |
@@ -119,6 +118,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 - Static data goes to a module as a `const` table in its constructor (`FUnitTypeTable`, `FSpellTable`), with only the fields that are used. The bridge fills them from the old tables.
 - Old and new side by side: `OldGameBridge` in Game. See its [CLAUDE.md](Source/Game/CLAUDE.md).
 - A connected module owns its data. The old global keeps its place and size, but writing to one of its fields goes to the module (`TOldWizardField`). Tried with Wizards: about 270 places in 26 files write these fields, and only about 45 lines had to be changed (pointers to a field, and text output). When few places write a table, it becomes `const` instead, and changes go through functions (`_LAIRS`, `_HEROES2`, `_ITEMS`).
+- The window `_UNITS` costs time, because every write looks for the unit in a list: 120 computer turns took 7.1 s of processor time before and 9.6 s with it (Debug), about 0.02 s more per turn. Accepted while old and new live side by side.
 - An old function that a module replaces is removed when the module is connected, and so are the tests that compare with it. The unit tests and the recorded games stay.
 - Magic realms are plain numbers in the `sbr_` order in the new interfaces, until `ERealm` is decided.
 - Overland enchantments belong to Spells, but Units needs them. They are passed in as `FOverlandEnchantmentSet`, a plain set.

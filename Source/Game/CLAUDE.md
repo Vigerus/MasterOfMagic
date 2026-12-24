@@ -14,7 +14,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - It has the old functions behind the new interfaces (`CreateUnits()`, `CreateBattles()`), so a new module can run on a real world before the modules it needs are converted.
 - `Connect()` gives it the one pointer to the session. `FGameInstance` calls it (`FOldGame` in the tests). It is the only one allowed, and only for old code.
 
-**A connected module owns its data, and the old global is a window onto it.** So far these are `_players` with the module Wizards, `_LAIRS` with World, and `_HEROES2`, `_ITEMS` and the vaults in `_players` with Units. For `_players`:
+**A connected module owns its data, and the old global is a window onto it.** So far these are `_players` with the module Wizards, `_LAIRS` with World, and `_UNITS`, `_HEROES2`, `_ITEMS`, and the heroes and vaults in `_players` with Units. For `_players`:
 
 - The fields have the type `TOldWizardField` (Engine, `OldField.h`) and are used as before. Reading reads the window. Writing goes to the module at once.
 - `OldGameBridge::GetWizards()` is the module. What is changed through it is in the window at once, too. Never change the module of the session past it while old code runs.
@@ -29,6 +29,14 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 `_HEROES2` is `const` in the same way: changes go through `OldGameHeroes.h`, `AreHeroesInStep()` checks both. Only creating a new game (`Init_Heroes`) and loading write it directly, before `TakeOverGame()`. The names of lost heroes (`hero_names_table`) are written by the same functions.
 
 `_ITEMS` is `const`, and the vaults have a type that can only be read (`TOldReadOnlyField`): changes go through `OldGameItems.h`, `AreItemsInStep()` checks all of it. Slots are used again, IDs never, so the bridge keeps a table of which item is in which slot (`ToItemId()`, `ToItemSlot()`). Loading numbers them anew. The slots from 132 on are drafts that old code writes with `_ITEMS_writable`; `AddItem()` makes an item of one.
+
+`_UNITS` and `_players[].Heroes` can be written as before, as the wizards: their fields are `TOldUnitField` and `TOldUnitText`, and every write tells the module about the whole unit. The functions are in `OldGameUnits.h`, `AreUnitsInStep()` checks both:
+
+- The bridge keeps a table of which `FUnitId` is in which slot (`ToUnitId()`, `ToUnitSlot()`). A unit keeps its ID when the slots move. Loading numbers them anew.
+- A dead unit is gone from the module at once. Its slot stays, with owner and plane -1 and no ID, until `Delete_Dead_Units()`. A slot that gets an owner and a plane again (zombies) is a new unit.
+- In a battle: what is on plane 9 (summoned) is not in the module. A unit with owner 100 (recalled) stays in it as it was, and the module hears of its changes when the owner is set again.
+- `_units` is read-only. `AddUnitSlot()` makes a unit of the slot behind the last one, which can be filled freely before. `DropLastUnitSlot()` and `RemoveUnitSlot()` take units away.
+- After writing past the fields (`memcpy`, `fread`, `Refresh()`, `_units_writable`) call `TakeOverGame()`.
 
 `OldGameBridge::CreateSession()` gives the session the modules that are still old code (`FOldModules` in Session), so a connected module can use them. When another module is connected, it goes out of there.
 
