@@ -249,7 +249,27 @@ TEST(FOldGameUnits, ASummonedOneIsNoUnit)
 }
 
 
-TEST(FOldGameUnits, AZombieIsANewUnit)
+// End_Of_Combat() does this before Kill_Unit(), so the fallen unit is still one.
+TEST(FOldGameUnits, AFallenUnitBecomesAZombie)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    constexpr int16_t Slot = 4;
+    const size_t Count = CountInModule();
+    const FUnitId Id = OldGameBridge::ToUnitId(Slot);
+    const int8_t Winner = (_UNITS[Slot].owner_idx == Computer) ? int8_t{Person} : int8_t{Computer};
+    _UNITS[Slot].type = ToIndex(EUnitType::Zombies);
+    _UNITS[Slot].owner_idx = Winner;
+    EXPECT_EQ(OldGameBridge::ToUnitId(Slot), Id);
+    ASSERT_NE(FindInModule(Id), nullptr);
+    EXPECT_EQ(FindInModule(Id)->Type, EUnitType::Zombies);
+    EXPECT_EQ(FindInModule(Id)->Owner, OldGameBridge::ToWizardId(Winner));
+    EXPECT_EQ(CountInModule(), Count);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+TEST(FOldGameUnits, ADeadSlotUsedAgainIsANewUnit)
 {
     SKIP_WITHOUT_OLD_GAME();
     ASSERT_NO_FATAL_FAILURE(StartWithUnits());
@@ -258,7 +278,7 @@ TEST(FOldGameUnits, AZombieIsANewUnit)
     const FUnitId Dead = OldGameBridge::ToUnitId(Slot);
     Kill_Unit(Slot, kt_Normal);
 
-    // In the order of End_Of_Combat()
+    // The same fields as in End_Of_Combat(), the plane last
     s_UNIT & Unit = _UNITS[Slot];
     Unit.type = ToIndex(EUnitType::Zombies);
     Unit.owner_idx = Computer;

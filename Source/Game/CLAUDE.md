@@ -33,7 +33,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 `_UNITS` and `_players[].Heroes` can be written as before, as the wizards: their fields are `TOldUnitField` and `TOldUnitText`, and every write tells the module about the whole unit. The functions are in `OldGameUnits.h`, `AreUnitsInStep()` checks both:
 
 - The bridge keeps a table of which `FUnitId` is in which slot (`ToUnitId()`, `ToUnitSlot()`). A unit keeps its ID when the slots move. Loading numbers them anew.
-- A dead unit is gone from the module at once. Its slot stays, with owner and plane -1 and no ID, until `Delete_Dead_Units()`. A slot that gets an owner and a plane again (zombies) is a new unit.
+- A dead unit is gone from the module at once. Its slot stays, with owner and plane -1 and no ID, until `Delete_Dead_Units()`. A slot that gets an owner and a plane again is a new unit. Zombies and undead are not: `End_Of_Combat()` changes them before `Kill_Unit()`, so they keep their ID.
 - In a battle: what is on plane 9 (summoned) is not in the module. A unit with owner 100 (recalled) stays in it as it was, and the module hears of its changes when the owner is set again.
 - `_units` is read-only. `AddUnitSlot()` makes a unit of the slot behind the last one, which can be filled freely before. `DropLastUnitSlot()` and `RemoveUnitSlot()` take units away.
 - After writing past the fields (`memcpy`, `fread`, `Refresh()`, `_units_writable`) call `TakeOverGame()`.

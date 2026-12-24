@@ -126,7 +126,7 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 
 **Traps for the next tasks**
 
-- The order in the module is not always the order of the slots: a zombie, and a unit of an old save that is moved from plane 2 to 0, come last in the module, but keep their slot. After loading the orders are the same again. Where the order decides (`Heal`, `Train`, `RefreshMoves`, `FindWeakestOfTooMany`, `GetAt`), this can change the game.
+- The order in the module is not always the order of the slots: a unit of an old save that is moved from plane 2 to 0, or a dead slot that is used again, comes last in the module, but keeps its slot. After loading the orders are the same again. Where the order decides (`Heal`, `Train`, `RefreshMoves`, `FindWeakestOfTooMany`, `GetAt`), this can change the game.
 - While a unit is recalled (owner 100), nothing may change it through the module: the slot is not refreshed, and what the module changed is overwritten at the end of the battle.
 - `Kill_Unit` leaves the slot with owner -1 and plane -1 until `Delete_Dead_Units`; `Remove` closes the gap at once. Loops that kill while they count up (`AIDUDES`, `CONQUEST`, `Combat`), and arrays that keep slots, would skip units or hit the wrong one. `Evict_Unit_With_Message` reads the unit after its death.
 - A battle keeps `battle_units[].unit_idx` and uses owner 100 (recalled) and plane 9 (summoned). `FUnit` has neither.
