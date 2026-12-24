@@ -2,9 +2,11 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -25,6 +27,7 @@
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
+#include "random.h"
 
 #include "CITYCALC.h"
 #include "MainScr.h"
@@ -176,6 +179,42 @@ void GiveItem(int16_t Player, int16_t Hero, uint32_t Powers)
     _ITEMS_writable[Item].powers = Powers;
     OldGameBridge::TakeOverGame();
     GetGear(Player, Hero).Items[1] = Item;
+}
+
+// As after an old save was corrected, or when a dead slot was used again
+void ReverseTheModule()
+{
+    std::vector<FUnit> Units = OldGameBridge::ReadUnits();
+    std::reverse(Units.begin(), Units.end());
+    OldGameBridge::GetSession().GetUnits().TakeOver(std::move(Units));
+    ASSERT_NE(OldGameBridge::ToUnitId(0), OldGameBridge::GetSession().GetUnits().GetAll().front());
+    ASSERT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+template<typename TGet>
+auto FromAllSlots(TGet Get)
+{
+    std::vector<int> Values;
+    std::transform(_UNITS, _UNITS + _units, std::back_inserter(Values), [Get](const s_UNIT & Unit) { return static_cast<int>(Get(Unit)); });
+    return Values;
+}
+
+int GetDamage(const s_UNIT & Unit) { return Unit.Damage; }
+int GetExperience(const s_UNIT & Unit) { return Unit.XP; }
+uint8_t GetMutations(int Slot) { return static_cast<uint8_t>(_UNITS[Slot].mutations); }
+
+// The first normal unit whose resistance is in this range
+EUnitType FindTypeWithResistance(int From, int To)
+{
+    for(int Type = ToIndex(EUnitType::Trireme); Type < NUM_UNIT_TYPES; Type++)
+    {
+        if((_unit_type_table[Type].Resist >= From) && (_unit_type_table[Type].Resist <= To))
+        {
+            return static_cast<EUnitType>(Type);
+        }
+    }
+    ADD_FAILURE() << "no unit has a resistance from " << From << " to " << To;
+    return EUnitType::Trireme;
 }
 
 } // namespace
@@ -682,6 +721,183 @@ TEST(FOldGameUnits, MoveWithTheItemsOfAHero)
     EXPECT_EQ(GetFlags({Walker})[MM_SWIMMING], 1);
     EXPECT_EQ(GetRiders({Walker, Hero}), std::vector<int16_t>{Hero});
     EXPECT_EQ(GetMovesLeft({Hero, Walker}), 1);
+}
+
+
+TEST(FOldGameUnits, HaveALevelAlsoInABattle)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    _players[Person].warlord = 1;
+    const int16_t OnMap = AddUnit(Person, EUnitType::HighManBowmen);
+    const int16_t InBattle = AddUnit(Person, EUnitType::HighManBowmen);
+    _UNITS[InBattle].wp = BattlePlane;
+    ASSERT_FALSE(OldGameBridge::ToUnitId(InBattle).IsValid());
+    for(const int16_t Slot : {OnMap, InBattle})
+    {
+        s_UNIT & Unit = _UNITS[Slot];
+        Unit.XP = 500;
+        Unit.enchantments = UE_HEROISM | UE_BLESS;
+        OldGameBridge::UpdateUnitLevel(Slot);
+        EXPECT_EQ(Unit.Level, UL_ELITE + 1);
+        EXPECT_EQ(Unit.XP, 120);
+        EXPECT_EQ(Unit.enchantments, static_cast<uint32_t>(UE_BLESS));
+    }
+    const FUnit * Unit = FindInModule(OldGameBridge::ToUnitId(OnMap));
+    ASSERT_NE(Unit, nullptr);
+    EXPECT_EQ(Unit->Level, UL_ELITE + 1);
+    EXPECT_EQ(Unit->Experience, 120);
+    EXPECT_EQ(Unit->Enchantments, static_cast<uint32_t>(UE_BLESS));
+    EXPECT_FALSE(OldGameBridge::ToUnitId(InBattle).IsValid());
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    // Its level is asked for before it is a unit. -3 is the experience of a veteran.
+    ASSERT_EQ(Create_Unit(static_cast<int16_t>(ToIndex(EUnitType::HighManBowmen)), Person, 10, 11, 0, -3), ST_TRUE);
+    const FUnit * Created = FindInModule(OldGameBridge::ToUnitId(_units - 1));
+    ASSERT_NE(Created, nullptr);
+    EXPECT_EQ(Created->Level, UL_VETERAN + 1);
+    EXPECT_EQ(Created->Experience, 60);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+TEST(FOldGameUnits, HealInTheOrderOfTheSlots)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    AddUnit(Person, EUnitType::Trireme);
+    AddUnit(Computer, EUnitType::DwarfSwordsmen);
+    const auto Heal = []
+    {
+        for(int Slot = 0; Slot < _units; Slot++)
+        {
+            _UNITS[Slot].Damage = static_cast<int8_t>(1 + (Slot % 4));
+        }
+        Set_Random_Seed(Seed);
+        OldGameBridge::HealUnits();
+        EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    };
+    Heal();
+    const std::vector<int> Damage = FromAllSlots(GetDamage);
+    const uint32_t NextRandom = Get_Random_Seed();
+
+    ReverseTheModule();
+    const FUnitId First = OldGameBridge::ToUnitId(0);
+    Heal();
+    EXPECT_EQ(FromAllSlots(GetDamage), Damage);
+    EXPECT_EQ(Get_Random_Seed(), NextRandom);
+    EXPECT_EQ(OldGameBridge::ToUnitId(0), First);
+}
+
+
+TEST(FOldGameUnits, StandStillWhileTimeStops)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    for(int Slot = 0; Slot < _units; Slot++)
+    {
+        if(_UNITS[Slot].Hero_Slot == ST_UNDEFINED)
+        {
+            _UNITS[Slot].type = ToIndex(EUnitType::HighManBowmen);      // no monsters, they learn nothing
+        }
+        _UNITS[Slot].Damage = 1;
+        _UNITS[Slot].XP = 0;
+    }
+    g_timestop_player_num = Computer + 1;
+    const std::vector<int> IsMoving = FromAllSlots([](const s_UNIT & Unit) { return (Unit.owner_idx == Computer) ? 1 : 0; });
+    OldGameBridge::TrainUnits();
+    EXPECT_EQ(FromAllSlots(GetExperience), IsMoving);
+
+    // Often enough for each roll to succeed once
+    for(int Turn = 0; Turn < 100; Turn++)
+    {
+        OldGameBridge::HealUnits();
+    }
+    EXPECT_EQ(FromAllSlots([](const s_UNIT & Unit) { return 1 - Unit.Damage; }), IsMoving);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+TEST(FOldGameUnits, ResistStasis)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    // The roll is from 1 to 10, against the resistance minus 5.
+    const int16_t Weak = AddUnit(Person, FindTypeWithResistance(1, 5));
+    const int16_t Medium = AddUnit(Computer, FindTypeWithResistance(8, 10));
+    const int16_t Strong = AddUnit(Person, FindTypeWithResistance(15, 100));
+    const int16_t PersonsHero = static_cast<int16_t>(Weak - 2);
+    const int16_t New = AddUnit(Person, EUnitType::HighManBowmen);
+    const int Needed = _unit_type_table[_UNITS[Medium].type].Resist - 5;
+    std::array<int, 2> Results = {};
+    for(uint32_t Start = 4711; Start < 20 * 4711; Start += 4711)
+    {
+        Set_Random_Seed(Start);
+        Random(10);
+        const bool bResists = Random(10) <= Needed;
+        Random(10);
+        const uint32_t NextRandom = Get_Random_Seed();
+        Results[bResists ? 1u : 0u]++;
+
+        for(const int16_t Slot : {Weak, Medium, Strong})
+        {
+            _UNITS[Slot].mutations = static_cast<int8_t>(C_STASISLINGER | CC_ARMOR);
+        }
+        _UNITS[New].mutations = C_STASISINIT;
+        _UNITS[PersonsHero].XP = 0;         // never a new level, which would open a window
+        ReverseTheModule();
+        Set_Random_Seed(Start);
+        OldGameBridge::TrainUnits();
+        SCOPED_TRACE("seed " + std::to_string(Start));
+        EXPECT_EQ(GetMutations(Weak), C_STASISLINGER | CC_ARMOR);
+        EXPECT_EQ(GetMutations(Medium), bResists ? CC_ARMOR : (C_STASISLINGER | CC_ARMOR));
+        EXPECT_EQ(GetMutations(Strong), CC_ARMOR);
+        EXPECT_EQ(GetMutations(New), C_STASISLINGER);
+        EXPECT_EQ(Get_Random_Seed(), NextRandom);
+    }
+    EXPECT_GT(Results[0], 0);
+    EXPECT_GT(Results[1], 0);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+// The one of a person is in LevelWindowTest.cpp.
+TEST(FOldGameUnits, OpenNoWindowForAHeroOfAnotherPlayer)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const int16_t Hero = static_cast<int16_t>(_units - 1);
+    ASSERT_EQ(_UNITS[Hero].owner_idx, Computer);
+    _UNITS[Hero].XP = 19;
+    _UNITS[Hero].Level = 0;
+    _UNITS[Hero - 1].Level = UNIT_LEVEL_MAX;        // no new level for the one of the person
+    const std::vector<FInput> Clicks(5, FInput{0, 160, 100});
+    EXPECT_EQ(FOldGame::UseWindows([] { OldGameBridge::TrainUnits(); }, Clicks), "");
+    EXPECT_EQ(_UNITS[Hero].Level, 1);
+    EXPECT_EQ(_UNITS[Hero].XP, 20);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+TEST(FOldGameUnits, GetNewMoves)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(StartWithUnits());
+    const int16_t Waiting = AddUnit(Person, EUnitType::HighManBowmen);
+    const int16_t OnPatrol = AddUnitWith(EUnitType::HighManBowmen, UE_ENDURANCE);
+    _UNITS[Waiting].Status = us_Wait;
+    _UNITS[OnPatrol].Status = us_Patrol;
+    _UNITS[OnPatrol].Finished = ST_FALSE;
+    OldGameBridge::RefreshUnitMoves();
+    const int BaseMoves = _unit_type_table[ToIndex(EUnitType::HighManBowmen)].moves2_base;
+    EXPECT_EQ(_UNITS[Waiting].Status, us_Ready);
+    EXPECT_EQ(_UNITS[Waiting].Finished, ST_FALSE);
+    EXPECT_EQ(_UNITS[Waiting].moves2, BaseMoves);
+    EXPECT_EQ(_UNITS[OnPatrol].Status, us_Patrol);
+    EXPECT_EQ(_UNITS[OnPatrol].Finished, ST_TRUE);
+    EXPECT_EQ(_UNITS[OnPatrol].moves2_max, BaseMoves + 2);
+    EXPECT_EQ(_UNITS[OnPatrol].moves2, BaseMoves + 2);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
 }
 
 
