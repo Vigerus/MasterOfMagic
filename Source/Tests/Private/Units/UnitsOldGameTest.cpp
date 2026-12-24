@@ -26,6 +26,7 @@
 #include "MOX_DEF.h"
 #include "STU_GARB.h"
 #include "random.h"
+#include "stu_compat.h"
 
 #include "CITYCALC.h"
 #include "COMBINIT.h"
@@ -780,7 +781,7 @@ void FUnitsAgainstOldGame::CompareHiring()
             Compare(
                 [&]
                 {
-                    std::strcpy(hero_names_table[Type].name, "Torin");
+                    stu_strcpy(hero_names_table[Type].name, "Torin");
                     hero_names_table[Type].experience_points = Experience;
                     Hire_Hero(Player, Type, Slot, ST_TRUE);
                 },
