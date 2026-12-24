@@ -560,9 +560,6 @@ int16_t Contact_Players_In_Scouting_Range(int16_t player_idx, int16_t wx, int16_
 // WZD o95p04
 void Update_MovePathMap(int8_t * ptr_movepath_cost_map_moves2, int16_t boatrider_count, int16_t troop_count, int16_t wp, int16_t player_idx, int16_t dst_wx, int16_t dst_wy, int16_t src_wx, int16_t src_wy);
 
-// WZD o95p05
-int16_t Army_Boatriders(int16_t troop_count, int16_t troops[], int16_t boatriders[]);
-
 // WZD o95p06
 void Fix_Patrol_On_Boats(int16_t troop_count, int16_t troops[]);
 
@@ -580,9 +577,6 @@ void Eval_Move_Path(int16_t player_idx, int8_t mvpth_x[], int8_t mvpth_y[], int1
 
 // WZD o97p03
 int16_t Square_Has_City(int16_t wx, int16_t wy, int16_t wp);
-
-// WZD o97p04
-int16_t Army_Moves2(int16_t troops[], int16_t troops_count);
 
 // WZD o97p05
 int16_t Stack_Blocked_By_Spell_Ward(int16_t city_idx, int16_t * troop_count, int16_t * troops);

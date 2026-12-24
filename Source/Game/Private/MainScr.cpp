@@ -4520,7 +4520,7 @@ void Draw_Movement_Mode_Icons(int16_t x, int16_t y, int16_t unit_idx)
         else
         {
             stack = unit_idx;
-            Army_Movement_Modes(&movement_mode_flags[0], &stack, 1);
+            OldGameBridge::GetStackMoveFlags(&stack, 1, &movement_mode_flags[0]);
         }
 
     }
@@ -5314,9 +5314,9 @@ void Set_Active_Stack_Movement_Path(int16_t unit_idx)
         return;
     }
 
-    Army_Movement_Modes(&movement_mode_flags[0], &troops[0], troop_count);
+    OldGameBridge::GetStackMoveFlags(&troops[0], troop_count, &movement_mode_flags[0]);
 
-    boatrider_count = Army_Boatriders(troop_count, &troops[0], &boatriders[0]);
+    boatrider_count = OldGameBridge::FindBoatRiders(&troops[0], troop_count, &boatriders[0]);
 
     if(_UNITS[unit_idx].Rd_Constr_Left != ST_UNDEFINED)
     {
@@ -5466,7 +5466,7 @@ int16_t Move_Units(int16_t player_idx, int16_t destination_x, int16_t destinatio
     Set_Draw_Active_Stack_Always();
     Reset_Map_Draw();
 
-    movement_points = Army_Moves2(troops, troop_count);
+    movement_points = OldGameBridge::GetStackMovesLeft(troops, troop_count);
 
     if(movement_points < 1)
     {
@@ -5477,8 +5477,8 @@ int16_t Move_Units(int16_t player_idx, int16_t destination_x, int16_t destinatio
     {
         movement_mode_flags[itr_eight] = 0;
     }
-    Army_Movement_Modes(&movement_mode_flags[0], troops, troop_count);
-    boatrider_count = Army_Boatriders(troop_count, troops, &boat_rider_array[0]);
+    OldGameBridge::GetStackMoveFlags(troops, troop_count, &movement_mode_flags[0]);
+    boatrider_count = OldGameBridge::FindBoatRiders(troops, troop_count, &boat_rider_array[0]);
 
     switch(path_type)
     {
@@ -6859,54 +6859,6 @@ void Update_MovePathMap(int8_t * ptr_movepath_cost_map_moves2, int16_t boatrider
 }
 
 
-// WZD o95p05
-/*
-array and count of units that require a seat on a boat
-
-XREF:
-    Move_Units()
-    j_Army_Boatriders()
-        Build_Moveable_Stack()
-        Build_RoadBuilder_Stack()
-        Set_Active_Stack_Movement_Path()
-
-*/
-int16_t Army_Boatriders(int16_t troop_count, int16_t troops[], int16_t boatriders[])
-{
-    int16_t boatrider_count = 0;
-    int16_t itr_troops = 0;
-
-    boatrider_count = 0;
-
-    for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
-    {
-        if(
-            (Unit_Has_WindWalking(troops[itr_troops]) == ST_TRUE)
-            ||
-            (Unit_Has_WindWalkingItem(troops[itr_troops]) == ST_TRUE)
-        )
-        {
-            return 0;
-        }
-
-        if(
-            (Unit_Has_AirTravel(troops[itr_troops]) != ST_TRUE)
-            &&
-            (Unit_Has_WaterTravel(troops[itr_troops]) != ST_TRUE)
-            &&
-            (Unit_Has_AirTravel_Item(troops[itr_troops]) != ST_TRUE)
-            &&
-            (Unit_Has_WaterTravel_Item(troops[itr_troops]) != ST_TRUE)
-        )
-        {
-            boatriders[boatrider_count] = troops[itr_troops];
-            boatrider_count++;
-        }
-    }
-
-    return boatrider_count;
-}
-
 // WZD o95p06
 /*
 OON XREF:  Move_Units()
@@ -7342,58 +7294,6 @@ int16_t Square_Has_City(int16_t wx, int16_t wy, int16_t wp)
         }
     }
     return square_has_city;
-}
-
-
-// WZD o97p04
-// AKA STK_GetMovesLeft()
-// ¿ vs. WZD o63p12  Stack_Moves_Active(void) ?
-// ¿ vs. WZD o63p13  Stack_Moves(void) ?
-/*
-    Army_Moves2()
-        DOES NOT have windwalker_unit_idx or stack_has_windwalker
-        DOES NOT test 'active'
-    
-*/
-int16_t Army_Moves2(int16_t troops[], int16_t troops_count)
-{
-    int16_t itr_troops;
-    int16_t movement_points; // _SI_
-    int16_t unit_idx;  // _DI_
-
-    movement_points = 1000;
-
-    // for(itr_unit_array_count = 0; itr_unit_array_count < _unit_stack_count; itr_unit_array_count++)
-    for(itr_troops = 0; itr_troops < troops_count; itr_troops++)
-    {
-        // unit_idx = _unit_stack[itr_unit_array_count].unit_idx;
-        unit_idx = troops[itr_troops];
-        
-        if(_UNITS[unit_idx].moves2 < movement_points)
-        {
-            movement_points = _UNITS[unit_idx].moves2;
-        }
-
-        if(
-            (_unit_type_table[_UNITS[unit_idx].type].Transport > 0)
-            ||
-            (Unit_Has_WindWalking(unit_idx) == ST_TRUE)
-        )
-        {
-            movement_points = _UNITS[unit_idx].moves2;
-            break;
-        }
-
-    }
-
-    if(movement_points == 1000)
-    {
-        movement_points = 0;
-    }
-
-    stack_moves = movement_points;
-
-    return stack_moves;
 }
 
 

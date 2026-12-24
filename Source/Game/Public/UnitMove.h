@@ -75,9 +75,6 @@ extern int16_t _ai_move_path_idx;
 // drake178: OVL_GetMoveTypes()
 void Active_Stack_Movement_Modes(int16_t movement_mode_flags[]);
 
-// WZD o71p02
-void Army_Movement_Modes(int16_t movement_mode_flags[], int16_t troops[], int16_t troop_count);
-
 // WZD o71p03
 int16_t Unit_Has_AirTravel(int16_t unit_idx);
 

@@ -57,6 +57,7 @@
 
 #include "Spells132.h"
 #include "OldGameHeroes.h"
+#include "OldGameUnits.h"
 
 
 
@@ -919,7 +920,7 @@ int16_t Cast_Plane_Shift_Check(int16_t wx, int16_t wy, int16_t wp)
 
     Army_At_Square_1(wx, wy, wp, &troops2_count, &troops2[0]);
 
-    Army_Movement_Modes(&move_modes[0], &troops2[0], troops2_count);
+    OldGameBridge::GetStackMoveFlags(&troops2[0], troops2_count, &move_modes[0]);
 
     if(Square_Is_Sailable(wx, wy, wp2) != ST_FALSE)
     {

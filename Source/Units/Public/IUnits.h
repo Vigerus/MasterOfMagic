@@ -2,6 +2,7 @@
 #define UNITS_I_UNITS_H
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -208,6 +209,9 @@ public:
     virtual FStackMoves GetStackMoves(const std::vector<FUnitId> & Stack) const = 0;
     // The units of the stack that need a ship on water. 0 with a wind walker, who carries them.
     virtual std::vector<FUnitId> GetBoatRiders(const std::vector<FUnitId> & Stack) const = 0;
+    // The same for units that may not be in the module any more. The riders are positions in the stack, in its order.
+    virtual FStackMoves GetStackMoves(const std::vector<FUnit> & Stack) const = 0;
+    virtual std::vector<size_t> FindBoatRiders(const std::vector<FUnit> & Stack) const = 0;
     // The unit that has to go when a new one was created on a full square. None when there is room.
     virtual std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition Position) const = 0;
 

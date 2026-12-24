@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <iterator>
 
 #include "IHeroes.h"
@@ -253,26 +254,32 @@ int FUnitSubsystem::GetMaxHits(const FUnit & Unit, const FOverlandEnchantmentSet
 }
 
 
-std::vector<const FUnit *> FUnitSubsystem::GetStack(const std::vector<FUnitId> & Stack) const
+std::vector<FUnit> FUnitSubsystem::GetStack(const std::vector<FUnitId> & Stack) const
 {
-    std::vector<const FUnit *> Result;
-    std::transform(Stack.begin(), Stack.end(), std::back_inserter(Result), [this](FUnitId Unit) { return &Get(Unit); });
+    std::vector<FUnit> Result;
+    std::transform(Stack.begin(), Stack.end(), std::back_inserter(Result), [this](FUnitId Unit) { return Get(Unit); });
     return Result;
 }
 
 
 FStackMoves FUnitSubsystem::GetStackMoves(const std::vector<FUnitId> & Stack) const
 {
+    return GetStackMoves(GetStack(Stack));
+}
+
+
+FStackMoves FUnitSubsystem::GetStackMoves(const std::vector<FUnit> & Stack) const
+{
     std::vector<FTraveller> Travellers;
     int SlowestMoves = 0;
     std::optional<int> CarrierMoves;
-    for(const FUnit * Unit : GetStack(Stack))
+    for(const FUnit & Unit : Stack)
     {
-        SlowestMoves = Travellers.empty() ? Unit->MovesLeft : std::min(SlowestMoves, Unit->MovesLeft);
-        const FTraveller & Traveller = Travellers.emplace_back(*Unit, GetInfo(*Unit), GetItemPowers(*Unit));
+        SlowestMoves = Travellers.empty() ? Unit.MovesLeft : std::min(SlowestMoves, Unit.MovesLeft);
+        const FTraveller & Traveller = Travellers.emplace_back(Unit, GetInfo(Unit), GetItemPowers(Unit));
         if((Traveller.bIsShip || Traveller.bIsWindWalker) && !CarrierMoves)
         {
-            CarrierMoves = Unit->MovesLeft;
+            CarrierMoves = Unit.MovesLeft;
         }
     }
     return {CombineMoveAbilities(Travellers), CarrierMoves.value_or(SlowestMoves)};
@@ -282,16 +289,28 @@ FStackMoves FUnitSubsystem::GetStackMoves(const std::vector<FUnitId> & Stack) co
 std::vector<FUnitId> FUnitSubsystem::GetBoatRiders(const std::vector<FUnitId> & Stack) const
 {
     std::vector<FUnitId> Riders;
-    for(const FUnit * Unit : GetStack(Stack))
+    for(const size_t Position : FindBoatRiders(GetStack(Stack)))
     {
-        const FTraveller Traveller(*Unit, GetInfo(*Unit), GetItemPowers(*Unit));
+        Riders.push_back(Stack[Position]);
+    }
+    return Riders;
+}
+
+
+std::vector<size_t> FUnitSubsystem::FindBoatRiders(const std::vector<FUnit> & Stack) const
+{
+    std::vector<size_t> Riders;
+    for(size_t Position = 0; Position < Stack.size(); Position++)
+    {
+        const FUnit & Unit = Stack[Position];
+        const FTraveller Traveller(Unit, GetInfo(Unit), GetItemPowers(Unit));
         if(Traveller.bIsWindWalker)
         {
             return {};
         }
         if(Traveller.NeedsShip())
         {
-            Riders.push_back(Unit->Id);
+            Riders.push_back(Position);
         }
     }
     return Riders;
