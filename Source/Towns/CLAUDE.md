@@ -4,7 +4,7 @@ Towns and outposts: buildings, production and its queue, population, food, unres
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Interface complete:** `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi. `FTownSubsystem` is a skeleton that keeps, saves and loads.
+**State:** written, tested against the old code, and in `modules`, but not connected: the game still runs the old functions in the table below. Connecting is next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -13,7 +13,9 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - What a town earns is calculated in one place, and the breakdown shown to the player comes from the same calculation.
 - A town has an `FCityId` that never changes. A destroyed town is gone at once.
 - What it needs from World and Spells, which come later in the order, is passed in: `FTownInput`.
-- Does not know who is a person. Who gets `Undecided` products and the bonuses of the original AI is set from outside.
+- Does not know who is a person. `SetLeader` says who decides about the products of a wizard (a person, a person with the Grand Vizier, a computer player), `SetBonus` who has the bonuses of the original AI. Nothing is guessed from a queue. Independent towns are always led by the computer.
+- Never removes a unit. `Grow` says through `FTownTurnCalls::HasNoRoom` who has to go, and the caller finds a square for it, because only World knows the land.
+- `ITownMap` gives what a square is worth before it is shared, for food and for production. The module halves it.
 - `CalculateOutput` and `GetPopulationGrowth` are the only place where their parts are added up. The windows with the details (`City_..._Breakdown`) will get them from the same code later, so keep the parts apart inside.
 - No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
 - `Public` has interfaces, plain data and the function that creates the module. Classes are in `Private`.
@@ -57,6 +59,7 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 - `City_Rebel_Count` changes the farmers: too many farmers and rebels together make **all** citizens farmers. `City_Food_Production` and `City_Production_Production` cut the farmers to the population. So `Update` changes `Farmers`, `CalculateOutput` must not, but must give the same numbers. In the old code even asking changes the town; report where that makes a difference.
 - `GreatWasting` and `Armageddon` of others set the calm to -1 or -2 and throw away what was counted before; what comes after still counts. Oracle and Animists' Guild calm only when built, not when replaced. The garrison is counted only when it is needed, on the plane of the town, without fantastic units.
 - For an independent town `City_Rebel_Count` reads player 5 (`tax_rate`, `capital_race`). Both are 0 there, so it is unrest under Barbarians without taxes. `ReadCapitals()` has no entry for it.
+- `ReadCapitals()` has an entry for every wizard, also when his fortress is gone: the race of his capital still counts for unrest, and the town at that place is still the capital. Nothing in the module may depend on `FCapital::bHasFortress`.
 - Shared squares: the old code marks only squares inside of the map, so across the left and right edge nothing is shared, although the squares belong to both towns. It looks at all towns, of all owners, also outposts. Halving is done per square, after all bonuses for it.
 - Minerals are compared with the whole special for gold, power and weapons, and with the low four bits for unit costs and outposts. A square with a mineral and wild game or nightshade at once gives no gold in the old code. `FTownSquare` has all three.
 - A Miners' Guild doubles the savings by iron and coal instead of 50 % more. The limit of 50 % is only for units that get savings at all; ships, casters of Fireball or Doom Bolt (`SpellAbilities`), and purifiers get none.
@@ -66,10 +69,11 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 - A town that shrinks keeps its number of farmers, and its size is not limited to 5 there. `City_Rebel_Count` may later make everybody a farmer.
 - A building finished while `Removed` becomes 3 in the old code, which means nothing to anyone. Here it stays `Removed`; `CanProduce` allows it, as the old code does. Report whether it can really happen.
 - `Pestilence` rolls for every town that has it, also with 1 citizen: `Population > Random(10)`.
-- A unit: `Create` first, then the caller of the old code makes room with `Evict_Weakest_Unit`. Here `Grow` does both through `IUnits`: `Create` with `bIsFromTown`, `Weapons` from Alchemists' Guild, mithril and adamantium, `Experience` for level 1 (Fighters' Guild), 2 (War College) or 3 (Altar of Battle), and `FindWeakestOfTooMany` with `Remove` until it gives none. Its message about the lost unit belongs to the caller; report what is missing for it.
+- A unit: `Create` first, then, as with `Evict_Weakest_Unit`, at most one unit has to go for each new one: `HasNoRoom`, at once, before `AfterTown` and the next town. Not when no unit was created. When the caller does nothing, the square stays too full. `Create` gets `bIsFromTown`, `Weapons` from Alchemists' Guild, mithril and adamantium, `Experience` for level 1 (Fighters' Guild), 2 (War College) or 3 (Altar of Battle). The message about a lost unit belongs to the caller.
 - Settlers take 1 population. The last people of a fortress stay: the test in the old code only runs for independent towns, so it never helps. Without people the town is destroyed, also a capital.
 - `TooManyUnits`: the old code tests `_units + 1 < 1000`, while no unit is created with more than 980 (950 for a computer player). In between the product is lost without a message.
-- A person's town takes the next product from the queue, others get `Undecided`. `SetChoosesProducts` says who is who; the Grand Vizier only when nothing real is left in the queue.
+- A person's town takes the next product from the queue. With the Grand Vizier it gets `Undecided` when nothing real is left in the queue, but not when damage has emptied it, as in the old code. A town of a person without a queue gets one from its product, also with the vizier. A computer player gets `Undecided` after every product; one that has given a queue, at its end, or when the product lost its buildings: then the queue is empty.
+- A computer player has no units above 950, a person above 980, also with the Grand Vizier.
 - Selling: one building per turn, for a third of its cost, city walls for a sixth, at least 1.
 
 **Tests**

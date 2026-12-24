@@ -62,14 +62,13 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 |---|---|
 | [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md), [World](Source/World/CLAUDE.md) (lairs) | connected |
 | [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, lost units, hiring heroes, mercenaries and Chaos Channels come from the module, the rest is still calculated by the old code |
-| [Towns](Source/Towns/CLAUDE.md) | in `modules` with all its tests, not connected |
+| [Towns](Source/Towns/CLAUDE.md) | in `modules` with all its tests, not connected. Connecting is next |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
 **The next tasks, in this order.** One is started when the one before is merged. The later ones may be cut again. For all of them: the tests pass with gcc and clang, the recorded games, the 40-turn games and the tactical battles are the same as before, no new warnings, documents up to date.
 
 | # | Task | Done when |
 |---|---|---|
-| 6 | **Towns: corrections.** The decisions below. The module itself is merged | its comparisons pass without corrections of their own |
 | 7 | **Towns: connect** | the module owns the towns, `_CITIES`, `_city_queues` and `_FORTRESSES` are windows |
 | 8 | **Towns: numbers and unrest** | `Do_City_Calculations`, `City_Rebel_Count`, `Player_Resource_Income_Total` and what only they use are gone |
 | 9 | **Towns: production** | what can be built, costs, buying, selling and the queue come from the module, the old functions are gone |
@@ -80,13 +79,11 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | 14 | **Battle: damage and attacks** | the same for resistance, defense, damage of spells, healing and attacks. The old code only draws |
 | 15 | **Units: no dead slots.** Waits for 14, because a battle keeps the slots of its units until the end, and loops of the computer players kill while they count up | a dead unit leaves `_UNITS` at once, `Delete_Dead_Units` is gone |
 
-**Decided for Towns** (task 6)
+**Decided for Towns** (tasks 7 to 11)
 
-- `FTownSquare::FoodHalves` is what the square gives when it is not shared, as for production. The bridge is wrong and is corrected; the module halves.
-- `SetChoosesProducts` becomes an enum: person, Grand Vizier, computer player.
-- A town that is too full: `Grow` does not remove anybody. It reports the unit that has to go, and the caller moves or removes it, because only World knows the land around. Until then that caller is the old `Evict_Weakest_Unit`.
-- `City_Production_Production`: the call that changes the farmers gets a statement of its own, after the difference of population and farmers, so every compiler does what gcc and clang do now.
-- The race of a capital still counts for unrest when the fortress is gone, so `ReadCapitals()` gives every wizard an entry that says whether there is a fortress.
+- A town that is too full: `Grow` calls `HasNoRoom` with the unit that has to go, and the caller moves or removes it. Until World knows the land around, that caller is the old `Evict_Weakest_Unit`.
+- `SetLeader` has to follow the game: `PersonWithVizier` when the Grand Vizier is turned on, `Computer` for the computer players.
+- `FCapital::bHasFortress` has to follow `_FORTRESSES[].active`. The entry of a wizard without a fortress stays.
 
 | Step | State |
 |---|---|
