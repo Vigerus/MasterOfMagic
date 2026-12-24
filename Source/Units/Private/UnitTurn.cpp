@@ -28,7 +28,7 @@ bool IsTimeRunningFor(FWizardId Owner, FWizardId TimeStop)
 
 void HealNaturally(FUnit & Unit, int TotalHits, int Rate, IRandom & Random)
 {
-    if((Unit.Damage > 0) && (Unit.Damage <= TotalHits))
+    if((Unit.Damage > 0) && (Unit.Damage < TotalHits))
     {
         const int SureHits = (TotalHits - 1) / Rate;
         const int Rest = TotalHits - (SureHits * Rate);
