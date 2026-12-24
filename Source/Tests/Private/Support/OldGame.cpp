@@ -221,7 +221,7 @@ void Startup()
     StaticData.HeroTypes = OldGameBridge::MakeHeroTypeTable();
     StaticData.Spells = OldGameBridge::MakeSpellTable();
     StaticData.Items = OldGameBridge::MakeItemTables();
-    Session = CreateSession(StaticData, FGameSettings(), 1);
+    Session = OldGameBridge::CreateSession(StaticData, FGameSettings(), 1);
     OldGameBridge::Connect(Session.get());
 }
 

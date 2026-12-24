@@ -50,7 +50,7 @@ int FGameInstance::Run()
         current_screen = Options.bContinue ? scr_Continue : scr_Main_Menu_Screen;
     }
 
-    Session = CreateSession(Data, OldGameBridge::ReadSettings(), Get_Random_Seed());
+    Session = OldGameBridge::CreateSession(Data, OldGameBridge::ReadSettings(), Get_Random_Seed());
     OldGameBridge::Connect(Session.get());
 
     Screen_Control();

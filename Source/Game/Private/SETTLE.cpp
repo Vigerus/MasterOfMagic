@@ -20,7 +20,7 @@
 
 #include "CITYCALC.h"
 #include "Combat.h"
-#include "Lair.h"
+#include "OldGameLairs.h"
 #include "MainScr.h"
 #include "NEXTTURN.h"
 #include "Outpost.h"
@@ -504,7 +504,7 @@ int16_t AI_Unit_Army_Do_Move(int16_t unit_idx)
  * @note (OGBUG) Towers of Wizardry can be selected as push destinations due to
  *       legacy post-move handling behavior.
  *
- * @see Unit_Space_At_Square(), Units_In_Tower(), Kill_Unit(), Square_Has_Lair(), Player_City_At_Square()
+ * @see Unit_Space_At_Square(), Units_In_Tower(), Kill_Unit(), Player_City_At_Square()
  */
 void Evict_Unit(int16_t unit_idx)
 {
@@ -565,7 +565,7 @@ void Evict_Unit(int16_t unit_idx)
                     )
                     {
                         if(
-                            (Square_Has_Lair(curr_wx, itr_wy, unit_wp) == -1) &&
+                            !OldGameBridge::HasLair(curr_wx, itr_wy, unit_wp) &&
                             (Player_City_At_Square(curr_wx, itr_wy, unit_wp, unit_owner_idx) == -1)
                         )
                         {
@@ -959,7 +959,7 @@ int16_t Map_Square_Troops_Can_Plane_Shift(int16_t wx, int16_t wy, int16_t wp)
 // ; and yet doesn't prevent shifting into enemy cities
 
     if(
-        (Square_Has_Lair(wx, wy, wp2) != ST_UNDEFINED)
+        OldGameBridge::HasLair(wx, wy, wp2)
         ||
         (Player_City_At_Square(wx, wy, wp2, Stack_Owner) != ST_UNDEFINED)
     )
@@ -1123,7 +1123,7 @@ int16_t Map_Square_Troops_Can_Plane_Shift(int16_t wx, int16_t wy, int16_t wp)
 // ; BUG: prevents shifting into the player's own cities,
 // ; and yet doesn't prevent shifting into enemy cities
 
-    if(Square_Has_Lair(wx, wy, wp2) != ST_UNDEFINED)
+    if(OldGameBridge::HasLair(wx, wy, wp2))
     {
         return ST_FALSE;
     }

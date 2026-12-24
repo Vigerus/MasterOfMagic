@@ -92,6 +92,8 @@
 #include "CMBMAGIC.h"
 #include "CMBTAI.h"
 #include "CMBTDEF.h"
+#include "OldGameBridgeHelpers.h"
+#include "OldGameLairs.h"
 #include "OldGamePathfinding.h"
 #include "Combat.h"
 #include "COMBINIT.h"
@@ -1061,7 +1063,7 @@ lines	what it holds	is it gold?
 14322-14327	_CITIES[].size, subtracted from fame	no — a fame penalty
 14329-14343	City_Gold(...) plus construction_cost / 10 per razed building	yes
 So on two of those four paths it never touches gold at all — it's a fame delta, and on one of them it's a penalty, which "reward" gets backwards twice over. The listing confirms the churn: End_Of_Combat.asm alone writes it at asm:41, 964, 967, 987, 993, 1028, 1057, 1094, 1111 — nine writes, repeatedly zeroed and refilled.
-There's a fifth use that isn't a combat result at all: Combat.c:15374 stores it into _LAIRS[empty_lair_idx].Loot_Gold when a rampage creates ruins (Rampage_Combat_City.asm:289).
+There's a fifth use that isn't a combat result at all: Combat.c:15374 passes it to OldGameBridge::AddRuins() when a rampage creates ruins (Rampage_Combat_City.asm:289).
 */
 int16_t combat_results_gold;
 // WZD dseg:C978
@@ -3158,7 +3160,7 @@ int16_t Battle_Unit_Instant_Movement_Mode(int16_t battle_unit_idx)
 // WZD o096p01
 /*
 Move_Units() |-> Combat()
-Lair_Combat() |-> ... |-> Combat()
+OldGameBridge::EnterLair() |-> ... |-> Combat()
 
 defender_player_idx
     unit_idx or player_idx
@@ -4287,7 +4289,7 @@ int16_t Retreat_From_Combat(int16_t player_idx)
                     )
                     {
                         if(
-                            (Square_Has_Lair(checked_wx, checked_wy, _combat_wp) == ST_UNDEFINED)
+                            !OldGameBridge::HasLair(checked_wx, checked_wy, _combat_wp)
                             &&
                             (Player_City_At_Square(checked_wx, checked_wy, _combat_wp, fleeing_player_idx) == ST_UNDEFINED)
                         )
@@ -17204,16 +17206,7 @@ int16_t Rampage_Combat_City(void)
     int16_t primary_unit = 0;
     int16_t secondary_count = 0;
     int16_t primary_count = 0;
-    int16_t empty_lair_idx = 0;
     int16_t itr = 0;
-    empty_lair_idx = ST_UNDEFINED;
-    for(itr = 0; (itr < NUM_LAIRS) && (empty_lair_idx == ST_UNDEFINED); itr++)
-    {
-        if(_LAIRS[itr].intact == ST_FALSE)
-        {
-            empty_lair_idx = itr;
-        }
-    }
     primary_unit = 0;
     secondary_unit = 0;
     primary_count = 0;
@@ -17224,7 +17217,7 @@ int16_t Rampage_Combat_City(void)
     if(
         (Random(2) == 1)
         ||
-        (empty_lair_idx == ST_UNDEFINED)
+        !OldGameBridge::GetLairs().HasRoomForRuins()
         ||
         (Player_Fortress_City(_CITIES[_combat_environ_idx].owner_idx) == _combat_environ_idx)
     )
@@ -17301,23 +17294,13 @@ int16_t Rampage_Combat_City(void)
         }
     }
     /* Initialize the new Ruins lair */
-    _LAIRS[empty_lair_idx].guard1_unit_type = (uint8_t)primary_unit;
-    _LAIRS[empty_lair_idx].guard2_unit_type = (uint8_t)secondary_unit;
-    _LAIRS[empty_lair_idx].guard1_count = (uint8_t)(primary_count * 17);  /* shift to upper nibble */
-    _LAIRS[empty_lair_idx].guard2_count = (uint8_t)(secondary_count * 17);  /* shift to upper nibble */
-    _LAIRS[empty_lair_idx].wx = (int8_t)_combat_wx;
-    _LAIRS[empty_lair_idx].wy = (int8_t)_combat_wy;
-    _LAIRS[empty_lair_idx].wp = (int8_t)_combat_wp;
-    _LAIRS[empty_lair_idx].intact = ST_TRUE;
-    _LAIRS[empty_lair_idx].type = lt_Ruins;
-    _LAIRS[empty_lair_idx].Loot_Gold = combat_results_gold;
-    _LAIRS[empty_lair_idx].Loot_Mana = 0;
-    _LAIRS[empty_lair_idx].Spell_n_Special = 0;
-    _LAIRS[empty_lair_idx].Misc_Flags = 0;
-    _LAIRS[empty_lair_idx].Item_Count = 0;
-    _LAIRS[empty_lair_idx].Item_Values[0] = 0;
-    _LAIRS[empty_lair_idx].Item_Values[1] = 0;
-    _LAIRS[empty_lair_idx].Item_Values[2] = 0;
+    OldGameBridge::AddRuins(
+        OldGameBridge::MakePosition(_combat_wx, _combat_wy, _combat_wp),
+        {
+            FLairGuards{static_cast<EUnitType>(primary_unit), primary_count, primary_count},
+            FLairGuards{static_cast<EUnitType>(secondary_unit), secondary_count, secondary_count}
+        },
+        combat_results_gold);
     return 668;
 }
 

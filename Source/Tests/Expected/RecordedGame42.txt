@@ -13,7 +13,7 @@ landmasses f8e7c72ed6f5c4a0
 nodes dba0a572f359fe7a
 fortresses 10954a7aa761eb55
 towers 2b1e3011703d63a9
-lairs f7a1569980680736
+lairs ad3842bbba050b0d
 items 3524e52e7bef6267
 cities 4dd0a327cb2685e2
 units 7d75662352fc6e3e
@@ -39,7 +39,7 @@ landmasses f8e7c72ed6f5c4a0
 nodes dba0a572f359fe7a
 fortresses 10954a7aa761eb55
 towers 2b1e3011703d63a9
-lairs f7a1569980680736
+lairs ad3842bbba050b0d
 items 436b9151bd3cb1d6
 cities 1822039c12932ad0
 units 57003dc8abe54984
@@ -65,7 +65,7 @@ landmasses f8e7c72ed6f5c4a0
 nodes dba0a572f359fe7a
 fortresses 10954a7aa761eb55
 towers 2b1e3011703d63a9
-lairs f7a1569980680736
+lairs ad3842bbba050b0d
 items 436b9151bd3cb1d6
 cities 2ca65b37d7ef6cd2
 units 4411b2c8c3e15b82
@@ -91,7 +91,7 @@ landmasses f8e7c72ed6f5c4a0
 nodes dba0a572f359fe7a
 fortresses 10954a7aa761eb55
 towers 2b1e3011703d63a9
-lairs e418be2b00d30392
+lairs dd93d8774fec0a41
 items 6f9ab2f996867ab8
 cities fdb13513fa1a82c4
 units 2aafc593b7c3c43e
@@ -117,7 +117,7 @@ landmasses f8e7c72ed6f5c4a0
 nodes 9ab83053404ea57d
 fortresses 10954a7aa761eb55
 towers 2b1e3011703d63a9
-lairs 0f2ff8dc91bc1db0
+lairs b47518fccdc0e61b
 items 6f9ab2f996867ab8
 cities e0f9062e4e25f593
 units 73704c0a83738bb0
@@ -143,7 +143,7 @@ landmasses f8e7c72ed6f5c4a0
 nodes 9ab83053404ea57d
 fortresses 10954a7aa761eb55
 towers 2b1e3011703d63a9
-lairs 0f2ff8dc91bc1db0
+lairs b47518fccdc0e61b
 items 6f9ab2f996867ab8
 cities 35362c3cd27ece88
 units b56d031e81d55fd6
@@ -169,7 +169,7 @@ landmasses f8e7c72ed6f5c4a0
 nodes 9ab83053404ea57d
 fortresses 10954a7aa761eb55
 towers 2b1e3011703d63a9
-lairs 1e641d2c9c97b5ee
+lairs cdd8e17bc3d22915
 items 6f9ab2f996867ab8
 cities 8e1fec4474c753dd
 units 075793b4370ad34b

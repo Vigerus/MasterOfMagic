@@ -67,7 +67,7 @@
 #include "City_ovr55.h"
 #include "Combat.h"
 #include "Explore.h"
-#include "Lair.h"
+#include "OldGameLairs.h"
 
 #include "stu_compat.h"
 
@@ -5448,7 +5448,6 @@ int16_t Move_Units(int16_t player_idx, int16_t destination_x, int16_t destinatio
     int16_t itr_Path_Length = 0;
     int16_t itr_units = 0;
 
-    int16_t lair_combat_result = 0;
     int16_t combat_result = 0;
     int16_t itr_troops = 0;  // _SI_
     int16_t itr_path = 0;  // _SI_
@@ -5766,9 +5765,9 @@ Combat_Handlers:
     if(_combat_environ == cnv_Lair)
     {
 
-        lair_combat_result = Lair_Combat(_combat_environ_idx, player_idx);
+        const ELairResult lair_result = OldGameBridge::EnterLair(_combat_environ_idx, player_idx);
 
-        if(lair_combat_result == 0)  // ~ Winner == False / Combat - Lose
+        if(lair_result == ELairResult::Lost)
         {
             for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
             {
@@ -5783,12 +5782,12 @@ Combat_Handlers:
                 }
             }
         }
-        else if(lair_combat_result == 1)  // ~ Winner == True / Combat - Win
+        else if(lair_result == ELairResult::Won)
         {
             Player_Army_At_Square(_combat_wx, _combat_wy, _combat_wp, player_idx, &troop_count, troops);
 
         }
-        else if(lair_combat_result == 99)  // ~ Combat - Cancel
+        else if(lair_result == ELairResult::Declined)
         {
 
             for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
@@ -7065,7 +7064,7 @@ void Eval_Move_Path(int16_t player_idx, int8_t mvpth_x[], int8_t mvpth_y[], int1
         }
 
 
-        lair_idx = Square_Has_Lair(mvpth_x[itr_path], mvpth_y[itr_path], wp);
+        lair_idx = OldGameBridge::FindLairSlot(mvpth_x[itr_path], mvpth_y[itr_path], wp);
 
         if(lair_idx != ST_UNDEFINED)
         {

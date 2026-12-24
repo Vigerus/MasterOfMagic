@@ -56,11 +56,6 @@ FItemId ToItemId(int Slot)
     return (Slot >= 0) ? FItemId(static_cast<uint32_t>(Slot + 1)) : FItemId();
 }
 
-int16_t ToItemSlot(FItemId Item)
-{
-    return Item.IsValid() ? static_cast<int16_t>(SlotOf(Item)) : static_cast<int16_t>(ST_UNDEFINED);
-}
-
 s_HERO & OldHero(FWizardId Wizard, EUnitType Type)
 {
     return _HEROES2[ToPlayerIndex(Wizard)]->heroes[ToIndex(Type)];
@@ -259,7 +254,21 @@ public:
         return (Hero > ST_UNDEFINED) ? std::optional(static_cast<EUnitType>(Hero)) : std::nullopt;
     }
 
-    void AddPrisoner(FWizardId, EUnitType, FMapPosition) override { assert(false && "Hire_Hero_Popup() needs a person"); }
+    // The window for a person has already hired the hero, as the last unit. The town may have been too full, then the hero is gone again.
+    void AddPrisoner(FWizardId Wizard, EUnitType Hero, FMapPosition Position) override
+    {
+        const int16_t Player = ToShortIndex(Wizard);
+        if((_units == 0) || (_UNITS[_units - 1].type != ToIndex(Hero)) || (_UNITS[_units - 1].Hero_Slot == ST_UNDEFINED))
+        {
+            Hire_Hero(Player, static_cast<int16_t>(ToIndex(Hero)), Hero_Slot_Open(Player), ST_FALSE);
+            _HEROES2[Player]->heroes[ToIndex(Hero)].Level = -20;
+            Evict_Weakest_Unit(static_cast<int16_t>(_units - 1));
+        }
+        s_UNIT & Unit = _UNITS[_units - 1];
+        Unit.wx = static_cast<int8_t>(Position.Square.X);
+        Unit.wy = static_cast<int8_t>(Position.Square.Y);
+        Unit.wp = static_cast<int8_t>(Position.Plane);
+    }
 
     std::optional<FUnitId> Hire(FWizardId, EUnitType, FMapPosition) override { return NotConnected(std::optional<FUnitId>()); }
     std::optional<FUnitId> Resurrect(FWizardId, EUnitType, FMapPosition, const FOverlandEnchantmentSet &) override

@@ -13,9 +13,18 @@ namespace OldGameBridge
 // The connected one
 ISession & GetSession();
 
+// The map without other windows, as the background of the next one. It also shows gold, upkeep and so on, so the moment counts.
+void ShowMapBehindWindow();
+
 inline int16_t ToShortIndex(FWizardId Wizard)
 {
     return static_cast<int16_t>(ToPlayerIndex(Wizard));
+}
+
+// Index in _ITEMS
+inline int16_t ToItemSlot(FItemId Item)
+{
+    return static_cast<int16_t>(static_cast<int32_t>(Item.GetValue()) - 1);
 }
 
 inline FMapPosition MakePosition(int X, int Y, int Plane)

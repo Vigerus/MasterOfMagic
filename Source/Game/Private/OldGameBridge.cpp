@@ -6,6 +6,9 @@
 #include <cstddef>
 #include <cstring>
 #include <functional>
+#include <utility>
+
+#include "OldModules.h"
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
@@ -15,9 +18,9 @@
 #include "CITYCALC.h"
 #include "City_ovr55.h"
 #include "Combat.h"
-#include "Lair.h"
 #include "MAPGEN.h"
 #include "NEXTTURN.h"
+#include "OldGameLairs.h"
 #include "Spellbook.h"
 #include "Spells128.h"
 #include "Terrain.h"
@@ -33,6 +36,8 @@ namespace
 
 using OldGameBridge::MakePosition;
 using OldGameBridge::NotConnected;
+using OldGameBridge::ShowMapBehindWindow;
+using OldGameBridge::ToPlayerIndex;
 using OldGameBridge::ToShortIndex;
 
 // Bits of s_LAIR.Misc_Flags
@@ -212,12 +217,12 @@ class FOldBattles final : public IBattles
 public:
     FMonsterBattleResult FightMonsters(FWizardId Wizard, FMapPosition Position, const std::vector<FMonsterGroup> & Monsters) override
     {
-        const int16_t Slot = Square_Has_Lair(Position.Square.X, Position.Square.Y, static_cast<int16_t>(Position.Plane));
+        const int16_t Slot = OldGameBridge::FindLairSlot(Position.Square.X, Position.Square.Y, static_cast<int>(Position.Plane));
         assert(Slot != ST_UNDEFINED);
         s_LAIR & Lair = _LAIRS[Slot];
         assert(!Monsters.empty() && (Monsters[0].Type == static_cast<EUnitType>(Lair.guard1_unit_type)) && (Monsters[0].Count == (Lair.guard1_count & 0x0F)));
 
-        // As Eval_Move_Path() and Lair_Combat() do
+        // As Eval_Move_Path() does
         _combat_environ = cnv_Lair;
         _combat_environ_idx = Slot;
         _combat_wx = Lair.wx;
@@ -226,7 +231,14 @@ public:
 
         FMonsterBattleResult Result;
         Result.bWizardWon = (Lair_Combat_Do(Slot, ToShortIndex(Wizard)) == ST_TRUE);
-        if(!Result.bWizardWon)
+        if(Result.bWizardWon)
+        {
+            if(ToPlayerIndex(Wizard) == _current_player_idx)
+            {
+                ShowMapBehindWindow();
+            }
+        }
+        else
         {
             // End_Of_Combat() has already put them back into the lair
             Result.Survivors.insert(Result.Survivors.end(), Lair.guard1_count & 0x0F, static_cast<EUnitType>(Lair.guard1_unit_type));
@@ -273,6 +285,7 @@ void OldGameBridge::TakeOverGame()
     if(Session != nullptr)
     {
         Session->GetWizards().TakeOver(ReadWizards());
+        Session->GetLairs().TakeOver(ReadLairs());
     }
 }
 
@@ -363,17 +376,21 @@ std::vector<FLair> OldGameBridge::ReadLairs()
 
 void OldGameBridge::WriteLairs(const std::vector<FLair> & Lairs)
 {
+    // Other bytes are left as they are, so a save keeps what the old code has left there.
     assert(Lairs.size() <= NUM_LAIRS);
     for(size_t Slot = 0; Slot < std::min<size_t>(Lairs.size(), NUM_LAIRS); Slot++)
     {
         const FLair & Lair = Lairs[Slot];
         s_LAIR & Old = _LAIRS[Slot];
-        std::memset(&Old, 0, sizeof(Old));
+        Old.intact = Lair.bIsIntact ? ST_TRUE : ST_FALSE;
+        if(Lair.Type == ELairType::None)
+        {
+            continue;       // never used
+        }
         Old.type = static_cast<int8_t>(Lair.Type);
         Old.wx = static_cast<int8_t>(Lair.Position.Square.X);
         Old.wy = static_cast<int8_t>(Lair.Position.Square.Y);
         Old.wp = static_cast<int8_t>(Lair.Position.Plane);
-        Old.intact = Lair.bIsIntact ? ST_TRUE : ST_FALSE;
         Old.guard1_unit_type = static_cast<uint8_t>(Lair.Guards[0].Type);
         Old.guard1_count = PackCounts(Lair.Guards[0]);
         Old.guard2_unit_type = static_cast<uint8_t>(Lair.Guards[1].Type);
@@ -535,6 +552,20 @@ FTerrainMoveCosts OldGameBridge::ReadTerrainMoveCosts(EPlane Plane)
     std::memcpy(Costs.Sailing.data(), Old.sailing.moves2, WORLD_SIZE);
     std::transform(Flags, Flags + WORLD_SIZE, Costs.Roads.begin(), [](uint8_t Flag) { return (Flag & (MSF_ROAD | MSF_EROAD)) != 0; });
     return Costs;
+}
+
+
+std::unique_ptr<ISession> OldGameBridge::CreateSession(const FStaticData & Data, const FGameSettings & Settings, uint32_t Seed)
+{
+    FOldModules OldModules;
+    OldModules.Random = CreateRandom();
+    OldModules.Wizards = CreateWizards();
+    OldModules.Units = CreateUnits();
+    OldModules.Heroes = CreateHeroes();
+    OldModules.Items = CreateItems();
+    OldModules.Spells = CreateSpells();
+    OldModules.Battles = CreateBattles();
+    return ::CreateSession(Data, Settings, Seed, std::move(OldModules));
 }
 
 

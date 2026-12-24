@@ -5,6 +5,7 @@
 #include <gtest/gtest.h>
 
 #include "OldGameBridge.h"
+#include "OldGameLairs.h"
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
@@ -13,7 +14,6 @@
 
 #include "CITYCALC.h"
 #include "Combat.h"
-#include "Lair.h"
 #include "NEXTTURN.h"
 
 #include "Support/OldGame.h"
@@ -43,7 +43,7 @@ TEST_F(FOldGameBridgeTest, KeepsTheLairs)
     OldGameBridge::WriteLairs(Lairs);
     EXPECT_EQ(OldGameBridge::ReadLairs(), Lairs);
 
-    // Also through the new module, and the old search finds the same.
+    // Also through the new module.
     const std::unique_ptr<IWizards> Wizards = OldGameBridge::CreateWizards();
     const std::unique_ptr<IUnits> Units = OldGameBridge::CreateUnits();
     const std::unique_ptr<IItems> Items = OldGameBridge::CreateItems();
@@ -61,7 +61,7 @@ TEST_F(FOldGameBridgeTest, KeepsTheLairs)
         for(size_t Index = 0; Index < WORLD_SIZE; Index++)
         {
             const FMapSquare Square = FMapSquare::FromIndex(Index);
-            const int16_t Slot = Square_Has_Lair(Square.X, Square.Y, static_cast<int16_t>(Plane));
+            const int16_t Slot = OldGameBridge::FindLairSlot(Square.X, Square.Y, static_cast<int>(Plane));
             const std::optional<FLairId> Found = NewLairs->FindAt(FMapPosition{Square, Plane});
             ASSERT_EQ(Found.has_value(), Slot != ST_UNDEFINED);
             if(Found)

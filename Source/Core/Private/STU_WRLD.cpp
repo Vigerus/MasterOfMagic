@@ -1882,7 +1882,6 @@ void Simulate_World_Map_Generation(void)
 
         Animate_Oceans();
 
-        // Set_Upper_Lair_Guardian_Count();
 
 
 

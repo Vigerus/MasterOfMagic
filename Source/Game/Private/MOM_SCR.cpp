@@ -107,7 +107,6 @@ static void Reset_Game_State(void)
     m_magic_winner_idx = ST_UNDEFINED;
 
     memset((void *)_players, 0, sizeof(_players));
-    OldGameBridge::TakeOverGame();
 
     memset(_UNITS, POOL_SENTINEL_BYTE, (NUM_UNITS * sizeof(struct s_UNIT)));
 
@@ -121,6 +120,8 @@ static void Reset_Game_State(void)
     memcpy(_UNITS, units_samb_header, SAMB_HEADER_BYTES);
     memcpy(_ITEMS, items_samb_header, SAMB_HEADER_BYTES);
     memcpy(_LAIRS, lairs_samb_header, SAMB_HEADER_BYTES);
+
+    OldGameBridge::TakeOverGame();
 
     TRACE_EXIT();
 }

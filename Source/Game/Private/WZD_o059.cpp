@@ -13,7 +13,7 @@
 
 #include "CITYCALC.h"
 #include "Explore.h"
-#include "Lair.h"
+#include "OldGameLairs.h"
 #include "MOM_DEF.h"
 #include "MainScr.h"
 #include "MainScr_Maps.h"  /* TILE_Explore(); */
@@ -813,7 +813,6 @@ int16_t Check_Stack_Plane_Shift(int16_t unit_stack_unit_idx, int16_t map_plane)
     int16_t stack_array[MAX_STACK] = { 0xBB,0xBB,0xBB,0xBB,0xBB,0xBB,0xBB,0xBB,0xBB };
     int16_t city_has_spellward = 0;
     // int16_t laird_idx__city_idx;
-    int16_t lair_idx = 0;
     int16_t city_idx = 0;
     int16_t unit_world_x = 0;
     int16_t unit_world_y = 0;
@@ -917,8 +916,7 @@ int16_t Check_Stack_Plane_Shift(int16_t unit_stack_unit_idx, int16_t map_plane)
     {
         unit_world_x = _UNITS[unit_idx].wx;
         unit_world_y = _UNITS[unit_idx].wy;
-        lair_idx = Square_Has_Lair(unit_world_x, unit_world_y, map_plane);
-        if(lair_idx != -1)
+        if(OldGameBridge::HasLair(unit_world_x, unit_world_y, map_plane))
         {
             return_value = -2;
         }

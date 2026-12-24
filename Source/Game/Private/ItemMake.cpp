@@ -2517,7 +2517,7 @@ XREF:
     j_ITEM_Generate()
         EVNT_GenerateRandom()
         Determine_Offer()
-        Lair_Generate_Treasure()
+        IItems::CreateRandom()
         Cast_Spell_Overland_Do()
 
 
@@ -2526,7 +2526,7 @@ e.g.,
             j_ITEM_Generate(2, &_players[].spellranks, 0)
         Determine_Offer()
             j_ITEM_Generate(0, &Bookshelf, 0)
-        Lair_Generate_Treasure()
+        IItems::CreateRandom()
             j_ITEM_Generate(_LAIRS[].Item_Values, &_players[].spellranks, 0)
             j_ITEM_Generate(2, &_players[].spellranks, 1200)
             j_ITEM_Generate(0, &_players[].spellranks, 1200)

@@ -22,9 +22,6 @@ extern "C" {
 // MGC o51p01
 void Init_New_Game(void);
 
-// MGC o51p02
-void Set_Upper_Lair_Guardian_Count(void);
-
 // MGC o51p03
 void Extend_Islands(int16_t wp);
 
@@ -67,9 +64,6 @@ void Build_Landmass(int16_t wp, int16_t wx, int16_t wy);
 
 // MGC o51p16
 void Generate_Lairs(void);
-
-// MGC o51p17
-void Create_Lair(int16_t lair_idx, int16_t wp, int16_t wx, int16_t wy, int16_t niu_create_lair_parameter, int16_t lair_type, int16_t budget);
 
 // MGC o51p18
 // UU_UNIT_RandomRacial()
