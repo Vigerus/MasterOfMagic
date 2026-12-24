@@ -85,7 +85,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 - `FTownSquare::FoodHalves` is what the square gives when it is not shared, as for production. The bridge is wrong and is corrected; the module halves.
 - `SetChoosesProducts` becomes an enum: person, Grand Vizier, computer player.
 - A town that is too full: `Grow` does not remove anybody. It reports the unit that has to go, and the caller moves or removes it, because only World knows the land around. Until then that caller is the old `Evict_Weakest_Unit`.
-- `City_Production_Production`: the call that changes the farmers gets a statement of its own, before the subtraction, so every compiler does what gcc and clang do now.
+- `City_Production_Production`: the call that changes the farmers gets a statement of its own, after the difference of population and farmers, so every compiler does what gcc and clang do now.
 - The race of a capital still counts for unrest when the fortress is gone, so `ReadCapitals()` gives every wizard an entry that says whether there is a fortress.
 
 | Step | State |
