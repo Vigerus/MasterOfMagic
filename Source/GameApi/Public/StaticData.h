@@ -12,6 +12,7 @@
 #include "ItemData.h"
 #include "Races.h"
 #include "Spells.h"
+#include "TownData.h"
 
 struct FUnitTypeInfo
 {
@@ -29,6 +30,8 @@ struct FUnitTypeInfo
     uint32_t Abilities = 0;         // UA_
     uint32_t Immunities = 0;        // USA_, the first group
     int HeroType = 0;               // ht_, only for heroes
+    std::array<EBuilding, 2> Needs = {EBuilding::None, EBuilding::None};    // a town must have, not for heroes
+    uint32_t SpellAbilities = 0;    // USA_, the second group: what the unit can cast in battle
 };
 
 // Index: ToIndex(EUnitType)
@@ -73,6 +76,7 @@ struct FStaticData
     FHeroTypeTable HeroTypes;
     FSpellTable Spells;
     FItemTables Items;
+    FTownTables Towns;
 };
 
 #endif // GAMEAPI_STATIC_DATA_H

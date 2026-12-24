@@ -2,6 +2,7 @@
 #define GAMEAPI_GAME_EVENTS_H
 
 #include <optional>
+#include <string>
 #include <variant>
 #include <vector>
 
@@ -12,6 +13,7 @@
 #include "Retorts.h"
 #include "SpellDefs.h"
 #include "Spells.h"
+#include "TownData.h"
 #include "UnitTypes.h"
 
 // A spell book or a retort
@@ -70,8 +72,29 @@ struct FHeroReachedLevel
     int Level = 0;
 };
 
+// What happened in a town, for the messages at the start of the turn
+struct FTownReport
+{
+    enum class EKind
+    {
+        Grew,
+        Shrank,
+        BecameTown,         // was an outpost
+        Deserted,           // an outpost without people. The town is gone.
+        ProductFinished,
+        ProductImpossible,  // a building it needs was lost
+        TooManyUnits        // the unit is lost, and so is the work
+    };
+
+    EKind Kind = EKind::Grew;
+    FWizardId Owner;
+    FCityId Town;
+    std::string Name;
+    FProduct Product;       // of the last three
+};
+
 // Everything the rules can tell, with all that is needed to show it. New kinds are added at the end.
-using FGameEvent = std::variant<FLairFound, FLairCleared, FHeroReachedLevel, FItemsFound>;
+using FGameEvent = std::variant<FLairFound, FLairCleared, FHeroReachedLevel, FItemsFound, FTownReport>;
 
 // One stream for all rules modules, so the order is kept. The session passes on to each player what that player may see.
 using FGameEvents = TDelegate<const FGameEvent &>;

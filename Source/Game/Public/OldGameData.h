@@ -28,6 +28,7 @@ FUnitTypeTable MakeUnitTypeTable();
 FHeroTypeTable MakeHeroTypeTable();
 FSpellTable MakeSpellTable();
 FItemTables MakeItemTables();
+FTownTables MakeTownTables();
 
 FGameSettings ReadSettings();
 

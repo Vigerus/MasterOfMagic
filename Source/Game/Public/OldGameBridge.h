@@ -17,6 +17,8 @@
 #include "ILairs.h"
 #include "IMapPathfinder.h"
 #include "ISpells.h"
+#include "ITownMap.h"
+#include "ITowns.h"
 #include "IUnits.h"
 #include "IWizards.h"
 #include "OldGameData.h"
@@ -61,6 +63,14 @@ void WriteHero(FWizardId Wizard, EUnitType Type, const FHero & Hero);
 // _ITEMS, without the slots that only serve as a buffer
 std::vector<FItem> ReadItems();
 void WriteItems(const std::vector<FItem> & Items);
+
+// _CITIES with their queues, and _FORTRESSES. Writing sets the number of towns, but not the roads between them.
+std::vector<FTown> ReadTowns();
+void WriteTowns(const std::vector<FTown> & Towns);
+std::vector<FCapital> ReadCapitals();       // of wizards who have one
+const ITownMap & GetTownMap();
+FTownInput ReadTownInput(const FOverlandEnchantmentSet & Enchantments);     // keeps a reference to the enchantments
+FTownBonus ReadTownBonus(FWizardId Wizard);
 
 FTerrainMoveCosts ReadTerrainMoveCosts(EPlane Plane);
 

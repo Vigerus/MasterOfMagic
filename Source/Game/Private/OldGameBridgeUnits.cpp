@@ -414,6 +414,11 @@ FUnitTypeTable OldGameBridge::MakeUnitTypeTable()
         Info.MoveFlags = Old.Move_Flags;
         Info.Abilities = Old.Abilities;
         Info.Immunities = Old.Attribs_1;
+        Info.SpellAbilities = static_cast<uint8_t>(Old.Attribs_2);
+        if(Table.size() >= NUM_HERO_TYPES)
+        {
+            Info.Needs = {static_cast<EBuilding>(static_cast<uint8_t>(Old.reqd_bldg_1)), static_cast<EBuilding>(static_cast<uint8_t>(Old.reqd_bldg_2))};
+        }
         Info.HeroType = (Table.size() < NUM_HERO_TYPES) ? Old.hero_type : 0;
         Table.push_back(Info);
     }

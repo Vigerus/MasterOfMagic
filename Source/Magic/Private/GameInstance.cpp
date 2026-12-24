@@ -31,6 +31,7 @@ FGameInstance::FGameInstance(FStartOptions InOptions)
     Data.HeroTypes = OldGameBridge::MakeHeroTypeTable();
     Data.Spells = OldGameBridge::MakeSpellTable();
     Data.Items = OldGameBridge::MakeItemTables();
+    Data.Towns = OldGameBridge::MakeTownTables();
 }
 
 

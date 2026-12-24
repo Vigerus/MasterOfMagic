@@ -4,14 +4,17 @@ Towns and outposts: buildings, production and its queue, population, food, unres
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Skeleton.** The interface `ITowns` is **provisional**: only what the first modules need, and it does nothing yet. It is completed before the work on this module starts (step 7).
+**Interface complete:** `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi. `FTownSubsystem` is a skeleton that keeps, saves and loads.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
 ## Rules
 
 - What a town earns is calculated in one place, and the breakdown shown to the player comes from the same calculation.
-- A town has an `FCityId`.
+- A town has an `FCityId` that never changes. A destroyed town is gone at once.
+- What it needs from World and Spells, which come later in the order, is passed in: `FTownInput`.
+- Does not know who is a person. Who gets `Undecided` products and the bonuses of the original AI is set from outside.
+- `CalculateOutput` and `GetPopulationGrowth` are the only place where their parts are added up. The windows with the details (`City_..._Breakdown`) will get them from the same code later, so keep the parts apart inside.
 - No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
 - `Public` has interfaces, plain data and the function that creates the module. Classes are in `Private`.
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
@@ -19,3 +22,61 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 ## Comes from the old code
 
 `CITYCALC`, `CityQueue`, `RACETYPE`, `Outpost` (rules), `City_ovr55` (rules), `AIBUILD` stays with the AI.
+
+Not here: drawing the town (`CITYSCAP`), its windows, what a computer player builds (`AIBUILD`), what town enchantments do at the end of a turn (Spells), roads and the map (World), conquering (Session).
+
+## Task
+
+`FTownSubsystem`, all of `ITowns.h`.
+**Working on it:** write only in `Source/Towns/Private` and `Source/Tests/Private/Towns`. Something is missing in `Public`, GameApi, CMake or the bridge? Ask the architect, do not work around it. How to compare with the old code is in [Tests](../Tests/CLAUDE.md), fakes start from `Support/EmptyModules.h` and are in a namespace of their own (`TownFakes`). Bugs of the original are kept, noted in one short comment `// Original bug: ...`, and reported.
+
+**Replaces**
+
+| New | Old |
+|---|---|
+| `CalculateOutput` | `CITYCALC.cpp`: `Do_City_Calculations` with `City_Food_Production`, `City_Production_Production`, `City_Gold_Production`, `City_Gold_Mainanence`, `City_Research_Production`, `City_Mana_Production`; `Terrain.cpp`: `City_Road_Trade_Bonus`, `Square_Gold_Income`, `Square_Magic_Power` |
+| `GetRebels` | `CITYCALC.cpp`: `City_Rebel_Count` |
+| `GetMaximumPopulation`, `GetMinimumFarmers`, `GetPopulationGrowth` | `CITYCALC.cpp`: `City_Maximum_Size`, `City_Minimum_Farmers`, `City_Growth_Rate`, `City_Food_Terrain`, `City_Food_WildGame` |
+| which squares, and which are shared | `CITYCALC.cpp`: `Get_Useable_City_Area`, `Reset_City_Area_Bitfields`, `City_Area_Square_Is_Shared` |
+| `GetTotals` | `CITYCALC.cpp`: `Player_Resource_Income_Total`, only the towns. See `ReadGoldIncomeInput()` and `ReadPowerInput()` in the bridge |
+| `GetEnchantmentUpkeep` | `CITYCALC.cpp`: `Player_City_Enchantments_Upkeep` for all towns; the costs are in `city_enchantment_upkeep_table` |
+| `CanProduce` | `CityQueue.cpp`: `City_Can_Produce`; `ProdScr.cpp`: `City_Check_Terrain_Requisite` |
+| `GetCost`, `GetCostToBuy`, `Buy` | `CITYCALC.cpp`: `City_Current_Product_Cost`; `ProdScr.cpp`: `City_Production_Cost`; `Terrain.cpp`: `Square_Unit_Cost_Reduction`; `City_ovr55.cpp`: `City_Cost_To_Buy_Product`, `Player_City_Buy_Production` |
+| `CanSell`, `Sell`, `RemoveBuilding` | `City_ovr55.cpp`: `City_Building_Has_Requirement`, `City_Building_Not_Needed_For_Product`, `City_Sell_Building_Value`, `City_Sell_Building`, `City_Remove_Building` |
+| `SetQueue` and what happens to the queue | `CityQueue.cpp` (new, not from the original, so tests can be plain unit tests) |
+| `Found` | `City_ovr55.cpp`: `Init_Outpost`; `Outpost.cpp`: `Create_Outpost`, only the rules for the town. The name stays empty, the caller sets it |
+| `Destroy`, `SetOwner`, `Damage` | `City_ovr55.cpp`: `Destroy_City`, `Change_City_Ownership`, `Apply_Damage_To_City`, `City_Check_Production`, `City_Cancel_Production`, without wizards, roads and exploring |
+| `GrowOutposts` | `CITYCALC.cpp`: `All_Outpost_Population_Growth` |
+| `Grow` | `NEXTTURN.cpp`: `Apply_City_Changes`, `City_Apply_Production`, without the enchantments, volcanoes and `Player_Colony_Autobuild_HP`; the town in `Create_Unit`; `Terrain.cpp`: `City_Best_Weapon` |
+| `ForgetRemovedBuildings` | `City_ovr55.cpp`: `All_City_Removed_Buildings` |
+
+**Traps**
+
+- The old values are bytes. Production, food, power and research wrap around after 255, gold is cut at 255 before the bonus. The bonus is applied to the byte, and the result is a byte again.
+- The order inside `CalculateOutput` matters: gold uses the production that is already in the town (`construction` is Trade Goods), before the bonus and from the calculation just before.
+- `City_Rebel_Count` changes the farmers: too many farmers and rebels together make **all** citizens farmers. `City_Food_Production` and `City_Production_Production` cut the farmers to the population. So `Update` changes `Farmers`, `CalculateOutput` must not, but must give the same numbers. In the old code even asking changes the town; report where that makes a difference.
+- `GreatWasting` and `Armageddon` of others set the calm to -1 or -2 and throw away what was counted before; what comes after still counts. Oracle and Animists' Guild calm only when built, not when replaced. The garrison is counted only when it is needed, on the plane of the town, without fantastic units.
+- For an independent town `City_Rebel_Count` reads player 5 (`tax_rate`, `capital_race`). Both are 0 there, so it is unrest under Barbarians without taxes. `ReadCapitals()` has no entry for it.
+- Shared squares: the old code marks only squares inside of the map, so across the left and right edge nothing is shared, although the squares belong to both towns. It looks at all towns, of all owners, also outposts. Halving is done per square, after all bonuses for it.
+- Minerals are compared with the whole special for gold, power and weapons, and with the low four bits for unit costs and outposts. A square with a mineral and wild game or nightshade at once gives no gold in the old code. `FTownSquare` has all three.
+- A Miners' Guild doubles the savings by iron and coal instead of 50 % more. The limit of 50 % is only for units that get savings at all; ships, casters of Fireball or Doom Bolt (`SpellAbilities`), and purifiers get none.
+- `GetPopulationGrowth`: nothing at exactly the maximum, also when the town starves. Growth over 100 is lost. At 25 nothing shrinks. Independent towns stop at `(Difficulty + 1) * 2`, but `Grow` cuts at 8.
+- `GrowOutposts`: the terrain special is read from the square with the number of the **town**, not of the loop, and from town 25 on from memory (`Stack_Garbage_Range`). Keep it for the first 25; for the others take the square of the loop and leave them out of the comparison. The bonus for outposts is `OutpostGrowth` of the difficulty for everyone, also for a person: 100, 100, 150, 200, 400 percent.
+- `Grow` goes through the towns by index while `Destroy_City` closes the gap, so the town after a deserted outpost is skipped, and the code goes on with the wrong one at once ("should `continue`"). The same for settlers who empty a town. Keep the order of the random numbers; find out what really happens and write it down here.
+- A town that shrinks keeps its number of farmers, and its size is not limited to 5 there. `City_Rebel_Count` may later make everybody a farmer.
+- A building finished while `Removed` becomes 3 in the old code, which means nothing to anyone. Here it stays `Removed`; `CanProduce` allows it, as the old code does. Report whether it can really happen.
+- `Pestilence` rolls for every town that has it, also with 1 citizen: `Population > Random(10)`.
+- A unit: `Create` first, then the caller of the old code makes room with `Evict_Weakest_Unit`. Here `Grow` does both through `IUnits`: `Create` with `bIsFromTown`, `Weapons` from Alchemists' Guild, mithril and adamantium, `Experience` for level 1 (Fighters' Guild), 2 (War College) or 3 (Altar of Battle), and `FindWeakestOfTooMany` with `Remove` until it gives none. Its message about the lost unit belongs to the caller; report what is missing for it.
+- Settlers take 1 population. The last people of a fortress stay: the test in the old code only runs for independent towns, so it never helps. Without people the town is destroyed, also a capital.
+- `TooManyUnits`: the old code tests `_units + 1 < 1000`, while `Create_Unit` fails from 980 (950 for a computer player). In between the product is lost without a message.
+- A person's town takes the next product from the queue, others get `Undecided`. `SetChoosesProducts` says who is who; the Grand Vizier only when nothing real is left in the queue.
+- Selling: one building per turn, for a third of its cost, city walls for a sixth, at least 1.
+
+**Tests**
+
+- Unit tests with fakes for every method, every building, enchantment and race that has a rule, and `Serialize` with damaged data.
+- On real worlds, 3 seeds, 60 turns, before every turn: the module filled from `ReadTowns()` and `ReadCapitals()` against each old function in the table, for every town. The same again with rare things set in the old data: enchantments, buildings, population from 1 to 25, all tax rates, events, retorts, corruption, two towns next to each other, also across the edge.
+- `GrowOutposts` and `Grow` with the same random numbers: afterwards the same towns, units and state of the generator. Without the enchantments of the old code in between: turn off Consecration, Stream of Life, Chaos Rift, Gaia's Blessing and Nightshade for that.
+- Deliberate mistakes: change at least 30 places in a copy, one after the other; a test must find each.
+
+**Done when** all of that passes with gcc and clang, without warnings, and the report says which old functions can go and who still uses them, who writes the fields of `_CITIES` directly (a list per field and file), and which bugs were found.

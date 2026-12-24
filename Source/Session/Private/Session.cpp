@@ -37,7 +37,7 @@ public:
         , Items(CreateItems(Data.Items, Data.Spells, *Wizards, Random, Ids))
         , Heroes(CreateHeroes(Data.UnitTypes, Data.HeroTypes, *Wizards, Random))
         , Units(CreateUnits(Data.UnitTypes, *Wizards, *Heroes, *Items, Random, Ids, Events))
-        , Towns(CreateTowns(*Wizards, Ids))
+        , Towns(CreateTowns(Data.Towns, Data.UnitTypes, Settings, *Wizards, *Units, Random, Ids, Events))
         , Diplomacy(CreateDiplomacy(*Wizards, Random))
         , Spells(CreateSpells(Data.Spells, *Wizards, Random))
         , Battles(CreateBattles(*Wizards, *Units, Random))
