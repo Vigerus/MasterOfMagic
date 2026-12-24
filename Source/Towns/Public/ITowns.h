@@ -102,7 +102,7 @@ struct FTownInput
     bool bIsManaShort = false;
     bool bIsGoodMoon = false;
     bool bIsBadMoon = false;
-    std::optional<FCityId> GrowingTown;         // of the Population Boom
+    std::optional<FCityId> GrowingTown = {};         // of the Population Boom
 };
 
 // Deprecated, bonuses of the original AI in percent. 100 for everyone else.

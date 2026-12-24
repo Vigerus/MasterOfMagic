@@ -1,3 +1,4 @@
+#include <array>
 #include <cstring>
 #include <vector>
 
@@ -101,7 +102,7 @@ TEST_F(FOldGameBridgeTownsTest, KnowsWhatTheLandGives)
             const int16_t OldPlane = static_cast<int16_t>(Plane);
             const FTownSquare Land = OldGameBridge::GetTownMap().GetSquare(FMapPosition{Square, Plane});
             EXPECT_EQ(Land.FoodHalves, Square_Food_x2(Square.X, Square.Y, OldPlane));
-            for(const int16_t bHasGaia : {ST_FALSE, ST_TRUE})
+            for(const int16_t bHasGaia : std::array<int16_t, 2>{ST_FALSE, ST_TRUE})
             {
                 const bool bIsShared = (City_Area_Square_Is_Shared(Square.X, Square.Y, OldPlane) != ST_FALSE);
                 const int Percent = Land.ProductionPercent * ((Land.bIsForest && (bHasGaia == ST_TRUE)) ? 2 : 1);
