@@ -48,6 +48,8 @@ public:
     int GetFame(FWizardId Wizard, const FOverlandEnchantmentSet & Enchantments) const override;
     FStackMoves GetStackMoves(const std::vector<FUnitId> & Stack) const override;
     std::vector<FUnitId> GetBoatRiders(const std::vector<FUnitId> & Stack) const override;
+    FStackMoves GetStackMoves(const std::vector<FUnit> & Stack) const override;
+    std::vector<size_t> FindBoatRiders(const std::vector<FUnit> & Stack) const override;
     std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition Position) const override;
 
     bool HasFreeHeroSlot(FWizardId Wizard) const override;
@@ -87,7 +89,7 @@ private:
     FUnit & Change(FUnitId Unit);
     // Without those of the other plane in the same tower. As indexes into Units.
     std::vector<size_t> FindOnSquareOfPlane(FMapPosition Position) const;
-    std::vector<const FUnit *> GetStack(const std::vector<FUnitId> & Stack) const;
+    std::vector<FUnit> GetStack(const std::vector<FUnitId> & Stack) const;
 
     const FUnitTypeInfo & GetInfo(const FUnit & Unit) const;
     bool HasRetort(FWizardId Wizard, ERetort Retort) const;     // false for no wizard

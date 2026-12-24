@@ -83,6 +83,8 @@ public:
     int GetFame(FWizardId, const FOverlandEnchantmentSet &) const override { return 0; }
     FStackMoves GetStackMoves(const std::vector<FUnitId> &) const override { return {}; }
     std::vector<FUnitId> GetBoatRiders(const std::vector<FUnitId> &) const override { return {}; }
+    FStackMoves GetStackMoves(const std::vector<FUnit> &) const override { return {}; }
+    std::vector<size_t> FindBoatRiders(const std::vector<FUnit> &) const override { return {}; }
     std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition) const override { return std::nullopt; }
 
     bool HasFreeHeroSlot(FWizardId) const override { return false; }

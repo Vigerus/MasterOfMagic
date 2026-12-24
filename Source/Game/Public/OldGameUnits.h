@@ -28,6 +28,11 @@ int16_t GetUnitManaUpkeep(int Slot);
 int16_t GetUnitMoves(int Slot);             // per turn, in half points
 int16_t GetUnitMaxHits(int Slot);           // per figure
 
+// A stack is a list of such slots, in any order.
+void GetStackMoveFlags(const int16_t * Slots, int Count, int16_t * Flags);      // six flags, MM_CAVALRY to MM_FLYING. Cavalry is always 0.
+int16_t GetStackMovesLeft(const int16_t * Slots, int Count);                    // in half points, 0 without units
+int16_t FindBoatRiders(const int16_t * Slots, int Count, int16_t * Riders);     // the slots of those that need a ship. Gives their number.
+
 int16_t GetFame(int Player);                // negative after a big loss. The neutral player has none.
 int16_t GetArmyGoldUpkeep(int Player);      // without what fame pays, at least 0
 int16_t GetArmyGoldUpkeepBeforeFame(int Player);

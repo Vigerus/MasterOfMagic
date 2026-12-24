@@ -23,6 +23,7 @@
 #include "OldGameHeroes.h"
 #include "Spells130.h"
 #include "Spells132.h"
+#include "UnitDefs.h"
 
 using namespace OldGameBridge;
 
@@ -95,6 +96,13 @@ FUnit GetUnit(int Slot)
 {
     const FUnitId Id = ToUnitId(Slot);
     return Id.IsValid() ? *Module().Find(Id) : ReadUnit(Slot);
+}
+
+std::vector<FUnit> GetStack(const int16_t * Slots, int Count)
+{
+    std::vector<FUnit> Stack;
+    std::transform(Slots, Slots + Count, std::back_inserter(Stack), GetUnit);
+    return Stack;
 }
 
 void WriteUnit(const FUnit & Unit, int Slot)
@@ -303,6 +311,40 @@ int16_t OldGameBridge::GetUnitMoves(int Slot)
 int16_t OldGameBridge::GetUnitMaxHits(int Slot)
 {
     return static_cast<int16_t>(Module().GetMaxHits(GetUnit(Slot), ReadOverlandEnchantments()));
+}
+
+
+void OldGameBridge::GetStackMoveFlags(const int16_t * Slots, int Count, int16_t * Flags)
+{
+    FMoveAbilities Abilities = Module().GetStackMoves(GetStack(Slots, Count)).Abilities;
+    if(Count == 0)
+    {
+        // Original bug: nobody can cross forests and mountains, and sail.
+        Abilities.bForester = true;
+        Abilities.bMountaineer = true;
+        Abilities.bSailing = true;
+    }
+    const auto ToFlag = [](bool bCan) { return static_cast<int16_t>(bCan ? ST_TRUE : ST_FALSE); };
+    Flags[MM_CAVALRY] = ST_FALSE;
+    Flags[MM_FORESTER] = ToFlag(Abilities.bForester);
+    Flags[MM_MOUNTAINEER] = ToFlag(Abilities.bMountaineer);
+    Flags[MM_SWIMMING] = ToFlag(Abilities.bSwimming);
+    Flags[MM_SAILING] = ToFlag(Abilities.bSailing);
+    Flags[MM_FLYING] = ToFlag(Abilities.bFlying);
+}
+
+
+int16_t OldGameBridge::GetStackMovesLeft(const int16_t * Slots, int Count)
+{
+    return static_cast<int16_t>(Module().GetStackMoves(GetStack(Slots, Count)).MovesLeft);
+}
+
+
+int16_t OldGameBridge::FindBoatRiders(const int16_t * Slots, int Count, int16_t * Riders)
+{
+    const std::vector<size_t> Positions = Module().FindBoatRiders(GetStack(Slots, Count));
+    std::transform(Positions.begin(), Positions.end(), Riders, [Slots](size_t Position) { return Slots[Position]; });
+    return static_cast<int16_t>(Positions.size());
 }
 
 

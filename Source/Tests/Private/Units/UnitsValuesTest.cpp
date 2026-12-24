@@ -202,7 +202,7 @@ TEST_F(FUnitsTest, AStackIsAsFastAsTheSlowestOrItsCarrier)
     Units->SetMovesLeft(Slow, 1);
     Units->SetMovesLeft(Fast, 4);
     Units->SetMovesLeft(Transport, 3);
-    EXPECT_EQ(Units->GetStackMoves({}).MovesLeft, 0);
+    EXPECT_EQ(Units->GetStackMoves(std::vector<FUnitId>()).MovesLeft, 0);
     EXPECT_EQ(Units->GetStackMoves({Fast}).MovesLeft, 4);
     EXPECT_EQ(Units->GetStackMoves({Fast, Slow}).MovesLeft, 1);
     EXPECT_EQ(Units->GetStackMoves({Slow, Transport, Fast}).MovesLeft, 3);
