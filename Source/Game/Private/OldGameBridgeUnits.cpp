@@ -5,6 +5,7 @@
 #include "OldGameHeroes.h"
 
 #include <algorithm>
+#include <iterator>
 #include <cstring>
 #include <vector>
 
