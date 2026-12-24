@@ -191,6 +191,34 @@ TEST_F(FUnitsTest, ExperienceAloneDoesNotChangeTheLevel)
 }
 
 
+TEST_F(FUnitsTest, FantasticCreaturesKeepTheLevelTheyHave)
+{
+    FUnit Creature = Get(Add(EUnitType::MagicSpirit, Home, Merlin));
+    Creature.Level = 2;
+    Creature.Experience = 5000;
+    Creature.Enchantments = UE_HEROISM;
+    const FUnit Before = Creature;
+    Units->UpdateLevel(Creature, With(Merlin, EOverlandEnchantment::Crusade));
+    EXPECT_EQ(Creature, Before);
+}
+
+
+// One that only lives in a battle
+TEST_F(FUnitsTest, UpdatesTheLevelOfAUnitThatIsNotThere)
+{
+    FUnit Summoned;
+    Summoned.Type = Soldier;
+    Summoned.Owner = Merlin;
+    Summoned.Experience = 500;
+    Summoned.Enchantments = UE_HEROISM | UE_BLESS;
+    Units->UpdateLevel(Summoned, With(Merlin, EOverlandEnchantment::Crusade));
+    EXPECT_EQ(Summoned.Level, UL_ELITE + 1);
+    EXPECT_EQ(Summoned.Experience, 120);
+    EXPECT_EQ(Summoned.Enchantments, static_cast<uint32_t>(UE_BLESS));
+    EXPECT_TRUE(Units->GetAll().empty());
+}
+
+
 TEST_F(FUnitsTest, TheOldCodeCanReplaceUnits)
 {
     const FUnitId Id = AddSoldier(Merlin);

@@ -107,6 +107,22 @@ TEST_F(FUnitsTest, TellsWhenAHeroReachesALevel)
 }
 
 
+// The window opens at once and shows the unit.
+TEST_F(FUnitsTest, HasTheNewLevelWhenItTells)
+{
+    std::vector<int> Seen;
+    const FUnitId Hero = AddHero(Merlin);
+    const FDelegateHandle Handle = Events.Add([&](const FGameEvent &)
+    {
+        Seen.push_back(Get(Hero).Level);
+        Seen.push_back(Get(Hero).Experience);
+    });
+    Units->AddExperience(Hero, 119);
+    Units->Train(None, NoTimeStop, NeverResists);
+    EXPECT_EQ(Seen, (std::vector<int>{3, 120}));
+}
+
+
 TEST_F(FUnitsTest, StasisLastsUntilTheUnitResists)
 {
     const FUnitId First = AddSoldier(Merlin);
@@ -183,6 +199,19 @@ TEST_F(FUnitsTest, TheBestArmsmasterTrainsNormalUnits)
 }
 
 
+TEST_F(FUnitsTest, ASuperArmsmasterGivesThreePerLevel)
+{
+    AddHero(Merlin);        // in the same slot of another wizard
+    const FUnitId Teacher = AddHero(Raven, Sage, HSA_ARMSMASTER2, 1);
+    const FUnitId Student = Add(Soldier, Elsewhere, Raven);
+    Units->SetPosition(Teacher, Elsewhere, false);
+    Units->AddExperience(Student, 13);
+    Units->Train(None, NoTimeStop, NeverResists);
+    EXPECT_EQ(Get(Student).Experience, 13 + 1 + 6);
+    EXPECT_EQ(Get(Student).Level, 1);
+}
+
+
 TEST_F(FUnitsTest, HealsOneInTwentyHits)
 {
     Info(Ship).Hits = 50;
@@ -211,6 +240,23 @@ TEST_F(FUnitsTest, HealsOneInTwentyHits)
 
     Info(Ship).Hits = 40;
     EXPECT_EQ(Heal(30, 20), 28);    // a full rate is no sure hit, but the roll always succeeds
+}
+
+
+TEST_F(FUnitsTest, HealsByTheHitsOfAllFigures)
+{
+    const FUnitId Damaged = AddSoldier(Merlin);
+    Units->SetDamage(Damaged, 5);
+    Random.Rolls = {6, 20};
+    Units->Heal(None, NoTimeStop, {});
+    EXPECT_EQ(Get(Damaged).Damage, 4);
+
+    // More than there is to heal
+    Units->SetDamage(Damaged, 1);
+    Units->SetMutations(Add(Shaman, Home, Merlin), UM_UNDEAD);
+    Info(Soldier).Hits = 3;
+    Units->Heal(None, NoTimeStop, {});
+    EXPECT_EQ(Get(Damaged).Damage, 0);
 }
 
 
