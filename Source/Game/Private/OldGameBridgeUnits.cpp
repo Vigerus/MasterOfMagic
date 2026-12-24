@@ -2,6 +2,7 @@
 
 #include "OldGameBridge.h"
 #include "OldGameBridgeHelpers.h"
+#include "OldGameHeroes.h"
 
 #include <algorithm>
 #include <cstring>
@@ -58,7 +59,7 @@ FItemId ToItemId(int Slot)
 
 s_HERO & OldHero(FWizardId Wizard, EUnitType Type)
 {
-    return _HEROES2[ToPlayerIndex(Wizard)]->heroes[ToIndex(Type)];
+    return _HEROES2_writable[ToPlayerIndex(Wizard)]->heroes[ToIndex(Type)];
 }
 
 template<size_t TSize>
@@ -256,7 +257,7 @@ public:
 
     std::optional<EUnitType> PickPrisoner(FWizardId Wizard) override
     {
-        const int16_t Hero = Pick_Random_Hero(ToShortIndex(Wizard), 1, 1);
+        const int16_t Hero = PickRandomHero(ToPlayerIndex(Wizard), true, 1);
         return (Hero > ST_UNDEFINED) ? std::optional(static_cast<EUnitType>(Hero)) : std::nullopt;
     }
 
@@ -267,7 +268,7 @@ public:
         if((_units == 0) || (_UNITS[_units - 1].type != ToIndex(Hero)) || (_UNITS[_units - 1].Hero_Slot == ST_UNDEFINED))
         {
             Hire_Hero(Player, static_cast<int16_t>(ToIndex(Hero)), Hero_Slot_Open(Player), ST_FALSE);
-            _HEROES2[Player]->heroes[ToIndex(Hero)].Level = -20;
+            SetHeroGone(Player, ToIndex(Hero));
             Evict_Weakest_Unit(static_cast<int16_t>(_units - 1));
         }
         s_UNIT & Unit = _UNITS[_units - 1];
@@ -296,30 +297,24 @@ public:
 };
 
 
-class FOldHeroes final : public IHeroes
+// The heroes of the connected session. _HEROES2 follows.
+class FLinkedHeroes final : public IHeroes
 {
+    static IHeroes & Module() { return OldGameBridge::GetSession().GetHeroes(); }
+
 public:
+    void Clear() override { NotConnected(0); }
     void Roll() override { NotConnected(0); }
 
-    const FHero & Get(FWizardId Wizard, EUnitType Type) const override
+    const FHero & Get(FWizardId Wizard, EUnitType Type) const override { return Module().Get(Wizard, Type); }
+    void Set(FWizardId Wizard, EUnitType Type, const FHero & Hero) override { ChangeHero(Wizard, Type, Hero); }
+    std::vector<EUnitType> GetDead(FWizardId Wizard) const override { return Module().GetDead(Wizard); }
+    std::optional<EUnitType> PickRandom(FWizardId Wizard, EClass Class, bool bIsFree, int Fame) override
     {
-        Copy = ReadHero(Wizard, Type);
-        return Copy;
-    }
-
-    void Set(FWizardId Wizard, EUnitType Type, const FHero & Hero) override { WriteHero(Wizard, Type, Hero); }
-    std::vector<EUnitType> GetDead(FWizardId) const override { return NotConnected(std::vector<EUnitType>()); }
-
-    std::optional<EUnitType> PickRandom(FWizardId Wizard, EClass Class, bool bIsFree, int) override
-    {
-        const int16_t Hero = Pick_Random_Hero(ToShortIndex(Wizard), bIsFree ? 1 : 0, static_cast<int16_t>(Class));
-        return (Hero > ST_UNDEFINED) ? std::optional(static_cast<EUnitType>(Hero)) : std::nullopt;
+        return Module().PickRandom(Wizard, Class, bIsFree, Fame);
     }
 
     void Serialize(FArchive &) override { NotConnected(0); }
-
-private:
-    mutable FHero Copy;
 };
 
 
@@ -663,6 +658,13 @@ FHero OldGameBridge::ReadHero(FWizardId Wizard, EUnitType Type)
 }
 
 
+void OldGameBridge::ChangeHero(FWizardId Wizard, EUnitType Type, const FHero & Hero)
+{
+    GetSession().GetHeroes().Set(Wizard, Type, Hero);
+    WriteHero(Wizard, Type, Hero);
+}
+
+
 void OldGameBridge::WriteHero(FWizardId Wizard, EUnitType Type, const FHero & Hero)
 {
     s_HERO & Old = OldHero(Wizard, Type);
@@ -734,7 +736,7 @@ std::unique_ptr<IUnits> OldGameBridge::CreateUnits()
 
 std::unique_ptr<IHeroes> OldGameBridge::CreateHeroes()
 {
-    return std::make_unique<FOldHeroes>();
+    return std::make_unique<FLinkedHeroes>();
 }
 
 

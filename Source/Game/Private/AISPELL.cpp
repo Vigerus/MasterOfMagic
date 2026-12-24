@@ -43,6 +43,7 @@ Module: AITECH
 
 #include "AISPELL.h"
 #include "OldGameWizards.h"
+#include "OldGameHeroes.h"
 
 
 // WZD dseg:70F8                                                 BEGIN:  ovr156 - Initialized Data
@@ -1532,7 +1533,7 @@ int16_t AI_Select_Spell_Group_Summon(int16_t player_idx)
 
     if(players_spell_list[ToIndex(ESpell::Resurrection)] == sls_Known) {
         if(Player_Hero_Count(player_idx) < NUM_HEROES) {
-            if(Player_Dead_Hero_Count(player_idx) > 0) {
+            if(OldGameBridge::CountDeadHeroes(player_idx) > 0) {
                 AI_OVL_SplPriorities[35] = 100;
             }
         }

@@ -40,6 +40,7 @@
 #include <string.h>
 
 #include "HIRE.h"
+#include "OldGameHeroes.h"
 
 
 
@@ -652,7 +653,7 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
 
             GUI_InHeroNaming = ST_TRUE;
 
-            _HEROES2[HUMAN_PLAYER_IDX]->heroes[unit_type_idx].Level = -20;
+            OldGameBridge::SetHeroGone(HUMAN_PLAYER_IDX, unit_type_idx);
 
             if(GAME_HeroHireType == 0)
             {
@@ -718,7 +719,7 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
         /* CLAUDE */  /* REBUG */  /* asm: mov ax, offset empty_string__ovr127 / push ax (the help parameter) - not the string's first byte */
         Setup_Input_Box_Popup((window_x + 45), (window_y + 75), 120, _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name, (LEN_HERO_NAME - 1), 0, 0, 0, &Name_Edit_Colors[0], 25864);  /* HACK  25864 = 6508h, the dseg offset of empty_string__ovr127 the OG passes as help */
 
-        stu_strcpy(hero_names_table[unit_type_idx].name, _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name);
+        OldGameBridge::SetHeroName(unit_type_idx, _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name);
 
     }
 
@@ -963,7 +964,7 @@ void AI_Accept_Hero(int16_t player_idx, int16_t hero_slot_idx, int16_t unit_type
 
         _players[player_idx].gold_reserve -= unit_cost;
 
-        _HEROES2[player_idx]->heroes[unit_type_idx].Level = -20;  // DEDU  What's with the `-20`? Didn't I see that somewhere else - Kill_Units(), Remove_Dead_Units()?
+        OldGameBridge::SetHeroGone(player_idx, unit_type_idx);  // DEDU  What's with the `-20`? Didn't I see that somewhere else - Kill_Units(), Remove_Dead_Units()?
 
     }
 

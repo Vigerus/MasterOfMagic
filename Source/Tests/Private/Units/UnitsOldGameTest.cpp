@@ -20,6 +20,7 @@
 #include <gtest/gtest.h>
 
 #include "OldGameBridge.h"
+#include "OldGameHeroes.h"
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
@@ -85,7 +86,7 @@ public:
         RestoreBytes(Cities, _CITIES);
         for(size_t Player = 0; Player < Heroes.size(); Player++)
         {
-            RestoreBytes(Heroes[Player], _HEROES2[Player]);
+            RestoreBytes(Heroes[Player], _HEROES2_writable[Player]);
         }
         _units = UnitCount;
         g_timestop_player_num = TimeStop;
@@ -232,8 +233,8 @@ protected:
                 }
                 while(_HEROES2[Player]->heroes[Type].Level < 0);
                 Hire_Hero(Player, Type, Slot, ST_FALSE);
-                _HEROES2[Player]->heroes[Type].Level = -20;
-                _HEROES2[Player]->heroes[Type].abilities = static_cast<uint32_t>(Dice()) & static_cast<uint32_t>(Dice());
+                OldGameBridge::SetHeroGone(Player, Type);
+                _HEROES2_writable[Player]->heroes[Type].abilities = static_cast<uint32_t>(Dice()) & static_cast<uint32_t>(Dice());
                 for(int16_t & Item : _players[Player].Heroes[Slot].Items)
                 {
                     Item = Maybe(60) ? Make_Item(0, _players[Player].spellranks->AsArray(), 0) : static_cast<int16_t>(ST_UNDEFINED);
@@ -632,12 +633,15 @@ void FUnitsAgainstOldGame::CompareLosses()
 
                 // The old code keeps name and experience elsewhere.
                 std::vector<FHero> NewHeroes = GetHeroes(New.Heroes);
-                for(FHero & Hero : NewHeroes)
+                for(std::vector<FHero> * Heroes : {&NewHeroes, &OldHeroes})
                 {
-                    Hero.Name.clear();
-                    Hero.Experience = 0;
-                    LostHeroCount++;
+                    for(FHero & Hero : *Heroes)
+                    {
+                        Hero.Name.clear();
+                        Hero.Experience = 0;
+                    }
                 }
+                LostHeroCount += static_cast<int>(NewHeroes.size());
                 EXPECT_EQ(NewHeroes, OldHeroes);
             });
     }
@@ -746,7 +750,7 @@ void FUnitsAgainstOldGame::CompareHiring()
     {
         const int16_t Slot = Hero_Slot_Open(Player);
         const int16_t Type = static_cast<int16_t>(Pick(NUM_HERO_TYPES));
-        s_HERO & OldHero = _HEROES2[Player]->heroes[Type];
+        s_HERO & OldHero = _HEROES2_writable[Player]->heroes[Type];
         const int16_t LevelBefore = OldHero.Level;
         if((Slot == ST_UNDEFINED) || (LevelBefore < 0))
         {
@@ -757,6 +761,7 @@ void FUnitsAgainstOldGame::CompareHiring()
         const EUnitType Hero = static_cast<EUnitType>(Type);
 
         OldHero.Level = static_cast<int16_t>(Pick(9));
+        OldGameBridge::TakeOverGame();
         const auto SetName = [&](FNewUnits & New)
         {
             FHero Known = New.Heroes.Get(Wizard, Hero);
@@ -796,6 +801,7 @@ void FUnitsAgainstOldGame::CompareHiring()
                 });
         }
         OldHero.Level = LevelBefore;
+        OldGameBridge::TakeOverGame();
     }
 }
 

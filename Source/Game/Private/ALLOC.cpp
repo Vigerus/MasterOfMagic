@@ -263,12 +263,12 @@ so, 300 PRs, + 1 for the SAMB header
     
     */
 
-    _HEROES2[0] = (struct s_HEROES *)Allocate_Space(28);  // 28 PR, 448 B
-    _HEROES2[1] = (struct s_HEROES *)Allocate_Space(27);  // 27 PR, 432 B
-    _HEROES2[2] = (struct s_HEROES *)Allocate_Space(27);  // 27 PR, 432 B
-    _HEROES2[3] = (struct s_HEROES *)Allocate_Space(27);  // 27 PR, 432 B
-    _HEROES2[4] = (struct s_HEROES *)Allocate_Space(27);  // 27 PR, 432 B
-    _HEROES2[5] = (struct s_HEROES *)Allocate_Space(27);  // 27 PR, 432 B
+    _HEROES2_writable[0] = (struct s_HEROES *)Allocate_Space(28);  // 28 PR, 448 B
+    _HEROES2_writable[1] = (struct s_HEROES *)Allocate_Space(27);  // 27 PR, 432 B
+    _HEROES2_writable[2] = (struct s_HEROES *)Allocate_Space(27);  // 27 PR, 432 B
+    _HEROES2_writable[3] = (struct s_HEROES *)Allocate_Space(27);  // 27 PR, 432 B
+    _HEROES2_writable[4] = (struct s_HEROES *)Allocate_Space(27);  // 27 PR, 432 B
+    _HEROES2_writable[5] = (struct s_HEROES *)Allocate_Space(27);  // 27 PR, 432 B
 
 
     _UNITS = (struct s_UNIT *)Allocate_Space(2028);  // 2028 PR, 32448 B  32 B each, 1014 units max in a save game, but 2028 PR

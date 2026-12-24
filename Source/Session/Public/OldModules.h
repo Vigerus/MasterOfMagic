@@ -18,7 +18,7 @@ struct FOldModules
     std::unique_ptr<IRandom> Random;
     std::unique_ptr<IWizards> Wizards;      // the module of the session itself, which also keeps _players in step
     std::unique_ptr<IUnits> Units;
-    std::unique_ptr<IHeroes> Heroes;
+    std::unique_ptr<IHeroes> Heroes;        // as Wizards, with _HEROES2
     std::unique_ptr<IItems> Items;
     std::unique_ptr<ISpells> Spells;
     std::unique_ptr<IBattles> Battles;

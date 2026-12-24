@@ -2194,7 +2194,10 @@ extern int8_t * combat_enchantments;
 
 // WZD dseg:9232
 // extern struct s_HEROES * _HEROES2[NUM_PLAYERS];
-extern struct s_HEROES ** const _HEROES2;
+// The heroes belong to the module Units now (OldGameHeroes.h in Game), this is only for reading.
+extern const struct s_HEROES * const * const _HEROES2;
+// Only for new games, loading and OldGameBridge
+extern struct s_HEROES ** const _HEROES2_writable;
 
 // WZD dseg:924A
 // ¿ MoO2  Module: MOX  _ai_retreat_flag ?

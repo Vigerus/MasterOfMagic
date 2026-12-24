@@ -84,12 +84,6 @@ int16_t Casting_Cost(int16_t player_idx, int16_t spell_idx, int16_t combat_flag)
 // WZD o121p05
 int16_t Player_Hero_Count(int16_t player_idx);
 
-// WZD o121p06
-int16_t Player_Dead_Hero_Count(int16_t player_idx);
-
-// WZD o121p07
-int16_t Pick_Random_Hero(int16_t player_idx, int16_t zero_cost, int16_t hero_type_class);
-
 // WZD o121p08
 int16_t Unit_Moves2(int16_t unit_idx);
 

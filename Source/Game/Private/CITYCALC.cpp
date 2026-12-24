@@ -40,6 +40,7 @@
 
 #include "CITYCALC.h"
 #include "OldGameWizards.h"
+#include "OldGameHeroes.h"
 
 
 
@@ -642,16 +643,8 @@ void Kill_Unit(int16_t unit_idx, int16_t kill_type)
 
             _players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].unit_idx = ST_UNDEFINED;
 
-            _HEROES2[_UNITS[unit_idx].owner_idx]->heroes[_UNITS[unit_idx].type].Level = _UNITS[unit_idx].Level;  // keeps the level data
-
-            if(_UNITS[unit_idx].owner_idx == HUMAN_PLAYER_IDX)
-            {
-
-                hero_names_table[_UNITS[unit_idx].type].experience_points = _UNITS[unit_idx].XP;
-
-                stu_strcpy(hero_names_table[_UNITS[unit_idx].type].name, _players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].name);
-
-            }
+            OldGameBridge::SetHeroLost(_UNITS[unit_idx].owner_idx, _UNITS[unit_idx].type, _UNITS[unit_idx].Level, _UNITS[unit_idx].XP,
+                _players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].name);
 
         }
     }
@@ -673,22 +666,14 @@ void Kill_Unit(int16_t unit_idx, int16_t kill_type)
             if(kill_type != kt_Disappeared)  /* ¿ must be type 0 kt_Normal ? */
             {
 
-                if(_UNITS[unit_idx].owner_idx == HUMAN_PLAYER_IDX)
-                {
-
-                    hero_names_table[_UNITS[unit_idx].type].experience_points = _UNITS[unit_idx].XP;
-
-                    stu_strcpy(hero_names_table[_UNITS[unit_idx].type].name, _players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].name);
-
-                }
-
-                _HEROES2[_UNITS[unit_idx].owner_idx]->heroes[_UNITS[unit_idx].type].Level = _UNITS[unit_idx].Level;
+                OldGameBridge::SetHeroLost(_UNITS[unit_idx].owner_idx, _UNITS[unit_idx].type, _UNITS[unit_idx].Level, _UNITS[unit_idx].XP,
+                    _players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].name);
 
             }
             else  /* type 2 */
             {
 
-                _HEROES2[_UNITS[unit_idx].owner_idx]->heroes[_UNITS[unit_idx].type].Level = -20;
+                OldGameBridge::SetHeroGone(_UNITS[unit_idx].owner_idx, _UNITS[unit_idx].type);
 
             }
 

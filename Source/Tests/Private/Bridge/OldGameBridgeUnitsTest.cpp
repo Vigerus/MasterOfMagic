@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 
 #include "OldGameBridge.h"
+#include "OldGameHeroes.h"
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
@@ -35,11 +36,11 @@ void Start()
     for(int16_t Player = 0; Player < _num_players; Player++)
     {
         const int16_t Slot = Hero_Slot_Open(Player);
-        const int16_t Type = Pick_Random_Hero(Player, 1, 0);
+        const int16_t Type = OldGameBridge::PickRandomHero(Player, true, 0);
         ASSERT_NE(Slot, ST_UNDEFINED);
         ASSERT_NE(Type, ST_UNDEFINED);
         Hire_Hero(Player, Type, Slot, ST_FALSE);
-        _HEROES2[Player]->heroes[Type].Level = -20;
+        OldGameBridge::SetHeroGone(Player, Type);
         _players[Player].Heroes[Slot].Items[2] = Make_Item(0, _players[Player].spellranks->AsArray(), 0);
         _players[Player].Vault_Items[1] = Make_Item(2, _players[Player].spellranks->AsArray(), 0);
     }
@@ -82,7 +83,7 @@ TEST(FOldGameBridgeUnits, KeepsHeroesAndItems)
 {
     SKIP_WITHOUT_OLD_GAME();
     Start();
-    _HEROES2[0]->heroes[5].Level = -3;      // dead, level 2
+    _HEROES2_writable[0]->heroes[5].Level = -3;      // dead, level 2
 
     for(int Player = 0; Player < _num_players; Player++)
     {

@@ -35,7 +35,7 @@ public:
         , Random(Seed)
         , Wizards(CreateWizards(Data.Spells, Ids))
         , Items(CreateItems(Data.Items, Data.Spells, *Wizards, Random, Ids))
-        , Heroes(CreateHeroes(Data.UnitTypes, Data.HeroTypes, *Wizards, Random))
+        , Heroes(CreateHeroes(Data.UnitTypes, Data.HeroTypes, *Wizards, Choose<IRandom>(OldModules.Random, Random)))
         , Units(CreateUnits(Data.UnitTypes, *Wizards, *Heroes, *Items, Random, Ids, Events))
         , Towns(CreateTowns(Data.Towns, Data.UnitTypes, Settings, *Wizards, *Units, Random, Ids, Events))
         , Diplomacy(CreateDiplomacy(*Wizards, Random))

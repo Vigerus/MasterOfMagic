@@ -56,6 +56,7 @@
 #include <stdlib.h>
 
 #include "Spells132.h"
+#include "OldGameHeroes.h"
 
 
 
@@ -125,7 +126,7 @@ void Cast_Summon_Hero(int16_t player_idx, int16_t type)
     else
     {
 
-        unit_type = Pick_Random_Hero(player_idx, 1, type);
+        unit_type = OldGameBridge::PickRandomHero(player_idx, true, type);
 
         if(
             (unit_type != ST_UNDEFINED)
@@ -238,7 +239,7 @@ void Cast_Summon_Hero(int16_t player_idx, int16_t type)
 
                 Evict_Weakest_Unit((_units - 1));
 
-                _HEROES2[player_idx]->heroes[unit_type].Level = -20;  // Why?
+                OldGameBridge::SetHeroGone(player_idx, unit_type);  // Why?
 
             }
 
@@ -360,7 +361,7 @@ void Cast_Incarnation(int16_t player_idx)
 
                     Evict_Weakest_Unit((_units - 1));
 
-                    _HEROES2[player_idx]->heroes[unit_type].Level = -20;  // Why?
+                    OldGameBridge::SetHeroGone(player_idx, unit_type);  // Why?
 
                 }
 
@@ -721,7 +722,7 @@ int16_t Hire_Hero(int16_t player_idx, int16_t unit_type_idx, int16_t hero_slot_i
 
         LBX_Load_Data_Static(names_lbx_file__ovr132, 0, (SAMB_ptr)_players[player_idx].Heroes[hero_slot_idx].name, ((player_idx * NUM_HERO_TYPES) + unit_type_idx), 1, 13);
 
-        SETMAX(_HEROES2[player_idx]->heroes[unit_type_idx].Level, HL_GRANDLORD);
+        OldGameBridge::LimitHeroLevel(player_idx, unit_type_idx, HL_GRANDLORD);
 
         _UNITS[(_units - 1)].Level = _HEROES2[player_idx]->heroes[unit_type_idx].Level;
 
@@ -867,7 +868,7 @@ void Cast_Resurrection(int16_t player_idx)
 
         }
 
-        _HEROES2[player_idx]->heroes[unit_type].Level = -20;
+        OldGameBridge::SetHeroGone(player_idx, unit_type);
 
     }
     else

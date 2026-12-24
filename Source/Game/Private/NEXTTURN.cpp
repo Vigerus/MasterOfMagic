@@ -83,6 +83,7 @@
 
 #include "Spells132.h"
 #include "OldGameWizards.h"
+#include "OldGameHeroes.h"
 
 
 
@@ -1314,148 +1315,6 @@ int16_t Player_Hero_Count(int16_t player_idx)
     }
 
     return hero_count;
-}
-
-
-// WZD o121p06
-// drake178: WIZ_DeadHeroCount()
-/*
-; returns the amount of dead, but not disintegrated heroes formerly in the player's service
-*/
-int16_t Player_Dead_Hero_Count(int16_t player_idx)
-{
-    int16_t itr_hero_types = 0;
-    int16_t hero_count = 0;
-
-    hero_count = 0;
-
-    for(itr_hero_types = MIN_HERO_TYPE; itr_hero_types < MAX_HERO_TYPE; itr_hero_types++)
-    {
-        if(
-            (_HEROES2[player_idx]->heroes[itr_hero_types].Level < 0)  /* ¿ DEDU negative means what now/again ? */
-            &&
-            (_HEROES2[player_idx]->heroes[itr_hero_types].Level != -20)  // DEDU  What's with the -20? Just saw that in AI_Accept_Hero()?
-        )
-        {
-            hero_count++;
-        }
-    }
-
-    return hero_count;
-}
-
-
-// WZD o121p07
-// MoO2  Module: EVENTS  Pick_Random_Officer_()
-/*
-    zero_cost   {F,T} Hero Cost is 0
-    hero_type_class {0,1,2}  0 any, 1 Hero (lesser), 2 Champion (greater)
-
-; selects a random hero from those still available to
-; the selected player, if any
-; returns the unit type if successful, or -1 otherwise
-
-*/
-int16_t Pick_Random_Hero(int16_t player_idx, int16_t zero_cost, int16_t hero_type_class)
-{
-    int16_t max_attempts;
-    int16_t attempts;
-    int16_t player_fame;
-    int16_t Success;
-    int16_t hero_type_idx;  // _SI_
-
-    attempts = 0;
-
-    if(zero_cost > 0)
-    {
-        max_attempts = 100;
-    }
-    else
-    {
-        max_attempts = 10;
-    }
-
-    player_fame = Player_Fame(player_idx);
-
-    if(zero_cost == ST_TRUE)
-    {
-        player_fame = 200;  // ¿ set high enough that all heroes are available ?  ¿ highest cost is 600  ((_unit_type_table[34].Cost - 100) / 10) = ((600 - 100) / 10) = (500 / 10) = 50 < player_fame ?
-    }
-
-    Success = ST_FALSE;
-
-    // while((_units - 1) < MAX_UNIT_COUNT)
-    while((_units + 1) < MAX_UNIT_COUNT)  /* CLAUDE */  /* REBUG */  /* asm: mov ax, [_units] / inc ax / cmp ax, e_MAX_UNIT_COUNT */
-    {
-        /* OGBUG  attempts is never reset: when the champion pool (hero_type_class 2) fails after max_attempts tries, the whole-pool fallback do-while runs exactly once - one random hero that must also pass the dead / book / fame tests - before giving up with ST_UNDEFINED */
-        do
-        {
-            attempts++;
-
-            if(hero_type_class == 0)
-            {
-                hero_type_idx = (Random(34) - 1);
-            }
-            else if(hero_type_class == 1)
-            {
-                hero_type_idx = (Random(24) - 1);  // Hero
-            }
-            else
-            {
-                hero_type_idx = (23 + Random(10));  // Champion
-            }
-
-            if(_HEROES2[player_idx]->heroes[hero_type_idx].Level >= 0)  /* ¿ not disintegrated ... but, what about -20 ? */
-            {
-                if(
-                    (
-                        !((hero_type_idx == 27)  /* _Priestess */ || (hero_type_idx == 28)  /* _Paladin */)
-                        ||
-                        (_players[player_idx].spellranks[sbr_Life] > 0)
-                    )
-                    &&
-                    (
-                        !((hero_type_idx == 29)  /* _BlackKnight */ || (hero_type_idx == 32)  /* _Necromancer */)
-                        ||
-                        (_players[player_idx].spellranks[sbr_Death] > 0)
-                    )
-                    &&
-                    // (((_unit_type_table[hero_type_idx].cost - 100) / 10) < player_fame)
-                    (((_unit_type_table[hero_type_idx].cost - 100) / 10) <= player_fame)  /* CLAUDE */  /* REBUG */  /* asm: cmp ax, [bp+player_fame] / jg (fail) */
-                )
-                {
-                    Success = ST_TRUE;
-                }
-            }
-
-            // if(Success == ST_TRUE)
-            // {
-            //     break;
-            // }
-
-        // } while(attempts < max_attempts);
-        } while((Success == ST_FALSE) && (attempts < max_attempts));  /* CLAUDE */  /* REBUG */  /* asm: cmp Success, e_ST_FALSE / jnz exit; cmp attempts, max_attempts / jge exit */
-
-        if((hero_type_class == 2) && (Success == ST_FALSE))
-        {
-            hero_type_class = 0;
-        }
-        else
-        {
-            break;
-        }
-
-    }
-
-    if(Success == ST_FALSE)
-    {
-        return ST_UNDEFINED;
-    }
-    else
-    {
-        return hero_type_idx;
-    }
-    
 }
 
 
@@ -3812,7 +3671,7 @@ void Determine_Offer(void)
         )
         {
             hero_slot = Hero_Slot_Open(itr_players);
-            unit_type = Pick_Random_Hero(itr_players, 0, 0);
+            unit_type = OldGameBridge::PickRandomHero(itr_players, false, 0);
             if(
                 (hero_slot > ST_UNDEFINED)
                 &&

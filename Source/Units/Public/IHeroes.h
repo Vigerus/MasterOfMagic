@@ -54,6 +54,9 @@ public:
     virtual const FHero & Get(FWizardId Wizard, EUnitType Type) const = 0;
     virtual void Set(FWizardId Wizard, EUnitType Type, const FHero & Hero) = 0;
 
+    // Nobody has heroes any more, for another game
+    virtual void Clear() = 0;
+
     // Those who are dead and can be brought back, in the order of their types
     virtual std::vector<EUnitType> GetDead(FWizardId Wizard) const = 0;
 

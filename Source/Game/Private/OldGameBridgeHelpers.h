@@ -34,6 +34,9 @@ inline FMapPosition MakePosition(int X, int Y, int Plane)
 
 FItem ReadItemAt(int Slot);     // of _ITEMS
 
+// In the module and in _HEROES2
+void ChangeHero(FWizardId Wizard, EUnitType Type, const FHero & Hero);
+
 // For methods of a new interface that have no old function behind them
 template<typename T>
 T NotConnected(T Value)

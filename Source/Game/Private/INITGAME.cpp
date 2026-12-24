@@ -1938,7 +1938,7 @@ void Init_Heroes(void)
         for(itr_hero_types = 0; itr_hero_types < NUM_HERO_TYPES; itr_hero_types++)
         {
 
-            _HEROES2[itr_players]->heroes[itr_hero_types].Level = 0;
+            _HEROES2_writable[itr_players]->heroes[itr_hero_types].Level = 0;
 
             warrior_picks = 0;
             mage_picks = 0;
@@ -2061,12 +2061,12 @@ void Init_Heroes(void)
 
             }
 
-            _HEROES2[itr_players]->heroes[itr_hero_types].abilities = abilities;
-            _HEROES2[itr_players]->heroes[itr_hero_types].Casting_Skill = (int8_t)casting_skill;
-            _HEROES2[itr_players]->heroes[itr_hero_types].Spells[0] = (uint8_t)_hero_premade_table[itr_hero_types].spell_1;
-            _HEROES2[itr_players]->heroes[itr_hero_types].Spells[1] = (uint8_t)_hero_premade_table[itr_hero_types].spell_2;
-            _HEROES2[itr_players]->heroes[itr_hero_types].Spells[2] = (uint8_t)_hero_premade_table[itr_hero_types].spell_3;
-            _HEROES2[itr_players]->heroes[itr_hero_types].Spells[3] = (uint8_t)_hero_premade_table[itr_hero_types].spell_4;
+            _HEROES2_writable[itr_players]->heroes[itr_hero_types].abilities = abilities;
+            _HEROES2_writable[itr_players]->heroes[itr_hero_types].Casting_Skill = (int8_t)casting_skill;
+            _HEROES2_writable[itr_players]->heroes[itr_hero_types].Spells[0] = (uint8_t)_hero_premade_table[itr_hero_types].spell_1;
+            _HEROES2_writable[itr_players]->heroes[itr_hero_types].Spells[1] = (uint8_t)_hero_premade_table[itr_hero_types].spell_2;
+            _HEROES2_writable[itr_players]->heroes[itr_hero_types].Spells[2] = (uint8_t)_hero_premade_table[itr_hero_types].spell_3;
+            _HEROES2_writable[itr_players]->heroes[itr_hero_types].Spells[3] = (uint8_t)_hero_premade_table[itr_hero_types].spell_4;
 
             LOG_TRACE(LOG_CAT_GENERAL,
                 "[Init_Heroes] p=%d ht=%d table_spells=(%d,%d,%d,%d) struct_after=(0x%02X,0x%02X,0x%02X,0x%02X) rng_call=%llu",

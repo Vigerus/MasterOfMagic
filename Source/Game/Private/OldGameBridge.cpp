@@ -285,6 +285,15 @@ void OldGameBridge::TakeOverGame()
     if(Session != nullptr)
     {
         Session->GetWizards().TakeOver(ReadWizards());
+        Session->GetHeroes().Clear();
+        for(const FWizardId Wizard : Session->GetWizards().GetAll())
+        {
+            for(int Index = 0; Index < NUM_HERO_TYPES; Index++)
+            {
+                const EUnitType Type = static_cast<EUnitType>(Index);
+                Session->GetHeroes().Set(Wizard, Type, ReadHero(Wizard, Type));
+            }
+        }
         Session->GetLairs().TakeOver(ReadLairs());
     }
 }

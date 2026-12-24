@@ -26,6 +26,7 @@ public:
 class FEmptyHeroes : public IHeroes
 {
 public:
+    void Clear() override {}
     void Roll() override {}
     const FHero & Get(FWizardId, EUnitType) const override { return Empty; }
     void Set(FWizardId, EUnitType, const FHero &) override {}

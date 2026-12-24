@@ -14,6 +14,7 @@ public:
     {
     }
 
+    void Clear() override { AllHeroes.clear(); }
     void Roll() override;
 
     const FHero & Get(FWizardId Wizard, EUnitType Type) const override;

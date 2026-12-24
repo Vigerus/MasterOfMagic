@@ -425,12 +425,12 @@ void Load_SAVE_GAM(int16_t save_gam_idx)
     file_pointer_position = stu_ftell(file_pointer);
     assert(file_pointer_position == 0);  // BoF
 
-    stu_fread(_HEROES2[0], sizeof(struct s_HERO), NUM_HERO_TYPES, file_pointer);
-    stu_fread(_HEROES2[1], sizeof(struct s_HERO), NUM_HERO_TYPES, file_pointer);
-    stu_fread(_HEROES2[2], sizeof(struct s_HERO), NUM_HERO_TYPES, file_pointer);
-    stu_fread(_HEROES2[3], sizeof(struct s_HERO), NUM_HERO_TYPES, file_pointer);
-    stu_fread(_HEROES2[4], sizeof(struct s_HERO), NUM_HERO_TYPES, file_pointer);
-    stu_fread(_HEROES2[5], sizeof(struct s_HERO), NUM_HERO_TYPES, file_pointer);
+    stu_fread(_HEROES2_writable[0], sizeof(struct s_HERO), NUM_HERO_TYPES, file_pointer);
+    stu_fread(_HEROES2_writable[1], sizeof(struct s_HERO), NUM_HERO_TYPES, file_pointer);
+    stu_fread(_HEROES2_writable[2], sizeof(struct s_HERO), NUM_HERO_TYPES, file_pointer);
+    stu_fread(_HEROES2_writable[3], sizeof(struct s_HERO), NUM_HERO_TYPES, file_pointer);
+    stu_fread(_HEROES2_writable[4], sizeof(struct s_HERO), NUM_HERO_TYPES, file_pointer);
+    stu_fread(_HEROES2_writable[5], sizeof(struct s_HERO), NUM_HERO_TYPES, file_pointer);
 
     file_pointer_position = stu_ftell(file_pointer);
     assert(file_pointer_position == 2520);

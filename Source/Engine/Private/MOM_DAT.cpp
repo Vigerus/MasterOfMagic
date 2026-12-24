@@ -1233,7 +1233,8 @@ Need to guard against _HEROES2[-1], due to a bug in AI_Survey_Expedition_Stack()
 // struct s_HEROES ** const _HEROES2 = &heroes2_storage[1];
 static struct s_HEROES   heroes2_guard_record;                 /* zeroed by static init */
 static struct s_HEROES * heroes2_storage[NUM_PLAYERS + 1] = { &heroes2_guard_record };
-struct s_HEROES ** const _HEROES2 = &heroes2_storage[1];
+struct s_HEROES ** const _HEROES2_writable = &heroes2_storage[1];
+const struct s_HEROES * const * const _HEROES2 = _HEROES2_writable;
 
 // WZD dseg:924A
 // MoO2  Module: MOX  data (0 bytes) _ai_retreat_flag  Address: 02:001918C8
