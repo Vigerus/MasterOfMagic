@@ -377,6 +377,7 @@ TEST_F(FUnitsTest, MercenariesDependOnFame)
     EXPECT_EQ(Roll(0, {60, SoldierRoll, 60}), (FMercenaryOffer{Soldier, 1, 1, 60}));
     EXPECT_EQ(Roll(0, {61, SoldierRoll, 91}), (FMercenaryOffer{Soldier, 3, 2, 225}));
     EXPECT_EQ(Roll(1, {90, SoldierRoll, 89}), (FMercenaryOffer{Soldier, 2, 3, 180}));
+    EXPECT_EQ(Roll(1, {59, SoldierRoll, 60}), (FMercenaryOffer{Soldier, 2, 1, 120}));
     EXPECT_EQ(Random.AskedSides, (std::vector<int>{100, 198, 100}));
 
     // The price of one is rounded down, not that of all.
