@@ -39,6 +39,7 @@ Elsewhere, ...
 #include "COMBINIT.h"
 #include "Terrain.h"
 #include "OldGamePathfinding.h"
+#include "OldGameUnits.h"
 
 #include <stdlib.h>     /* abs() */
 #include <string.h>     /* memcpy(), memset() */
@@ -66,8 +67,7 @@ int16_t _ai_move_path_idx = ST_UNDEFINED;
 // WZD o71p01
 // drake178: OVL_GetMoveTypes()
 /*
-    wrapper for Army_Movement_Modes()
-    that assumes _unit_stack
+    how the active units of _unit_stack move, or all when none is active
 */
 void Active_Stack_Movement_Modes(int16_t movement_mode_flags[])
 {
@@ -105,7 +105,7 @@ void Active_Stack_Movement_Modes(int16_t movement_mode_flags[])
         }
     }
 
-    Army_Movement_Modes(movement_mode_flags, &troops[0], troop_count);
+    OldGameBridge::GetStackMoveFlags(&troops[0], troop_count, movement_mode_flags);
 
     if(stack_has_no_active_units == ST_TRUE)
     {
@@ -113,267 +113,6 @@ void Active_Stack_Movement_Modes(int16_t movement_mode_flags[])
         {
             _unit_stack[itr].active = ST_FALSE;
         }
-    }
-
-}
-
-
-// WZD o71p02
-// drake178: STK_GetMoveTypes()
-void Army_Movement_Modes(int16_t movement_mode_flags[], int16_t troops[], int16_t troop_count)
-{
-    int16_t l_movement_modes_array[6];
-    int16_t Swimming_Units;
-    int16_t Flying_Units;
-    uint32_t item_enchantments;
-    int16_t Units_With_Same;
-    int16_t unit_type;
-    int16_t unit_idx;
-    int16_t itr_troops;
-    int16_t itr_modes;  // _SI_
-
-    // SCOPY@(sizeof(12), l_movement_modes_array, MoveType_Flags);
-    // memcpy(l_movement_modes_array, MoveFlag_Array, 12);
-    memcpy(l_movement_modes_array, &movement_modes_array, 12);
-
-    Flying_Units = 0;
-    Swimming_Units = 0;
-
-    for(itr_modes = 0; itr_modes < 6; itr_modes++)
-    {
-        movement_mode_flags[itr_modes] = ST_FALSE;
-
-        Units_With_Same = 0;
-        item_enchantments = 0;
-        
-        for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
-        {
-            unit_idx = troops[itr_troops];
-            unit_type = _UNITS[unit_idx].type;
-            item_enchantments = 0;
-            if(_UNITS[unit_idx].Hero_Slot != -1)
-            {
-                item_enchantments = Battle_Unit_Item_Stats(unit_idx, global_battle_unit);
-                item_enchantments = global_battle_unit->item_enchantments;
-            }
-
-            if((_unit_type_table[unit_type].Move_Flags & l_movement_modes_array[itr_modes]) == MV_FORESTER)
-            {
-                movement_mode_flags[itr_modes] = ST_TRUE;
-            }
-            if((_unit_type_table[unit_type].Move_Flags & l_movement_modes_array[itr_modes]) == MV_MOUNTAINEER)
-            {
-                movement_mode_flags[itr_modes] = ST_TRUE;
-            }
-            if((_unit_type_table[unit_type].Move_Flags & l_movement_modes_array[itr_modes]) == MV_SAILING)
-            {
-                movement_mode_flags[itr_modes] = ST_TRUE;
-            }
-
-            // if(
-            //     ((_unit_type_table[unit_type].Move_Flags & movement_mode_flags[itr_modes]) == MV_FLYING) &&
-            //     (_unit_type_table[unit_type].Transport > 0)
-            // )
-            /* CLAUDE */  /* REBUG */  /* asm: and ax, l_movement_modes_array[si] / cmp ax, MV_FLYING */
-            if(
-                ((_unit_type_table[unit_type].Move_Flags & l_movement_modes_array[itr_modes]) == MV_FLYING) &&
-                (_unit_type_table[unit_type].Transport > 0)
-            )
-            {
-                movement_mode_flags[itr_modes] = ST_TRUE;
-            }
-
-            if(
-                (l_movement_modes_array[itr_modes] == MV_FORESTER) &&
-                (
-                    ((_UNITS[unit_idx].enchantments & UE_PATH_FINDING) != 0) ||
-                    ((item_enchantments & UE_PATH_FINDING) != 0)
-                )
-            )
-            {
-                movement_mode_flags[itr_modes] = ST_TRUE;
-            }
-
-            if(
-                (l_movement_modes_array[itr_modes] == MV_MOUNTAINEER) &&
-                (
-                    ((_UNITS[unit_idx].enchantments & UE_PATH_FINDING) != 0) ||
-                    ((item_enchantments & UE_PATH_FINDING) != 0)
-                )
-            )
-            {
-                movement_mode_flags[itr_modes] = ST_TRUE;
-            }
-
-            // if(
-            //     (movement_mode_flags[itr_modes] == MV_FLYING) &&
-            /* CLAUDE */  /* REBUG */  /* asm: cmp l_movement_modes_array[si], MV_FLYING */
-            if(
-                (l_movement_modes_array[itr_modes] == MV_FLYING) &&
-                (
-                    ((_UNITS[unit_idx].enchantments & UE_WIND_WALKING) != 0) ||
-                    ((_unit_type_table[unit_type].Abilities & UA_WINDWALKING) != 0)
-                )
-            )
-            {
-                movement_mode_flags[itr_modes] = ST_TRUE;
-            }
-
-            // if(
-            //     (movement_mode_flags[itr_modes] == MV_FLYING) &&
-            /* CLAUDE */  /* REBUG */  /* asm: cmp l_movement_modes_array[si], MV_FLYING */
-            if(
-                (l_movement_modes_array[itr_modes] == MV_FLYING) &&
-                ((_UNITS[unit_idx].enchantments & (UE_WIND_WALKING | UE_FLIGHT)) != 0) &&
-                (_unit_type_table[unit_type].Transport > 0)
-            )
-            {
-                movement_mode_flags[itr_modes] = ST_TRUE;
-            }
-
-            if((_unit_type_table[unit_type].Move_Flags & l_movement_modes_array[itr_modes]) == l_movement_modes_array[itr_modes])
-            {
-                Units_With_Same++;
-
-                if(l_movement_modes_array[itr_modes] == MV_SWIMMING)
-                {
-                    Swimming_Units++;
-                }
-
-                if(l_movement_modes_array[itr_modes] == MV_FLYING)
-                {
-                    Flying_Units++;  // BUGBUG:  drake178: applying this independently of artificial flight means that units that have both count as 2 flyers, and will each allow a ground unit to be carried along
-                }
-
-                if(
-                    ((_unit_type_table[unit_type].Abilities & UA_NONCORPOREAL) != 0) ||
-                    ((_UNITS[unit_idx].enchantments & UE_WRAITH_FORM) != 0) ||
-                    ((item_enchantments & UE_WRAITH_FORM) != 0)
-                )
-                {
-                    Units_With_Same--;
-                }
-
-                /* OGBUG  (MV_FLYING && Non-Corporeal type) || Wraith Form || item Wraith Form: a Wraith Form unit takes one off Swimming_Units in every mode whose type flag it has, not only in the flying mode */
-                /* the explicit parentheses keep the asm's grouping and silence GCC's -Wparentheses; do NOT regroup */
-                if(
-                    (
-                        (l_movement_modes_array[itr_modes] == MV_FLYING)
-                        &&
-                        ((_unit_type_table[unit_type].Abilities & UA_NONCORPOREAL) != 0)
-                    )
-                    ||
-                    ((_UNITS[unit_idx].enchantments & UE_WRAITH_FORM) != 0)
-                    ||
-                    ((item_enchantments & UE_WRAITH_FORM) != 0)
-                )
-                {
-                    Swimming_Units--;
-                }
-
-            }
-
-            if
-            (
-                (l_movement_modes_array[itr_modes] == MV_SWIMMING) &&
-                (
-                    ((_UNITS[unit_idx].enchantments & UE_WATER_WALKING) != 0) ||
-                    ((item_enchantments & UE_WATER_WALKING) != 0)
-                )
-            )
-            {
-                Units_With_Same++;
-                Swimming_Units++;  // BUGBUG:  drake178: natural swimmers with water walking now count as 2
-            }
-
-            /* OGBUG  counted separately from Water Walking above: a Water Walking unit that is also Non-Corporeal / Wraith Form adds 2 to Units_With_Same and Swimming_Units, so the 'every unit can cross water' count can be met one unit short */
-            if
-            (
-                (l_movement_modes_array[itr_modes] == MV_SWIMMING) &&
-                (
-                    ((_unit_type_table[unit_type].Abilities & UA_NONCORPOREAL) != 0) ||
-                    ((_UNITS[unit_idx].enchantments & UE_WRAITH_FORM) != 0) ||
-                    ((item_enchantments & UE_WRAITH_FORM) != 0)
-                )
-            )
-            {
-                Units_With_Same++;
-                Swimming_Units++;  // BUGBUG:  drake178: natural swimmers with water walking now count as 2
-            }
-
-            if(
-                (l_movement_modes_array[itr_modes] == MV_FLYING) &&
-                (
-                    ((_UNITS[unit_idx].enchantments & (UE_WIND_WALKING | UE_FLIGHT)) != 0) ||
-                    ((item_enchantments & (UE_WIND_WALKING | UE_FLIGHT)) != 0) ||
-                    ((_UNITS[unit_idx].mutations & CC_FLIGHT) != 0)
-                )
-            )
-            {
-                Units_With_Same++;
-                Flying_Units++;
-
-                if(
-                    ((_UNITS[unit_idx].enchantments & UE_WATER_WALKING) != 0) ||
-                    ((item_enchantments & UE_WATER_WALKING) != 0) ||
-                    ((_unit_type_table[unit_type].Abilities & UA_NONCORPOREAL) != 0) ||
-                    ((_UNITS[unit_idx].enchantments & UE_WRAITH_FORM) != 0) ||
-                    ((item_enchantments & UE_WRAITH_FORM) != 0)
-                )
-                {
-                    Swimming_Units--;
-                }
-                
-            }
-        }
-
-        if(Units_With_Same >= troop_count)
-        {
-            movement_mode_flags[itr_modes] = ST_TRUE;
-        }
-
-    }
-
-    if((Flying_Units + Swimming_Units) >= troop_count)
-    {
-        movement_mode_flags[3] = ST_TRUE;
-        if(Flying_Units < 1 || Swimming_Units < 1)
-        {
-            movement_mode_flags[3] = ST_TRUE;
-            movement_mode_flags[5] = ST_TRUE;
-            if(Flying_Units == 0)
-            {
-                movement_mode_flags[5] = ST_FALSE;
-            }
-            if(Swimming_Units == 0)
-            {
-                movement_mode_flags[3] = ST_FALSE;
-            }
-        }
-    }
-
-    movement_mode_flags[0] = ST_FALSE;
-
-    Units_With_Same = 0;
-
-    for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
-    {
-        unit_idx = troops[itr_troops];
-        unit_type = _UNITS[unit_idx].type;
-        if(
-            ((_unit_type_table[unit_type].Abilities & UA_NONCORPOREAL) != 0) ||
-            ((_UNITS[unit_idx].enchantments & UE_WRAITH_FORM) != 0)  // BUGBUG:  drake178: ignores the item power
-            /* || ((item_enchantments & UE_WRAITH_FORM) != 0) */
-        )
-        {
-            Units_With_Same++;
-        }
-    }
-
-    if(Units_With_Same == troop_count)
-    {
-        movement_mode_flags[1] = ST_TRUE;
-        movement_mode_flags[2] = ST_TRUE;
     }
 
 }

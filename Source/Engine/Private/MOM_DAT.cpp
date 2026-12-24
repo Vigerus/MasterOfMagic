@@ -687,46 +687,6 @@ char _msg_guardian_kills_spirit[] = "The Guardian Spirit occupying this node kil
 // OON XREF: STK_GetMoveTypes()
 int16_t MoveType_Flags[6];  // = { 0x0001, 0x0020, 0x0040, 0x0004, 0x0002, 0x0008 }
 
-// // struct s_Movement_Modes
-// // {
-// //     /* 0x00 */  uint16_t Cavalry = 0x0001;
-// //     /* 0x02 */  uint16_t Forester = 0x0020;
-// //     /* 0x04 */  uint16_t Mountaineer = 0x0040;
-// //     /* 0x06 */  uint16_t Swimming = 0x0004;
-// //     /* 0x08 */  uint16_t Sailing = 0x0002;
-// //     /* 0x0A */  uint16_t Flying = 0x0008;
-// //     /* 0x0C */  uint16_t PlanarTravel;
-// //     /* 0x0E */
-// // };
-// 
-// struct s_Movement_Modes
-// {
-//     /* 0x00 */  uint16_t Cavalry;
-//     /* 0x02 */  uint16_t Forester;
-//     /* 0x04 */  uint16_t Mountaineer;
-//     /* 0x06 */  uint16_t Swimming;
-//     /* 0x08 */  uint16_t Sailing;
-//     /* 0x0A */  uint16_t Flying;
-//     /* 0x0C */  uint16_t PlanarTravel;
-//     /* 0x0E */  uint16_t Walking;
-// };
-
-// struct s_Movement_Modes movement_modes_array = 
-// {
-//     Cavalry = 0x0001
-//     Forester = 0x0020,
-//     Mountaineer = 0x0040,
-//     Swimming = 0x0004,
-//     Sailing = 0x0002,
-//     Flying = 0x0008
-// };
-// struct s_Movement_Modes movement_modes_array = { 0x0001, 0x0020, 0x0040, 0x0004, 0x0002, 0x0008 };
-struct s_Movement_Modes movement_modes_array = { CAVALRY, FORESTER, MOUNTAINEER, SWIMMING, SAILING, FLYING };
-
-
-
-
-
 // MGC dseg:52C6
 // AKA gsa_WIZARDS_0to13
 SAMB_ptr wizard_portrait_segs[14];  // ¿ here, because used by MGC Newgame_Screen(), but, also used by WZD Magic_Screen() ?

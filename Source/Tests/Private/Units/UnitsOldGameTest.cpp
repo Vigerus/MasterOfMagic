@@ -35,12 +35,10 @@
 #include "COMBINIT.h"
 #include "Combat.h"
 #include "ItemMake.h"
-#include "MainScr.h"
 #include "NEXTTURN.h"
 #include "Spells129.h"
 #include "Spells132.h"
 #include "Terrain.h"
-#include "UnitMove.h"
 #include "WZD_o059.h"
 
 #include "Support/EmptyModules.h"
@@ -331,17 +329,6 @@ protected:
         ChangeUnits();
     }
 
-    std::vector<int16_t> PickStack()
-    {
-        std::vector<int16_t> Stack;
-        const int Size = 1 + Pick(Maybe(50) ? 3 : MAX_STACK);
-        for(int Index = 0; Index < Size; Index++)
-        {
-            Stack.push_back(static_cast<int16_t>(Pick(_units)));
-        }
-        return Stack;
-    }
-
     // Runs the old and the new code on the same world, with the same random numbers. The old world is as before afterwards.
     template<typename TOldCode, typename TNewCode>
     void Compare(TOldCode OldCode, TNewCode NewCode)
@@ -370,7 +357,6 @@ protected:
 
     void CompareFreeHeroSlots();
     void CompareSquares();
-    void CompareStacks();
     void CompareLevels();
     void CompareWeakest();
     void CompareLosses();
@@ -434,32 +420,6 @@ void FUnitsAgainstOldGame::CompareSquares()
             Army_At_Square_3(Unit.wx, Unit.wy, Plane, &Count, Troops.data());
             ASSERT_EQ(OnPlane, ToUnitIds(Troops.data(), Count));
         }
-    }
-}
-
-
-void FUnitsAgainstOldGame::CompareStacks()
-{
-    const FNewUnits New;
-    for(int Attempt = 0; Attempt < 300; Attempt++)
-    {
-        std::vector<int16_t> Stack = PickStack();
-        const int16_t Size = static_cast<int16_t>(Stack.size());
-        const std::vector<FUnitId> Ids = ToUnitIds(Stack.data(), Size);
-
-        std::array<int16_t, 6> Flags = {};
-        Army_Movement_Modes(Flags.data(), Stack.data(), Size);
-        const FStackMoves Moves = New.Units->GetStackMoves(Ids);
-        ASSERT_EQ(Moves.Abilities.bForester, Flags[MM_FORESTER] != 0);
-        ASSERT_EQ(Moves.Abilities.bMountaineer, Flags[MM_MOUNTAINEER] != 0);
-        ASSERT_EQ(Moves.Abilities.bSwimming, Flags[MM_SWIMMING] != 0);
-        ASSERT_EQ(Moves.Abilities.bSailing, Flags[MM_SAILING] != 0);
-        ASSERT_EQ(Moves.Abilities.bFlying, Flags[MM_FLYING] != 0);
-        ASSERT_EQ(Moves.MovesLeft, Army_Moves2(Stack.data(), Size));
-
-        std::array<int16_t, MAX_STACK> Riders = {};
-        const int16_t RiderCount = Army_Boatriders(Size, Stack.data(), Riders.data());
-        ASSERT_EQ(New.Units->GetBoatRiders(Ids), ToUnitIds(Riders.data(), RiderCount));
     }
 }
 
@@ -907,7 +867,6 @@ void FUnitsAgainstOldGame::CompareAll()
 {
     CompareFreeHeroSlots();
     CompareSquares();
-    CompareStacks();
     CompareLevels();
     CompareWeakest();
     CompareLosses();

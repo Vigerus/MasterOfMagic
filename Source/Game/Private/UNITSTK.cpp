@@ -31,6 +31,7 @@ MoO2
 #include <assert.h>
 
 #include "UNITSTK.h"
+#include "OldGameUnits.h"
 
 
 
@@ -1056,7 +1057,7 @@ void Build_Moveable_Stack(int16_t * troop_count, int16_t troops[])
             {
                 boatriders[itr_boatriders] = ST_UNDEFINED;
             }
-            boatrider_count = Army_Boatriders(_unit_stack_count, &moveable_troops[0], &boatriders[0]);
+            boatrider_count = OldGameBridge::FindBoatRiders(&moveable_troops[0], _unit_stack_count, &boatriders[0]);
             if(boatrider_count > 0)
             {
                 l_troop_count = moveable_troop_count;
@@ -1287,7 +1288,7 @@ void Build_RoadBuilder_Stack(int16_t * troop_count, int16_t troops[], int16_t ds
 
             }
 
-            boatrider_count = Army_Boatriders(entire_stack_count, &entire_stack_copy[0], &boatriders[0]);
+            boatrider_count = OldGameBridge::FindBoatRiders(&entire_stack_copy[0], entire_stack_count, &boatriders[0]);
 
             Unused_Local = 0;
 
