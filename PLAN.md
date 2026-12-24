@@ -69,7 +69,8 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 2 | **Units: numbers.** Upkeep, food, fame, moves, hits, movement of a stack, boat riders come from the module | `Unit_Gold_Upkeep`, `Unit_Mana_Upkeep`, `Player_Armies_...`, `Player_Fame`, `Unit_Moves2`, `Unit_Hit_Points`, `Army_Moves2`, `Army_Movement_Modes`, `Army_Boatriders` are gone |
+| 2 | **Units: numbers.** Upkeep, food, fame, moves and hits come from the module | `Unit_Gold_Upkeep`, `Unit_Mana_Upkeep`, `Player_Armies_Gold_Upkeep`, `Player_Armies_Food_Upkeep`, `Player_Fame`, `Players_Normal_Units`, `Unit_Moves2` and `Unit_Hit_Points` are gone, and `Player_Armies_And_Enchantments_Mana_Upkeep` has no loop over units |
+| 2b | **Units: stacks.** How a stack moves, and who needs a ship | `Army_Moves2`, `Army_Movement_Modes` and `Army_Boatriders` are gone |
 | 3 | **Units: the turn.** Moves, healing, levels, mercenaries | `Heal_All_Units`, `Do_All_Units_XP_Check`, `Generate_Mercenaries`, `Calc_Unit_Level` and the unit part of `Update_Units_MvsSts` are gone. The window for a hero's new level comes from the event |
 | 4 | **Units: create and hire** | `Create_Unit`, `Hire_Hero` and `Apply_Chaos_Channels` are gone |
 | 5 | **Units: lose** | `Kill_Unit` and `Unit_Base_Level` are gone, `Evict_Weakest_Unit` asks the module |
