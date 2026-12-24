@@ -40,8 +40,8 @@ void Start()
         ASSERT_NE(Type, ST_UNDEFINED);
         Hire_Hero(Player, Type, Slot, ST_FALSE);
         _HEROES2[Player]->heroes[Type].Level = -20;
-        _players[Player].Heroes[Slot].Items[2] = Make_Item(0, _players[Player].spellranks, 0);
-        _players[Player].Vault_Items[1] = Make_Item(2, _players[Player].spellranks, 0);
+        _players[Player].Heroes[Slot].Items[2] = Make_Item(0, _players[Player].spellranks->AsArray(), 0);
+        _players[Player].Vault_Items[1] = Make_Item(2, _players[Player].spellranks->AsArray(), 0);
     }
     Kill_Unit(3, kt_Normal);
     Delete_Dead_Units();

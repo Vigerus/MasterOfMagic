@@ -25,6 +25,12 @@
 namespace OldGameBridge
 {
 
+// The wizards belong to the module now, _players is a window onto it (see OldWizardField.h): whatever the old code writes goes to the module at once.
+// This is the module of the connected session; a change through it is in the window at once, too.
+IWizards & GetWizards();
+// For tests: the module and the window are the same.
+bool AreWizardsInStep();
+
 FWizardId ToWizardId(int PlayerIndex);
 int ToPlayerIndex(FWizardId Wizard);        // NEUTRAL_PLAYER_IDX for an invalid ID
 
@@ -34,6 +40,7 @@ void WriteLairs(const std::vector<FLair> & Lairs);
 FLairSites ReadLairSites();
 
 // _players, without the neutral player. Only what FWizard has is read and written.
+// Writing changes only the window, not the module.
 std::vector<FWizard> ReadWizards();
 void WriteWizards(const std::vector<FWizard> & Wizards);
 FPowerInput ReadPowerInput();
@@ -61,7 +68,7 @@ FTerrainMoveCosts ReadTerrainMoveCosts(EPlane Plane);
 std::unique_ptr<IRandom> CreateRandom();
 
 // The old functions behind the new interfaces. They change the globals. What only a person needs (UI) stops with an assert.
-std::unique_ptr<IWizards> CreateWizards();      // without what is calculated in a turn
+std::unique_ptr<IWizards> CreateWizards();      // as GetWizards()
 std::unique_ptr<IUnits> CreateUnits();
 std::unique_ptr<IHeroes> CreateHeroes();
 std::unique_ptr<IItems> CreateItems();

@@ -895,8 +895,8 @@ void Init_Players(void)
 // A random retort the wizard does not have yet. Myrran would move it to the other plane, and realm retorts need books of that realm.
 static void Give_Extra_Retort(int16_t player_idx)
 {
-    int8_t * retorts = &_players[player_idx].alchemy;
-    const int16_t * books = &_players[player_idx].spellranks[0];
+    TOldWizardField<int8_t> * retorts = &_players[player_idx].alchemy;
+    const int16_t * books = _players[player_idx].spellranks->AsArray();
     std::vector<int> available;
 
     for(int retort = 0; retort < NUM_RETORTS; retort++)
@@ -937,7 +937,7 @@ void Init_Computer_Players_Wizard_Profile(void)
     int16_t myrran_count = 0;
     int16_t Picks_Left = 0;
     int16_t banners[5] = { 0, 0, 0, 0, 0 };
-    int8_t * wsa_ptr = 0;  // Pointer to 'Wizard Special Abilities'
+    TOldWizardField<int8_t> * wsa_ptr = 0;  // Pointer to 'Wizard Special Abilities'
     int16_t Book_Count = 0;
     int16_t random_banner = 0;
     int16_t Trait_Value = 0;  // NOTE: used to index wsa_ptr[]

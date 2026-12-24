@@ -3,8 +3,11 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cstddef>
 #include <cstring>
+#include <functional>
 
+#include "ISession.h"
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
@@ -38,9 +41,11 @@ constexpr int PrisonerFlag = 1;
 constexpr int FoundFlag = 2;
 constexpr int FoughtFlag = 4;
 
+ISession * Session = nullptr;
+
 const FWizardId Human(HUMAN_PLAYER_IDX + 1);
 
-int8_t * GetRetorts(s_WIZARD & Wizard)
+TOldWizardField<int8_t> * GetRetorts(s_WIZARD & Wizard)
 {
     return &Wizard.alchemy;
 }
@@ -75,7 +80,7 @@ FWizard ReadWizard(int PlayerIndex)
     }
     for(size_t Index = 0; Index < Wizard.Spells.size(); Index++)
     {
-        Wizard.Spells[Index] = static_cast<ESpellState>(Old.spells_list[Index]);
+        Wizard.Spells[Index] = static_cast<ESpellState>(static_cast<uint8_t>(Old.spells_list[Index]));
     }
     Wizard.Gold = Old.gold_reserve;
     Wizard.Mana = Old.mana_reserve;
@@ -98,64 +103,85 @@ public:
 };
 
 
-class FOldWizards final : public IWizards
+// Writes what the module knows into the window.
+void RefreshWindow()
 {
+    std::vector<FWizard> Wizards;
+    for(const FWizardId Id : Session->GetWizards().GetAll())
+    {
+        Wizards.push_back(Session->GetWizards().Get(Id));
+    }
+    OldGameBridge::WriteWizards(Wizards);
+}
+
+
+// The module of the session, and after every change the window onto it is refreshed.
+class FLinkedWizards final : public IWizards
+{
+    static IWizards & Module()
+    {
+        assert((Session != nullptr) && "FGameInstance connects the session before the old code plays");
+        return Session->GetWizards();
+    }
+
+    template<typename TChange>
+    static auto Change(TChange && DoIt)
+    {
+        struct FRefreshAfterwards
+        {
+            ~FRefreshAfterwards() { RefreshWindow(); }
+        };
+        const FRefreshAfterwards Refresh;
+        return DoIt(Module());
+    }
+
 public:
     FWizardId Add(const FWizard &) override { return NotConnected(FWizardId()); }
 
-    std::vector<FWizardId> GetAll() const override
+    std::vector<FWizardId> GetAll() const override { return Module().GetAll(); }
+    const FWizard & Get(FWizardId Wizard) const override { return Module().Get(Wizard); }
+
+    void AddGold(FWizardId Wizard, int Amount) override { Change([&](IWizards & It) { It.AddGold(Wizard, Amount); }); }
+    void AddMana(FWizardId Wizard, int Amount) override { Change([&](IWizards & It) { It.AddMana(Wizard, Amount); }); }
+    void AddFame(FWizardId Wizard, int Amount) override { Change([&](IWizards & It) { It.AddFame(Wizard, Amount); }); }
+    void AddSkillPoints(FWizardId Wizard, int Amount) override { Change([&](IWizards & It) { It.AddSkillPoints(Wizard, Amount); }); }
+    void AddVolcanoes(FWizardId Wizard, int Amount) override { Change([&](IWizards & It) { It.AddVolcanoes(Wizard, Amount); }); }
+    void AddBook(FWizardId Wizard, int Realm) override { Change([&](IWizards & It) { It.AddBook(Wizard, Realm); }); }
+    void AddRetort(FWizardId Wizard, ERetort Retort) override { Change([&](IWizards & It) { It.AddRetort(Wizard, Retort); }); }
+    void SetSpellState(FWizardId Wizard, ESpell Spell, ESpellState State) override { Change([&](IWizards & It) { It.SetSpellState(Wizard, Spell, State); }); }
+    void SetSkillLeft(FWizardId Wizard, int Skill) override { Change([&](IWizards & It) { It.SetSkillLeft(Wizard, Skill); }); }
+
+    EActionResult SetPowerShares(FWizardId Wizard, const FPowerShares & Shares) override
     {
-        std::vector<FWizardId> Result;
-        for(int Index = 0; Index < _num_players; Index++)
-        {
-            Result.push_back(OldGameBridge::ToWizardId(Index));
-        }
-        return Result;
+        return Change([&](IWizards & It) { return It.SetPowerShares(Wizard, Shares); });
+    }
+    EActionResult SetTaxRate(FWizardId Wizard, int Rate) override { return Change([&](IWizards & It) { return It.SetTaxRate(Wizard, Rate); }); }
+    EActionResult ExchangeGoldForMana(FWizardId Wizard, int Gold) override
+    {
+        return Change([&](IWizards & It) { return It.ExchangeGoldForMana(Wizard, Gold); });
+    }
+    EActionResult ExchangeManaForGold(FWizardId Wizard, int Mana) override
+    {
+        return Change([&](IWizards & It) { return It.ExchangeManaForGold(Wizard, Mana); });
     }
 
-    const FWizard & Get(FWizardId Wizard) const override
-    {
-        FWizard & Copy = Copies[static_cast<size_t>(OldGameBridge::ToPlayerIndex(Wizard))];
-        Copy = ReadWizard(OldGameBridge::ToPlayerIndex(Wizard));
-        return Copy;
-    }
+    int GetCastingSkill(FWizardId Wizard) const override { return Module().GetCastingSkill(Wizard); }
+    int GetResearchBonus(FWizardId Wizard, ESpell Spell) const override { return Module().GetResearchBonus(Wizard, Spell); }
+    int GetCastingCostReduction(FWizardId Wizard, ESpell Spell) const override { return Module().GetCastingCostReduction(Wizard, Spell); }
+    int GetGoldIncome(const FGoldIncomeInput & Input) const override { return Module().GetGoldIncome(Input); }
+    int GetResearchPoints(FWizardId Wizard, const FMagicIncomeInput & Input) const override { return Module().GetResearchPoints(Wizard, Input); }
+    FMagicIncome GetMagicIncome(FWizardId Wizard, const FMagicIncomeInput & Input) const override { return Module().GetMagicIncome(Wizard, Input); }
 
-    void AddGold(FWizardId Wizard, int Amount) override { Player_Add_Gold(ToShortIndex(Wizard), static_cast<int16_t>(Amount)); }
-    void AddMana(FWizardId Wizard, int Amount) override { Player_Add_Mana(ToShortIndex(Wizard), static_cast<int16_t>(Amount)); }
-    void AddFame(FWizardId Wizard, int Amount) override { Old(Wizard).fame = static_cast<uint16_t>(Old(Wizard).fame + Amount); }
-    void AddSkillPoints(FWizardId Wizard, int Amount) override { Old(Wizard).spell_casting_skill += Amount; }
-    void AddVolcanoes(FWizardId Wizard, int Amount) override { Old(Wizard).volcanoes = static_cast<uint16_t>(Old(Wizard).volcanoes + Amount); }
-    void AddBook(FWizardId Wizard, int Realm) override { Old(Wizard).spellranks[Realm]++; }
-    void AddRetort(FWizardId Wizard, ERetort Retort) override { GetRetorts(Old(Wizard))[ToIndex(Retort)] = 1; }
-    void SetSpellState(FWizardId Wizard, ESpell Spell, ESpellState State) override
-    {
-        Old(Wizard).spells_list[ToIndex(Spell) - 1] = static_cast<uint8_t>(State);
-    }
-    void SetSkillLeft(FWizardId Wizard, int Skill) override { Old(Wizard).Skill_Left = static_cast<uint16_t>(Skill); }
+    void UpdatePower(const FPowerInput & Input) override { Change([&](IWizards & It) { It.UpdatePower(Input); }); }
+    void UpdateNominalSkill(FWizardId Wizard) override { Change([&](IWizards & It) { It.UpdateNominalSkill(Wizard); }); }
+    void ApplyGoldIncome(FWizardId Wizard, int Gold) override { Change([&](IWizards & It) { It.ApplyGoldIncome(Wizard, Gold); }); }
+    void ApplyMagicIncome(FWizardId Wizard, const FMagicIncome & Income) override { Change([&](IWizards & It) { It.ApplyMagicIncome(Wizard, Income); }); }
+    void PayUpkeep(FWizardId Wizard, int Gold, int Mana) override { Change([&](IWizards & It) { It.PayUpkeep(Wizard, Gold, Mana); }); }
+    void LimitReserves() override { Change([](IWizards & It) { It.LimitReserves(); }); }
 
-    EActionResult SetPowerShares(FWizardId, const FPowerShares &) override { return NotConnected(EActionResult::NotPossible); }
-    EActionResult SetTaxRate(FWizardId, int) override { return NotConnected(EActionResult::NotPossible); }
-    EActionResult ExchangeGoldForMana(FWizardId, int) override { return NotConnected(EActionResult::NotPossible); }
-    EActionResult ExchangeManaForGold(FWizardId, int) override { return NotConnected(EActionResult::NotPossible); }
-
-    int GetCastingSkill(FWizardId Wizard) const override { return Player_Base_Casting_Skill(ToShortIndex(Wizard)); }
-    int GetResearchBonus(FWizardId, ESpell) const override { return NotConnected(0); }
-    int GetCastingCostReduction(FWizardId, ESpell) const override { return NotConnected(0); }
-    int GetGoldIncome(const FGoldIncomeInput &) const override { return NotConnected(0); }
-    FMagicIncome GetMagicIncome(FWizardId, const FMagicIncomeInput &) const override { return NotConnected(FMagicIncome()); }
-
-    void UpdatePower(const FPowerInput &) override { NotConnected(0); }
-    void UpdateNominalSkill(FWizardId) override { NotConnected(0); }
-    void ApplyGoldIncome(FWizardId, int) override { NotConnected(0); }
-    void ApplyMagicIncome(FWizardId, const FMagicIncome &) override { NotConnected(0); }
-    void PayUpkeep(FWizardId, int, int) override { NotConnected(0); }
-    void LimitReserves() override { NotConnected(0); }
-    void Serialize(FArchive &) override { NotConnected(0); }
-
-private:
-    static s_WIZARD & Old(FWizardId Wizard) { return _players[OldGameBridge::ToPlayerIndex(Wizard)]; }
-
-    mutable std::array<FWizard, NUM_PLAYERS> Copies;
+    void TakeOver(const std::vector<FWizard> &) override { NotConnected(0); }
+    void Overwrite(const FWizard & Wizard) override { Change([&](IWizards & It) { It.Overwrite(Wizard); }); }
+    void Serialize(FArchive & Archive) override { Change([&](IWizards & It) { It.Serialize(Archive); }); }
 };
 
 
@@ -216,6 +242,53 @@ public:
 };
 
 } // namespace
+
+
+void OnOldWizardChanged(const void * Field)
+{
+    const std::less<const void *> IsBefore;
+    if((Session == nullptr) || IsBefore(Field, _players) || !IsBefore(Field, _players + _num_players))
+    {
+        return;     // a copy, or not a wizard
+    }
+    const auto Offset = static_cast<const char *>(Field) - reinterpret_cast<const char *>(_players);
+    const int Index = static_cast<int>(Offset / static_cast<std::ptrdiff_t>(sizeof(s_WIZARD)));
+    if(static_cast<size_t>(Index) < Session->GetWizards().GetAll().size())
+    {
+        Session->GetWizards().Overwrite(ReadWizard(Index));
+    }
+}
+
+
+void OldGameBridge::Connect(ISession * InSession)
+{
+    Session = InSession;
+}
+
+
+void OldGameBridge::TakeOverGame()
+{
+    if(Session != nullptr)
+    {
+        Session->GetWizards().TakeOver(ReadWizards());
+    }
+}
+
+
+IWizards & OldGameBridge::GetWizards()
+{
+    static FLinkedWizards Wizards;      // has no data
+    return Wizards;
+}
+
+
+bool OldGameBridge::AreWizardsInStep()
+{
+    const std::vector<FWizard> Window = ReadWizards();
+    const std::vector<FWizardId> Ids = GetWizards().GetAll();
+    return (Ids.size() == Window.size())
+        && std::all_of(Window.begin(), Window.end(), [](const FWizard & Wizard) { return GetWizards().Get(Wizard.Id) == Wizard; });
+}
 
 
 FWizardId OldGameBridge::ToWizardId(int PlayerIndex)
@@ -349,27 +422,30 @@ void OldGameBridge::WriteWizards(const std::vector<FWizard> & Wizards)
     for(const FWizard & Wizard : Wizards)
     {
         s_WIZARD & Old = _players[ToPlayerIndex(Wizard.Id)];
-        std::transform(Wizard.Books.begin(), Wizard.Books.end(), std::begin(Old.spellranks), [](int Value) { return static_cast<int16_t>(Value); });
+        for(size_t Index = 0; Index < Wizard.Books.size(); Index++)
+        {
+            Old.spellranks[Index].Refresh(static_cast<int16_t>(Wizard.Books[Index]));
+        }
         for(size_t Index = 0; Index < Wizard.Retorts.size(); Index++)
         {
-            GetRetorts(Old)[Index] = Wizard.Retorts[Index] ? 1 : 0;
+            GetRetorts(Old)[Index].Refresh(Wizard.Retorts[Index] ? 1 : 0);
         }
         for(size_t Index = 0; Index < Wizard.Spells.size(); Index++)
         {
-            Old.spells_list[Index] = static_cast<uint8_t>(Wizard.Spells[Index]);
+            Old.spells_list[Index].Refresh(static_cast<uint8_t>(Wizard.Spells[Index]));
         }
-        Old.gold_reserve = static_cast<int16_t>(Wizard.Gold);
-        Old.mana_reserve = static_cast<int16_t>(Wizard.Mana);
-        Old.fame = static_cast<uint16_t>(Wizard.Fame);
-        Old.tax_rate = static_cast<uint16_t>(Wizard.TaxRate);
-        Old.Power_Base = static_cast<int16_t>(Wizard.Power);
-        Old.mana_ratio = static_cast<uint8_t>(Wizard.Shares.Mana);
-        Old.research_ratio = static_cast<uint8_t>(Wizard.Shares.Research);
-        Old.skill_ratio = static_cast<uint8_t>(Wizard.Shares.Skill);
-        Old.volcanoes = static_cast<uint16_t>(Wizard.Volcanoes);
-        Old.spell_casting_skill = Wizard.SkillPoints;
-        Old.Nominal_Skill = static_cast<uint16_t>(Wizard.NominalSkill);
-        Old.Skill_Left = static_cast<uint16_t>(Wizard.SkillLeft);
+        Old.gold_reserve.Refresh(static_cast<int16_t>(Wizard.Gold));
+        Old.mana_reserve.Refresh(static_cast<int16_t>(Wizard.Mana));
+        Old.fame.Refresh(static_cast<uint16_t>(Wizard.Fame));
+        Old.tax_rate.Refresh(static_cast<uint16_t>(Wizard.TaxRate));
+        Old.Power_Base.Refresh(static_cast<int16_t>(Wizard.Power));
+        Old.mana_ratio.Refresh(static_cast<uint8_t>(Wizard.Shares.Mana));
+        Old.research_ratio.Refresh(static_cast<uint8_t>(Wizard.Shares.Research));
+        Old.skill_ratio.Refresh(static_cast<uint8_t>(Wizard.Shares.Skill));
+        Old.volcanoes.Refresh(static_cast<uint16_t>(Wizard.Volcanoes));
+        Old.spell_casting_skill.Refresh(Wizard.SkillPoints);
+        Old.Nominal_Skill.Refresh(static_cast<uint16_t>(Wizard.NominalSkill));
+        Old.Skill_Left.Refresh(static_cast<uint16_t>(Wizard.SkillLeft));
     }
 }
 
@@ -467,7 +543,7 @@ std::unique_ptr<IRandom> OldGameBridge::CreateRandom()
 
 std::unique_ptr<IWizards> OldGameBridge::CreateWizards()
 {
-    return std::make_unique<FOldWizards>();
+    return std::make_unique<FLinkedWizards>();
 }
 
 

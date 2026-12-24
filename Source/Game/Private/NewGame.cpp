@@ -3043,7 +3043,7 @@ int16_t Newgame_Screen_6(void)
     uint8_t highlight_colors[COLOR_SET_COUNT] = { 20, 176 };
     uint8_t normal_colors[COLOR_SET_COUNT] = { 25, 50 };
     uint8_t shadow_colors[COLOR_SET_COUNT] = { 2, 2 };
-    int8_t * retorts_ptr = 0;
+    TOldWizardField<int8_t> * retorts_ptr = 0;
     int16_t hotkey_esc = 0;
     int16_t itr = 0;  // _SI_
     int16_t itr2 = 0;  // _DI_
@@ -3260,7 +3260,7 @@ void Newgame_Screen_6_Draw(void)
     uint8_t available_colors[COLOR_SET_COUNT] = { 25, 50 };
     uint8_t unavailable_colors[COLOR_SET_COUNT] = { 25, 22 };
     uint8_t shadow_colors[COLOR_SET_COUNT] = { 2, 2 };
-    int8_t * retorts_ptr = 0;
+    TOldWizardField<int8_t> * retorts_ptr = 0;
     int16_t itr = 0;
     int16_t itr_races = 0;
     Draw(0, 0, newgame_background_seg);
@@ -3399,7 +3399,7 @@ void Draw_Special_Abilities_String(void)
 {
     uint8_t shadow_colors[COLOR_SET_COUNT] = { 187, 187, 187, 187 };
     uint8_t text_colors[COLOR_SET_COUNT] = { 183, 178 };
-    int8_t * retorts_ptr = 0;
+    TOldWizardField<int8_t> * retorts_ptr = 0;
     int16_t niu_flag = 0;
     int16_t list_size = 0;
     int16_t start_y = 0;
@@ -3592,7 +3592,7 @@ int16_t Newgame_Screen_4(void)
     int16_t ability_count = 0;
     int16_t (*p_wsa_prerequisites)[7] = 0;
     int16_t realms_added = 0;
-    int8_t * retorts_ptr = 0;
+    TOldWizardField<int8_t> * retorts_ptr = 0;
     char buffer[6] = { 0, 0, 0, 0, 0, 0 };
     int16_t two_pick_label_indices[NUM_TWO_PICK_ABILITIES] = { 1, 2, 8, 9, 15 };
     int16_t hotkey_esc = 0;
@@ -3975,7 +3975,7 @@ void Newgame_Screen_4_Draw(void)
     uint8_t unavailable_retort_colors[COLOR_SET_COUNT] = { 25, 22 };
     uint8_t known_retort_colors[COLOR_SET_COUNT] = { 22, 178 };
     uint8_t retort_shadow_colors[COLOR_SET_COUNT] = { 16, 16 };
-    int8_t * retorts_ptr = NULL;
+    TOldWizardField<int8_t> * retorts_ptr = NULL;
     char spellpicks_count_string[20] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     int8_t picklist[NUM_RETORTS] = { 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0 };
     int16_t itr = 0;  // _SI_
@@ -5498,7 +5498,7 @@ void Newgame_Screen_5_Draw_Spells(void)
  */
 void Human_Player_Wizard_Profile(int16_t wizard_id)
 {
-    int8_t * wsa_ptr = 0;
+    TOldWizardField<int8_t> * wsa_ptr = 0;
     int16_t itr = 0;  // _SI_
     int16_t spellranks = 0;  // _DI_
 

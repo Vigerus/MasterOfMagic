@@ -258,7 +258,7 @@ void Mirror_Screen_Draw(void)
     int16_t relation_level = 0;
     uint8_t colors[6] = { 0, 0, 0, 0, 0, 0 };
     int16_t fame = 0;
-    int8_t * wizard_special_abilities = NULL;
+    TOldWizardField<int8_t> * wizard_special_abilities = NULL;
     int16_t hero_unit_idx = 0;
     int16_t bookshelf_x = 0;
     int16_t var_4 = 0;  /* OGBUG  dead store - var_4 is set to 0 before the abilities loop and never read */

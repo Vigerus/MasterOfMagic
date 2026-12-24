@@ -80,7 +80,7 @@ int16_t Activate_Item(int16_t old_item_idx);
 // WZD o115p15
 static void Create_Random_Item(int16_t Power, int16_t Value);
 // WZD o115p16
-int16_t Make_Item(int16_t Power, int16_t spellranks[], int16_t Value);
+int16_t Make_Item(int16_t Power, const int16_t spellranks[], int16_t Value);
 
 
 
@@ -2535,7 +2535,7 @@ e.g.,
 
 */
 // TODO  initialize struct s_ITEM_DATA itemdata
-int16_t Make_Item(int16_t Power, int16_t spellranks[], int16_t Value)
+int16_t Make_Item(int16_t Power, const int16_t spellranks[], int16_t Value)
 {
     struct s_ITEM_DATA itemdata = { 0 };
     int8_t magic[5] = { 0, 0, 0, 0, 0 };

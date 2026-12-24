@@ -546,7 +546,7 @@ void Determine_Event(void)
         {
             events_table->Gift_Status = 1;
             events_table->Gift_Player = player_idx;
-            events_table->Gift_Data = Make_Item(2, _players[player_idx].spellranks, 0);
+            events_table->Gift_Data = Make_Item(2, _players[player_idx].spellranks->AsArray(), 0);
         } break;
         case et_Disjunction:
         {

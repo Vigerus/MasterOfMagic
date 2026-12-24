@@ -313,7 +313,7 @@ class FOldItems final : public IItems
 public:
     FItemId CreateRandom(int Power, FWizardId Wizard, int CostLimit) override
     {
-        return ToItemId(Make_Item(static_cast<int16_t>(Power), _players[ToPlayerIndex(Wizard)].spellranks, static_cast<int16_t>(CostLimit)));
+        return ToItemId(Make_Item(static_cast<int16_t>(Power), _players[ToPlayerIndex(Wizard)].spellranks->AsArray(), static_cast<int16_t>(CostLimit)));
     }
 
     FItemId Add(const FItem & Item) override

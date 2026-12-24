@@ -1,6 +1,7 @@
 #ifndef MOM_DATA_H
 #define MOM_DATA_H
 
+#include "OldWizardField.h"
 #include "Input.h"
 #include "MOM_DEF.h"
 #include "Mouse.h"
@@ -539,12 +540,12 @@ struct s_WIZARD
     /* 001A */ uint16_t Objective;              /* enum e_AI_OBJECTIVE */
     /* 001C */ uint8_t Unknown_01Ch[6];         /* ¿  ? */
     /* 0022 */ uint16_t som_research_cost;                 /* in Init_Summoning_Circle_And_Spell_Of_Mastery(), sets to spell_data_table[ESpell::SpellOfMastery].research_cost;  DEDU  What is this? ¿ 'Spell of Mastery' Research Cost ? ¿ Is it dynamic / why is it not just in the spell data table or a formula/function ? */
-    /* 0024 */ uint16_t fame;
-    /* 0026 */ int16_t Power_Base;              /* 2-byte, signed */
-    /* 0028 */ uint16_t volcanoes;              /* count of volcanoes created by the Wizard  (NOTE: stored as a 3-bit member in the _map_square_flags bitfield) */
-    /* 002A */ uint8_t research_ratio;
-    /* 002B */ uint8_t mana_ratio;
-    /* 002C */ uint8_t skill_ratio;
+    /* 0024 */ TOldWizardField<uint16_t> fame;
+    /* 0026 */ TOldWizardField<int16_t> Power_Base;              /* 2-byte, signed */
+    /* 0028 */ TOldWizardField<uint16_t> volcanoes;              /* count of volcanoes created by the Wizard  (NOTE: stored as a 3-bit member in the _map_square_flags bitfield) */
+    /* 002A */ TOldWizardField<uint8_t> research_ratio;
+    /* 002B */ TOldWizardField<uint8_t> mana_ratio;
+    /* 002C */ TOldWizardField<uint8_t> skill_ratio;
     /* 002D */ uint8_t Volcano_Power;
     /* 002E */ int16_t summon_wx;
     /* 0030 */ int16_t summon_wy;
@@ -557,9 +558,9 @@ struct s_WIZARD
     /* 004E */ uint16_t casting_cost_remaining; 
     /* 0050 */ uint16_t casting_cost_original;  /* neutral: raiders accumulator */
     /* 0052 */ uint16_t casting_spell_idx;      /* spells_list[] spell_idx of the spell currently being cast */
-    /* 0054 */ uint16_t Skill_Left;
-    /* 0056 */ uint16_t Nominal_Skill;
-    /* 0058 */ uint16_t tax_rate;
+    /* 0054 */ TOldWizardField<uint16_t> Skill_Left;
+    /* 0056 */ TOldWizardField<uint16_t> Nominal_Skill;
+    /* 0058 */ TOldWizardField<uint16_t> tax_rate;
 
 /* 005A struct s_BOOKSHELF Books; */
 //     /* 005A */ int16_t spellrank_nature;   +0  sbr_Nature
@@ -567,27 +568,27 @@ struct s_WIZARD
 //     /* 005E */ int16_t spellrank_chaos;    +4  sbr_Chaos
 //     /* 0060 */ int16_t spellrank_life;     +6  sbr_Life
 //     /* 0062 */ int16_t spellrank_death;    +8  sbr_Death
-    /* 005A */ int16_t spellranks[5];
+    /* 005A */ TOldWizardField<int16_t> spellranks[5];
 
 /* 0064 struct s_RETORTS Retorts; */
-    /* 064 */ int8_t alchemy;
-    /* 065 */ int8_t warlord;
-    /* 066 */ int8_t chaos_mastery;
-    /* 067 */ int8_t nature_mastery;
-    /* 068 */ int8_t sorcery_mastery;
-    /* 069 */ int8_t infernal_power;
-    /* 06A */ int8_t divine_power;
-    /* 06B */ int8_t sage_master;
-    /* 06C */ int8_t channeler;
-    /* 06D */ int8_t myrran;
-    /* 06E */ int8_t archmage;
-    /* 06F */ int8_t mana_focusing;
-    /* 070 */ int8_t node_mastery;
-    /* 071 */ int8_t famous;
-    /* 072 */ int8_t runemaster;
-    /* 073 */ int8_t conjurer;
-    /* 074 */ int8_t charismatic;
-    /* 075 */ int8_t artificer;
+    /* 064 */ TOldWizardField<int8_t> alchemy;
+    /* 065 */ TOldWizardField<int8_t> warlord;
+    /* 066 */ TOldWizardField<int8_t> chaos_mastery;
+    /* 067 */ TOldWizardField<int8_t> nature_mastery;
+    /* 068 */ TOldWizardField<int8_t> sorcery_mastery;
+    /* 069 */ TOldWizardField<int8_t> infernal_power;
+    /* 06A */ TOldWizardField<int8_t> divine_power;
+    /* 06B */ TOldWizardField<int8_t> sage_master;
+    /* 06C */ TOldWizardField<int8_t> channeler;
+    /* 06D */ TOldWizardField<int8_t> myrran;
+    /* 06E */ TOldWizardField<int8_t> archmage;
+    /* 06F */ TOldWizardField<int8_t> mana_focusing;
+    /* 070 */ TOldWizardField<int8_t> node_mastery;
+    /* 071 */ TOldWizardField<int8_t> famous;
+    /* 072 */ TOldWizardField<int8_t> runemaster;
+    /* 073 */ TOldWizardField<int8_t> conjurer;
+    /* 074 */ TOldWizardField<int8_t> charismatic;
+    /* 075 */ TOldWizardField<int8_t> artificer;
     // /* 064 */ int8_t retorts[18];  /* Special Abilities */
 
     /* 0076 */ struct s_OWNED_HERO Heroes[NUM_HEROES];  /* indexed by s_UNIT.hero_slot_idx */
@@ -599,14 +600,14 @@ struct s_WIZARD
     /* 025A */ uint16_t research_cost_remaining;  // ¿ ~ research_cost_remaining ?
     // /* 025C */ uint16_t mana_reserve;       /*  */
     /* CLAUDE */  /* REBUG */  /* asm: mana_reserve is signed - loads cwd, every compare jumps signed (jl / jle / jg / jge), 5 sites test >= 0 */
-    /* 025C */ int16_t mana_reserve;
-    /* 025E */ int32_t  spell_casting_skill;  /* stored as powers of 2?  "spell casting skill" */
+    /* 025C */ TOldWizardField<int16_t> mana_reserve;
+    /* 025E */ TOldWizardField<int32_t>  spell_casting_skill;  /* stored as powers of 2?  "spell casting skill" */
     /* 0262 */ int16_t researching_spell_idx;  /* MUST NOT be negative;  spells_list[] spell_idx of the spell currently being researched */
-    /* 0264 */ uint8_t  spells_list[NUM_SPELLS];   /* "Spell Library" TODO should be [6][40] or [6][4][10] or some odd, equivalent struct */ /* enum? known, knowable, ? */
+    /* 0264 */ TOldWizardField<uint8_t>  spells_list[NUM_SPELLS];   /* "Spell Library" TODO should be [6][40] or [6][4][10] or some odd, equivalent struct */ /* enum? known, knowable, ? */
     /* 0354 */ uint16_t Defeated_Wizards;  /* in WZD_093 WIZ_Conquest();  bifield of bit_idx == player_idx */
     // /* 0356 */ uint16_t gold_reserve;       /*  */
     /* CLAUDE */  /* REBUG */  /* asm: gold_reserve is signed - loads cwd, every compare jumps signed (jl / jle / jg / jge), 5 sites test >= 0 */
-    /* 0356 */ int16_t gold_reserve;
+    /* 0356 */ TOldWizardField<int16_t> gold_reserve;
     /* 0358 */ uint16_t field_358;
     /* 035A */ struct s_ASTROLOGER astrologer;  /* populated in Record_History() */
     /* 0360 */ uint16_t empire_mini_pops;       /* ¿ mini-pops ?  onlu used for history? */

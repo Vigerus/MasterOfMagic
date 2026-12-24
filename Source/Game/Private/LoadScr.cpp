@@ -67,6 +67,7 @@ MoO2  Module: LOADSAVE
 #include "Platform.h"  /* CLAUDE: MOUSE_LOG for load screen timestamps */
 
 #include "LoadScr.h"
+#include "OldGameData.h"
 
 
 
@@ -794,6 +795,8 @@ void Loaded_Game_Update(void)
     int16_t itr_players = 0;
 
     TRACE_ENTER();
+
+    OldGameBridge::TakeOverGame();
 
     /* seg001 */ destroy_combat_city = ST_FALSE;
 

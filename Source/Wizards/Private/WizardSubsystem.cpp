@@ -387,14 +387,14 @@ int FWizardSubsystem::GetGoldIncome(const FGoldIncomeInput & Input) const
 }
 
 
-FMagicIncome FWizardSubsystem::GetMagicIncome(FWizardId Wizard, const FMagicIncomeInput & Input) const
+// Research is before the bonus for the spell.
+FMagicIncome FWizardSubsystem::SplitPower(const FWizard & Owner, const FMagicIncomeInput & Input) const
 {
     if(Input.bIsBanished)
     {
         return FMagicIncome();
     }
 
-    const FWizard & Owner = Get(Wizard);
     const auto GetPart = [&Owner](int Share) { return ((Owner.Power * Share) + 50) / 100; };
 
     FMagicIncome Income;
@@ -416,6 +416,19 @@ FMagicIncome FWizardSubsystem::GetMagicIncome(FWizardId Wizard, const FMagicInco
     Income.Mana = std::max(Income.Mana, 0);
     Income.Skill = std::max(Income.Skill, 0);
     Income.Research = std::max(Wrap16(Income.Research + Input.ExtraResearch), 0);
+    return Income;
+}
+
+
+int FWizardSubsystem::GetResearchPoints(FWizardId Wizard, const FMagicIncomeInput & Input) const
+{
+    return SplitPower(Get(Wizard), Input).Research;
+}
+
+
+FMagicIncome FWizardSubsystem::GetMagicIncome(FWizardId Wizard, const FMagicIncomeInput & Input) const
+{
+    FMagicIncome Income = SplitPower(Get(Wizard), Input);
     Income.Research = Wrap16(Income.Research + ((Income.Research * GetResearchBonus(Wizard, Input.Research)) / 100));
     return Income;
 }
@@ -475,6 +488,22 @@ void FWizardSubsystem::LimitReserves()
         Wizard.Gold = std::min(Wizard.Gold, MAX_GOLD_RESERVE);
         Wizard.Mana = std::min(Wizard.Mana, MAX_MANA_RESERVE);
     }
+}
+
+
+void FWizardSubsystem::TakeOver(const std::vector<FWizard> & NewWizards)
+{
+    Wizards = NewWizards;
+    for(const FWizard & Wizard : Wizards)
+    {
+        Ids.Reserve(Wizard.Id.GetValue());
+    }
+}
+
+
+void FWizardSubsystem::Overwrite(const FWizard & Wizard)
+{
+    Change(Wizard.Id) = Wizard;
 }
 
 

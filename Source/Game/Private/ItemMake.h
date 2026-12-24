@@ -73,7 +73,7 @@ void Make_Item_From_Powers(int16_t item_idx, int16_t item_type, int16_t icon_idx
 // static void Create_Random_Item(int16_t Power, int16_t Value);
 
 // WZD o115p16
-int16_t Make_Item(int16_t Power, int16_t spellranks[], int16_t Value);
+int16_t Make_Item(int16_t Power, const int16_t spellranks[], int16_t Value);
 
 
 

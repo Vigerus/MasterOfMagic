@@ -888,7 +888,7 @@ void Lair_Generate_Treasure(int16_t player_idx, int16_t lair_idx, int16_t items[
     for(itr = 0; itr < lair_item_count; itr++)
     {
         /* OGBUG  the lair's stored item value is passed as Make_Item()'s Power (the item kind) and its Value (cost limit) is 0, so the value is never used as a cost and any prefab the wizard's books allow can be picked */
-        items[itr] = Make_Item(_LAIRS[lair_idx].Item_Values[itr], _players[player_idx].spellranks, 0);
+        items[itr] = Make_Item(_LAIRS[lair_idx].Item_Values[itr], _players[player_idx].spellranks->AsArray(), 0);
     }
 
     *reward_special_count = 0;
@@ -920,7 +920,7 @@ void Lair_Generate_Treasure(int16_t player_idx, int16_t lair_idx, int16_t items[
                         _LAIRS[lair_idx].Item_Count += 1;
                         lair_item_count = _LAIRS[lair_idx].Item_Count;
                         // items[lair_item_count] = Make_Item(0, &_players[player_idx].spellranks[0], 1200);
-                        items[(lair_item_count - 1)] = Make_Item(0, &_players[player_idx].spellranks[0], 1200);  /* CLAUDE */  /* REBUG */  // asm: mov dx, [bp+lair_item_count]; dec dx
+                        items[(lair_item_count - 1)] = Make_Item(0, _players[player_idx].spellranks->AsArray(), 1200);  /* CLAUDE */  /* REBUG */  // asm: mov dx, [bp+lair_item_count]; dec dx
                     }
                     else
                     {
@@ -939,7 +939,7 @@ void Lair_Generate_Treasure(int16_t player_idx, int16_t lair_idx, int16_t items[
                         _LAIRS[lair_idx].Item_Count += 1;
                         lair_item_count = _LAIRS[lair_idx].Item_Count;
                         // items[lair_item_count] = Make_Item(0, &_players[player_idx].spellranks[0], 1200);
-                        items[(lair_item_count - 1)] = Make_Item(0, &_players[player_idx].spellranks[0], 1200);  /* CLAUDE */  /* REBUG */  // asm: mov dx, [bp+lair_item_count]; dec dx
+                        items[(lair_item_count - 1)] = Make_Item(0, _players[player_idx].spellranks->AsArray(), 1200);  /* CLAUDE */  /* REBUG */  // asm: mov dx, [bp+lair_item_count]; dec dx
                     }
                     else
                     {
@@ -1270,7 +1270,7 @@ void EZ_SpecialTreasure(int16_t player_idx, int16_t lair_idx, int16_t points, in
     int16_t Book_Count = 0;
     int16_t Random_Result = 0;
     int16_t Retort_Count = 0;
-    int8_t * wsa_ptr = NULL;
+    TOldWizardField<int8_t> * wsa_ptr = NULL;
     int16_t Points_Spent = 0;
     int16_t retort_idx = 0;
     int16_t itr = 0;  // _DI_

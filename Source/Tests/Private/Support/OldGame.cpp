@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <sstream>
 #include <vector>
 
@@ -32,9 +33,11 @@
 #include "Magic_Init.h"
 #include "MainScr.h"
 #include "MainScr_Maps.h"
+#include "ISession.h"
 #include "MAPGEN.h"
 #include "NewGame.h"
 #include "NEXTTURN.h"
+#include "OldGameBridge.h"
 #include "SPLMASTR.h"
 #include "WZD_o059.h"
 
@@ -49,6 +52,8 @@ namespace
 {
 
 bool bIsStarted = false;
+FStaticData StaticData;
+std::unique_ptr<ISession> Session;      // the old code plays with it, as in the program
 uint32_t SnapshotRandom = 0;
 
 // The parts of a save, in order. See Save_SAVE_GAM().
@@ -126,6 +131,13 @@ void Startup()
     Init_Credits();
     Load_WZD_Resources_Once();
     Platform_Register_Frame_Callback(OnFrame);
+
+    StaticData.UnitTypes = OldGameBridge::MakeUnitTypeTable();
+    StaticData.HeroTypes = OldGameBridge::MakeHeroTypeTable();
+    StaticData.Spells = OldGameBridge::MakeSpellTable();
+    StaticData.Items = OldGameBridge::MakeItemTables();
+    Session = CreateSession(StaticData, FGameSettings(), 1);
+    OldGameBridge::Connect(Session.get());
 }
 
 // What does not belong to the world, so it must not depend on what ran before.
@@ -246,6 +258,7 @@ void FOldGame::RestoreSnapshot()
 {
     g_load_save_gam_name_override = "SNAPSHOT.GAM";
     Load_SAVE_GAM(ST_UNDEFINED);
+    OldGameBridge::TakeOverGame();
     Set_Random_Seed(SnapshotRandom);
 }
 

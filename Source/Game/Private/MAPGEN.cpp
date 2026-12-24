@@ -60,6 +60,7 @@ MoO2
 #include <string.h>     /* memcpy() memset(), stu_strcat(), stu_strcpy(), stricmp() */
 
 #include "MAPGEN.h"
+#include "OldGameData.h"
 
 #include "MovePath.h"  /* struct s_MOVE_MODE_COST_MAPS */
 #include "EMS.h"   /* CLAUDE  SAMB_ptr EMMDATAH_Map(void) prototype (was implicit -> C4013) */
@@ -286,6 +287,8 @@ void Init_New_Game(void)
     int16_t tries = 0;
 
     TRACE_ENTER();
+
+    OldGameBridge::TakeOverGame();
 
     bldg_data_table = (struct s_BLDG_DATA *)LBX_Load_Data(builddat_lbx_file__MGC_ovr051, 0, 0, 36, 52);
     

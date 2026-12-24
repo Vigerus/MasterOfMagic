@@ -317,13 +317,13 @@ int16_t AI_Spell_Research_Select(int16_t player_idx)
     int16_t candidate_count = 0;
     int16_t original_cost = 0;
     int16_t choice = 0;
-    int16_t * spellranks = 0;
+    const int16_t * spellranks = 0;
     uint16_t * research_spells = 0;
     int16_t itr = 0;  // _DI_
 
     research_spells = &_players[player_idx].research_spells[0];
 
-    spellranks = &_players[player_idx].spellranks[0];
+    spellranks = _players[player_idx].spellranks->AsArray();
 
     candidate_count = 0;
 
@@ -671,14 +671,14 @@ void AI_Spell_Select(int16_t player_idx)
     int16_t mana_income = 0;
     int16_t food_income = 0;
     int16_t gold_income = 0;
-    uint8_t * players_spell_list = NULL;
+    const uint8_t * players_spell_list = NULL;
     int16_t mana_per_turn = 0;
     int16_t spellbook_page_spell_index = 0;
     int16_t spell_category = 0;
     int16_t spell_idx = 0;
 
     /* Treat spell list as 1-based index by shifting pointer */
-    players_spell_list = (uint8_t *)&_players[player_idx].spells_list[0] - 1;
+    players_spell_list = _players[player_idx].spells_list->AsArray() - 1;
 
     AI_Compute_Spells_Info(player_idx);
 
@@ -808,7 +808,7 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
 {
     int16_t modifiers[11] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     int16_t Opponent_Weights[6] = { 0, 0, 0, 0, 0, 0 };
-    uint8_t * players_spell_list = 0;
+    const uint8_t * players_spell_list = 0;
     int32_t Hostile_Army_Value = 0;
     int32_t Own_Army_Value = 0;
     int16_t Own_City_Count = 0;
@@ -820,7 +820,7 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
     int16_t itr = 0;
 
     /* Treat spell list as 1-based index by shifting pointer */
-    players_spell_list = (uint8_t *)&_players[player_idx].spells_list[0] - 1;
+    players_spell_list = _players[player_idx].spells_list->AsArray() - 1;
 
     for(itr = 0; itr <= 10; itr++)
     {
@@ -1378,11 +1378,11 @@ int16_t AI_Select_Spell_Group_Summon(int16_t player_idx)
     int16_t choice = 0;
     int16_t have_the_chosen = 0;
     int16_t unit_idx = 0;
-    uint8_t * players_spell_list = NULL;
+    const uint8_t * players_spell_list = NULL;
     int16_t spell_idx = 0;  // DNE in Dasm
 
     /* Treat spell list as 1-based index by shifting pointer */
-    players_spell_list = (uint8_t *)&_players[player_idx].spells_list[0] - 1;
+    players_spell_list = _players[player_idx].spells_list->AsArray() - 1;
 
     /* Initialize AI_OVL_SplPriorities array to 0 */
     for(unit_idx = 0; unit_idx < 50; unit_idx++)
@@ -1727,11 +1727,11 @@ int16_t AI_Select_Spell_Group_Summon(int16_t player_idx)
 int16_t AI_Select_Spell_Group_Unit_Enchantment(int16_t player_idx)
 {
     int16_t choice = 0;
-    uint8_t * players_spell_list = NULL;
+    const uint8_t * players_spell_list = NULL;
     int16_t itr = 0;
 
     /* Treat spell list as 1-based index by shifting pointer */
-    players_spell_list = (uint8_t *)&_players[player_idx].spells_list[0] - 1;
+    players_spell_list = _players[player_idx].spells_list->AsArray() - 1;
 
     for(itr = 0; itr < 50; itr++) {
         AI_OVL_SplPriorities[itr] = 0;
@@ -2022,10 +2022,10 @@ int16_t AI_Select_Spell_Group_Suppression(int16_t player_idx)
 {
     int16_t choice = 0;
     int16_t itr = 0;
-    uint8_t * players_spell_list = NULL;
+    const uint8_t * players_spell_list = NULL;
 
     /* Treat spell list as 1-based index by shifting pointer */
-    players_spell_list = (uint8_t *)&_players[player_idx].spells_list[0] - 1;
+    players_spell_list = _players[player_idx].spells_list->AsArray() - 1;
 
     for(itr = 0; itr < 50; itr++)
     {
@@ -2112,11 +2112,11 @@ int16_t AI_Select_Spell_Group_Suppression(int16_t player_idx)
 int16_t AI_Select_Spell_Group_Global(int16_t player_idx)
 {
     int16_t choice = 0;
-    uint8_t * players_spell_list = NULL;
+    const uint8_t * players_spell_list = NULL;
     int16_t itr = 0;
 
     /* Treat spell list as 1-based index by shifting pointer */
-    players_spell_list = (uint8_t *)&_players[player_idx].spells_list[0] - 1;
+    players_spell_list = _players[player_idx].spells_list->AsArray() - 1;
 
     for(itr = 0; itr < 50; itr++)
     {
@@ -2394,11 +2394,11 @@ int16_t AI_Select_Spell_Group_Global(int16_t player_idx)
 int16_t AI_Select_Spell_Group_Attack(int16_t player_idx)
 {
     int16_t choice = 0;
-    uint8_t * players_spell_list = NULL;
+    const uint8_t * players_spell_list = NULL;
     int16_t itr = 0;
 
     /* Treat spell list as 1-based index by shifting pointer */
-    players_spell_list = (uint8_t *)&_players[player_idx].spells_list[0] - 1;
+    players_spell_list = _players[player_idx].spells_list->AsArray() - 1;
 
     for(itr = 0; itr < 50; itr++)
     {
@@ -2682,10 +2682,10 @@ int16_t AI_Select_Spell_Group_City_Enchantment(int16_t player_idx)
     int16_t target_wy = 0;
     int16_t target_wx = 0;
     int16_t itr = 0;
-    uint8_t * players_spell_list = NULL;
+    const uint8_t * players_spell_list = NULL;
 
     /* Treat spell list as 1-based index by shifting pointer */
-    players_spell_list = (uint8_t *)&_players[player_idx].spells_list[0] - 1;
+    players_spell_list = _players[player_idx].spells_list->AsArray() - 1;
 
     for(itr = 0; itr < 50; itr++) {
         AI_OVL_SplPriorities[itr] = 0;
@@ -2995,9 +2995,9 @@ int16_t CRP_SPL_IsNatSuppressed(void)
  */
 int16_t AI_Select_Spell_Group_Disenchant(int16_t player_idx)
 {
-    uint8_t * players_spell_list = NULL;
+    const uint8_t * players_spell_list = NULL;
 
-    players_spell_list = (uint8_t *)&_players[player_idx].spells_list[0] - 1;
+    players_spell_list = _players[player_idx].spells_list->AsArray() - 1;
 
     if(players_spell_list[ToIndex(ESpell::DisenchantTrue)] == sls_Known)
     {
@@ -3045,10 +3045,10 @@ int16_t AI_Select_Spell_Group_Disenchant(int16_t player_idx)
  */
 int16_t AI_Select_Spell_Group_Disjunction(int16_t player_idx)
 {
-    uint8_t * players_spell_list = NULL;
+    const uint8_t * players_spell_list = NULL;
 
     /* Treat spell list as 1-based index by shifting pointer */
-    players_spell_list = (uint8_t *)&_players[player_idx].spells_list[0] - 1;
+    players_spell_list = _players[player_idx].spells_list->AsArray() - 1;
 
     if(players_spell_list[ToIndex(ESpell::DisjunctionTrue)] == sls_Known)
     {
@@ -4434,12 +4434,12 @@ int16_t AITP_Consecration(int16_t player_idx, int16_t * targeted_city_idx)
 */
 void DBG_Disp_PSTR_Known_Spells(int16_t player_idx)
 {
-    uint8_t * players_spell_list = NULL;
+    const uint8_t * players_spell_list = NULL;
     int16_t spell_idx = 0;
     int16_t itr = 0;
 
     /* Treat spell list as 1-based index by shifting pointer */
-    players_spell_list = (uint8_t *)&_players[player_idx].spells_list[0] - 1;
+    players_spell_list = _players[player_idx].spells_list->AsArray() - 1;
 
     itr = 0;
 

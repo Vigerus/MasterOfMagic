@@ -54,6 +54,7 @@
 #include "Platform.h"  /* CLAUDE: MOUSE_LOG for screen transition timestamps */
 
 #include "MOM_SCR.h"
+#include "OldGameData.h"
 
 
 
@@ -105,7 +106,8 @@ static void Reset_Game_State(void)
 
     m_magic_winner_idx = ST_UNDEFINED;
 
-    memset(_players, 0, sizeof(_players));
+    memset((void *)_players, 0, sizeof(_players));
+    OldGameBridge::TakeOverGame();
 
     memset(_UNITS, POOL_SENTINEL_BYTE, (NUM_UNITS * sizeof(struct s_UNIT)));
 

@@ -40,6 +40,8 @@ struct FWizard
     bool HasRetort(ERetort Retort) const { return Retorts[static_cast<size_t>(ToIndex(Retort))]; }
     ESpellState GetSpellState(ESpell Spell) const { return Spells[static_cast<size_t>(ToIndex(Spell) - 1)]; }
 
+    bool operator==(const FWizard &) const = default;
+
     void Serialize(FArchive & Archive);
 };
 
@@ -131,6 +133,7 @@ public:
     virtual int GetResearchBonus(FWizardId Wizard, ESpell Spell) const = 0;             // percent
     virtual int GetCastingCostReduction(FWizardId Wizard, ESpell Spell) const = 0;      // percent, can be over 100
     virtual int GetGoldIncome(const FGoldIncomeInput & Input) const = 0;
+    virtual int GetResearchPoints(FWizardId Wizard, const FMagicIncomeInput & Input) const = 0;     // before the bonus for the spell
     virtual FMagicIncome GetMagicIncome(FWizardId Wizard, const FMagicIncomeInput & Input) const = 0;
 
     // The parts of a turn
@@ -140,6 +143,12 @@ public:
     virtual void ApplyMagicIncome(FWizardId Wizard, const FMagicIncome & Income) = 0;   // without the research, that is for Spells
     virtual void PayUpkeep(FWizardId Wizard, int Gold, int Mana) = 0;
     virtual void LimitReserves() = 0;
+
+    // Deprecated, only for OldGameBridge as long as old code changes wizards directly.
+    // Replaces all wizards by these, who already have IDs.
+    virtual void TakeOver(const std::vector<FWizard> & Wizards) = 0;
+    // Replaces one wizard, found by the ID.
+    virtual void Overwrite(const FWizard & Wizard) = 0;
 
     virtual void Serialize(FArchive & Archive) = 0;
 };

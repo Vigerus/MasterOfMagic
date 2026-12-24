@@ -51,9 +51,11 @@ int FGameInstance::Run()
     }
 
     Session = CreateSession(Data, OldGameBridge::ReadSettings(), Get_Random_Seed());
+    OldGameBridge::Connect(Session.get());
 
     Screen_Control();
 
+    OldGameBridge::Connect(nullptr);
     Session.reset();
     return 0;
 }

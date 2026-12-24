@@ -3,6 +3,8 @@
 
 #include <gtest/gtest.h>
 
+#include "OldGameBridge.h"
+
 #include "Support/ExpectedText.h"
 #include "Support/OldGame.h"
 
@@ -25,6 +27,7 @@ TEST_P(FRecordedGame, SameWorldAsBefore)
     for(int Turn = 1; Turn <= TurnCount; Turn++)
     {
         FOldGame::PlayTurn();
+        ASSERT_TRUE(OldGameBridge::AreWizardsInStep()) << "after turn " << Turn;
         if((Turn % 10) == 0)
         {
             Text << "\n" << FOldGame::DescribeWorld();

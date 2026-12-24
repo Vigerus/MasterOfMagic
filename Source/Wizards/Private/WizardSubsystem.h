@@ -31,6 +31,7 @@ public:
     int GetResearchBonus(FWizardId Wizard, ESpell Spell) const override;
     int GetCastingCostReduction(FWizardId Wizard, ESpell Spell) const override;
     int GetGoldIncome(const FGoldIncomeInput & Input) const override;
+    int GetResearchPoints(FWizardId Wizard, const FMagicIncomeInput & Input) const override;
     FMagicIncome GetMagicIncome(FWizardId Wizard, const FMagicIncomeInput & Input) const override;
 
     void UpdatePower(const FPowerInput & Input) override;
@@ -40,6 +41,9 @@ public:
     void PayUpkeep(FWizardId Wizard, int Gold, int Mana) override;
     void LimitReserves() override;
 
+    void TakeOver(const std::vector<FWizard> & NewWizards) override;
+    void Overwrite(const FWizard & Wizard) override;
+
     void Serialize(FArchive & Archive) override;
 
 private:
@@ -47,6 +51,7 @@ private:
     FWizard & Change(FWizardId Wizard);
     bool Exists(FWizardId Wizard) const;
     bool HasDuplicateIds() const;
+    FMagicIncome SplitPower(const FWizard & Owner, const FMagicIncomeInput & Input) const;
 
     // A negative number (no spell is being researched) gives a spell without realm and category.
     FSpellInfo GetSpellInfo(ESpell Spell) const;
