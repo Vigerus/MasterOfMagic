@@ -2,27 +2,43 @@
 #define WORLD_LAIR_SUBSYSTEM_H
 
 #include "ILairs.h"
+#include "LairRewards.h"
 
-// Skeleton: finds, saves and loads lairs. Nothing is generated, and nobody gets into one yet.
 class FLairSubsystem final : public ILairs
 {
 public:
-    explicit FLairSubsystem(std::vector<FLair> InLairs) : Lairs(std::move(InLairs)) {}
+    FLairSubsystem(const FUnitTypeTable & InUnitTypes, IWizards & InWizards, IUnits & InUnits, IItems & InItems, ISpells & InSpells,
+        IBattles & InBattles, IRandom & InRandom, FIdGenerator & InIds, FGameEvents & InEvents, std::vector<FLair> InLairs);
 
-    void Generate(const FLairSites &, const FGameSettings &) override {}
+    void Generate(const FLairSites & Sites, const FGameSettings & Settings) override;
 
     std::optional<FLairId> FindAt(FMapPosition Position) const override;
     std::optional<FLair> Find(FLairId Lair) const override;
     std::vector<FLair> GetAll() const override { return Lairs; }
 
-    ELairResult Enter(FLairId, FWizardId, IPlayerDecisions &) override { return ELairResult::Declined; }
+    ELairResult Enter(FLairId LairId, FWizardId Wizard, IPlayerDecisions & Decisions) override;
 
-    bool HasRoomForRuins() const override { return false; }
-    std::optional<FLairId> AddRuins(FMapPosition, const std::vector<FLairGuards> &, int) override { return std::nullopt; }
+    bool HasRoomForRuins() const override;
+    std::optional<FLairId> AddRuins(FMapPosition Position, const std::vector<FLairGuards> & Guards, int Gold) override;
 
     void Serialize(FArchive & Archive) override;
 
 private:
+    bool AskToEnter(FLair & Lair, FWizardId Wizard, IPlayerDecisions & Decisions);
+    bool FightGuards(FLair & Lair, FWizardId Wizard);
+    void GiveReward(FLair & Lair, FWizardId Wizard, IPlayerDecisions & Decisions);
+    void Clear(FLair & Lair);
+
+    const FUnitTypeTable & UnitTypes;
+    IWizards & Wizards;
+    IUnits & Units;
+    ISpells & Spells;
+    IBattles & Battles;
+    IRandom & Random;
+    FIdGenerator & Ids;
+    FGameEvents & Events;
+    FLairRewards Rewards;
+
     std::vector<FLair> Lairs;
 };
 
