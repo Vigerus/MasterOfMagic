@@ -55,12 +55,24 @@ FUnitSubsystem::FUnitSubsystem(const FUnitTypeTable & InUnitTypes, const IWizard
     , Random(InRandom)
     , Ids(InIds)
     , Events(InEvents)
-    , Units(std::move(InUnits))
 {
+    FUnitSubsystem::TakeOver(std::move(InUnits));
+}
+
+
+void FUnitSubsystem::TakeOver(std::vector<FUnit> InUnits)
+{
+    Units = std::move(InUnits);
     for(const FUnit & Unit : Units)
     {
         Ids.Reserve(Unit.Id.GetValue());
     }
+}
+
+
+void FUnitSubsystem::Overwrite(const FUnit & Unit)
+{
+    Change(Unit.Id) = Unit;
 }
 
 
@@ -199,6 +211,14 @@ std::vector<size_t> FUnitSubsystem::FindOnSquareOfPlane(FMapPosition Position) c
 }
 
 
+void FUnitSubsystem::SetOwner(FUnitId Unit, FWizardId Owner)
+{
+    FUnit & Changed = Change(Unit);
+    assert(!Changed.Hero && "a hero belongs to the list of one wizard");
+    Changed.Owner = Owner;
+}
+
+
 void FUnitSubsystem::SetPosition(FUnitId Unit, FMapPosition Position, bool bIsInTower)
 {
     FUnit & Changed = Change(Unit);
@@ -280,17 +300,33 @@ void FUnitSubsystem::ApplyChaosChannels(FUnit & Unit)
 }
 
 
-void FUnitSubsystem::AddExperience(FUnitId Unit, int Experience, const FOverlandEnchantmentSet & Enchantments)
+void FUnitSubsystem::AddExperience(FUnitId Unit, int Experience)
 {
-    FUnit & Changed = Change(Unit);
-    Changed.Experience += Experience;
-    UpdateLevelOf(Changed, Enchantments);
+    Change(Unit).Experience += Experience;
+}
+
+
+void FUnitSubsystem::UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments)
+{
+    UpdateLevelOf(Change(Unit), Enchantments);
+}
+
+
+void FUnitSubsystem::SetMoveFailed(FUnitId Unit, bool bMoveFailed)
+{
+    Change(Unit).bMoveFailed = bMoveFailed;
+}
+
+
+void FUnitSubsystem::SetDrawPriority(FUnitId Unit, int DrawPriority)
+{
+    Change(Unit).DrawPriority = DrawPriority;
 }
 
 
 void FUnitSubsystem::UpdateLevelOf(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const
 {
-    UpdateLevel(Unit, {HasRetort(Unit.Owner, ERetort::Warlord), Enchantments.Has(Unit.Owner, EOverlandEnchantment::Crusade)});
+    ::UpdateLevel(Unit, {HasRetort(Unit.Owner, ERetort::Warlord), Enchantments.Has(Unit.Owner, EOverlandEnchantment::Crusade)});
 }
 
 

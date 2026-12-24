@@ -56,7 +56,7 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 
 ## Next
 
-The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** The tasks are in the `CLAUDE.md` of the modules. [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md) and [World](Source/World/CLAUDE.md) (lairs) are finished, merged and connected. [Units](Source/Units/CLAUDE.md) is finished in two parts, units, and heroes with items, and is being merged.
+The architecture is built by an architect agent and up to three module agents at a time, on the branch `modules` (ARCHITECTURE.md, part 9). `main` stays as it was until then. The architect's first part is done: steps 0 to 2, GameApi, and all rules modules as skeletons. **Next: the first three modules.** The tasks are in the `CLAUDE.md` of the modules. [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md) and [World](Source/World/CLAUDE.md) (lairs) are finished, merged and connected. [Units](Source/Units/CLAUDE.md) (units, heroes, items) is finished and merged, but not connected.
 
 | Step | State |
 |---|---|
@@ -124,6 +124,13 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `LairRewards.cpp`: books and retorts are counted twice, so the message about the treasure can end with a comma where an "and" belongs.
 - `LairSubsystem.cpp`: a lair remembers two kinds of guards. When a battle leaves a third one, it is gone.
 - `AIMOVE.cpp`, `AI_Evaluation_Map`, and `AIDATA.cpp`: `guard1_count > 0` also counts guards that are dead, because the number at the start is in the same byte.
+- `Spells132.cpp`, `Hire_Hero`: does not notice when there are too many units for a new one, and makes the last unit the hero.
+- `Spells132.cpp`, `Cast_Resurrection`: when nobody can be brought back, the Dwarf is marked as gone. Its limit for a person (950 units) never matters, because 980 is tested first.
+- `Spells129.cpp`, `Apply_Chaos_Channels`: a unit with a ranged attack can not get the armor. Probably meant for the breath.
+- `CITYCALC.cpp`, `Unit_Mana_Upkeep`: the test for The Chosen (`type & 0x22`) also hits other heroes and many normal units, which then cost mana as well as gold.
+- `MainScr.cpp`, `Army_Boatriders`: units in Wraith Form still need a ship.
+- `ItemMake.cpp`, `Get_Item_Cost`: the number of a spell is a signed byte, so the cost of spell charges for spells from 128 on is read from memory before the table.
+- `NEXTTURN.cpp`, the merchant: when there is no room for an item, `Make_Item` gives -1, and `_ITEMS[-1]` is read.
 - `HIRE.cpp`: a prisoner first arrives in the fortress. When it is full, somebody has to leave, possibly the hero.
 - `Combat.cpp`: there is room for 30 steps of a path in a battle. After that X is written over Y.
 - `CITYCALC.cpp`, `Unit_Mana_Upkeep`: the loop shifts to the next enchantment only after one that is set, so it counts nothing after the first missing one, and most enchantments cost no mana. Maybe a mistake of ReMoM, not of the original.

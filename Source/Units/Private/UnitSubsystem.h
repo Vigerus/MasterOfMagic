@@ -21,6 +21,7 @@ public:
     std::vector<FUnitId> GetAt(FMapPosition Position) const override;
     int CountAt(FMapPosition Position, FWizardId Wizard) const override;
 
+    void SetOwner(FUnitId Unit, FWizardId Owner) override;
     void SetPosition(FUnitId Unit, FMapPosition Position, bool bIsInTower) override;
     void SetOrder(FUnitId Unit, EUnitOrder Order, FMapSquare Destination) override;
     void SetMovesLeft(FUnitId Unit, int MovesLeft) override;
@@ -30,7 +31,10 @@ public:
     void SetEnchantments(FUnitId Unit, uint32_t UnitEnchantments) override;
     void SetMutations(FUnitId Unit, uint8_t Mutations) override;
     void ApplyChaosChannels(FUnitId Unit) override;
-    void AddExperience(FUnitId Unit, int Experience, const FOverlandEnchantmentSet & Enchantments) override;
+    void AddExperience(FUnitId Unit, int Experience) override;
+    void UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) override;
+    void SetMoveFailed(FUnitId Unit, bool bMoveFailed) override;
+    void SetDrawPriority(FUnitId Unit, int DrawPriority) override;
 
     FArmyTotals GetTotals(FWizardId Wizard) const override;
     int GetGoldUpkeep(FUnitId Unit) const override;
@@ -57,6 +61,9 @@ public:
     void Heal(const FOverlandEnchantmentSet & Enchantments, FWizardId TimeStop, const std::vector<FGarrisonedTown> & Towns) override;
 
     void SetUpkeepPercent(FWizardId Wizard, int Percent) override;
+
+    void TakeOver(std::vector<FUnit> InUnits) override;
+    void Overwrite(const FUnit & Unit) override;
 
     void Serialize(FArchive & Archive) override;
 

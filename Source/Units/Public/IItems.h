@@ -2,6 +2,7 @@
 #define UNITS_I_ITEMS_H
 
 #include <array>
+#include <cstddef>
 #include <memory>
 #include <vector>
 
@@ -35,6 +36,8 @@ public:
     // A random item for the books of the wizard: a prefab, or one with random powers. It belongs to nobody yet.
     // Power: 0 any, 1 without special powers, 2 with. CostLimit 0: any cost. No ID when there are too many items already.
     virtual FItemId CreateRandom(int Power, FWizardId Wizard, int CostLimit) = 0;
+    // The same for any number of books of each realm. The merchant offers what twelve of all would give.
+    virtual FItemId CreateRandomForBooks(int Power, const std::array<int, NUM_MAGIC_TYPES> & Books, int CostLimit) = 0;
 
     // Adds an item, for example one made with Calculate(). No ID when there are too many items already.
     virtual FItemId Add(const FItem & Item) = 0;
@@ -50,6 +53,10 @@ public:
     using FVault = std::array<FItemId, NUM_VAULT_ITEM_SLOTS>;
     virtual FVault GetVault(FWizardId Wizard) const = 0;
     virtual void SetVaultItem(FWizardId Wizard, int Slot, FItemId Item) = 0;
+
+    // Only for the old code, which loads and starts games: replaces all items. The vaults are empty afterwards.
+    // UsedPrefabs: indexes in FItemTables::Prefabs, those that will not come again
+    virtual void TakeOver(std::vector<FItem> Items, const std::vector<size_t> & UsedPrefabs) = 0;
 
     virtual void Serialize(FArchive & Archive) = 0;
 };

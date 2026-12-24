@@ -175,7 +175,13 @@ public:
     void SetEnchantments(FUnitId, uint32_t) override { NotConnected(0); }
     void SetMutations(FUnitId, uint8_t) override { NotConnected(0); }
     void ApplyChaosChannels(FUnitId Unit) override { Apply_Chaos_Channels(ToShortSlot(Unit)); }
-    void AddExperience(FUnitId, int, const FOverlandEnchantmentSet &) override { NotConnected(0); }
+    void AddExperience(FUnitId, int) override { NotConnected(0); }
+    void UpdateLevel(FUnitId, const FOverlandEnchantmentSet &) override { NotConnected(0); }
+    void SetOwner(FUnitId, FWizardId) override { NotConnected(0); }
+    void SetMoveFailed(FUnitId, bool) override { NotConnected(0); }
+    void SetDrawPriority(FUnitId, int) override { NotConnected(0); }
+    void TakeOver(std::vector<FUnit>) override { NotConnected(0); }
+    void Overwrite(const FUnit &) override { NotConnected(0); }
 
     FArmyTotals GetTotals(FWizardId Wizard) const override
     {
@@ -324,6 +330,15 @@ public:
     {
         return ToItemId(Make_Item(static_cast<int16_t>(Power), _players[ToPlayerIndex(Wizard)].spellranks->AsArray(), static_cast<int16_t>(CostLimit)));
     }
+
+    FItemId CreateRandomForBooks(int Power, const std::array<int, NUM_MAGIC_TYPES> & Books, int CostLimit) override
+    {
+        std::array<int16_t, NUM_MAGIC_TYPES> OldBooks;
+        std::transform(Books.begin(), Books.end(), OldBooks.begin(), [](int Count) { return static_cast<int16_t>(Count); });
+        return ToItemId(Make_Item(static_cast<int16_t>(Power), OldBooks.data(), static_cast<int16_t>(CostLimit)));
+    }
+
+    void TakeOver(std::vector<FItem>, const std::vector<size_t> &) override { NotConnected(0); }
 
     FItemId Add(const FItem & Item) override
     {

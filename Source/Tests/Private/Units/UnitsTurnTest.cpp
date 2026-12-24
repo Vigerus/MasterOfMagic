@@ -62,7 +62,7 @@ TEST_F(FUnitsTest, EveryTurnGivesExperience)
     const FUnitId Undead = AddSoldier(Merlin);
     const FUnitId Fantastic = Add(Monster, Home, Merlin);
     Units->SetMutations(Undead, UM_UNDEAD);
-    Units->AddExperience(Normal, 19, None);
+    Teach(Normal, 19, None);
     const auto GetExperience = [&]
     {
         std::vector<int> Result;
@@ -91,7 +91,7 @@ TEST_F(FUnitsTest, TellsWhenAHeroReachesALevel)
     const FUnitId Normal = AddSoldier(Merlin);
     for(const FUnitId Id : {Own, Other, Normal})
     {
-        Units->AddExperience(Id, 18, None);
+        Teach(Id, 18, None);
     }
     Units->Train(None, NoTimeStop, NeverResists);
     EXPECT_TRUE(Reached.empty());

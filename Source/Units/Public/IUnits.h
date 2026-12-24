@@ -175,6 +175,7 @@ public:
     virtual int CountAt(FMapPosition Position, FWizardId Wizard) const = 0;
 
     // What the other modules do to a unit
+    virtual void SetOwner(FUnitId Unit, FWizardId Owner) = 0;      // not for heroes
     virtual void SetPosition(FUnitId Unit, FMapPosition Position, bool bIsInTower) = 0;
     virtual void SetOrder(FUnitId Unit, EUnitOrder Order, FMapSquare Destination) = 0;
     virtual void SetMovesLeft(FUnitId Unit, int MovesLeft) = 0;
@@ -184,7 +185,13 @@ public:
     virtual void SetEnchantments(FUnitId Unit, uint32_t UnitEnchantments) = 0;
     virtual void SetMutations(FUnitId Unit, uint8_t Mutations) = 0;
     virtual void ApplyChaosChannels(FUnitId Unit) = 0;      // one of the three mutations at random
-    virtual void AddExperience(FUnitId Unit, int Experience, const FOverlandEnchantmentSet & Enchantments) = 0;
+    // The level stays until UpdateLevel() or Train(), as in the original.
+    virtual void AddExperience(FUnitId Unit, int Experience) = 0;
+    virtual void UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) = 0;
+
+    // For the computer players of the original, and for the map
+    virtual void SetMoveFailed(FUnitId Unit, bool bMoveFailed) = 0;
+    virtual void SetDrawPriority(FUnitId Unit, int DrawPriority) = 0;
 
     // Values that follow from the data
     virtual FArmyTotals GetTotals(FWizardId Wizard) const = 0;
@@ -220,6 +227,10 @@ public:
 
     // Deprecated, a bonus of the original AI: its units cost only this much of the normal gold. 100 for everyone else.
     virtual void SetUpkeepPercent(FWizardId Wizard, int Percent) = 0;
+
+    // Only for the old code: all units after loading or starting a game, and one whose data was written directly.
+    virtual void TakeOver(std::vector<FUnit> Units) = 0;
+    virtual void Overwrite(const FUnit & Unit) = 0;
 
     virtual void Serialize(FArchive & Archive) = 0;
 };

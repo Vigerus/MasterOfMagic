@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cassert>
 #include <iterator>
+#include <utility>
 
 #include "ItemCalculation.h"
 #include "IWizards.h"
@@ -74,7 +75,13 @@ void FItemSubsystem::FWizardVault::Serialize(FArchive & Archive)
 
 FItemId FItemSubsystem::CreateRandom(int Power, FWizardId Wizard, int CostLimit)
 {
-    if(const std::optional<size_t> Prefab = PickPrefab(Power, Wizard, CostLimit))
+    return CreateRandomForBooks(Power, Wizards.Get(Wizard).Books, CostLimit);
+}
+
+
+FItemId FItemSubsystem::CreateRandomForBooks(int Power, const std::array<int, NUM_MAGIC_TYPES> & Books, int CostLimit)
+{
+    if(const std::optional<size_t> Prefab = PickPrefab(Power, Books, CostLimit))
     {
         // Used up also when there is no room for it
         UsedPrefabs[*Prefab] = true;
@@ -84,12 +91,12 @@ FItemId FItemSubsystem::CreateRandom(int Power, FWizardId Wizard, int CostLimit)
 }
 
 
-std::optional<size_t> FItemSubsystem::PickPrefab(int Power, FWizardId Wizard, int CostLimit)
+std::optional<size_t> FItemSubsystem::PickPrefab(int Power, const std::array<int, NUM_MAGIC_TYPES> & Books, int CostLimit)
 {
     for(int Attempt = 0; Attempt < PrefabAttempts; Attempt++)
     {
         const size_t Prefab = static_cast<size_t>(Random.Roll(NUM_PREFAB_ITEMS) - 1);
-        if((Prefab < Tables.Prefabs.size()) && IsSuitable(Prefab, Power, Wizard, CostLimit))
+        if((Prefab < Tables.Prefabs.size()) && IsSuitable(Prefab, Power, Books, CostLimit))
         {
             return Prefab;
         }
@@ -98,10 +105,9 @@ std::optional<size_t> FItemSubsystem::PickPrefab(int Power, FWizardId Wizard, in
 }
 
 
-bool FItemSubsystem::IsSuitable(size_t Prefab, int Power, FWizardId Wizard, int CostLimit) const
+bool FItemSubsystem::IsSuitable(size_t Prefab, int Power, const std::array<int, NUM_MAGIC_TYPES> & Books, int CostLimit) const
 {
     const FPrefabItem & Info = Tables.Prefabs[Prefab];
-    const std::array<int, NUM_MAGIC_TYPES> & Books = Wizards.Get(Wizard).Books;
 
     const bool bHasBooks = std::equal(Books.begin(), Books.end(), Info.Books.begin(), [](int Owned, int Needed) { return Owned >= Needed; });
     const bool bFitsPower = (Power == 1) ? !Info.bHasSpecialPowers : ((Power != 2) || Info.bHasSpecialPowers);
@@ -193,6 +199,22 @@ bool FItemSubsystem::HasValidVaults() const
     return AreUnique(Owners)
         && std::all_of(Vaults.begin(), Vaults.end(), [&ExistsOrIsEmpty](const FWizardVault & Vault)
             { return Vault.Wizard.IsValid() && std::all_of(Vault.Items.begin(), Vault.Items.end(), ExistsOrIsEmpty); });
+}
+
+
+void FItemSubsystem::TakeOver(std::vector<FItem> InItems, const std::vector<size_t> & InUsedPrefabs)
+{
+    Items = std::move(InItems);
+    Vaults.clear();
+    UsedPrefabs = {};
+    for(const FItem & Item : Items)
+    {
+        Ids.Reserve(Item.Id.GetValue());
+    }
+    for(const size_t Prefab : InUsedPrefabs)
+    {
+        UsedPrefabs[Prefab] = true;
+    }
 }
 
 

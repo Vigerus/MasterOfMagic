@@ -512,7 +512,7 @@ void FUnitsAgainstOldGame::CompareLevels()
         {
             for(const FUnitId Id : New.Units->GetAll())
             {
-                New.Units->AddExperience(Id, 0, New.Enchantments);
+                New.Units->UpdateLevel(Id, New.Enchantments);
             }
         });
 }

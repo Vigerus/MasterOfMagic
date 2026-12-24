@@ -295,7 +295,7 @@ TEST_F(FUnitsTest, TheLastOfTheWeakestHasToGo)
 
     Stack.push_back(AddSoldier(Merlin));
     EXPECT_EQ(Units->FindWeakestOfTooMany(Home), Stack.back());
-    Units->AddExperience(Stack[9], 20, None);
+    Teach(Stack[9], 20, None);
     EXPECT_EQ(Units->FindWeakestOfTooMany(Home), Stack[8]);
     Units->SetEnchantments(Stack[8], UE_IMMOLATION);
     EXPECT_EQ(Units->FindWeakestOfTooMany(Home), Stack[7]);

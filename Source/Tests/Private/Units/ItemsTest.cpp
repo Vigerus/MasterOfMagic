@@ -157,6 +157,37 @@ std::vector<uint8_t> SaveUnchecked(std::vector<FItem> Items, std::vector<FOldVau
 } // namespace
 
 
+TEST_F(FItemsTest, TakesOverItemsAndUsedPrefabs)
+{
+    AddPrefab("Durandal", 500);
+    AddPrefab("Excalibur", 500);
+    Dice.Expect({1});
+    Items->SetVaultItem(Merlin, 0, Items->CreateRandom(0, Merlin, 0));
+
+    FItem Old;
+    Old.Id = FItemId(700);
+    Old.Name = "Old";
+    Items->TakeOver({Old}, {1});
+    ASSERT_NE(Items->Find(FItemId(700)), nullptr);
+    EXPECT_EQ(Items->Find(FItemId(700))->Name, "Old");
+    EXPECT_EQ(Items->GetVault(Merlin), IItems::FVault());
+
+    // Excalibur is used, Durandal is not any more.
+    EXPECT_EQ(CreateRandom(0, 0, {2, 1}).Name, "Durandal");
+    EXPECT_GT(Items->Add(Old).GetValue(), 700u);
+}
+
+
+TEST_F(FItemsTest, TheMerchantHasBooksOfHisOwn)
+{
+    AddPrefab("Durandal", 500, false, {0, 0, 0, 12, 0});
+    Dice.Expect({1});
+    const FItemId Id = Items->CreateRandomForBooks(0, {12, 12, 12, 12, 12}, 0);
+    ASSERT_NE(Items->Find(Id), nullptr);
+    EXPECT_EQ(Items->Find(Id)->Name, "Durandal");
+}
+
+
 TEST_F(FItemsTest, AddsAndRemoves)
 {
     FItem Sword = MakeItem(999);

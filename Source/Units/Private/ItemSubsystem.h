@@ -14,6 +14,7 @@ public:
     FItemSubsystem(const FItemTables & InTables, const FSpellTable & InSpells, const IWizards & InWizards, IRandom & InRandom, FIdGenerator & InIds);
 
     FItemId CreateRandom(int Power, FWizardId Wizard, int CostLimit) override;
+    FItemId CreateRandomForBooks(int Power, const std::array<int, NUM_MAGIC_TYPES> & Books, int CostLimit) override;
     FItemId Add(const FItem & Item) override;
     void Remove(FItemId Item) override;
     const FItem * Find(FItemId Item) const override;
@@ -21,6 +22,8 @@ public:
 
     FVault GetVault(FWizardId Wizard) const override;
     void SetVaultItem(FWizardId Wizard, int Slot, FItemId Item) override;
+
+    void TakeOver(std::vector<FItem> InItems, const std::vector<size_t> & InUsedPrefabs) override;
 
     void Serialize(FArchive & Archive) override;
 
@@ -33,8 +36,8 @@ private:
         void Serialize(FArchive & Archive);
     };
 
-    std::optional<size_t> PickPrefab(int Power, FWizardId Wizard, int CostLimit);
-    bool IsSuitable(size_t Prefab, int Power, FWizardId Wizard, int CostLimit) const;
+    std::optional<size_t> PickPrefab(int Power, const std::array<int, NUM_MAGIC_TYPES> & Books, int CostLimit);
+    bool IsSuitable(size_t Prefab, int Power, const std::array<int, NUM_MAGIC_TYPES> & Books, int CostLimit) const;
     bool HasValidItems() const;
     bool HasValidVaults() const;
 

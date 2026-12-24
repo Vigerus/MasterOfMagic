@@ -4,7 +4,7 @@ Units, heroes, items.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Interfaces complete** for the data, the turn and creating: `IUnits`, `IHeroes`, `IItems`. The classes are skeletons; `FUnitSubsystem` keeps, saves and loads.
+**Finished, but not connected yet:** `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and are compared with the old code every turn of three worlds. The game still uses the old functions.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -29,15 +29,7 @@ Not here: the values in a battle and the strength of a unit (Battle), moving sta
 
 ## Task
 
-Two agents can work at the same time, each on its own files. The one for units uses the other two interfaces from the bridge until they are merged.
-
-| | Units | Heroes and items |
-|---|---|---|
-| Interface | `IUnits.h` | `IHeroes.h`, `IItems.h` |
-| Class | `UnitSubsystem.*`, and new files | `HeroSubsystem.*`, `ItemSubsystem.*`, and new files |
-| Tests | `Tests/Private/Units/Units*.cpp` | `Tests/Private/Units/Heroes*.cpp`, `Items*.cpp` |
-
-**Working on it:** write only in `Source/Units/Private` and `Source/Tests/Private/Units`, in the files of your task. Something is missing in `Public`, GameApi, CMake or the bridge? Ask the architect, do not work around it. How to compare with the old code is in [Tests](../Tests/CLAUDE.md), fakes start from `Support/EmptyModules.h`. Bugs of the original are kept, noted in one short comment `// Original bug: ...`, and reported.
+Both tasks are finished. The tables stay here until the module is connected, because they say which old function is replaced by what.
 
 ### Task: units
 
@@ -125,3 +117,37 @@ Two agents can work at the same time, each on its own files. The one for units u
 - `Calculate` against `OldGameBridge::CreateItems()->Calculate()` for thousands of random designs, all types, icons and powers.
 
 **Done when**, for both tasks, all of that passes with gcc and clang, without warnings, and the report says which old functions can go, and who changes these fields of the old tables directly (a list per field and file).
+
+## Connecting
+
+**What old code still has to say to the module:** `TakeOver()` for units and items after loading, `IHeroes::Set()` for each hero, `SetVaultItem()` for the vaults, `Overwrite()` for a unit whose fields were written directly. `CreateRandomForBooks()` is for the merchant (`NEXTTURN`), who has 12 books of every realm.
+
+**Traps**
+
+- `Kill_Unit` leaves the slot with owner -1 and plane -1 until `Delete_Dead_Units`; `Remove` closes the gap at once. Loops that kill while they count up (`AIDUDES`, `CONQUEST`, `Combat`), and arrays that keep slots, would skip units or hit the wrong one. `Evict_Unit_With_Message` reads the unit after its death.
+- A battle keeps `battle_units[].unit_idx` and uses owner 100 (recalled) and plane 9 (summoned). `FUnit` has neither.
+- Old code takes a new unit as `_units - 1`, also when `Create_Unit` has failed.
+- The caller sets moves and `bIsFinished` for mercenaries, and makes room with `FindWeakestOfTooMany`.
+- After a battle units only get experience. The level comes with the next `Train`, which also sends `FHeroReachedLevel`.
+- The old arrays hold 9 units, `Evict_Weakest_Unit` 10. More overwrites the stack.
+- IDs of items do not follow the old slots: a slot is used again, an ID never. Slots 136 minus player, and 137, hold items that are still being enchanted, they are not in the module.
+- `Remove` of an item also takes it out of every vault. The old code leaves the number there. `SetVaultItem` refuses items that do not exist.
+- The limit of 999 units in `Pick_Random_Hero` is up to the caller.
+- A renamed hero who comes back keeps his new name. The old code suggests the first one again.
+
+**Direct writes of the old tables**
+
+| What | Where |
+|---|---|
+| owner | `CONQUEST`, `EVENTS`, `Combat`, `AIDUDES` |
+| experience, level | `Combat`, `Spells132`, `LVLMAKE`, `HIRE`, `NEXTTURN` |
+| `Move_Failed`, `Draw_Priority` | `AIDUDES`; `MainScr`, `MainScr_Maps` |
+| `_HEROES2` `Level` | `CITYCALC`, `HIRE`, `Spells132`, `INITGAME` |
+| `_ITEMS` | `Items`, `ItemScrn`, `ItemMake`, `SBookScr`, `INITGAME` |
+| `Vault_Items` | `INITGAME`, `ItemScrn` (`Move_Item`, through a pointer) |
+| `hero_names_table`, `_prefab_item_table` | `CITYCALC`, `HIRE`; `ItemMake`, `INITGAME`; loading |
+
+**Different from the old code on purpose**
+
+- `CreateRandom` decides the number of powers by the type that was rolled. The old code asks for the type before it is rolled, so it depends on what was in memory.
+- Spells from number 128 on cost what they should as spell charges. The old code reads their cost from memory before the table.

@@ -94,6 +94,12 @@ private:
 class FUnitsTest : public testing::Test
 {
 protected:
+    void Teach(FUnitId Unit, int Experience, const FOverlandEnchantmentSet & Enchantments)
+    {
+        Units->AddExperience(Unit, Experience);
+        Units->UpdateLevel(Unit, Enchantments);
+    }
+
     static constexpr EUnitType Soldier = EUnitType::BarbarianSwordsmen;
     static constexpr EUnitType Ship = EUnitType::Galley;
     static constexpr EUnitType Monster = EUnitType::Skeletons;      // of Death

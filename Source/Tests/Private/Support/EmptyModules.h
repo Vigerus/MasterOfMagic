@@ -11,6 +11,8 @@ class FEmptyItems : public IItems
 {
 public:
     FItemId CreateRandom(int, FWizardId, int) override { return {}; }
+    FItemId CreateRandomForBooks(int, const std::array<int, NUM_MAGIC_TYPES> &, int) override { return {}; }
+    void TakeOver(std::vector<FItem>, const std::vector<size_t> &) override {}
     FItemId Add(const FItem &) override { return {}; }
     void Remove(FItemId) override {}
     const FItem * Find(FItemId) const override { return nullptr; }
@@ -56,7 +58,13 @@ public:
     void SetEnchantments(FUnitId, uint32_t) override {}
     void SetMutations(FUnitId, uint8_t) override {}
     void ApplyChaosChannels(FUnitId) override {}
-    void AddExperience(FUnitId, int, const FOverlandEnchantmentSet &) override {}
+    void AddExperience(FUnitId, int) override {}
+    void UpdateLevel(FUnitId, const FOverlandEnchantmentSet &) override {}
+    void SetOwner(FUnitId, FWizardId) override {}
+    void SetMoveFailed(FUnitId, bool) override {}
+    void SetDrawPriority(FUnitId, int) override {}
+    void TakeOver(std::vector<FUnit>) override {}
+    void Overwrite(const FUnit &) override {}
 
     FArmyTotals GetTotals(FWizardId) const override { return {}; }
     int GetGoldUpkeep(FUnitId) const override { return 0; }

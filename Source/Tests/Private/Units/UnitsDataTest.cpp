@@ -163,7 +163,7 @@ TEST_F(FUnitsTest, LevelsNeedExperience)
     for(const std::vector<int> & Step : SoldierLevels)
     {
         const FUnitId Id = AddSoldier(Merlin);
-        Units->AddExperience(Id, Step[0], None);
+        Teach(Id, Step[0], None);
         EXPECT_EQ(Get(Id).Level, Step[1]) << Step[0];
         EXPECT_EQ(Get(Id).Experience, std::min(Step[0], 120));
     }
@@ -172,10 +172,45 @@ TEST_F(FUnitsTest, LevelsNeedExperience)
     const std::vector<std::vector<int>> HeroLevels = {{119, 2}, {199, 3}, {200, 4}, {300, 5}, {450, 6}, {600, 7}, {999, 7}, {1000, 8}, {5000, 8}};
     for(const std::vector<int> & Step : HeroLevels)
     {
-        Units->AddExperience(Hero, Step[0] - Get(Hero).Experience, None);
+        Teach(Hero, Step[0] - Get(Hero).Experience, None);
         EXPECT_EQ(Get(Hero).Level, Step[1]) << Step[0];
         EXPECT_EQ(Get(Hero).Experience, std::min(Step[0], 1000));
     }
+}
+
+
+// After a battle the level comes with the next turn, as in the original.
+TEST_F(FUnitsTest, ExperienceAloneDoesNotChangeTheLevel)
+{
+    const FUnitId Id = AddSoldier(Merlin);
+    Units->AddExperience(Id, 25);
+    EXPECT_EQ(Get(Id).Experience, 25);
+    EXPECT_EQ(Get(Id).Level, 0);
+    Units->UpdateLevel(Id, None);
+    EXPECT_EQ(Get(Id).Level, 1);
+}
+
+
+TEST_F(FUnitsTest, TheOldCodeCanReplaceUnits)
+{
+    const FUnitId Id = AddSoldier(Merlin);
+    Units->SetOwner(Id, Raven);
+    Units->SetMoveFailed(Id, true);
+    Units->SetDrawPriority(Id, 3);
+    FUnit Changed = Get(Id);
+    EXPECT_EQ(Changed.Owner, Raven);
+    EXPECT_TRUE(Changed.bMoveFailed);
+    EXPECT_EQ(Changed.DrawPriority, 3);
+
+    Changed.Level = 4;
+    Changed.Damage = 7;
+    Units->Overwrite(Changed);
+    EXPECT_EQ(Get(Id), Changed);
+
+    Changed.Id = FUnitId(9000);
+    Units->TakeOver({Changed});
+    EXPECT_EQ(Units->GetAll(), std::vector{FUnitId(9000)});
+    EXPECT_GT(AddSoldier(Merlin).GetValue(), 9000u);        // never an ID that was used before
 }
 
 
@@ -183,10 +218,10 @@ TEST_F(FUnitsTest, HeroismEndsWhenTheUnitIsElite)
 {
     const FUnitId Id = AddSoldier(Merlin);
     Units->SetEnchantments(Id, UE_HEROISM | UE_BLESS);
-    Units->AddExperience(Id, 119, None);
+    Teach(Id, 119, None);
     EXPECT_EQ(Get(Id).Level, UL_ELITE);
     EXPECT_EQ(Get(Id).Enchantments, UE_HEROISM | UE_BLESS);
-    Units->AddExperience(Id, 1, None);
+    Teach(Id, 1, None);
     EXPECT_EQ(Get(Id).Level, UL_ELITE);
     EXPECT_EQ(Get(Id).Enchantments, static_cast<uint32_t>(UE_BLESS));
 }
@@ -198,20 +233,20 @@ TEST_F(FUnitsTest, WarlordAndCrusadeRaiseTheLevelUpToEight)
     const FOverlandEnchantmentSet Crusade = With(Merlin, EOverlandEnchantment::Crusade);
 
     const FUnitId Id = AddSoldier(Merlin);
-    Units->AddExperience(Id, 120, None);
+    Teach(Id, 120, None);
     EXPECT_EQ(Get(Id).Level, 4);
-    Units->AddExperience(Id, 0, Crusade);
+    Teach(Id, 0, Crusade);
     EXPECT_EQ(Get(Id).Level, 5);
     Units->SetMutations(Id, UM_UNDEAD);
-    Units->AddExperience(Id, 0, Crusade);
+    Teach(Id, 0, Crusade);
     EXPECT_EQ(Get(Id).Level, 4);
 
     const FUnitId Hero = AddHero(Merlin);
-    Units->AddExperience(Hero, 1000, Crusade);
+    Teach(Hero, 1000, Crusade);
     EXPECT_EQ(Get(Hero).Level, 8);
 
     const FUnitId Other = AddSoldier(Raven);
-    Units->AddExperience(Other, 20, Crusade);
+    Teach(Other, 20, Crusade);
     EXPECT_EQ(Get(Other).Level, 1);
 }
 
@@ -383,7 +418,7 @@ TEST_F(FUnitsTest, WhatHappensToALostHero)
         const FUnitId Id = AddHero(Merlin, Case.Type, HSA_LUCKY);
         const FItemId Item = GiveItem(Id, 0, 0, 1);
         Units->SetHeroName(Id, "Torin");
-        Units->AddExperience(Id, 130, None);
+        Teach(Id, 130, None);
         EXPECT_EQ(Get(Id).Level, 4);
         Items.Removed.clear();
         Units->Remove(Id, Case.Loss);
