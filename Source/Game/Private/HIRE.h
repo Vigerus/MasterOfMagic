@@ -52,7 +52,7 @@ void Hire_Merc_Popup_Draw(void);
 int16_t Hire_Merc_Popup(int16_t type, int16_t count, int16_t level, int16_t cost);
 
 // WZD o127p09
-void AI_Accept_Hero(int16_t player_idx, int16_t hero_slot_idx, int16_t unit_type_idx);
+void AI_Accept_Hero(int16_t player_idx, int16_t unit_type_idx);
 
 
 

@@ -29,6 +29,7 @@
 #include "MainScr_Maps.h"
 #include "OldGameBridge.h"
 #include "OldGameBridgeHelpers.h"
+#include "OldGameHeroes.h"
 #include "Spellbook.h"
 
 namespace OldGameBridge
@@ -102,7 +103,7 @@ public:
     bool AcceptPrisoner(const FPrisonerQuestion & Question) override
     {
         Set_Draw_Active_Stack_Always();
-        const bool bAccepts = (Hire_Hero_Popup(Hero_Slot_Open(_current_player_idx), static_cast<int16_t>(ToIndex(Question.Hero)), 2) == ST_TRUE);
+        const bool bAccepts = (Hire_Hero_Popup(FindFreeHeroSlot(_current_player_idx), static_cast<int16_t>(ToIndex(Question.Hero)), 2) == ST_TRUE);
         Reset_Draw_Active_Stack();
         return bAccepts;
     }

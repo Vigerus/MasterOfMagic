@@ -1,0 +1,86 @@
+== nobody to bring back
+view 44 14 garbage 4711
+turn 3 random 4711 units 19 cities 11
+wizard 0 gold 8 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 2842e9743276813f
+counts 6d775fe6e671839d
+wizards b89e6d1e05f6b588
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units f031ee0321c582a1
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 52c3ed6079e1f141
+== one brought back
+unit type 4 level 3 experience 130 moves 4 finished 0 hero slot 0
+hero Torin
+view 45 14 garbage 1272093537
+turn 3 random 4711 units 20 cities 11
+wizard 0 gold 8 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes bd02b2c533fa2e63
+counts 09cbd04bd988d5a2
+wizards 3ca5afc988347777
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units 3897e6c7237f5e96
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest daa0542f2c438819
+== the second of two brought back
+picture ed7e9477ebc9015c
+unit type 9 level 2 experience 70 moves 4 finished 0 hero slot 0
+hero Mira
+view 45 14 garbage 1272093537
+turn 3 random 4711 units 20 cities 11
+wizard 0 gold 8 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 6d75d8d839865f17
+counts 09cbd04bd988d5a2
+wizards bc05d887002a3aba
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units d4eee61d23cf69ba
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 71c6608cd0ce3494

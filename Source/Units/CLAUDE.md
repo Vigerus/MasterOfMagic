@@ -4,7 +4,7 @@ Units, heroes, items.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and what is still old code is compared with it every turn of three worlds. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, mercenaries and Chaos Channels come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
+**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and what is still old code is compared with it every turn of three worlds. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, hiring heroes, mercenaries and Chaos Channels come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -49,7 +49,7 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 | `GetStackMoves` | `UnitMove.cpp`: `Army_Movement_Modes`; `MainScr.cpp`: `Army_Moves2`. **Done** |
 | `GetBoatRiders`, `FindBoatRiders` | `MainScr.cpp`: `Army_Boatriders`. **Done**. The `Unit_Has_...` functions stay, others use them |
 | `FindWeakestOfTooMany` | `CITYCALC.cpp`: `Evict_Weakest_Unit`, the choice only |
-| `HasFreeHeroSlot`, `Hire`, `Resurrect` | `CITYCALC.cpp`: `Hero_Slot_Open`; `Spells132.cpp`: `Hire_Hero` |
+| `HasFreeHeroSlot`, `Hire`, `Resurrect` | `CITYCALC.cpp`: `Hero_Slot_Open`; `Spells132.cpp`: `Hire_Hero`. **Done** |
 | `PickPrisoner`, `AddPrisoner` | `IHeroes::PickRandom` for the class Hero, free of charge; the rules in `HIRE.cpp`: `Hire_Hero_Popup` |
 | `ApplyChaosChannels` | `Spells129.cpp`: `Apply_Chaos_Channels`. **Done** |
 | `RollMercenaries` | `CITYCALC.cpp`: `Generate_Mercenaries`, up to the cost before Charismatic. **Done** |
@@ -158,6 +158,13 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 - What a new unit costs the town is in `FinishUnit()` in `NEXTTURN.cpp`, until Towns is connected. The town pays only when there is room, and settlers can empty it: then its index is another town.
 - The start of a road stays from an earlier unit in the slot, because it goes into the save.
 
+**Done:** hiring. Old code calls `FindFreeHeroSlot(Player)`, `HireHero(Player, Type)` and `ResurrectHero(Player, Type)` in `OldGameHeroes.h`. Afterwards the hero is in the slot `_units - 1`. After the module the bridge does this:
+
+- It keeps the start of a road in the slot, as for new units, and writes the name over the old one, because the bytes behind it are saved.
+- `HireHero`: the name is always the one from `NAMES.LBX`, the module would take the one a person gave him. And the hero is free again until the caller calls `SetHeroGone()`: the window for hiring shows the mana of a caster only when his level in `_HEROES2` is not negative.
+- `ResurrectHero`: a computer player gets the first name, and the level the hero had, without Warlord and Crusade.
+- Without room (`HasRoomForUnit()`) the last unit becomes the hero, a bug of the original (`MakeLastUnitAHero`).
+
 **Solved by the bridge:** dead units that keep their slot, and owner 100 and plane 9 in a battle. The first two traps matter again when old loops and battles use IDs.
 
 **Traps for the next tasks**
@@ -174,7 +181,7 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 - IDs of items do not follow the old slots: a slot is used again, an ID never. Slots 136 minus player, and 137, hold items that are still being enchanted, they are not in the module.
 - `Remove` of an item also takes it out of every vault. The old code leaves the number there. `SetVaultItem` refuses items that do not exist.
 - The limit of 999 units in `Pick_Random_Hero` is up to the caller.
-- A renamed hero who comes back keeps his new name. The old code suggests the first one again.
+- In the module, a renamed hero who comes back keeps his new name. The old code suggests the first one again, and so does the bridge.
 
 **Direct writes of the old tables**
 

@@ -18,7 +18,6 @@
 #include "ItemMake.h"
 #include "NEXTTURN.h"
 #include "Spells130.h"
-#include "Spells132.h"
 
 #include "Support/EmptyModules.h"
 #include "Support/OldGame.h"
@@ -36,11 +35,11 @@ void Start()
     }
     for(int16_t Player = 0; Player < _num_players; Player++)
     {
-        const int16_t Slot = Hero_Slot_Open(Player);
+        const int16_t Slot = OldGameBridge::FindFreeHeroSlot(Player);
         const int16_t Type = OldGameBridge::PickRandomHero(Player, true, 0);
         ASSERT_NE(Slot, ST_UNDEFINED);
         ASSERT_NE(Type, ST_UNDEFINED);
-        Hire_Hero(Player, Type, Slot, ST_FALSE);
+        OldGameBridge::HireHero(Player, Type);
         OldGameBridge::SetHeroGone(Player, Type);
         _players[Player].Heroes[Slot].Items[2] = OldGameBridge::MakeItem(0, Player, 0);
         OldGameBridge::SetVaultItem(Player, 1, OldGameBridge::MakeItem(2, Player, 0));

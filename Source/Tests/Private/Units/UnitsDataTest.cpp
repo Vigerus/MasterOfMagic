@@ -385,10 +385,12 @@ TEST_F(FUnitsTest, HeroesTakeTheFirstFreeSlot)
     for(const EUnitType Type : Types)
     {
         EXPECT_TRUE(Units->HasFreeHeroSlot(Merlin));
+        EXPECT_EQ(Units->FindFreeHeroSlot(Merlin), static_cast<int>(Hired.size()));
         Hired.push_back(AddHero(Merlin, Type));
         EXPECT_EQ(Get(Hired.back()).Hero->Slot, static_cast<int>(Hired.size()) - 1);
     }
     EXPECT_FALSE(Units->HasFreeHeroSlot(Merlin));
+    EXPECT_FALSE(Units->FindFreeHeroSlot(Merlin).has_value());
     EXPECT_TRUE(Units->HasFreeHeroSlot(Raven));
     EXPECT_FALSE(Units->Hire(Merlin, EUnitType::HeroRogue, Home).has_value());
     EXPECT_EQ(Heroes.Get(Merlin, EUnitType::HeroRogue).State, EHeroState::Free);

@@ -140,9 +140,6 @@ void Army_At_Square_1(int16_t wx, int16_t wy, int16_t wp, int16_t * troop_count,
 // drake178: UU_WIZ_GetReligion()
 // UU_WIZ_GetReligion()
 
-// WZD o120p21
-int16_t Hero_Slot_Open(int16_t player_idx);
-
 // WZD o120p22
 // drake178: CTY_GetGoldUpkeep()
 int16_t City_Gold_Mainanence(int16_t city_idx);

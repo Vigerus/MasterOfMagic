@@ -222,6 +222,7 @@ public:
 
     // Heroes in service. Position: the fortress, or where the hero was found.
     virtual bool HasFreeHeroSlot(FWizardId Wizard) const = 0;
+    virtual std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const = 0;        // the first one, which the next hero gets
     // They can move at once. Hire() takes level, abilities and name from IHeroes, Resurrect() also the experience.
     // None when there is no free slot or there are too many units.
     virtual std::optional<FUnitId> Hire(FWizardId Wizard, EUnitType Hero, FMapPosition Position) = 0;

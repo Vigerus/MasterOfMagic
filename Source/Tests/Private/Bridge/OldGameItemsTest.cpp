@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 
 #include "OldGameBridge.h"
+#include "OldGameHeroes.h"
 #include "OldGameItems.h"
 
 #include "MOM_DAT.h"
@@ -13,7 +14,6 @@
 #include "CITYCALC.h"
 #include "ItemScrn.h"
 #include "MainScr.h"
-#include "Spells132.h"
 
 #include "Support/OldGame.h"
 
@@ -63,8 +63,8 @@ TEST(FOldGameItems, MoveBetweenMouseVaultAndHero)
     EXPECT_TRUE(OldGameBridge::AreItemsInStep());
 
     // The same with a hero. Items of the same kind always fit.
-    const int16_t Slot = Hero_Slot_Open(Person);
-    Hire_Hero(Person, 7, Slot, ST_FALSE);
+    const int16_t Slot = OldGameBridge::FindFreeHeroSlot(Person);
+    OldGameBridge::HireHero(Person, 7);
     _ITEMS_writable[First] = _ITEMS[Second];
     OldGameBridge::TakeOverGame();
     _players[Person].Heroes[Slot].Items[1] = First;

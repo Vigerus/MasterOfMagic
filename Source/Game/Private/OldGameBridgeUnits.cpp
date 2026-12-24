@@ -116,6 +116,7 @@ public:
     std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition Position) const override { return Module().FindWeakestOfTooMany(Position); }
 
     bool HasFreeHeroSlot(FWizardId Wizard) const override { return Module().HasFreeHeroSlot(Wizard); }
+    std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const override { return Module().FindFreeHeroSlot(Wizard); }
     std::optional<FUnitId> Hire(FWizardId Wizard, EUnitType Hero, FMapPosition Position) override
     {
         return Change([&](IUnits & It) { return It.Hire(Wizard, Hero, Position); });
@@ -138,7 +139,7 @@ public:
         const int16_t Player = ToShortIndex(Wizard);
         if((_units == 0) || (_UNITS[_units - 1].type != ToIndex(Hero)) || (_UNITS[_units - 1].Hero_Slot == ST_UNDEFINED))
         {
-            Hire_Hero(Player, static_cast<int16_t>(ToIndex(Hero)), Hero_Slot_Open(Player), ST_FALSE);
+            HireHero(Player, ToIndex(Hero));
             SetHeroGone(Player, ToIndex(Hero));
             Evict_Weakest_Unit(static_cast<int16_t>(_units - 1));
         }

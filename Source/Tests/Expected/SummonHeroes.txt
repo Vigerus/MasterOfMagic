@@ -1,0 +1,128 @@
+== hero accepted
+moving, 15 pictures 6f9ab2861d9a50cc
+picture 9fb296c54937fbf4
+moving, 18 pictures 9ee6bddd989cf715
+moving, 18 pictures 9ee6bddd989cf715
+unit type 3 level 0 experience 0 moves 4 finished 0 hero slot 0
+hero B'Shan
+view 45 14 garbage 1272093537
+turn 3 random 3472883721 units 20 cities 11
+wizard 0 gold 8 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 091985ad278da6b3
+counts 09cbd04bd988d5a2
+wizards c1f8708df8846cb9
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units 846306558fa216e9
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest d0b1e2137e800646
+== hero rejected
+moving, 15 pictures 5f437e75dd0bb7c3
+picture 6d41fdadd857bc28
+unit type 3 level 0 experience 0 moves 4 finished 1 hero slot 0
+view 45 14 garbage 4711
+turn 3 random 3472883721 units 20 cities 11
+wizard 0 gold 8 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 325b42b120ef3ee6
+counts 09cbd04bd988d5a2
+wizards e4acca18b68974dc
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units 5dba0e77d3350181
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 70d50e61f907999e
+== champion accepted
+moving, 15 pictures 4bcc68e40f074c6c
+picture 970b8a504786ed2e
+moving, 18 pictures b1e588e9923fe805
+moving, 18 pictures b1e588e9923fe805
+unit type 27 level 0 experience 0 moves 4 finished 0 hero slot 0
+hero Elana
+view 45 14 garbage 258494718
+turn 3 random 3472883721 units 20 cities 11
+wizard 0 gold 8 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 47412f7b96e1efef
+counts 09cbd04bd988d5a2
+wizards cc0f3a3044c041d8
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units 637a6473e5df9673
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 56aeb3fdc55b954e
+== the chosen
+picture b1b9653f4c73e796
+moving, 18 pictures 14c569374b408f54
+moving, 18 pictures 14c569374b408f54
+unit type 34 level 0 experience 0 moves 4 finished 0 hero slot 0
+hero Torin
+view 45 14 garbage 1272093537
+turn 3 random 4711 units 20 cities 11
+wizard 0 gold 8 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 2e82a66dd56aebcf
+counts 09cbd04bd988d5a2
+wizards 3ca5afc988347777
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units 24ecb9dc09f48f96
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest aa449580b0463c87

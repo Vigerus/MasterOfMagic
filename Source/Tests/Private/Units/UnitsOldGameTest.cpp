@@ -27,13 +27,11 @@
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
 #include "random.h"
-#include "stu_compat.h"
 
 #include "CITYCALC.h"
 #include "ItemMake.h"
 #include "NEXTTURN.h"
 #include "Spells129.h"
-#include "Spells132.h"
 #include "WZD_o059.h"
 
 #include "Support/EmptyModules.h"
@@ -218,16 +216,16 @@ protected:
     {
         for(int16_t Player = 0; Player < _num_players; Player++)
         {
-            while(Maybe(80) && (Hero_Slot_Open(Player) != ST_UNDEFINED))
+            while(Maybe(80) && (OldGameBridge::FindFreeHeroSlot(Player) != ST_UNDEFINED))
             {
-                const int16_t Slot = Hero_Slot_Open(Player);
+                const int16_t Slot = OldGameBridge::FindFreeHeroSlot(Player);
                 int16_t Type = 0;
                 do
                 {
                     Type = static_cast<int16_t>(Pick(NUM_HERO_TYPES));
                 }
                 while(_HEROES2[Player]->heroes[Type].Level < 0);
-                Hire_Hero(Player, Type, Slot, ST_FALSE);
+                OldGameBridge::HireHero(Player, Type);
                 OldGameBridge::SetHeroGone(Player, Type);
                 _HEROES2_writable[Player]->heroes[Type].abilities = static_cast<uint32_t>(Dice()) & static_cast<uint32_t>(Dice());
                 for(TOldUnitField<int16_t> & Item : _players[Player].Heroes[Slot].Items)
@@ -331,48 +329,29 @@ protected:
         const FOldState Before;
         OldCode();
         Delete_Dead_Units();
-        std::vector<FUnit> OldUnits = WithoutIds(OldGameBridge::ReadUnits());
+        const std::vector<FUnit> OldUnits = WithoutIds(OldGameBridge::ReadUnits());
         const std::vector<FItem> OldItems = OldGameBridge::ReadItems();
         const uint32_t OldSeed = Get_Random_Seed();
         Before.Restore();
 
         FNewUnits New;
-        const size_t CountBefore = New.GetAll().size();
         NewCode(New);
-        // The bridge leaves what an earlier unit in the slot had there.
-        for(size_t Index = CountBefore; Index < OldUnits.size(); Index++)
-        {
-            OldUnits[Index].RoadStart = FMapSquare();
-        }
         ExpectSameUnits(WithoutIds(New.GetAll()), OldUnits);
         EXPECT_EQ(OldGameBridge::ReadItems(), OldItems);
         EXPECT_EQ(Get_Random_Seed(), OldSeed);
         Before.Restore();
     }
 
-    void CompareFreeHeroSlots();
     void CompareSquares();
     void CompareWeakest();
     void CompareLosses();
-    void CompareHiring();
     void CompareAll();
 
     std::mt19937 Dice{static_cast<uint32_t>(GetParam())};
 
     int WeakestCount = 0;
     int LostHeroCount = 0;
-    int HiredCount = 0;
 };
-
-
-void FUnitsAgainstOldGame::CompareFreeHeroSlots()
-{
-    const FNewUnits New;
-    for(int16_t Player = 0; Player < _num_players; Player++)
-    {
-        EXPECT_EQ(New.Units->HasFreeHeroSlot(OldGameBridge::ToWizardId(Player)), Hero_Slot_Open(Player) != ST_UNDEFINED);
-    }
-}
 
 
 void FUnitsAgainstOldGame::CompareSquares()
@@ -541,76 +520,11 @@ void FUnitsAgainstOldGame::CompareLosses()
 }
 
 
-void FUnitsAgainstOldGame::CompareHiring()
-{
-    static const FHeroTypeTable HeroTypes = OldGameBridge::MakeHeroTypeTable();
-    for(int16_t Player = 0; Player < _num_players; Player++)
-    {
-        const int16_t Slot = Hero_Slot_Open(Player);
-        const int16_t Type = static_cast<int16_t>(Pick(NUM_HERO_TYPES));
-        s_HERO & OldHero = _HEROES2_writable[Player]->heroes[Type];
-        const int16_t LevelBefore = OldHero.Level;
-        if((Slot == ST_UNDEFINED) || (LevelBefore < 0))
-        {
-            continue;
-        }
-        const FWizardId Wizard = OldGameBridge::ToWizardId(Player);
-        const FMapPosition Fortress = {{_FORTRESSES[Player].wx, _FORTRESSES[Player].wy}, static_cast<EPlane>(_FORTRESSES[Player].wp)};
-        const EUnitType Hero = static_cast<EUnitType>(Type);
-
-        OldHero.Level = static_cast<int16_t>(Pick(9));
-        OldGameBridge::TakeOverGame();
-        const auto SetName = [&](FNewUnits & New)
-        {
-            FHero Known = New.Heroes.Get(Wizard, Hero);
-            Known.Name = HeroTypes[static_cast<size_t>(Type)].Names[static_cast<size_t>(Player)];
-            Known.Experience = 20 * Pick(40);
-            New.Heroes.Set(Wizard, Hero, Known);
-            return Known;
-        };
-        Compare(
-            [&] { Hire_Hero(Player, Type, Slot, ST_FALSE); },
-            [&](FNewUnits & New)
-            {
-                SetName(New);
-                EXPECT_TRUE(New.Units->Hire(Wizard, Hero, Fortress).has_value());
-                EXPECT_EQ(New.Heroes.Get(Wizard, Hero).State, EHeroState::Gone);
-                HiredCount++;
-            });
-
-        if(Player == HUMAN_PLAYER_IDX)      // For the others the old code does not know the experience.
-        {
-            const int16_t Experience = static_cast<int16_t>(20 * Pick(60));
-            Compare(
-                [&]
-                {
-                    stu_strcpy(hero_names_table[Type].name, "Torin");
-                    hero_names_table[Type].experience_points = Experience;
-                    Hire_Hero(Player, Type, Slot, ST_TRUE);
-                },
-                [&](FNewUnits & New)
-                {
-                    FHero Dead = SetName(New);
-                    Dead.State = EHeroState::Dead;
-                    Dead.Name = "Torin";
-                    Dead.Experience = Experience;
-                    New.Heroes.Set(Wizard, Hero, Dead);
-                    EXPECT_TRUE(New.Units->Resurrect(Wizard, Hero, Fortress, New.Enchantments).has_value());
-                });
-        }
-        OldHero.Level = LevelBefore;
-        OldGameBridge::TakeOverGame();
-    }
-}
-
-
 void FUnitsAgainstOldGame::CompareAll()
 {
-    CompareFreeHeroSlots();
     CompareSquares();
     CompareWeakest();
     CompareLosses();
-    CompareHiring();
 }
 
 } // namespace
@@ -641,7 +555,6 @@ TEST_P(FUnitsAgainstOldGame, EveryTurn)
     // The rare cases must really have been there.
     EXPECT_GT(WeakestCount, 10);
     EXPECT_GT(LostHeroCount, 100);
-    EXPECT_GT(HiredCount, 50);
 }
 
 INSTANTIATE_TEST_SUITE_P(Seeds, FUnitsAgainstOldGame, testing::Values(12345, 777, 42));
