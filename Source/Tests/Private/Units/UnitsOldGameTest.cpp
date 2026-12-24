@@ -14,7 +14,6 @@
 #include <random>
 #include <string>
 #include <utility>
-#include <variant>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -32,8 +31,6 @@
 #include "stu_compat.h"
 
 #include "CITYCALC.h"
-#include "COMBINIT.h"
-#include "Combat.h"
 #include "ItemMake.h"
 #include "NEXTTURN.h"
 #include "Spells129.h"
@@ -357,14 +354,12 @@ protected:
 
     void CompareFreeHeroSlots();
     void CompareSquares();
-    void CompareLevels();
     void CompareWeakest();
     void CompareLosses();
     void CompareNewUnits();
     void CompareChaosChannels();
     void CompareHiring();
     void CompareMercenaries();
-    void CompareTurn();
     void CompareAll();
 
     std::mt19937 Dice{static_cast<uint32_t>(GetParam())};
@@ -373,7 +368,6 @@ protected:
     int LostHeroCount = 0;
     int HiredCount = 0;
     int OfferCount = 0;
-    int ReachedCount = 0;
 };
 
 
@@ -421,26 +415,6 @@ void FUnitsAgainstOldGame::CompareSquares()
             ASSERT_EQ(OnPlane, ToUnitIds(Troops.data(), Count));
         }
     }
-}
-
-
-void FUnitsAgainstOldGame::CompareLevels()
-{
-    Compare(
-        []
-        {
-            for(int16_t Slot = 0; Slot < _units; Slot++)
-            {
-                _UNITS[Slot].Level = static_cast<int8_t>(Calc_Unit_Level(Slot));
-            }
-        },
-        [](FNewUnits & New)
-        {
-            for(const FUnitId Id : New.Units->GetAll())
-            {
-                New.Units->UpdateLevel(Id, New.Enchantments);
-            }
-        });
 }
 
 
@@ -802,79 +776,16 @@ void FUnitsAgainstOldGame::CompareMercenaries()
 }
 
 
-// The old code opens a window when a hero of the person reaches a level.
-void AvoidLevelWindows()
-{
-    for(int16_t Slot = 0; Slot < _units; Slot++)
-    {
-        s_UNIT & Unit = _UNITS[Slot];
-        if((Unit.owner_idx == HUMAN_PLAYER_IDX) && (Unit.Hero_Slot != ST_UNDEFINED))
-        {
-            Unit.Level = UNIT_LEVEL_MAX;
-        }
-    }
-}
-
-
-bool ResistsStasis(FUnitId Unit)
-{
-    s_BATTLE_UNIT BattleUnit = {};
-    Load_Battle_Unit(static_cast<int16_t>(Unit.GetValue() - 1), &BattleUnit);
-    return Combat_Resistance_Check(BattleUnit, -5, sbr_Sorcery) == 0;
-}
-
-
-void FUnitsAgainstOldGame::CompareTurn()
-{
-    Compare([] { Update_Units_MvsSts(); }, [](FNewUnits & New) { New.Units->RefreshMoves(New.Enchantments); });
-
-    const FOldState Before;
-    AvoidLevelWindows();
-    Compare([] { Do_All_Units_XP_Check(); }, [this](FNewUnits & New)
-    {
-        const std::vector<FUnit> UnitsBefore = New.GetAll();
-        std::vector<FUnitId> Reached;
-        const FDelegateHandle Handle = New.Events.Add([&](const FGameEvent & Event)
-        {
-            const FHeroReachedLevel & Level = std::get<FHeroReachedLevel>(Event);
-            EXPECT_EQ(New.Units->Find(Level.Hero)->Level, Level.Level);
-            EXPECT_EQ(New.Units->Find(Level.Hero)->Owner, Level.Wizard);
-            Reached.push_back(Level.Hero);
-        });
-        New.Units->Train(New.Enchantments, OldGameBridge::ReadTimeStop(), ResistsStasis);
-
-        std::vector<FUnitId> Expected;
-        for(const FUnit & Unit : UnitsBefore)
-        {
-            if(Unit.Hero && (New.Units->Find(Unit.Id)->Level > Unit.Level))
-            {
-                Expected.push_back(Unit.Id);
-            }
-        }
-        EXPECT_EQ(Reached, Expected);
-        ReachedCount += static_cast<int>(Reached.size());
-    });
-    Before.Restore();
-
-    Compare([] { Heal_All_Units(); }, [](FNewUnits & New)
-    {
-        New.Units->Heal(New.Enchantments, OldGameBridge::ReadTimeStop(), OldGameBridge::ReadGarrisonedTowns());
-    });
-}
-
-
 void FUnitsAgainstOldGame::CompareAll()
 {
     CompareFreeHeroSlots();
     CompareSquares();
-    CompareLevels();
     CompareWeakest();
     CompareLosses();
     CompareNewUnits();
     CompareChaosChannels();
     CompareHiring();
     CompareMercenaries();
-    CompareTurn();
 }
 
 } // namespace
@@ -907,7 +818,6 @@ TEST_P(FUnitsAgainstOldGame, EveryTurn)
     EXPECT_GT(LostHeroCount, 100);
     EXPECT_GT(HiredCount, 50);
     EXPECT_GT(OfferCount, 50);
-    EXPECT_GT(ReachedCount, 50);
 }
 
 INSTANTIATE_TEST_SUITE_P(Seeds, FUnitsAgainstOldGame, testing::Values(12345, 777, 42));

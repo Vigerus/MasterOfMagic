@@ -170,17 +170,8 @@ void Players_Check_Spell_Research(void);
 // WZD o140p21
 void Player_Gets_Spell(int16_t player_idx, int16_t spell_idx, int16_t New_Research);
 
-// WZD o140p22
-void Heal_Unit(int16_t unit_idx, int16_t fraction, int16_t flag);
-
-// WZD o140p23
-void Heal_All_Units(void);
-
 // WZD o140p24
 void Diplomacy_Growth_For_Enchantments(void);
-
-// WZD o140p25
-void Do_All_Units_XP_Check(void);
 
 // WZD o140p26
 void Cool_Off_Volcanoes(void);
