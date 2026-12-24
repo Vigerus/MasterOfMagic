@@ -54,6 +54,14 @@ struct FLairCleared
     FLairReward Reward;
 };
 
+// The wizard gets these items now, for the vault or a hero. Sent when a hero who joined at the same time can take one.
+struct FItemsFound
+{
+    FWizardId Wizard;
+    FMapPosition Position;
+    std::vector<FItemId> Items;
+};
+
 // The new level counts from now on.
 struct FHeroReachedLevel
 {
@@ -63,7 +71,7 @@ struct FHeroReachedLevel
 };
 
 // Everything the rules can tell, with all that is needed to show it. New kinds are added at the end.
-using FGameEvent = std::variant<FLairFound, FLairCleared, FHeroReachedLevel>;
+using FGameEvent = std::variant<FLairFound, FLairCleared, FHeroReachedLevel, FItemsFound>;
 
 // One stream for all rules modules, so the order is kept. The session passes on to each player what that player may see.
 using FGameEvents = TDelegate<const FGameEvent &>;

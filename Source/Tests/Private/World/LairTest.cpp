@@ -80,6 +80,10 @@ protected:
                 Log.push_back("event cleared");
                 Cleared = *NewCleared;
             }
+            if(const FItemsFound * NewItems = std::get_if<FItemsFound>(&Event))
+            {
+                Log.push_back("event items " + std::to_string(NewItems->Items.size()));
+            }
         });
     }
 
@@ -152,6 +156,20 @@ TEST_F(FLairTest, IsFoundOnlyWhileIntact)
     EXPECT_EQ(Lairs->Find(FLairId(9)), ClearedLair);
     EXPECT_FALSE(Lairs->Find(FLairId(11)).has_value());
     EXPECT_EQ(Lairs->GetAll(), (std::vector{ClearedLair, Lair}));
+}
+
+
+TEST_F(FLairTest, TakesOverLairsWithTheirIds)
+{
+    const std::unique_ptr<ILairs> Lairs = Create({Lair});
+    FLair Free;
+    Free.Id = FLairId(5000);
+    Lairs->TakeOver({Free});
+    EXPECT_EQ(Lairs->GetAll(), std::vector{Free});
+
+    const std::optional<FLairId> Ruins = Lairs->AddRuins(CavePosition, {Guards(EUnitType::Hydra, 1)}, 10);
+    ASSERT_TRUE(Ruins.has_value());
+    EXPECT_GT(Ruins->GetValue(), 5000u);        // never one that was used before
 }
 
 
@@ -288,7 +306,7 @@ TEST_F(FLairTest, GivesEverythingInOrder)
 
     const FLairReward Reward = EnterForReward();
     EXPECT_EQ(Log, (FCallLog{"ask", "event found", "item 400 0", "item 700 0", "roll spell 3", "pick prisoner", "event cleared", "gold 200", "mana 50",
-        "ask prisoner", "prisoner 0", "learn " + std::to_string(ToIndex(ESpell::EarthLore))}));
+        "ask prisoner", "prisoner 0", "event items 2", "learn " + std::to_string(ToIndex(ESpell::EarthLore))}));
     EXPECT_EQ(Reward, (FLairReward{200, 50, {FItemId(101), FItemId(102)}, ESpell::EarthLore, {}, EUnitType::HeroDwarf, 6}));
     EXPECT_EQ(Cleared->Wizard, Merlin);
     EXPECT_EQ(Cleared->Lair, Cave);
@@ -478,7 +496,7 @@ TEST_F(FLairTest, GivesAnItemWhenTheWizardHasEverything)
     Lair.ItemValues = {500};
     Rolls.Rolls = {50};
     const FLairReward Reward = EnterForReward();
-    EXPECT_EQ(Log, (FCallLog{"ask", "event found", "item 500 0", "item 0 1200", "event cleared", "gold 0", "mana 0"}));
+    EXPECT_EQ(Log, (FCallLog{"ask", "event found", "item 500 0", "item 0 1200", "event cleared", "gold 0", "mana 0", "event items 2"}));
     EXPECT_EQ(Reward, (FLairReward{0, 0, {FItemId(101), FItemId(102)}, std::nullopt, {}, std::nullopt, 3}));
     EXPECT_EQ(Lair.ItemValues.size(), 2u);
 }

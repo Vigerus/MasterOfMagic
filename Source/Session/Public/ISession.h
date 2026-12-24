@@ -15,6 +15,7 @@ class ILairs;
 class IMapPathfinder;
 class IUnits;
 class IWizards;
+struct FOldModules;
 
 // One game. For now it only owns the rules modules; the turns, actions and views come with step 8.
 class ISession
@@ -38,5 +39,8 @@ public:
 
 // The static data must live as long as the session.
 std::unique_ptr<ISession> CreateSession(const FStaticData & Data, const FGameSettings & Settings, uint32_t Seed);
+
+// For the old code: its modules are used where they are not empty.
+std::unique_ptr<ISession> CreateSession(const FStaticData & Data, const FGameSettings & Settings, uint32_t Seed, FOldModules OldModules);
 
 #endif // SESSION_I_SESSION_H

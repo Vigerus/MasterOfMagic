@@ -104,6 +104,9 @@ public:
     virtual bool HasRoomForRuins() const = 0;
     virtual std::optional<FLairId> AddRuins(FMapPosition Position, const std::vector<FLairGuards> & Guards, int Gold) = 0;
 
+    // Only for the old code, which loads and starts games: replaces all lairs.
+    virtual void TakeOver(std::vector<FLair> Lairs) = 0;
+
     virtual void Serialize(FArchive & Archive) = 0;
 };
 

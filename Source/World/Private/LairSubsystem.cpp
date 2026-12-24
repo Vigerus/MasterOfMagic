@@ -200,6 +200,10 @@ void FLairSubsystem::GiveReward(FLair & Lair, FWizardId Wizard, IPlayerDecisions
     {
         Units.AddPrisoner(Wizard, *Reward.Prisoner, Lair.Position);
     }
+    if(!Reward.Items.empty())
+    {
+        Events.Broadcast(FItemsFound{Wizard, Lair.Position, Reward.Items});
+    }
     if(Reward.Spell)
     {
         Spells.Learn(Wizard, *Reward.Spell);
@@ -252,6 +256,16 @@ std::optional<FLairId> FLairSubsystem::AddRuins(FMapPosition Position, const std
 
     *Entry = Ruins;
     return Ruins.Id;
+}
+
+
+void FLairSubsystem::TakeOver(std::vector<FLair> InLairs)
+{
+    Lairs = std::move(InLairs);
+    for(const FLair & Lair : Lairs)
+    {
+        Ids.Reserve(Lair.Id.GetValue());
+    }
 }
 
 

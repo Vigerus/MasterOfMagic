@@ -21,6 +21,7 @@ public:
     bool HasRoomForRuins() const override;
     std::optional<FLairId> AddRuins(FMapPosition Position, const std::vector<FLairGuards> & Guards, int Gold) override;
 
+    void TakeOver(std::vector<FLair> InLairs) override;
     void Serialize(FArchive & Archive) override;
 
 private:

@@ -1,5 +1,7 @@
 #include "ISession.h"
 
+#include <utility>
+
 #include "IBattlePathfinder.h"
 #include "IBattles.h"
 #include "IDiplomacy.h"
@@ -11,16 +13,25 @@
 #include "ITowns.h"
 #include "IUnits.h"
 #include "IWizards.h"
+#include "OldModules.h"
 #include "RandomGenerator.h"
 
 namespace
 {
 
+template<typename IModule>
+IModule & Choose(const std::unique_ptr<IModule> & Old, IModule & New)
+{
+    return (Old != nullptr) ? *Old : New;
+}
+
+
 class FSession final : public ISession
 {
 public:
-    FSession(const FStaticData & Data, const FGameSettings & InSettings, uint32_t Seed)
-        : Settings(InSettings)
+    FSession(const FStaticData & Data, const FGameSettings & InSettings, uint32_t Seed, FOldModules InOldModules)
+        : OldModules(std::move(InOldModules))
+        , Settings(InSettings)
         , Random(Seed)
         , Wizards(CreateWizards(Data.Spells, Ids))
         , Items(CreateItems(Data.Items, Data.Spells, *Wizards, Random, Ids))
@@ -30,7 +41,8 @@ public:
         , Diplomacy(CreateDiplomacy(*Wizards, Random))
         , Spells(CreateSpells(Data.Spells, *Wizards, Random))
         , Battles(CreateBattles(*Wizards, *Units, Random))
-        , Lairs(CreateLairs(Data.UnitTypes, *Wizards, *Units, *Items, *Spells, *Battles, Random, Ids, Events))
+        , Lairs(CreateLairs(Data.UnitTypes, Choose(OldModules.Wizards, *Wizards), Choose(OldModules.Units, *Units), Choose(OldModules.Items, *Items),
+            Choose(OldModules.Spells, *Spells), Choose(OldModules.Battles, *Battles), Choose<IRandom>(OldModules.Random, Random), Ids, Events))
         , MapPathfinder(CreateMapPathfinder())
         , BattlePathfinder(CreateBattlePathfinder())
     {
@@ -59,6 +71,8 @@ public:
     }
 
 private:
+    FOldModules OldModules;
+
     FGameSettings Settings;
     FRandom Random;
     FIdGenerator Ids;
@@ -83,5 +97,11 @@ private:
 
 std::unique_ptr<ISession> CreateSession(const FStaticData & Data, const FGameSettings & Settings, uint32_t Seed)
 {
-    return std::make_unique<FSession>(Data, Settings, Seed);
+    return CreateSession(Data, Settings, Seed, FOldModules());
+}
+
+
+std::unique_ptr<ISession> CreateSession(const FStaticData & Data, const FGameSettings & Settings, uint32_t Seed, FOldModules OldModules)
+{
+    return std::make_unique<FSession>(Data, Settings, Seed, std::move(OldModules));
 }
