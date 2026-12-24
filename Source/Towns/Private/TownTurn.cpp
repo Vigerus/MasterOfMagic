@@ -1,0 +1,361 @@
+// The parts of a turn
+
+#include "TownSubsystem.h"
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+
+#include "IUnits.h"
+#include "RandomGenerator.h"
+#include "TownBuildings.h"
+#include "TownValues.h"
+
+namespace
+{
+
+constexpr int GrowthForCitizen = 100;
+constexpr int HousesOfTown = 10;
+
+// Of new units. As TBL_Experience of the original for the levels 1 to 3.
+constexpr int ExperienceFromFightersGuild = 20;
+constexpr int ExperienceFromWarCollege = 60;
+constexpr int ExperienceFromAltarOfBattle = 120;
+
+constexpr int UnitLimitOfComputer = 950;
+
+
+int GetSize(int Population)
+{
+    return (Population + 3) / 4;
+}
+
+
+int GetExperience(const FTown & Town)
+{
+    if(Town.Has(ECityEnchantment::AltarOfBattle))
+    {
+        return ExperienceFromAltarOfBattle;
+    }
+    if(Town.Has(EBuilding::WarCollege))
+    {
+        return ExperienceFromWarCollege;
+    }
+    return Town.Has(EBuilding::FightersGuild) ? ExperienceFromFightersGuild : 0;
+}
+
+
+int GetWeapons(const FTown & Town, const FTownLand & Land)
+{
+    if(!Town.Has(EBuilding::AlchemistsGuild))
+    {
+        return wq_Normal;
+    }
+    if(Land.HasMineral(EMineral::Adamantium))
+    {
+        return wq_Adamantium;
+    }
+    return Land.HasMineral(EMineral::Mithril) ? wq_Mithril : wq_Magic;
+}
+
+
+// Percent for each square
+int GetOutpostGrowth(const FTownSquare & Square)
+{
+    switch(static_cast<EMineral>(Square.Mineral))
+    {
+        case EMineral::None:
+            return 0;
+        case EMineral::Iron:
+        case EMineral::Silver:
+            return 5;
+        default:
+            return 10;
+    }
+}
+
+
+int GetOutpostLoss(const FTown & Town)
+{
+    return 5 + (Town.Has(ECityEnchantment::EvilPresence) ? 5 : 0) + (Town.Has(ECityEnchantment::Pestilence) ? 10 : 0)
+        + (Town.Has(ECityEnchantment::Famine) ? 10 : 0) + (Town.Has(ECityEnchantment::ChaosRift) ? 10 : 0);
+}
+
+
+int SumOutpostGrowth(const std::vector<FTownSquare> & Squares, size_t TownIndex, const FTownSquare & FirstOfPlane)
+{
+    int Growth = 0;
+    for(const FTownSquare & Square : Squares)
+    {
+        // Original bug: always the square with the number of the town, or the first one of the plane when the town has fewer.
+        // After 25 towns the original reads any memory; here the loop is right then.
+        const FTownSquare & SameForAll = (TownIndex < Squares.size()) ? Squares[TownIndex] : FirstOfPlane;
+        Growth += GetOutpostGrowth((TownIndex < CITY_AREA_SIZE) ? SameForAll : Square);
+    }
+    return Growth;
+}
+
+} // namespace
+
+
+void FTownSubsystem::GrowOutposts(const FTownInput & Input)
+{
+    for(size_t Index = 0; Index < Towns.size(); Index++)
+    {
+        if(Towns[Index].IsOutpost())
+        {
+            GrowOutpost(Towns[Index], Index, Input);
+        }
+    }
+}
+
+
+void FTownSubsystem::GrowOutpost(FTown & Town, size_t Index, const FTownInput & Input)
+{
+    // Original bug: the bonus was meant for computer players, but everyone gets it.
+    constexpr std::array DifficultyPercents = {100, 100, 150, 200, 400};
+
+    const FTownLand Land(Town.Position, Towns, Input.Map);
+    const FTownSquare FirstOfPlane = Input.Map.GetSquare(FMapPosition{{0, 0}, Town.Position.Plane});
+    int Growth = CalculateFoodOfLand(Town, Land) + Tables.Races[static_cast<size_t>(ToIndex(Town.Race))].OutpostGrowth;
+    Growth += Town.Has(ECityEnchantment::GaiasBlessing) ? 20 : 0;
+    Growth += Town.Has(ECityEnchantment::StreamOfLife) ? 10 : 0;
+    Growth += SumOutpostGrowth(Land.GetSquares(), Index, FirstOfPlane);
+    Growth = (Growth * DifficultyPercents[static_cast<size_t>(Settings.Difficulty)]) / 100;
+
+    if(Random.Roll(100) <= Growth)
+    {
+        Town.Growth += Random.Roll(3);
+    }
+    if(Random.Roll(100) <= GetOutpostLoss(Town))
+    {
+        Town.Growth -= Random.Roll(2);
+    }
+}
+
+
+void FTownSubsystem::Grow(const FTownInput & Input, const std::function<void(FCityId)> & AfterTown)
+{
+    // Original bug: when a town disappears, the next one is at its index at once, gets the rest of its turn, and loses its own.
+    for(size_t Index = 0; Index < Towns.size(); Index++)
+    {
+        if(Towns[Index].IsOutpost())
+        {
+            DevelopOutpost(Index, Input);
+        }
+        else
+        {
+            ChangePopulation(Towns[Index], Input);
+            Produce(Index, Input);
+        }
+        if(Index < Towns.size())
+        {
+            AfterTown(Towns[Index].Id);
+        }
+    }
+}
+
+
+void FTownSubsystem::DevelopOutpost(size_t Index, const FTownInput & Input)
+{
+    if(Towns[Index].Growth <= 0)
+    {
+        Report(FTownReport::EKind::Deserted, Towns[Index]);
+        Destroy(Towns[Index].Id);
+    }
+    // Original bug: after a deserted outpost this is the next town, even a large one, which then starts again with one citizen.
+    if((Index < Towns.size()) && (Towns[Index].Growth >= HousesOfTown))
+    {
+        BecomeTown(Towns[Index], Input);
+    }
+}
+
+
+void FTownSubsystem::BecomeTown(FTown & Town, const FTownInput & Input) const
+{
+    Town.Population = 1;
+    Town.Size = 1;
+    Town.Farmers = CountMinimumFarmers(Town, GetFacts(Town, Input));
+    UpdateOutput(Town, Input);
+    Report(FTownReport::EKind::BecameTown, Town);
+}
+
+
+void FTownSubsystem::ChangePopulation(FTown & Town, const FTownInput & Input)
+{
+    const FTownFacts Facts = GetFacts(Town, Input);
+    const FTownGrowth Growth = CalculateGrowth(Town, Facts);
+    Town.Farmers = Growth.Farmers;
+    Town.Growth += Growth.Growth;
+    if((Town.Growth >= GrowthForCitizen) && (Town.Population < MAX_CITY_POPULATION))
+    {
+        AddCitizen(Town, Facts);
+    }
+    if(Town.Growth < 0)
+    {
+        LoseCitizen(Town);
+    }
+    if(Town.Has(ECityEnchantment::Pestilence) && (Town.Population > Random.Roll(10)))
+    {
+        Town.Population--;
+        Report(FTownReport::EKind::Shrank, Town);
+    }
+}
+
+
+void FTownSubsystem::AddCitizen(FTown & Town, const FTownFacts & Facts) const
+{
+    const int SpareFarmers = Town.Farmers - CountMinimumFarmers(Town, Facts);
+    Town.Population++;
+    Town.Growth = 0;        // Original bug: what is over 100 is lost.
+    Town.Farmers = std::min(CountMinimumFarmers(Town, Facts) + SpareFarmers, Town.Population);
+    Town.Size = std::min(GetSize(Town.Population), MAX_CITY_SIZE);
+    if(!Town.Owner.IsValid())
+    {
+        Town.Population = std::min(Town.Population, MAX_CITY_POPULATION_NEUTRAL_PLAYER);
+    }
+    Report(FTownReport::EKind::Grew, Town);
+}
+
+
+void FTownSubsystem::LoseCitizen(FTown & Town) const
+{
+    if(Town.Population <= 1)
+    {
+        Town.Growth = 5;
+        return;
+    }
+    Town.Population--;
+    Town.Growth += GrowthForCitizen;
+    Town.Size = GetSize(Town.Population);       // Original bug: can be more than MAX_CITY_SIZE.
+    Report(FTownReport::EKind::Shrank, Town);
+}
+
+
+void FTownSubsystem::Produce(size_t Index, const FTownInput & Input)
+{
+    FTown & Town = Towns[Index];
+    const bool bIsLedByComputer = IsLedByComputer(Town);
+    if(!bIsLedByComputer)
+    {
+        SynchronizeQueue(Town);
+    }
+    if(!CanFinish(Town.Product))
+    {
+        if(bIsLedByComputer)
+        {
+            Town.Product = FProduct{FProduct::EKind::Undecided};
+        }
+        return;
+    }
+
+    const bool bIsBuilding = (Town.Product.Kind == FProduct::EKind::Building);
+    const bool bIsSlow = bIsBuilding && !Town.Owner.IsValid();
+    Town.Production += bIsSlow ? (Town.Output.Production / 2) : Town.Output.Production;
+    if(CalculateCostLeft(Town, Input) > 0)
+    {
+        return;
+    }
+    if(bIsBuilding)
+    {
+        FinishBuilding(Town, Input);
+    }
+    else
+    {
+        FinishUnit(Index, Input);
+    }
+}
+
+
+void FTownSubsystem::FinishBuilding(FTown & Town, const FTownInput & Input) const
+{
+    Construct(Town, Town.Product.Building, Tables);
+    Report(FTownReport::EKind::ProductFinished, Town, Town.Product);
+    Town.Production = 0;
+    StartNextProduct(Town, Input);
+}
+
+
+void FTownSubsystem::FinishUnit(size_t Index, const FTownInput & Input)
+{
+    if(Units.GetAll().size() + 1 >= MAX_UNIT_COUNT)
+    {
+        FTown & Town = Towns[Index];
+        Report(FTownReport::EKind::TooManyUnits, Town, Town.Product);
+        Town.Production = 0;
+        SkipProduct(Town);
+        return;
+    }
+
+    const FMapPosition Position = Towns[Index].Position;
+    if(CreateUnit(Towns[Index], Input))
+    {
+        Report(FTownReport::EKind::ProductFinished, Towns[Index], Towns[Index].Product);
+        SendSettlers(Towns[Index]);
+        MakeRoomAt(Position);
+    }
+    // Original bug: when the settlers were the last people, the next town loses its product.
+    if(Index < Towns.size())
+    {
+        Towns[Index].Production = 0;
+        StartNextProduct(Towns[Index], Input);
+    }
+}
+
+
+// Original bug: with more units than the limit, but less than MAX_UNIT_COUNT, the work is lost without a word.
+bool FTownSubsystem::CreateUnit(const FTown & Town, const FTownInput & Input) const
+{
+    FNewUnit Unit;
+    Unit.Type = Town.Product.Unit;
+    Unit.Owner = Town.Owner;
+    Unit.Position = Town.Position;
+    Unit.Experience = GetExperience(Town);
+    Unit.Weapons = GetWeapons(Town, FTownLand(Town.Position, Towns, Input.Map));
+    Unit.bIsFromTown = true;
+    if(IsLedByComputer(Town))
+    {
+        Unit.Limit = UnitLimitOfComputer;
+    }
+    return Units.Create(Unit, Input.Enchantments).has_value();
+}
+
+
+void FTownSubsystem::SendSettlers(FTown & Town)
+{
+    if((UnitTypes[static_cast<size_t>(ToIndex(Town.Product.Unit))].Abilities & UA_CREATEOUTPOST) == 0)
+    {
+        return;
+    }
+    Town.Population--;
+    if(Town.IsOutpost())
+    {
+        Destroy(Town.Id);
+    }
+}
+
+
+void FTownSubsystem::MakeRoomAt(FMapPosition Position) const
+{
+    while(const std::optional<FUnitId> Weakest = Units.FindWeakestOfTooMany(Position))
+    {
+        Units.Remove(*Weakest, EUnitLoss::Dismissed);
+    }
+}
+
+
+void FTownSubsystem::ForgetRemovedBuildings()
+{
+    for(FTown & Town : Towns)
+    {
+        ForgetRemoved(Town, Tables);
+        Town.bHasSoldBuilding = false;
+        // See DropProductWithoutBuildings()
+        if(!HasBuildingsFor(Town, Town.Product, Tables, UnitTypes) && !IsLedByComputer(Town))
+        {
+            SynchronizeQueue(Town);
+            RemoveImpossible(Town.Queue, [&](const FProduct & Product, const std::vector<FProduct> & Before) { return HasRequirements(Town, Product, Before); });
+            Town.Product = Town.Queue.front();
+        }
+    }
+}

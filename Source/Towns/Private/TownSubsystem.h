@@ -1,13 +1,21 @@
 #ifndef TOWNS_TOWN_SUBSYSTEM_H
 #define TOWNS_TOWN_SUBSYSTEM_H
 
-#include "ITowns.h"
+#include <cstddef>
+#include <functional>
+#include <optional>
+#include <string>
+#include <vector>
 
-// Skeleton: keeps, saves and loads towns. Everything that needs a rule does nothing yet.
+#include "ITowns.h"
+#include "TownFacts.h"
+#include "TownQueue.h"
+
 class FTownSubsystem final : public ITowns
 {
 public:
-    explicit FTownSubsystem(FIdGenerator & InIds) : Ids(InIds) {}
+    FTownSubsystem(const FTownTables & InTables, const FUnitTypeTable & InUnitTypes, const FGameSettings & InSettings, IWizards & InWizards, IUnits & InUnits,
+        IRandom & InRandom, FIdGenerator & InIds, FGameEvents & InEvents);
 
     const FTown * Find(FCityId Town) const override;
     std::vector<FCityId> GetAll() const override;
@@ -15,43 +23,43 @@ public:
     std::optional<FCapital> GetCapital(FWizardId Wizard) const override;
     void SetCapital(const FCapital & Capital) override;
 
-    FTownOutput CalculateOutput(FCityId, const FTownInput &) const override { return {}; }
-    int GetRebels(FCityId, const FTownInput &) const override { return 0; }
-    int GetMaximumPopulation(FCityId, const FTownInput &) const override { return 0; }
-    int GetMinimumFarmers(FCityId, const FTownInput &) const override { return 0; }
-    int GetPopulationGrowth(FCityId, const FTownInput &) const override { return 0; }
-    FTownTotals GetTotals(FWizardId) const override { return {}; }
-    int GetEnchantmentUpkeep(FWizardId) const override { return 0; }
+    FTownOutput CalculateOutput(FCityId Town, const FTownInput & Input) const override;
+    int GetRebels(FCityId Town, const FTownInput & Input) const override;
+    int GetMaximumPopulation(FCityId Town, const FTownInput & Input) const override;
+    int GetMinimumFarmers(FCityId Town, const FTownInput & Input) const override;
+    int GetPopulationGrowth(FCityId Town, const FTownInput & Input) const override;
+    FTownTotals GetTotals(FWizardId Wizard) const override;
+    int GetEnchantmentUpkeep(FWizardId Wizard) const override;
 
-    bool CanProduce(FCityId, const FProduct &, const std::vector<FProduct> &, const FTownInput &) const override { return false; }
-    int GetCost(FCityId, const FProduct &, const FTownInput &) const override { return 0; }
-    int GetCostToBuy(FCityId, const FTownInput &) const override { return 0; }
-    FSellAnswer CanSell(FCityId, EBuilding) const override { return {ESellResult::NotThere, EBuilding::None, 0}; }
+    bool CanProduce(FCityId Town, const FProduct & Product, const std::vector<FProduct> & Queue, const FTownInput & Input) const override;
+    int GetCost(FCityId Town, const FProduct & Product, const FTownInput & Input) const override;
+    int GetCostToBuy(FCityId Town, const FTownInput & Input) const override;
+    FSellAnswer CanSell(FCityId Town, EBuilding Building) const override;
 
-    EActionResult SetFarmers(FCityId, int, const FTownInput &) override { return EActionResult::NotPossible; }
-    EActionResult SetQueue(FCityId, const std::vector<FProduct> &, const FTownInput &) override { return EActionResult::NotPossible; }
-    EActionResult Buy(FCityId, const FTownInput &) override { return EActionResult::NotPossible; }
-    EActionResult Sell(FCityId, EBuilding, const FTownInput &) override { return EActionResult::NotPossible; }
+    EActionResult SetFarmers(FCityId Town, int Farmers, const FTownInput & Input) override;
+    EActionResult SetQueue(FCityId Town, const std::vector<FProduct> & Queue, const FTownInput & Input) override;
+    EActionResult Buy(FCityId Town, const FTownInput & Input) override;
+    EActionResult Sell(FCityId Town, EBuilding Building, const FTownInput & Input) override;
     void SetName(FCityId Town, const std::string & Name) override;
 
-    std::optional<FCityId> Found(FMapPosition, ERace, FWizardId, const FTownInput &) override { return std::nullopt; }
-    void Destroy(FCityId) override {}
-    void SetOwner(FCityId, FWizardId, const FTownInput &) override {}
-    std::vector<EBuilding> Damage(FCityId, int, int, const FTownInput &) override { return {}; }
-    bool RemoveBuilding(FCityId, EBuilding) override { return false; }
+    std::optional<FCityId> Found(FMapPosition Position, ERace Race, FWizardId Owner, const FTownInput & Input) override;
+    void Destroy(FCityId Town) override;
+    void SetOwner(FCityId Town, FWizardId Owner, const FTownInput & Input) override;
+    std::vector<EBuilding> Damage(FCityId Town, int PopulationLost, int Percent, const FTownInput & Input) override;
+    bool RemoveBuilding(FCityId Town, EBuilding Building) override;
     void SetEnchantment(FCityId Town, ECityEnchantment Enchantment, FWizardId Wizard) override;
     void SetNightshadeCount(FCityId Town, int Count) override;
-    void SetPopulation(FCityId, int, int) override {}
-    void AddKnownBy(FCityId, FWizardId) override {}
+    void SetPopulation(FCityId Town, int Population, int Growth) override;
+    void AddKnownBy(FCityId Town, FWizardId Wizard) override;
 
-    void GrowOutposts(const FTownInput &) override {}
-    void Grow(const FTownInput &, const std::function<void(FCityId)> &) override {}
-    void Update(FCityId, const FTownInput &) override {}
-    void ForgetRemovedBuildings() override {}
+    void GrowOutposts(const FTownInput & Input) override;
+    void Grow(const FTownInput & Input, const std::function<void(FCityId)> & AfterTown) override;
+    void Update(FCityId Town, const FTownInput & Input) override;
+    void ForgetRemovedBuildings() override;
 
-    std::vector<FCityId> GetUndecided(FWizardId) const override { return {}; }
-    void SetChoosesProducts(FWizardId, bool) override {}
-    void SetBonus(FWizardId, const FTownBonus &) override {}
+    std::vector<FCityId> GetUndecided(FWizardId Wizard) const override;
+    void SetChoosesProducts(FWizardId Wizard, bool bChooses) override;
+    void SetBonus(FWizardId Wizard, const FTownBonus & Bonus) override;
 
     void TakeOver(std::vector<FTown> InTowns, std::vector<FCapital> InCapitals) override;
     void Overwrite(const FTown & Town) override;
@@ -59,12 +67,75 @@ public:
     void Serialize(FArchive & Archive) override;
 
 private:
-    FTown & Change(FCityId Town);
+    struct FWizardBonus
+    {
+        FWizardId Wizard;
+        FTownBonus Bonus;
 
+        void Serialize(FArchive & Archive) { Archive << Wizard << Bonus; }
+    };
+
+    // An unknown ID is a bug of the caller: then it is an empty town, and a change goes nowhere.
+    const FTown & Get(FCityId Town) const;
+    FTown & Change(FCityId Town);
+    bool IsValid(const FTown & Town) const;
+    bool IsValid() const;
+
+    // What the calculations need, collected from here and the other modules
+    FTownFacts GetFacts(const FTown & Town, const FTownInput & Input) const;
+    void AddFactsAboutOwner(FTownFacts & Facts, const FTown & Town) const;
+    int GetRoadTradePercent(const FTown & Town, const ITownMap & Map) const;
+    int CountGarrison(const FTown & Town) const;
+    FTownBonus GetBonus(FWizardId Wizard) const;
+
+    std::vector<EBuilding> DestroyBuildings(FTown & Town, int Percent) const;
+    void UpdateOutput(FTown & Town, const FTownInput & Input) const;
+    void Report(FTownReport::EKind Kind, const FTown & Town, const FProduct & Product = {}) const;
+
+    // Products
+    bool HasRequirements(const FTown & Town, const FProduct & Product, const std::vector<FProduct> & Queue) const;      // without the land
+    bool HasLandFor(const FTown & Town, const FProduct & Product, const ITownMap & Map) const;
+    FCanProduce MakeTest(const FTown & Town, const ITownMap & Map) const;       // the arguments must live as long as the result
+    int CalculateCost(const FTown & Town, const FProduct & Product, const FTownInput & Input) const;
+    int CalculateCostLeft(const FTown & Town, const FTownInput & Input) const;
+
+    bool ChoosesProducts(FWizardId Wizard) const;
+    // The computer has no queue, it is asked for every single product.
+    bool IsLedByComputer(const FTown & Town) const;
+    void SynchronizeQueue(FTown & Town) const;
+    void StartNextProduct(FTown & Town, const FTownInput & Input) const;
+    void SkipProduct(FTown & Town) const;
+    void TakeFromQueue(FTown & Town) const;
+    void DropImpossibleProducts(FTown & Town, const FTownInput & Input) const;
+    void DropProductWithoutBuildings(FTown & Town) const;
+
+    // The parts of Grow(). Index in Towns: the town there can be another one afterwards.
+    void GrowOutpost(FTown & Town, size_t Index, const FTownInput & Input);
+    void DevelopOutpost(size_t Index, const FTownInput & Input);
+    void BecomeTown(FTown & Town, const FTownInput & Input) const;
+    void ChangePopulation(FTown & Town, const FTownInput & Input);
+    void AddCitizen(FTown & Town, const FTownFacts & Facts) const;
+    void LoseCitizen(FTown & Town) const;
+    void Produce(size_t Index, const FTownInput & Input);
+    void FinishBuilding(FTown & Town, const FTownInput & Input) const;
+    void FinishUnit(size_t Index, const FTownInput & Input);
+    bool CreateUnit(const FTown & Town, const FTownInput & Input) const;
+    void SendSettlers(FTown & Town);
+    void MakeRoomAt(FMapPosition Position) const;
+
+    const FTownTables & Tables;
+    const FUnitTypeTable & UnitTypes;
+    const FGameSettings & Settings;
+    IWizards & Wizards;
+    IUnits & Units;
+    IRandom & Random;
     FIdGenerator & Ids;
+    FGameEvents & Events;
 
     std::vector<FTown> Towns;               // in the order they were founded
     std::vector<FCapital> Capitals;
+    std::vector<FWizardBonus> Bonuses;
+    std::vector<FWizardId> Choosers;        // of their own products, see SetChoosesProducts()
     FTown Nowhere;
 };
 
