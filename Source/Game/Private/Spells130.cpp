@@ -25,6 +25,7 @@
 #include "DIPLOMAC.h"
 #include "Explore.h"
 #include "CITYCALC.h"
+#include "OldGameUnits.h"
 #include "MainScr_Maps.h"
 #include "MOM_DEF.h"
 #include "AISPELL.h"
@@ -269,7 +270,7 @@ int16_t Cast_Death_Wish(int16_t player_idx)
 
         m_item_wp = _UNITS[itr].wp;
 
-        Kill_Unit(itr, kt_Normal);
+        OldGameBridge::KillUnit(itr, EUnitLoss::Killed);
 
         Player_Process_Item_Pool(owner_idx, item_count, &item_list[0]);
 
@@ -403,7 +404,7 @@ int16_t Cast_Great_Unsummoning(int16_t player_idx)
 
         }
 
-        Kill_Unit(itr, kt_Normal);
+        OldGameBridge::KillUnit(itr, EUnitLoss::Killed);
 
     }
 

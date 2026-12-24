@@ -1,40 +1,32 @@
-// Units against the old functions it replaces, on real worlds. Some of the turns get what is rare in a game: enchantments, mutations, damage,
-// full squares, heroes with items, Time Stop and overland enchantments.
+// Units against the old functions that look for units on a square, on real worlds and with units moved together.
 
 #include <algorithm>
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <functional>
 #include <iterator>
-#include <map>
 #include <memory>
-#include <optional>
 #include <random>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
 
+#include "IHeroes.h"
+#include "IItems.h"
+#include "IUnits.h"
+#include "IWizards.h"
 #include "OldGameBridge.h"
-#include "OldGameHeroes.h"
-#include "OldGameItems.h"
-#include "OldGameUnits.h"
+#include "RandomGenerator.h"
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
-#include "random.h"
 
 #include "CITYCALC.h"
-#include "ItemMake.h"
-#include "NEXTTURN.h"
-#include "Spells129.h"
 #include "WZD_o059.h"
 
-#include "Support/EmptyModules.h"
 #include "Support/OldGame.h"
 
 namespace
@@ -55,114 +47,22 @@ void RestoreBytes(const std::vector<char> & Bytes, T * Data)
 }
 
 
-// Everything the functions here change. Much faster than a snapshot of the whole world.
-class FOldState
-{
-public:
-    FOldState()
-        : Units(CopyBytes(_UNITS, NUM_UNITS)), Players(CopyBytes(_players, NUM_PLAYERS)), Items(CopyBytes(_ITEMS, NUM_ITEMS))
-        , HeroNames(CopyBytes(hero_names_table, NUM_HERO_TYPES)), Cities(CopyBytes(_CITIES, static_cast<size_t>(_cities)))
-        , UnitCount(_units), TimeStop(g_timestop_player_num), Difficulty(_difficulty), Turn(_turn), Seed(Get_Random_Seed())
-    {
-        for(int Player = 0; Player < _num_players; Player++)
-        {
-            Heroes.push_back(CopyBytes(_HEROES2[Player], 1));
-        }
-    }
-
-    void Restore() const
-    {
-        RestoreBytes(Units, _UNITS);
-        RestoreBytes(Players, _players);
-        RestoreBytes(Items, _ITEMS_writable);
-        RestoreBytes(HeroNames, hero_names_table);
-        RestoreBytes(Cities, _CITIES);
-        for(size_t Player = 0; Player < Heroes.size(); Player++)
-        {
-            RestoreBytes(Heroes[Player], _HEROES2_writable[Player]);
-        }
-        _units_writable = UnitCount;
-        g_timestop_player_num = TimeStop;
-        _difficulty = Difficulty;
-        _turn = Turn;
-        Set_Random_Seed(Seed);
-        OldGameBridge::TakeOverGame();
-    }
-
-private:
-    std::vector<char> Units;
-    std::vector<char> Players;
-    std::vector<char> Items;
-    std::vector<char> HeroNames;
-    std::vector<char> Cities;
-    std::vector<std::vector<char>> Heroes;
-    int16_t UnitCount;
-    int16_t TimeStop;
-    int16_t Difficulty;
-    int16_t Turn;
-    uint32_t Seed;
-};
-
-
-// The heroes of the old game, but changes stay here, so they can be compared.
-class FCopiedHeroes final : public FEmptyHeroes
-{
-public:
-    FCopiedHeroes()
-    {
-        for(int Player = 0; Player < _num_players; Player++)
-        {
-            for(int Type = 0; Type < NUM_HERO_TYPES; Type++)
-            {
-                const FWizardId Wizard = OldGameBridge::ToWizardId(Player);
-                Heroes[{Wizard, Type}] = OldGameBridge::ReadHero(Wizard, static_cast<EUnitType>(Type));
-            }
-        }
-    }
-
-    const FHero & Get(FWizardId Wizard, EUnitType Type) const override { return Heroes.at({Wizard, ToIndex(Type)}); }
-    void Set(FWizardId Wizard, EUnitType Type, const FHero & Hero) override { Heroes.at({Wizard, ToIndex(Type)}) = Hero; }
-
-private:
-    std::map<std::pair<FWizardId, int>, FHero> Heroes;
-};
-
-
 // The new module, filled from the old world
 struct FNewUnits
 {
-    FNewUnits()
-    {
-        for(int Player = 1; Player <= NEUTRAL_PLAYER_IDX; Player++)
-        {
-            Units->SetUpkeepPercent(OldGameBridge::ToWizardId(Player), (_difficulty == god_Impossible) ? 50 : ((_difficulty == god_Hard) ? 75 : 100));
-        }
-    }
-
-    std::vector<FUnit> GetAll() const
-    {
-        std::vector<FUnit> Result;
-        for(const FUnitId Id : Units->GetAll())
-        {
-            Result.push_back(*Units->Find(Id));
-        }
-        return Result;
-    }
-
     static const FUnitTypeTable & GetUnitTypes()
     {
         static const FUnitTypeTable UnitTypes = OldGameBridge::MakeUnitTypeTable();
         return UnitTypes;
     }
 
-    const FOverlandEnchantmentSet Enchantments = OldGameBridge::ReadOverlandEnchantments();
     const std::unique_ptr<IWizards> Wizards = OldGameBridge::CreateWizards();
+    const std::unique_ptr<IHeroes> Heroes = OldGameBridge::CreateHeroes();
     const std::unique_ptr<IItems> Items = OldGameBridge::CreateItems();
     const std::unique_ptr<IRandom> Generator = OldGameBridge::CreateRandom();
-    FCopiedHeroes Heroes;
     FIdGenerator Ids;
     FGameEvents Events;
-    const std::unique_ptr<IUnits> Units = CreateUnits(GetUnitTypes(), *Wizards, Heroes, *Items, *Generator, Ids, Events, OldGameBridge::ReadUnits());
+    const std::unique_ptr<IUnits> Units = CreateUnits(GetUnitTypes(), *Wizards, *Heroes, *Items, *Generator, Ids, Events, OldGameBridge::ReadUnits());
 };
 
 
@@ -180,107 +80,12 @@ std::vector<FUnitId> ToUnitIds(const int16_t * Slots, int Count)
 }
 
 
-// The IDs of the old game are the slots, which shift when a unit goes.
-std::vector<FUnit> WithoutIds(std::vector<FUnit> Units)
-{
-    for(FUnit & Unit : Units)
-    {
-        Unit.Id = FUnitId();
-    }
-    return Units;
-}
-
-
-void ExpectSameUnits(const std::vector<FUnit> & New, const std::vector<FUnit> & Old)
-{
-    ASSERT_EQ(New.size(), Old.size());
-    for(size_t Index = 0; Index < New.size(); Index++)
-    {
-        const FUnit & Left = New[Index];
-        const FUnit & Right = Old[Index];
-        ASSERT_EQ(Left, Right) << "unit " << Index << " of " << New.size() << " type " << ToIndex(Left.Type) << " level " << Left.Level << "/" << Right.Level
-            << " experience " << Left.Experience << "/" << Right.Experience << " damage " << Left.Damage << "/" << Right.Damage << " moves "
-            << Left.Moves << "/" << Right.Moves << " mutations " << static_cast<int>(Left.Mutations) << "/" << static_cast<int>(Right.Mutations);
-    }
-}
-
-
 class FUnitsAgainstOldGame : public testing::TestWithParam<int>
 {
 protected:
     // 0 to Count - 1. Not the generator of the game, which must stay as it is.
     int Pick(int Count) { return static_cast<int>(Dice() % static_cast<uint32_t>(Count)); }
     bool Maybe(int Percent) { return Pick(100) < Percent; }
-
-    void HireHeroes()
-    {
-        for(int16_t Player = 0; Player < _num_players; Player++)
-        {
-            while(Maybe(80) && (OldGameBridge::FindFreeHeroSlot(Player) != ST_UNDEFINED))
-            {
-                const int16_t Slot = OldGameBridge::FindFreeHeroSlot(Player);
-                int16_t Type = 0;
-                do
-                {
-                    Type = static_cast<int16_t>(Pick(NUM_HERO_TYPES));
-                }
-                while(_HEROES2[Player]->heroes[Type].Level < 0);
-                OldGameBridge::HireHero(Player, Type);
-                OldGameBridge::SetHeroGone(Player, Type);
-                _HEROES2_writable[Player]->heroes[Type].abilities = static_cast<uint32_t>(Dice()) & static_cast<uint32_t>(Dice());
-                for(TOldUnitField<int16_t> & Item : _players[Player].Heroes[Slot].Items)
-                {
-                    Item = Maybe(60) ? OldGameBridge::MakeItem(0, Player, 0) : static_cast<int16_t>(ST_UNDEFINED);
-                    if(Item != ST_UNDEFINED)
-                    {
-                        _ITEMS_writable[Item].powers = static_cast<uint32_t>(Dice()) & static_cast<uint32_t>(Dice()) & static_cast<uint32_t>(Dice());
-                        _ITEMS_writable[Item].moves2 = static_cast<int8_t>(Pick(3) * 2);
-                    }
-                }
-            }
-        }
-    }
-
-    void ChangeWizards()
-    {
-        for(int Player = 0; Player < _num_players; Player++)
-        {
-            s_WIZARD & Wizard = _players[Player];
-            Wizard.warlord = Maybe(30) ? 1 : 0;
-            Wizard.alchemy = Maybe(30) ? 1 : 0;
-            Wizard.conjurer = Maybe(30) ? 1 : 0;
-            Wizard.charismatic = Maybe(30) ? 1 : 0;
-            Wizard.fame = static_cast<uint16_t>(Pick(80));
-            for(const EOverlandEnchantment Enchantment : {EOverlandEnchantment::Crusade, EOverlandEnchantment::HerbMastery, EOverlandEnchantment::CharmOfLife,
-                EOverlandEnchantment::WindMastery, EOverlandEnchantment::JustCause, EOverlandEnchantment::ChaosSurge})
-            {
-                Wizard.Globals[ToIndex(Enchantment)] = static_cast<int8_t>(Maybe(30) ? (Player + 1) : 0);
-            }
-        }
-        g_timestop_player_num = static_cast<int16_t>(Maybe(30) ? (1 + Pick(_num_players)) : 0);
-        _difficulty = static_cast<int16_t>(god_Normal + Pick(3));
-    }
-
-    void ChangeUnits()
-    {
-        constexpr std::array Levels = {0, 19, 20, 59, 60, 119, 120, 199, 299, 449, 599, 999, 1000};
-        for(int Slot = 0; Slot < _units; Slot++)
-        {
-            s_UNIT & Unit = _UNITS[Slot];
-            Unit.enchantments = Maybe(50) ? (static_cast<uint32_t>(Dice()) & static_cast<uint32_t>(Dice())) : 0;
-            const int Mutations = Maybe(50) ? (Pick(64) << 2) : 0;
-            Unit.mutations = static_cast<int8_t>(Pick(4) | (Mutations & Pick(256)));
-            Unit.XP = static_cast<int16_t>(Levels[static_cast<size_t>(Pick(static_cast<int>(Levels.size())))]);
-            Unit.Level = static_cast<int8_t>(Pick(9));
-            Unit.Damage = static_cast<int8_t>(Maybe(60) ? Pick(Maybe(10) ? 128 : 25) : 0);
-            Unit.moves2 = static_cast<int8_t>(Pick(9));
-            Unit.Status = static_cast<int8_t>(Pick(12));
-            if((Unit.Hero_Slot == ST_UNDEFINED) && Maybe(40))
-            {
-                Unit.type = static_cast<uint8_t>(ToIndex(EUnitType::Trireme) + Pick(NUM_UNIT_TYPES - ToIndex(EUnitType::Trireme)));
-            }
-        }
-    }
 
     static int CountUnitsAt(int X, int Y)
     {
@@ -293,7 +98,7 @@ protected:
         for(int Slot = 0; Slot < _units; Slot++)
         {
             s_UNIT & Unit = _UNITS[Slot];
-            while(CountUnitsAt(Unit.wx, Unit.wy) > MAX_STACK)       // new heroes
+            while(CountUnitsAt(Unit.wx, Unit.wy) > MAX_STACK)
             {
                 Unit.wx = static_cast<int8_t>(Pick(WORLD_WIDTH));
                 Unit.wy = static_cast<int8_t>(Pick(WORLD_HEIGHT));
@@ -313,44 +118,9 @@ protected:
         }
     }
 
-    void AddWhatIsRare()
-    {
-        HireHeroes();
-        ChangeWizards();
-        ChangeUnits();
-        MoveTogether();
-        ChangeUnits();
-    }
-
-    // Runs the old and the new code on the same world, with the same random numbers. The old world is as before afterwards.
-    template<typename TOldCode, typename TNewCode>
-    void Compare(TOldCode OldCode, TNewCode NewCode)
-    {
-        const FOldState Before;
-        OldCode();
-        Delete_Dead_Units();
-        const std::vector<FUnit> OldUnits = WithoutIds(OldGameBridge::ReadUnits());
-        const std::vector<FItem> OldItems = OldGameBridge::ReadItems();
-        const uint32_t OldSeed = Get_Random_Seed();
-        Before.Restore();
-
-        FNewUnits New;
-        NewCode(New);
-        ExpectSameUnits(WithoutIds(New.GetAll()), OldUnits);
-        EXPECT_EQ(OldGameBridge::ReadItems(), OldItems);
-        EXPECT_EQ(Get_Random_Seed(), OldSeed);
-        Before.Restore();
-    }
-
     void CompareSquares();
-    void CompareWeakest();
-    void CompareLosses();
-    void CompareAll();
 
     std::mt19937 Dice{static_cast<uint32_t>(GetParam())};
-
-    int WeakestCount = 0;
-    int LostHeroCount = 0;
 };
 
 
@@ -391,142 +161,6 @@ void FUnitsAgainstOldGame::CompareSquares()
 }
 
 
-// Neutral units, because the old code kills these at once and does not look for another square.
-void FUnitsAgainstOldGame::CompareWeakest()
-{
-    const FOldState Before;
-    const int Size = MAX_STACK + Pick(2);       // the old code has no room for more
-    const int First = Pick(std::max(_units - Size, 1));
-    const int Last = std::min<int>(First + Size, _units);
-    for(int Slot = First; Slot < Last; Slot++)
-    {
-        s_UNIT & Unit = _UNITS[Slot];
-        if(Unit.Hero_Slot == ST_UNDEFINED)
-        {
-            Unit.owner_idx = NEUTRAL_PLAYER_IDX;
-            Unit.wx = 7;
-            Unit.wy = 0;        // nobody goes to the top row
-            Unit.wp = 0;
-            Unit.enchantments = 0;
-            Unit.mutations = 0;
-            Unit.Level = 1;
-        }
-    }
-    const std::optional<FUnitId> Weakest = FNewUnits().Units->FindWeakestOfTooMany({{7, 0}, EPlane::Arcanus});
-    for(int16_t Slot = 0; Slot < _units; Slot++)
-    {
-        if((_UNITS[Slot].wx == 7) && (_UNITS[Slot].wy == 0) && (_UNITS[Slot].wp == 0))
-        {
-            Evict_Weakest_Unit(Slot);
-            break;
-        }
-    }
-    std::optional<FUnitId> Killed;
-    for(int Slot = 0; Slot < _units; Slot++)
-    {
-        if(_UNITS[Slot].owner_idx == ST_UNDEFINED)
-        {
-            Killed = ToUnitId(Slot);
-        }
-    }
-    EXPECT_EQ(Weakest, Killed);
-    WeakestCount += Weakest ? 1 : 0;
-    Before.Restore();
-}
-
-
-void FUnitsAgainstOldGame::CompareLosses()
-{
-    for(const EUnitLoss Loss : {EUnitLoss::Killed, EUnitLoss::Dismissed, EUnitLoss::Destroyed})
-    {
-        std::vector<int16_t> Lost;
-        for(int16_t Slot = 0; Slot < _units; Slot++)
-        {
-            if(Maybe((_UNITS[Slot].Hero_Slot != ST_UNDEFINED) ? 50 : 5))
-            {
-                Lost.push_back(Slot);
-            }
-        }
-        const std::vector<FUnit> Units = OldGameBridge::ReadUnits();
-        std::vector<FHero> OldHeroes;
-        std::vector<std::pair<std::string, int>> OldNames;
-        const auto GetHeroes = [&](const IHeroes & Heroes)
-        {
-            std::vector<FHero> Result;
-            for(const int16_t Slot : Lost)
-            {
-                const FUnit & Unit = Units[static_cast<size_t>(Slot)];
-                if(Unit.Hero)
-                {
-                    Result.push_back(Heroes.Get(Unit.Owner, Unit.Type));
-                }
-            }
-            return Result;
-        };
-        const auto IsRemembered = [&](const FUnit & Unit)
-        {
-            return Unit.Hero && (Unit.Owner == OldGameBridge::ToWizardId(HUMAN_PLAYER_IDX))
-                && ((Loss != EUnitLoss::Destroyed) || (Unit.Type == EUnitType::HeroChosen));
-        };
-        Compare(
-            [&]
-            {
-                for(const int16_t Slot : Lost)
-                {
-                    Kill_Unit(Slot, static_cast<int16_t>(Loss));
-                }
-                OldHeroes = GetHeroes(*OldGameBridge::CreateHeroes());
-                for(const int16_t Slot : Lost)
-                {
-                    if(IsRemembered(Units[static_cast<size_t>(Slot)]))
-                    {
-                        const s_INACTV_HERO & Hero = hero_names_table[_UNITS[Slot].type];
-                        OldNames.emplace_back(Hero.name, Hero.experience_points);
-                    }
-                }
-            },
-            [&](FNewUnits & New)
-            {
-                for(const int16_t Slot : Lost)
-                {
-                    New.Units->Remove(ToUnitId(Slot), Loss);
-                }
-                std::vector<std::pair<std::string, int>> NewNames;
-                for(const int16_t Slot : Lost)
-                {
-                    const FUnit & Unit = Units[static_cast<size_t>(Slot)];
-                    if(IsRemembered(Unit))
-                    {
-                        const FHero & Hero = New.Heroes.Get(Unit.Owner, Unit.Type);
-                        NewNames.emplace_back(Hero.Name, Hero.Experience);
-                    }
-                }
-                EXPECT_EQ(NewNames, OldNames);
-
-                // The old code keeps name and experience elsewhere.
-                std::vector<FHero> NewHeroes = GetHeroes(New.Heroes);
-                for(std::vector<FHero> * Heroes : {&NewHeroes, &OldHeroes})
-                {
-                    for(FHero & Hero : *Heroes)
-                    {
-                        Hero.Name.clear();
-                        Hero.Experience = 0;
-                    }
-                }
-                LostHeroCount += static_cast<int>(NewHeroes.size());
-                EXPECT_EQ(NewHeroes, OldHeroes);
-            });
-    }
-}
-
-
-void FUnitsAgainstOldGame::CompareAll()
-{
-    CompareSquares();
-    CompareWeakest();
-    CompareLosses();
-}
-
 } // namespace
 
 
@@ -539,22 +173,18 @@ TEST_P(FUnitsAgainstOldGame, EveryTurn)
         SCOPED_TRACE("turn " + std::to_string(Turn));
         // Restoring numbers the items anew, so they get these numbers before anything is read.
         OldGameBridge::TakeOverGame();
-        CompareAll();
-        const FOldState Before;
-        AddWhatIsRare();
+        CompareSquares();
+        const std::vector<char> Before = CopyBytes(_UNITS, NUM_UNITS);
+        MoveTogether();
+        CompareSquares();
+        RestoreBytes(Before, _UNITS);
         OldGameBridge::TakeOverGame();
-        CompareAll();
-        Before.Restore();
         if(HasFailure())
         {
             return;
         }
         FOldGame::PlayTurn();
     }
-
-    // The rare cases must really have been there.
-    EXPECT_GT(WeakestCount, 10);
-    EXPECT_GT(LostHeroCount, 100);
 }
 
 INSTANTIATE_TEST_SUITE_P(Seeds, FUnitsAgainstOldGame, testing::Values(12345, 777, 42));

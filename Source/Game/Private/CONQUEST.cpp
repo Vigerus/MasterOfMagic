@@ -30,6 +30,7 @@ Module: ERIC
 
 #include "City_ovr55.h"
 #include "CITYCALC.h"
+#include "OldGameUnits.h"
 #include "Combat.h"
 #include "DIPLOMAC.h"
 #include "MainScr.h"  /* Allocate_Reduced_Map(); Play_Background_Music() */
@@ -261,11 +262,11 @@ void Resolve_Wizard_Conquest(int16_t loser_Idx, int16_t winner_idx, int16_t city
                 {
                     if((_unit_type_table[_UNITS[troops[itr_troops]].type].Abilities & UA_FANTASTIC) != 0)
                     {
-                        Kill_Unit(troops[itr_troops], kt_Dismissed);
+                        OldGameBridge::KillUnit(troops[itr_troops], EUnitLoss::Dismissed);
                     }
                     else if(_UNITS[troops[itr_troops]].Hero_Slot != -1)
                     {
-                        Kill_Unit(troops[itr_troops], kt_Dismissed);
+                        OldGameBridge::KillUnit(troops[itr_troops], EUnitLoss::Dismissed);
                     }
                     else
                     {
@@ -297,7 +298,7 @@ void Resolve_Wizard_Conquest(int16_t loser_Idx, int16_t winner_idx, int16_t city
     {
         if(_UNITS[itr_units].owner_idx == loser_Idx)
         {
-            Kill_Unit(itr_units, kt_Dismissed);
+            OldGameBridge::KillUnit(itr_units, EUnitLoss::Dismissed);
         }
     }
     /* OGBUG  the loser's casting_spell_idx / casting_cost_remaining are not cleared, and All_Players_Apply_Spell_Casting() runs for every player with no fortress test: an eliminated wizard's spell in progress keeps advancing and can complete */

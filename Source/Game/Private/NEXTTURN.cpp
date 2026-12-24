@@ -2191,7 +2191,7 @@ void WIZ_MatchFoodUpkeep(int16_t player_idx, int16_t food_excess, int16_t food_u
                         msg_unit_lost[msg_unit_lost_ctr].Cause = 4;
                         msg_unit_lost_ctr++;
                     }
-                    Kill_Unit(troops[itr_troops], kt_Normal);
+                    OldGameBridge::KillUnit(troops[itr_troops], EUnitLoss::Killed);
                 }
             }
 
@@ -2206,7 +2206,7 @@ void WIZ_MatchFoodUpkeep(int16_t player_idx, int16_t food_excess, int16_t food_u
                 msg_unit_lost_ctr++;
             }
 
-            Kill_Unit(itr_units, kt_Dismissed);
+            OldGameBridge::KillUnit(itr_units, EUnitLoss::Dismissed);
             
         }
 
@@ -2259,7 +2259,7 @@ int16_t WIZ_MatchGoldUpkeep(int16_t player_idx, int16_t gold_upkeep)
                             msg_unit_lost[msg_unit_lost_ctr].Cause = 4;
                             msg_unit_lost_ctr++;
                         }
-                        Kill_Unit(troops[itr_troops], kt_Normal);
+                        OldGameBridge::KillUnit(troops[itr_troops], EUnitLoss::Killed);
 
                     }
                 }
@@ -2274,7 +2274,7 @@ int16_t WIZ_MatchGoldUpkeep(int16_t player_idx, int16_t gold_upkeep)
                     msg_unit_lost_ctr++;
                 }
 
-                Kill_Unit(itr_units, kt_Dismissed);
+                OldGameBridge::KillUnit(itr_units, EUnitLoss::Dismissed);
 
             }
         }
@@ -2388,7 +2388,7 @@ int16_t WIZ_DisbandSummons(int16_t player_idx, int16_t mana_upkeep)
                         msg_unit_lost[msg_unit_lost_ctr].Cause = 4;
                         msg_unit_lost_ctr++;
                     }
-                    Kill_Unit(troops[itr_troops], kt_Normal);
+                    OldGameBridge::KillUnit(troops[itr_troops], EUnitLoss::Killed);
 
                 }
             }
@@ -2402,7 +2402,7 @@ int16_t WIZ_DisbandSummons(int16_t player_idx, int16_t mana_upkeep)
                 msg_unit_lost[msg_unit_lost_ctr].Cause = 2;
                 msg_unit_lost_ctr++;
             }
-            Kill_Unit(itr_units, kt_Dismissed);
+            OldGameBridge::KillUnit(itr_units, EUnitLoss::Dismissed);
 
         }
     }
@@ -3951,7 +3951,7 @@ void AI_Kill_Lame_Units(void)
                     if(_unit_type_table[_UNITS[troops[itr_troops]].type].cost < (_players[_CITIES[itr_cities].owner_idx].average_unit_cost / 2))
                     {
 
-                        Kill_Unit(troops[itr_troops], kt_Normal);
+                        OldGameBridge::KillUnit(troops[itr_troops], EUnitLoss::Killed);
 
                         did_remove_unit = ST_TRUE;
 
@@ -4001,7 +4001,7 @@ void AI_Kill_Lame_Units(void)
             )
             {
 
-                Kill_Unit(itr_units, kt_Normal);
+                OldGameBridge::KillUnit(itr_units, EUnitLoss::Killed);
 
                 GUI_Multipurpose_Int++;
 

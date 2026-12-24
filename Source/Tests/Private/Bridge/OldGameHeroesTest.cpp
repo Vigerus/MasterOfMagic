@@ -126,7 +126,7 @@ TEST(FOldGameHeroes, FollowTheOldCode)
         const int16_t Unit = static_cast<int16_t>(_units - 1);
         const std::string Name(_players[Player].Heroes[_UNITS[Unit].Hero_Slot].name);
         _UNITS[Unit].XP = 1000;
-        Kill_Unit(Unit, kt_Normal);
+        OldGameBridge::KillUnit(Unit, EUnitLoss::Killed);
         EXPECT_EQ(Hero.Level, 8);           // positive: he offers himself again
         EXPECT_EQ(OldGameBridge::CountDeadHeroes(Player), 0);
         EXPECT_TRUE(OldGameBridge::AreHeroesInStep());
@@ -139,7 +139,7 @@ TEST(FOldGameHeroes, FollowTheOldCode)
         OldGameBridge::HireHero(Player, Type);
         EXPECT_EQ(Hero.Level, HL_GRANDLORD);
         EXPECT_EQ(_UNITS[_units - 1].Level, HL_GRANDLORD);
-        Kill_Unit(static_cast<int16_t>(_units - 1), kt_Disappeared);
+        OldGameBridge::KillUnit(_units - 1, EUnitLoss::Destroyed);
         EXPECT_EQ(Hero.Level, -20);
         EXPECT_TRUE(OldGameBridge::AreHeroesInStep());
     }
@@ -227,7 +227,7 @@ TEST(FOldGameHeroes, NobodyComesWithoutAFreeSlot)
     EXPECT_EQ(OldGameBridge::CountDeadHeroes(Person), 1);
     ExpectAllInStep();
 
-    Kill_Unit(static_cast<int16_t>(_units - 3), kt_Normal);
+    OldGameBridge::KillUnit(_units - 3, EUnitLoss::Killed);
     EXPECT_EQ(OldGameBridge::FindFreeHeroSlot(Person), NUM_HERO_SLOTS - 3);
 }
 

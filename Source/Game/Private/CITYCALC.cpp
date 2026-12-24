@@ -349,91 +349,6 @@ e.g.,
         |-> Kill_Unit(unit_idx, 1)
 
 */
-/*
-kill_type
-    e_KILL_TYPE
-        kt_Normal, kt_Dismissed, kt_Disappeared
-*/
-void Kill_Unit(int16_t unit_idx, int16_t kill_type)
-{
-    int16_t itr;
-    int16_t unit_owner_idx;
-
-    unit_owner_idx = _UNITS[unit_idx].owner_idx;
-
-    _UNITS[unit_idx].Level = (int8_t)Unit_Base_Level(unit_idx);
-
-    // ¿ removal type 1 is "Dismiss" ?
-    // ...can be resurected or reincarnated
-    if((kill_type == kt_Dismissed) || (_UNITS[unit_idx].type == ToIndex(EUnitType::HeroChosen)))
-    {
-
-        UNITS_FINISHED(unit_idx, ST_TRUE);
-
-        if(_UNITS[unit_idx].Hero_Slot > -1)
-        {
-
-            for(itr = 0; itr < NUM_HERO_ITEMS; itr++)
-            {
-
-                if(_players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].Items[itr] > ST_UNDEFINED)
-                {
-
-                    OldGameBridge::RemoveItem(_players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].Items[itr]);
-
-                }
-
-                _players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].Items[itr] = ST_UNDEFINED;
-
-            }
-
-            _players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].unit_idx = ST_UNDEFINED;
-
-            OldGameBridge::SetHeroLost(_UNITS[unit_idx].owner_idx, _UNITS[unit_idx].type, _UNITS[unit_idx].Level, _UNITS[unit_idx].XP,
-                _players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].name);
-
-        }
-    }
-    else  /* ((kill_type != 1) && (_UNITS[unit_idx].type != EUnitType::HeroChosen)) */
-    {
-
-        UNITS_FINISHED(unit_idx, ST_TRUE);
-
-        if(_UNITS[unit_idx].Hero_Slot > -1)
-        {
-
-            for(itr = 0; itr < NUM_HERO_ITEMS; itr++)
-            {
-                _players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].Items[itr] = ST_UNDEFINED;
-            }
-
-            _players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].unit_idx = ST_UNDEFINED;
-
-            if(kill_type != kt_Disappeared)  /* ¿ must be type 0 kt_Normal ? */
-            {
-
-                OldGameBridge::SetHeroLost(_UNITS[unit_idx].owner_idx, _UNITS[unit_idx].type, _UNITS[unit_idx].Level, _UNITS[unit_idx].XP,
-                    _players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].name);
-
-            }
-            else  /* type 2 */
-            {
-
-                OldGameBridge::SetHeroGone(_UNITS[unit_idx].owner_idx, _UNITS[unit_idx].type);
-
-            }
-
-        }
-
-    }
-
-    UNITS_OWNER(unit_idx, ST_UNDEFINED);
-
-    UNITS_WP(unit_idx, ST_UNDEFINED);  // ¿ here because `wp = 9` is used for dead combat summon units ?
-
-}
-
-
 // WZD o120p14
 // drake178: UU_BYTE_SortDescnd()
 // UU_BYTE_SortDescnd()
@@ -513,51 +428,6 @@ int16_t City_Gold_Mainanence(int16_t city_idx)
 }
 
 
-// WZD o120p24
-int16_t Unit_Base_Level(int16_t unit_idx)
-{
-    int16_t level = 0;
-    int16_t itr = 0;
-    level = _UNITS[unit_idx].Level;
-    if(_UNITS[unit_idx].type < spell_data_table[ToIndex(ESpell::MagicSpirit)].unit_type)
-    {
-        for(itr = 0; itr < 4; itr++)
-        {
-            if(_UNITS[unit_idx].XP >= TBL_Experience[itr])
-            {
-                level = itr;
-            }
-        }
-        if(_UNITS[unit_idx].Hero_Slot <= -1)
-        {
-            if(_UNITS[unit_idx].XP >= TBL_Experience[UL_ELITE])
-            {
-                _UNITS[unit_idx].XP = TBL_Experience[UL_ELITE];
-            }
-        }
-        else
-        {
-            for(itr = 4; itr < 9; itr++)
-            {
-                if(_UNITS[unit_idx].XP >= TBL_Experience[itr])
-                {
-                    level = itr;
-                }
-            }
-            if(_UNITS[unit_idx].XP >= TBL_Experience[HL_DEMIGOD])
-            {
-                _UNITS[unit_idx].XP = TBL_Experience[HL_DEMIGOD];
-            }
-        }
-    }
-    if(level > UNIT_LEVEL_MAX)
-    {
-        level = UNIT_LEVEL_MAX;
-    }
-    return level;
-}
-
-
 // WZD o120p25
 void Evict_Unit_With_Message(int16_t unit_idx)
 {
@@ -587,80 +457,21 @@ void Evict_Unit_With_Message(int16_t unit_idx)
 
 
 // WZD o120p26
-/**
- * @brief Resolves stack overflow on a square by evicting the weakest unit.
- *
- * @details
- * This helper enforces the maximum stack size after unit placement/movement by
- * inspecting all units on the acting unit's square. If the square contains more than
- * @c MAX_STACK units, the function computes a simple "weakness" score for each
- * unit and removes one candidate.
- *
- * Selection algorithm:
- * 1. Read the acting unit's coordinates (@c wx/@c wy/@c wp).
- * 2. Gather all units on that square via @c Army_At_Square_1().
- * 3. If troop count exceeds @c MAX_STACK, compute score per unit as:
- *    @code
- *    Unit_Gold_Upkeep(unit) + Unit_Mana_Upkeep(unit) + unit_level
- *    @endcode
- * 4. Choose the lowest-scoring unit as the eviction target.
- *    Ties are resolved in favor of the later-iterated unit due to
- *    @c <= comparison in the selection check.
- * 5. Remove the selected unit:
- *    - Non-neutral owner: push off square with logging via @c Evict_Unit_With_Message().
- *    - Neutral owner: dismiss immediately via @c Kill_Unit(..., kt_Dismissed).
- *
- * @param unit_idx Index of the reference unit whose current square is checked for
- *                 stack overflow.
- *
- * @return This function returns no value.
- *
- * @note The temporary troop list is sized to 10 entries, while the stack cap is
- *       defined by @c MAX_STACK.
- * @note The selection metric is a heuristic and does not directly account for
- *       combat abilities beyond upkeep and current level.
- * @note Neutral and non-neutral removals use different paths, which affects
- *       downstream reporting/logging behavior.
- *
- * @see Army_At_Square_1(), Evict_Unit_With_Message(), Kill_Unit(), Unit_Gold_Upkeep(), Unit_Mana_Upkeep()
- */
+// A neutral one dies at once. The others look for another square.
 void Evict_Weakest_Unit(int16_t unit_idx)
 {
-    int16_t troops[10] = { 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB, 0xBB };
-    int16_t unit_wp = 0;
-    int16_t unit_wy = 0;
-    int16_t unit_wx = 0;
-    int16_t troop_count = 0;
-    int16_t lowest_trooper_idx = 0;
-    int16_t trooper_value = 0;
-    int16_t lowest_trooper_value = 0;
-    int16_t itr_troops = 0;
-    lowest_trooper_idx   = -999;
-    lowest_trooper_value =  999;
-    unit_wx = _UNITS[unit_idx].wx;
-    unit_wy = _UNITS[unit_idx].wy;
-    unit_wp = _UNITS[unit_idx].wp;
-    Army_At_Square_1(UNITX(), UNITY(), UNITP(), &troop_count, &troops[0]);
-    if(troop_count > MAX_STACK)
+    const int16_t weakest_unit_idx = OldGameBridge::FindWeakestOfTooMany(unit_idx);
+    if(weakest_unit_idx == ST_UNDEFINED)
     {
-        for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
-        {
-            trooper_value = OldGameBridge::GetUnitGoldUpkeep(troops[itr_troops]) + OldGameBridge::GetUnitManaUpkeep(troops[itr_troops]);
-            trooper_value += _UNITS[troops[itr_troops]].Level;
-            if(trooper_value <= lowest_trooper_value)
-            {
-                lowest_trooper_value = trooper_value;
-                lowest_trooper_idx = troops[itr_troops];
-            }
-        }
-        if(_UNITS[lowest_trooper_idx].owner_idx != NEUTRAL_PLAYER_IDX)
-        {
-            Evict_Unit_With_Message(lowest_trooper_idx);
-        }
-        else
-        {
-            Kill_Unit(lowest_trooper_idx, kt_Dismissed);
-        }
+        return;
+    }
+    if(_UNITS[weakest_unit_idx].owner_idx != NEUTRAL_PLAYER_IDX)
+    {
+        Evict_Unit_With_Message(weakest_unit_idx);
+    }
+    else
+    {
+        OldGameBridge::KillUnit(weakest_unit_idx, EUnitLoss::Dismissed);
     }
 }
 

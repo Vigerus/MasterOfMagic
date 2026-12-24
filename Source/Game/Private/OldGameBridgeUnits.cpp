@@ -34,7 +34,6 @@ extern struct S_HERO_TEMPLATE _hero_premade_table[NUM_HERO_TYPES];
 
 static_assert(static_cast<int>(FHeroTypeInfo::EPicks::Any) == 2);
 static_assert(static_cast<int>(IHeroes::EClass::Champion) == 2);
-static_assert(static_cast<int>(EUnitLoss::Destroyed) == kt_Disappeared);
 
 namespace
 {

@@ -26,6 +26,7 @@
 #include "AIMOVE.h"
 #include "AISPELL.h"
 #include "CITYCALC.h"
+#include "OldGameUnits.h"
 #include "NEXTTURN.h"
 #include "OverSpel.h"
 #include "RACETYPE.h"
@@ -1987,7 +1988,7 @@ void AI_Kill_Excess_Settlers_And_Engineers(int16_t player_idx)
                     settler_count[landmass_idx] += 1;
                     if(settler_count[landmass_idx] > 1)
                     {
-                        Kill_Unit(itr, kt_Normal);
+                        OldGameBridge::KillUnit(itr, EUnitLoss::Killed);
                     }
                 }
             }
@@ -2007,7 +2008,7 @@ void AI_Kill_Excess_Settlers_And_Engineers(int16_t player_idx)
                     engineer_count[landmass_idx] += 1;
                     if(engineer_count[landmass_idx] > 1)
                     {
-                        Kill_Unit(itr, kt_Normal);
+                        OldGameBridge::KillUnit(itr, EUnitLoss::Killed);
                     }
                 }
             }
@@ -2032,7 +2033,7 @@ void AI_Hopeless_Stasis(void)
         }
         if(_unit_type_table[_UNITS[unit_idx].type].Resist < 7)
         {
-            Kill_Unit(unit_idx, kt_Normal);
+            OldGameBridge::KillUnit(unit_idx, EUnitLoss::Killed);
         }
     }
 }

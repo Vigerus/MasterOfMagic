@@ -16483,11 +16483,11 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
                 ((_UNITS[battle_units[itr_battle_units].unit_idx].mutations & UM_UNDEAD) != 0)
             )
             {
-                Kill_Unit(battle_units[itr_battle_units].unit_idx, kt_Disappeared);
+                OldGameBridge::KillUnit(battle_units[itr_battle_units].unit_idx, EUnitLoss::Destroyed);
             }
             else
             {
-                Kill_Unit(battle_units[itr_battle_units].unit_idx, kt_Normal);
+                OldGameBridge::KillUnit(battle_units[itr_battle_units].unit_idx, EUnitLoss::Killed);
             }
         }
         else
@@ -18368,7 +18368,7 @@ void Combat_City_Capture(int16_t troop_count, int16_t * troops)
             /* Rampaging stack dies after the assault */
             for(itr = 0; itr < troop_count; itr++)
             {
-                Kill_Unit(troops[itr], 0);
+                OldGameBridge::KillUnit(troops[itr], EUnitLoss::Killed);
             }
         }
     }

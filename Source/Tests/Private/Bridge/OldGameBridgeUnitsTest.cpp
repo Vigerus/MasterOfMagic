@@ -14,6 +14,7 @@
 #include "MOX_DEF.h"
 
 #include "CITYCALC.h"
+#include "OldGameUnits.h"
 #include "INITGAME.h"
 #include "ItemMake.h"
 #include "NEXTTURN.h"
@@ -44,7 +45,7 @@ void Start()
         _players[Player].Heroes[Slot].Items[2] = OldGameBridge::MakeItem(0, Player, 0);
         OldGameBridge::SetVaultItem(Player, 1, OldGameBridge::MakeItem(2, Player, 0));
     }
-    Kill_Unit(3, kt_Normal);
+    OldGameBridge::KillUnit(3, EUnitLoss::Killed);
     Delete_Dead_Units();
 }
 

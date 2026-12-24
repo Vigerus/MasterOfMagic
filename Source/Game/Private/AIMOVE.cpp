@@ -26,6 +26,7 @@
 #include "AIDATA.h"
 #include "AIDUDES.h"
 #include "CITYCALC.h"
+#include "OldGameUnits.h"
 #include "Combat.h"
 #include "DIPLOMAC.h"
 #include "NEXTTURN.h"
@@ -1043,7 +1044,7 @@ void AI_Stacks_Wartime_Ocean_Movement_And_Cleanup(int16_t player_idx, int16_t wp
                     (_UNITS[itr].owner_idx == player_idx)
                 )
                 {
-                    Kill_Unit(itr, kt_Normal);
+                    OldGameBridge::KillUnit(itr, EUnitLoss::Killed);
                 }
             }
         }
@@ -3321,7 +3322,7 @@ void AI_Disband_To_Balance_Budget(int16_t player_idx)
 
             gold_deficit -= lowest_value_unit_upkeep;
 
-            Kill_Unit(lowest_value_unit_idx, kt_Normal);
+            OldGameBridge::KillUnit(lowest_value_unit_idx, EUnitLoss::Killed);
 
 
         }
@@ -3395,7 +3396,7 @@ void AI_Disband_To_Balance_Budget(int16_t player_idx)
 
             mana_deficit -= lowest_value_unit_upkeep;
 
-            Kill_Unit(lowest_value_unit_idx, kt_Normal);
+            OldGameBridge::KillUnit(lowest_value_unit_idx, EUnitLoss::Killed);
 
 
         }

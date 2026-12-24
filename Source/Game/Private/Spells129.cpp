@@ -361,7 +361,7 @@ void Cast_Attack_Spell_On_Enemy_Unit(int16_t unit_idx, int16_t spell_idx, int16_
 
         }
 
-        Kill_Unit(unit_idx, kt_Normal);
+        OldGameBridge::KillUnit(unit_idx, EUnitLoss::Killed);
 
     }
     /* CLAUDE */  /* REBUG */  /* asm: loc_AD195 */
@@ -482,7 +482,7 @@ void Apply_Black_Wind(int16_t wx, int16_t wy, int16_t wp, int16_t spell_idx)
 
                 }
 
-                Kill_Unit(unit_idx, kt_Normal);
+                OldGameBridge::KillUnit(unit_idx, EUnitLoss::Killed);
 
             }
 
@@ -1676,7 +1676,7 @@ int16_t Apply_Earthquake(int16_t city_idx, int16_t * item_count, int16_t item_li
 
                 }
 
-                Kill_Unit(unit_idx, kt_Normal);
+                OldGameBridge::KillUnit(unit_idx, EUnitLoss::Killed);
 
 
             }
@@ -1940,7 +1940,7 @@ void Call_Forth_The_Force_Of_Nature(int16_t player_idx)
                     }
                 }
             
-                Kill_Unit(troops[some_var], 0);
+                OldGameBridge::KillUnit(troops[some_var], EUnitLoss::Killed);
             }
 
             /* Damage Buildings in the city */

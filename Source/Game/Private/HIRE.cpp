@@ -525,7 +525,7 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
 
         }
 
-        Kill_Unit((_units - 1), kt_Dismissed);
+        OldGameBridge::KillUnit(_units - 1, EUnitLoss::Dismissed);
 
         Cache_Graphics_Overland();
 
@@ -627,7 +627,7 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
 
             }
             
-            Kill_Unit((_units - 1), kt_Dismissed);
+            OldGameBridge::KillUnit(_units - 1, EUnitLoss::Dismissed);
 
         }
         /*

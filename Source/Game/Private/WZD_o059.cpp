@@ -12,6 +12,7 @@
 #include "GENDRAW.h"
 
 #include "CITYCALC.h"
+#include "OldGameUnits.h"
 #include "Explore.h"
 #include "OldGameLairs.h"
 #include "MOM_DEF.h"
@@ -528,7 +529,7 @@ void All_Units_In_Towers(void)
 */
 void Dismiss_Unit(int16_t unit_idx)
 {
-    Kill_Unit(unit_idx, kt_Dismissed);
+    OldGameBridge::KillUnit(unit_idx, EUnitLoss::Dismissed);
 }
 
 

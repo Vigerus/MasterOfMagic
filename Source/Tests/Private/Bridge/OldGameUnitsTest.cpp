@@ -315,7 +315,7 @@ void FillSlots(int Count)
         ASSERT_TRUE(OldGameBridge::CreateUnitWithoutLimit(EUnitType::Sprites, NEUTRAL_PLAYER_IDX, 1, 1, 0));
         if((_units % 3) == 0)
         {
-            Kill_Unit(static_cast<int16_t>(_units - 1), kt_Normal);
+            OldGameBridge::KillUnit(_units - 1, EUnitLoss::Killed);
         }
     }
     ASSERT_LT(CountInModule(), static_cast<size_t>(Count));
@@ -370,7 +370,7 @@ TEST(FOldGameUnits, ADeadUnitIsGoneAndItsSlotStays)
     const FUnitId Dead = Expected[Killed].Id;
     ASSERT_TRUE(Dead.IsValid());
 
-    Kill_Unit(Killed, kt_Normal);
+    OldGameBridge::KillUnit(Killed, EUnitLoss::Killed);
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
     EXPECT_EQ(FindInModule(Dead), nullptr);
     EXPECT_FALSE(OldGameBridge::ToUnitId(Killed).IsValid());
@@ -408,7 +408,7 @@ TEST(FOldGameUnits, SeveralDieInOneLoop)
     {
         if(Dies(Slot))
         {
-            Kill_Unit(Slot, kt_Normal);
+            OldGameBridge::KillUnit(Slot, EUnitLoss::Killed);
             EXPECT_TRUE(OldGameBridge::AreUnitsInStep()) << "slot " << Slot;
         }
         else
@@ -505,8 +505,8 @@ TEST(FOldGameUnits, ASummonedOneIsNoUnit)
     EXPECT_EQ(CountInModule(), Count);
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
 
-    Kill_Unit(Slot, kt_Normal);
-    Kill_Unit(static_cast<int16_t>(Slot + 1), kt_Normal);
+    OldGameBridge::KillUnit(Slot, EUnitLoss::Killed);
+    OldGameBridge::KillUnit(Slot + 1, EUnitLoss::Killed);
     Delete_Dead_Units();
     EXPECT_EQ(_units, Slot);
     EXPECT_EQ(CountInModule(), Count);
@@ -514,7 +514,7 @@ TEST(FOldGameUnits, ASummonedOneIsNoUnit)
 }
 
 
-// End_Of_Combat() does this before Kill_Unit(), so the fallen unit is still one.
+// End_Of_Combat() does this before KillUnit(), so the fallen unit is still one.
 TEST(FOldGameUnits, AFallenUnitBecomesAZombie)
 {
     SKIP_WITHOUT_OLD_GAME();
@@ -541,7 +541,7 @@ TEST(FOldGameUnits, ADeadSlotUsedAgainIsANewUnit)
     constexpr int16_t Slot = 4;
     const size_t Count = CountInModule();
     const FUnitId Dead = OldGameBridge::ToUnitId(Slot);
-    Kill_Unit(Slot, kt_Normal);
+    OldGameBridge::KillUnit(Slot, EUnitLoss::Killed);
 
     // The same fields as in End_Of_Combat(), the plane last
     s_UNIT & Unit = _UNITS[Slot];
@@ -600,7 +600,7 @@ TEST(FOldGameUnits, AHeroHasHisGear)
         EXPECT_EQ(Hero->Hero->Items[1], OldGameBridge::ToItemId(Item));
         EXPECT_TRUE(Hero->Hero->Items[1].IsValid());
 
-        Kill_Unit(Slot, (Player == Person) ? kt_Normal : kt_Dismissed);
+        OldGameBridge::KillUnit(Slot, (Player == Person) ? EUnitLoss::Killed : EUnitLoss::Dismissed);
         EXPECT_EQ(FindInModule(Id), nullptr);
         EXPECT_EQ(Gear.unit_idx, ST_UNDEFINED);
         EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
@@ -654,7 +654,7 @@ TEST(FOldGameUnits, TheWindowFollowsTheModule)
     EXPECT_STREQ(Gear.name, "Somebody");
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
 
-    // They leave the slots as Kill_Unit() does.
+    // They leave the slots as KillUnit() does.
     Units->Remove(Hero, EUnitLoss::Killed);
     EXPECT_EQ(_units, Slot + 1);
     EXPECT_EQ(_UNITS[HeroSlot].owner_idx, ST_UNDEFINED);
@@ -760,7 +760,7 @@ TEST(FOldGameUnits, HaveNumbersWithoutBeingThere)
     GetGear(Person, Hero).Items[1] = Item;
     EXPECT_EQ(GetNumbers(Hero).Moves, BaseMoves + 4);
 
-    Kill_Unit(Hero, kt_Normal);
+    OldGameBridge::KillUnit(Hero, EUnitLoss::Killed);
     ASSERT_EQ(_UNITS[Hero].owner_idx, ST_UNDEFINED);
     ASSERT_NE(_UNITS[Hero].Hero_Slot, ST_UNDEFINED);
     const FNumbers Dead = GetNumbers(Hero);
@@ -848,8 +848,8 @@ TEST(FOldGameUnits, MoveWithTheItemsOfAHero)
     EXPECT_EQ(GetRiders({Walker, Hero}), std::vector<int16_t>{Walker});
 
     // The dead have no items any more, but a stack may still have them.
-    Kill_Unit(Hero, kt_Normal);
-    Kill_Unit(Walker, kt_Normal);
+    OldGameBridge::KillUnit(Hero, EUnitLoss::Killed);
+    OldGameBridge::KillUnit(Walker, EUnitLoss::Killed);
     ASSERT_FALSE(OldGameBridge::ToUnitId(Hero).IsValid());
     ASSERT_FALSE(OldGameBridge::ToUnitId(Walker).IsValid());
     EXPECT_EQ(GetFlags({Hero}), Before);
@@ -1761,7 +1761,7 @@ TEST(FOldGameUnits, AreTakenOverFromASave)
     const std::vector<FSeenUnit> Before = LookWithoutIds();
     FOldGame::TakeSnapshot();
 
-    Kill_Unit(3, kt_Normal);
+    OldGameBridge::KillUnit(3, EUnitLoss::Killed);
     Delete_Dead_Units();
     AddUnit(Person, EUnitType::HighManBowmen);
     AddUnit(Person, EUnitType::HighManBowmen);
@@ -1781,7 +1781,7 @@ TEST(FOldGameUnits, AreTakenOverFromASave)
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
 
     // Saved with a dead one, and now there is another unit in its slot
-    Kill_Unit(3, kt_Normal);
+    OldGameBridge::KillUnit(3, EUnitLoss::Killed);
     FOldGame::TakeSnapshot();
     Delete_Dead_Units();
     EXPECT_TRUE(OldGameBridge::ToUnitId(3).IsValid());
