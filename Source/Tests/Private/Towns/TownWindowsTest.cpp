@@ -1,5 +1,7 @@
 // What a person does in the window of a town: every picture, and the town and the world afterwards, as the old code had it.
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <sstream>
@@ -9,20 +11,26 @@
 #include <gtest/gtest.h>
 
 #include "Buildings.h"
+#include "CityEnchantments.h"
 #include "OldGameBridge.h"
 #include "TownDefs.h"
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
+#include "MOX_T4.h"
 #include "Fonts.h"
 #include "Mouse.h"
 #include "STU_GARB.h"
 #include "random.h"
 
 #include "CITYCALC.h"
+#include "CityList.h"
 #include "CityScr.h"
+#include "City_ovr55.h"
 #include "MainScr_Maps.h"
+#include "MOM_SCR.h"
+#include "Outpost.h"
 
 #include "Support/ExpectedText.h"
 #include "Support/OldGame.h"
@@ -58,6 +66,11 @@ constexpr FInput Barracks{0, 143, 160};
 constexpr FInput Shrine{0, 175, 126};
 constexpr FInput Granary{0, 173, 152};
 
+constexpr FInput Resource(int Row)
+{
+    return FInput{0, 12, static_cast<int16_t>(56 + (8 * Row))};
+}
+
 constexpr FInput Citizen(int Number)
 {
     return FInput{0, static_cast<int16_t>(12 + (9 * Number)), 34};
@@ -80,7 +93,7 @@ struct FVisit
     std::function<void()> Prepare;
     std::function<void()> Check;        // that the inputs have done something
     int TurnCount = 0;
-    std::function<void()> CheckAfterTurns;
+    std::function<void()> CheckAfterTurns = nullptr;
 };
 
 int CountRebels()
@@ -111,6 +124,17 @@ int GetFarmers()
 int GetBuilding(EBuilding Building)
 {
     return static_cast<int>(_CITIES[Town].bldg_status[ToIndex(Building)]);
+}
+
+int GetEnchantment(int Slot, ECityEnchantment Enchantment)
+{
+    return static_cast<int>(_CITIES[Slot].enchantments[ToIndex(Enchantment)]);
+}
+
+// Wizard casts it on the town.
+void Enchant(int Slot, ECityEnchantment Enchantment, int Wizard)
+{
+    _CITIES[Slot].enchantments[ToIndex(Enchantment)] = static_cast<int8_t>(Wizard + 1);
 }
 
 int CountUnits()
@@ -179,6 +203,7 @@ void ResetScreen()
     _prev_world_y = 0;
     _unit_stack_count = 0;
     city_enchantment_display_first = 0;
+    m_citylist_first_item = 0;
     cityscape_bldg_anim_itr = 0;
     cityscape_water_anim_itr = 0;
     cityscape_wall_anim_itr = 0;
@@ -194,17 +219,17 @@ void ResetScreen()
     Calculate_Remap_Colors();
 }
 
-std::string DescribeTown()
+std::string DescribeTown(int Slot)
 {
-    const s_CITY & City = _CITIES[Town];
+    const s_CITY & City = _CITIES[Slot];
     std::ostringstream Text;
     Text << "town " << static_cast<const char *>(City.name) << " owner " << static_cast<int>(City.owner_idx)
         << " population " << static_cast<int>(City.population) << " farmers " << static_cast<int>(City.farmer_count)
         << " sold " << static_cast<int>(City.sold_building) << " gold " << GetGold() << " units " << CountUnits() << "\n";
-    Text << "product " << GetProduct() << " production " << static_cast<int>(City.Prod_Accu) << " queue";
-    for(const int Product : GetQueue())
+    Text << "product " << static_cast<int>(City.construction) << " production " << static_cast<int>(City.Prod_Accu) << " queue";
+    for(int Place = 0; Place < static_cast<int>(_city_queues[Slot].count); Place++)
     {
-        Text << " " << Product;
+        Text << " " << static_cast<int>(_city_queues[Slot].products[Place]);
     }
     Text << "\nearns food " << static_cast<int>(City.food_units) << " production " << static_cast<int>(City.production_units)
         << " gold " << static_cast<int>(City.gold_units) << "-" << static_cast<int>(City.building_maintenance)
@@ -220,7 +245,7 @@ std::string DescribeTown()
     return Text.str();
 }
 
-std::string PlayVisit(const FVisit & Visit)
+std::string PlayVisit(const FVisit & Visit, const std::function<void()> & ShowWindow)
 {
     SCOPED_TRACE(Visit.Name);
     PrepareTown();
@@ -234,13 +259,18 @@ std::string PlayVisit(const FVisit & Visit)
     Set_Stack_Garbage_Seed(4711);
 
     std::string Text = "== " + Visit.Name + "\n";
-    Text += FOldGame::UseWindows(City_Screen, Visit.Inputs, FramesPerInput);
-    Text += DescribeTown();
-    Visit.Check();
+    const std::string Pictures = FOldGame::UseWindows(ShowWindow, Visit.Inputs, FramesPerInput);
+    EXPECT_EQ(static_cast<size_t>(std::count(Pictures.begin(), Pictures.end(), '\n')), Visit.Inputs.size()) << "closed too early or too late";
+    const int Slot = _city_idx;
+    Text += Pictures + DescribeTown(Slot);
+    if(Visit.Check)
+    {
+        Visit.Check();
+    }
     for(int Turn = 0; Turn < Visit.TurnCount; Turn++)
     {
         FOldGame::PlayTurn();
-        Text += "turn\n" + DescribeTown();
+        Text += "turn\n" + DescribeTown(Slot);
     }
     if(Visit.CheckAfterTurns)
     {
@@ -250,7 +280,7 @@ std::string PlayVisit(const FVisit & Visit)
     return Text;
 }
 
-void CheckVisits(const std::string & ExpectedName, const std::vector<FVisit> & Visits)
+void CheckVisits(const std::string & ExpectedName, const std::vector<FVisit> & Visits, const std::function<void()> & ShowWindow = City_Screen)
 {
     FOldGame::StartNewWorld(Seed);
     for(int Turn = 0; Turn < 3; Turn++)
@@ -264,7 +294,7 @@ void CheckVisits(const std::string & ExpectedName, const std::vector<FVisit> & V
     {
         // Not RestoreSnapshot(): turns also need the state of the computer players from the beginning.
         FOldGame::LoadSave("SNAPSHOT.GAM", Seed);
-        Text += PlayVisit(Visit);
+        Text += PlayVisit(Visit, ShowWindow);
     }
     CheckExpectedText(ExpectedName, Text);
 }
@@ -384,5 +414,106 @@ TEST(FTownWindows, TurnAfterwards)
             3, [] { EXPECT_EQ(GetQueue().back(), ToIndex(EBuilding::Repeat)); EXPECT_EQ(CountUnits(), 3); }},
         {"sold", {Granary, Yes, Escape}, {}, [] { EXPECT_EQ(GetGold(), 3000 + 13); },
             1, [] { EXPECT_NE(GetBuilding(EBuilding::Granary), bs_Built); EXPECT_EQ(static_cast<int>(_CITIES[Town].sold_building), ST_FALSE); }},
+    });
+}
+
+
+TEST(FTownWindows, Enchantments)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    constexpr FInput First{0, 150, 54};
+    constexpr FInput Second{0, 150, 61};
+    const auto Prepare = []
+    {
+        Enchant(Town, ECityEnchantment::Famine, 1);
+        Enchant(Town, ECityEnchantment::Prosperity, Person);
+    };
+    CheckVisits("TownWindowsEnchantments",
+    {
+        {"no", {Second, No, Escape}, Prepare, [] { EXPECT_EQ(GetEnchantment(Town, ECityEnchantment::Prosperity), 1); }},
+        {"yes", {Second, Yes, Escape}, Prepare, [] { EXPECT_EQ(GetEnchantment(Town, ECityEnchantment::Prosperity), 0); }},
+        // Original bug: whose it is does not matter, only whose town.
+        {"of somebody else", {First, Yes, Escape}, Prepare, [] { EXPECT_EQ(GetEnchantment(Town, ECityEnchantment::Famine), 0); }},
+    });
+}
+
+
+TEST(FTownWindows, Resources)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    CheckVisits("TownWindowsResources",
+    {
+        {"food", {Resource(0), Escape, Escape}, {}, {}},
+        {"production", {Resource(1), Escape, Escape}, {}, {}},
+        // Bug of the old code: drawing adds the field a second time, so the click finds nothing.
+        {"upkeep, which does not open", {Resource(2), Escape}, {}, {}},
+        {"gold", {{0, 60, 72}, Escape, Escape}, {}, {}},
+        {"power", {Resource(3), Escape, Escape}, {}, {}},
+    });
+}
+
+
+TEST(FTownWindows, Outposts)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    const auto Prepare = []
+    {
+        _CITIES[Town].size = 0;
+        _CITIES[Town].population = 0;
+        _CITIES[Town].farmer_count = 0;
+        _CITIES[Town].Pop_10s = 5;
+        Enchant(Town, ECityEnchantment::NaturesEye, Person);
+    };
+    CheckVisits("TownWindowsOutposts",
+    {
+        {"closed", {Escape}, Prepare, {}},
+        // The old code asks, but does nothing.
+        {"an enchantment not turned off", {{0, 150, 107}, Yes, Escape}, Prepare,
+            [] { EXPECT_EQ(GetEnchantment(Town, ECityEnchantment::NaturesEye), 1); }},
+    }, [] { Outpost_Screen(ST_FALSE); });
+}
+
+
+TEST(FTownWindows, EnemyTowns)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    CheckVisits("TownWindowsEnemies",
+    {
+        // Original bug: an enchantment belongs to the owner of the town, so the person is not asked.
+        {"a click on an enchantment of the person", {{0, 210, 54}, Escape}, [] { Enchant(1, ECityEnchantment::Famine, Person); },
+            [] { EXPECT_EQ(GetEnchantment(1, ECityEnchantment::Famine), 1); }},
+    },
+    []
+    {
+        _city_idx = 1;
+        Enemy_City_Screen();
+    });
+}
+
+
+TEST(FTownWindows, List)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    // More towns than rows
+    const auto Prepare = []
+    {
+        for(int Slot = 0; Slot < _cities; Slot++)
+        {
+            _CITIES[Slot].owner_idx = Person;
+        }
+    };
+    CheckVisits("TownWindowsList",
+    {
+        {"down and up", {{'D'}, {'U'}, Escape}, Prepare, [] { EXPECT_EQ(_city_idx, Town); }},
+        {"a town opened", {{'D'}, {0, 60, 58}, Escape}, Prepare, [] { EXPECT_EQ(_city_idx, 3); }},
+    },
+    []
+    {
+        current_screen = scr_Cities_Screen;
+        CityList_Screen();
+        if(current_screen == scr_City_Screen)
+        {
+            City_Screen();
+        }
     });
 }
