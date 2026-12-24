@@ -133,6 +133,9 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 
 **Known bugs, not fixed:**
 
+- **Serious, ends the program:** `HIRE.cpp`, `Hire_Hero_Popup_Draw`: while the window for a new hero's name is open, every frame loads its background once more behind the last picture (`BACKGRND` 33). After some seconds the memory is used up and the program stops. Seen in a test, not yet tried in the program.
+- `NEXTTURN.cpp`, `City_Apply_Production`: when the last people of a town leave as settlers, it goes on with the same index. That is the next town then, which loses its production, or its queue moves on.
+- `NEXTTURN.cpp`, `TakeSettlersFromTown`: the last people may not leave a fortress, but it only looks at towns that belong to nobody. So a wizard's town can be lost although the fortress is there.
 - `Combat.cpp`, setting up the battlefield: clears 30 city enchantments, the array has 26.
 - `DIPLOMAC.cpp`, `Change_Relations`: the war roll for the Spell of Mastery tests `ESpell::EarthLore`.
 - `AISPELL.cpp`: `have_the_chosen` tests for Barbarian Spearmen, not The Chosen.

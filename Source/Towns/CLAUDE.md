@@ -47,7 +47,7 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 | `Found` | `City_ovr55.cpp`: `Init_Outpost`; `Outpost.cpp`: `Create_Outpost`, only the rules for the town. The name stays empty, the caller sets it |
 | `Destroy`, `SetOwner`, `Damage` | `City_ovr55.cpp`: `Destroy_City`, `Change_City_Ownership`, `Apply_Damage_To_City`, `City_Check_Production`, `City_Cancel_Production`, without wizards, roads and exploring |
 | `GrowOutposts` | `CITYCALC.cpp`: `All_Outpost_Population_Growth` |
-| `Grow` | `NEXTTURN.cpp`: `Apply_City_Changes`, `City_Apply_Production`, without the enchantments, volcanoes and `Player_Colony_Autobuild_HP`; the town in `Create_Unit`; `Terrain.cpp`: `City_Best_Weapon` |
+| `Grow` | `NEXTTURN.cpp`: `Apply_City_Changes`, `City_Apply_Production`, without the enchantments, volcanoes and `Player_Colony_Autobuild_HP`; the town in `FinishUnit` and `TakeSettlersFromTown`; `Terrain.cpp`: `City_Best_Weapon` |
 | `ForgetRemovedBuildings` | `City_ovr55.cpp`: `All_City_Removed_Buildings` |
 
 **Traps**
@@ -68,7 +68,7 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 - `Pestilence` rolls for every town that has it, also with 1 citizen: `Population > Random(10)`.
 - A unit: `Create` first, then the caller of the old code makes room with `Evict_Weakest_Unit`. Here `Grow` does both through `IUnits`: `Create` with `bIsFromTown`, `Weapons` from Alchemists' Guild, mithril and adamantium, `Experience` for level 1 (Fighters' Guild), 2 (War College) or 3 (Altar of Battle), and `FindWeakestOfTooMany` with `Remove` until it gives none. Its message about the lost unit belongs to the caller; report what is missing for it.
 - Settlers take 1 population. The last people of a fortress stay: the test in the old code only runs for independent towns, so it never helps. Without people the town is destroyed, also a capital.
-- `TooManyUnits`: the old code tests `_units + 1 < 1000`, while `Create_Unit` fails from 980 (950 for a computer player). In between the product is lost without a message.
+- `TooManyUnits`: the old code tests `_units + 1 < 1000`, while no unit is created with more than 980 (950 for a computer player). In between the product is lost without a message.
 - A person's town takes the next product from the queue, others get `Undecided`. `SetChoosesProducts` says who is who; the Grand Vizier only when nothing real is left in the queue.
 - Selling: one building per turn, for a third of its cost, city walls for a sixth, at least 1.
 
