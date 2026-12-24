@@ -182,12 +182,19 @@ void GiveNextInput()
 
 void UseNextMovingWindow()
 {
+    // A question does not close with Esc. One that nobody expected must not stop the test forever.
+    constexpr FInput Escape{27};
+    constexpr FInput No{'N'};
     FramesSincePicture++;
     if(FramesSincePicture < FramesPerPicture)
     {
         return;
     }
     FramesSincePicture = 0;
+    if(WindowInputCount == WindowInputs.size())
+    {
+        WindowInputs.push_back(((WindowInputs.size() % 2) == 0) ? Escape : No);
+    }
     WindowText << "picture " << ToHex(HashPicture()) << "\n";
     SavePicture();
     GiveNextInput();
