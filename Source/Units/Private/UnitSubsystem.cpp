@@ -346,6 +346,12 @@ void FUnitSubsystem::UpdateLevel(FUnit & Unit, const FOverlandEnchantmentSet & E
 }
 
 
+void FUnitSubsystem::UpdateBaseLevel(FUnit & Unit) const
+{
+    Unit.Level = ::UpdateBaseLevel(Unit);
+}
+
+
 const FUnitTypeInfo & FUnitSubsystem::GetInfo(const FUnit & Unit) const
 {
     return UnitTypes[static_cast<size_t>(ToIndex(Unit.Type))];

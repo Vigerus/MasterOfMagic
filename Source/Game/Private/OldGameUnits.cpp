@@ -28,6 +28,7 @@
 #include "OldGameBridge.h"
 #include "OldGameBridgeHelpers.h"
 #include "OldGameHeroes.h"
+#include "OldGameItems.h"
 #include "Spells130.h"
 #include "Spells132.h"
 #include "STU_GARB.h"
@@ -173,7 +174,7 @@ void AddNewUnit(const FNewUnit & NewUnit)
     AddUnitSlot();
 }
 
-// As Kill_Unit() leaves it, until Delete_Dead_Units()
+// As KillUnit() leaves it, until Delete_Dead_Units()
 void ShowDeath(int Slot)
 {
     s_UNIT & Old = _UNITS[Slot];
@@ -412,6 +413,76 @@ bool OldGameBridge::CreateUnitFromTown(EUnitType Type, int Player, int X, int Y,
     NewUnit.bIsFromTown = true;
     AddNewUnit(NewUnit);
     return true;
+}
+
+
+void OldGameBridge::KillUnit(int Slot, EUnitLoss Loss)
+{
+    s_UNIT & Old = _UNITS[Slot];
+    if(Old.owner_idx == ST_UNDEFINED)
+    {
+        return;
+    }
+    FUnitId & Id = UnitIds[static_cast<size_t>(Slot)];
+    if(IsRecalled(Old) && Id.IsValid())
+    {
+        // The gear of a hero is with his wizard, and only the module knows who that is.
+        Old.owner_idx = static_cast<int8_t>(ToPlayerIndex(Module().Find(Id)->Owner));
+    }
+    const int Player = Old.owner_idx;
+    FUnit Unit = GetUnit(Slot);
+    Module().UpdateBaseLevel(Unit);
+    Old.Level.Refresh(static_cast<int8_t>(Unit.Level));
+    Old.XP.Refresh(static_cast<int16_t>(Unit.Experience));
+
+    const bool bIsHero = (Old.Hero_Slot > ST_UNDEFINED);
+    const bool bIsChosen = (Unit.Type == EUnitType::HeroChosen);
+    if(bIsHero && ((Loss == EUnitLoss::Dismissed) || bIsChosen))
+    {
+        for(TOldUnitField<int16_t> & Item : _players[Player].Heroes[Old.Hero_Slot].Items)
+        {
+            // Original bug: some spells leave 0 here instead of -1, and somebody else loses that item.
+            RemoveItem(Item);
+            Item = ST_UNDEFINED;        // tells the module, which would remove it again
+        }
+    }
+    if(Id.IsValid())
+    {
+        Module().Remove(std::exchange(Id, FUnitId()), Loss);
+    }
+    ShowDeath(Slot);
+    if(!bIsHero)
+    {
+        return;
+    }
+    if((Loss == EUnitLoss::Destroyed) && !bIsChosen)
+    {
+        SetHeroGone(Player, Old.type);
+    }
+    else
+    {
+        SetHeroLost(Player, Old.type, Old.Level, Old.XP, _players[Player].Heroes[Old.Hero_Slot].name);
+    }
+}
+
+
+int16_t OldGameBridge::FindWeakestOfTooMany(int Slot)
+{
+    const s_UNIT & Unit = _UNITS[Slot];
+    std::vector<int16_t> Slots;
+    for(int16_t Other = 0; Other < _units; Other++)
+    {
+        const s_UNIT & Old = _UNITS[Other];
+        if((Old.wx == Unit.wx) && (Old.wy == Unit.wy) && (Old.wp == Unit.wp) && (Old.owner_idx != ST_UNDEFINED))
+        {
+            Slots.push_back(Other);
+        }
+    }
+    if(Slots.size() <= MAX_STACK)
+    {
+        return ST_UNDEFINED;
+    }
+    return Slots[Module().FindWeakest(GetStack(Slots.data(), static_cast<int>(Slots.size())))];
 }
 
 

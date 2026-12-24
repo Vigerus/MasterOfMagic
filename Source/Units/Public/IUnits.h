@@ -194,6 +194,8 @@ public:
     virtual void AddExperience(FUnitId Unit, int Experience) = 0;
     virtual void UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) = 0;
     virtual void UpdateLevel(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const = 0;     // for one that is not in the module
+    // The level without Warlord, Crusade and Heroism, and experience only up to the limit. That is what stays of a lost unit.
+    virtual void UpdateBaseLevel(FUnit & Unit) const = 0;
 
     // For the computer players of the original, and for the map
     virtual void SetMoveFailed(FUnitId Unit, bool bMoveFailed) = 0;
@@ -219,6 +221,8 @@ public:
     virtual std::vector<size_t> FindBoatRiders(const std::vector<FUnit> & Stack) const = 0;
     // The unit that has to go when a new one was created on a full square. None when there is room.
     virtual std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition Position) const = 0;
+    // The position of the weakest, however many there are. The last one when several are worth the same. Not for an empty stack.
+    virtual size_t FindWeakest(const std::vector<FUnit> & Stack) const = 0;
 
     // Heroes in service. Position: the fortress, or where the hero was found.
     virtual bool HasFreeHeroSlot(FWizardId Wizard) const = 0;

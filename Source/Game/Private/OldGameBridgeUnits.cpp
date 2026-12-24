@@ -96,6 +96,7 @@ public:
     void AddExperience(FUnitId Unit, int Amount) override { Change([&](IUnits & It) { It.AddExperience(Unit, Amount); }); }
     void UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) override { Change([&](IUnits & It) { It.UpdateLevel(Unit, Enchantments); }); }
     void UpdateLevel(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const override { Module().UpdateLevel(Unit, Enchantments); }
+    void UpdateBaseLevel(FUnit & Unit) const override { Module().UpdateBaseLevel(Unit); }
     void SetMoveFailed(FUnitId Unit, bool bMoveFailed) override { Change([&](IUnits & It) { It.SetMoveFailed(Unit, bMoveFailed); }); }
     void SetDrawPriority(FUnitId Unit, int DrawPriority) override { Change([&](IUnits & It) { It.SetDrawPriority(Unit, DrawPriority); }); }
 
@@ -114,6 +115,7 @@ public:
     FStackMoves GetStackMoves(const std::vector<FUnit> & Stack) const override { return Module().GetStackMoves(Stack); }
     std::vector<size_t> FindBoatRiders(const std::vector<FUnit> & Stack) const override { return Module().FindBoatRiders(Stack); }
     std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition Position) const override { return Module().FindWeakestOfTooMany(Position); }
+    size_t FindWeakest(const std::vector<FUnit> & Stack) const override { return Module().FindWeakest(Stack); }
 
     bool HasFreeHeroSlot(FWizardId Wizard) const override { return Module().HasFreeHeroSlot(Wizard); }
     std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const override { return Module().FindFreeHeroSlot(Wizard); }
