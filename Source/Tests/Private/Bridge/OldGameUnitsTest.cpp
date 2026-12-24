@@ -1814,3 +1814,115 @@ TEST(FOldGameUnits, AWrongPlaneInASaveIsCorrected)
     EXPECT_EQ(Loaded->Hero->Name, Name);
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
 }
+
+
+TEST(FOldGameUnits, WhatStaysOfALostUnit)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    const size_t Count = CountInModule();
+    for(const int16_t Player : {Person, Computer, int16_t{NEUTRAL_PLAYER_IDX}})
+    {
+        for(const int8_t Plane : {int8_t{1}, BattlePlane})
+        {
+            for(const EUnitLoss Loss : {EUnitLoss::Killed, EUnitLoss::Dismissed, EUnitLoss::Destroyed})
+            {
+                ASSERT_TRUE(OldGameBridge::CreateUnitWithoutLimit(EUnitType::HighManBowmen, Player, 10, 11, Plane));
+                const int16_t Slot = static_cast<int16_t>(_units - 1);
+                s_UNIT & Unit = _UNITS[Slot];
+                Unit.XP = 500;
+                Unit.Level = 5;             // with Warlord and Crusade
+                Unit.Finished = ST_FALSE;
+                const FUnitId Id = OldGameBridge::ToUnitId(Slot);
+                EXPECT_EQ(Id.IsValid(), Plane != BattlePlane);
+
+                OldGameBridge::KillUnit(Slot, Loss);
+                EXPECT_EQ(FindInModule(Id), nullptr);
+                EXPECT_FALSE(OldGameBridge::ToUnitId(Slot).IsValid());
+                EXPECT_EQ(CountInModule(), Count);
+                EXPECT_EQ(_units, Slot + 1);
+                EXPECT_EQ(Unit.owner_idx, ST_UNDEFINED);
+                EXPECT_EQ(Unit.wp, ST_UNDEFINED);
+                EXPECT_EQ(Unit.Finished, ST_TRUE);
+                EXPECT_EQ(Unit.Level, UL_ELITE);
+                EXPECT_EQ(Unit.XP, TBL_Experience[UL_ELITE]);
+                EXPECT_EQ(Unit.type, ToIndex(EUnitType::HighManBowmen));
+                EXPECT_EQ(Unit.wx, 10);
+                EXPECT_EQ(Unit.wy, 11);
+                EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+            }
+        }
+    }
+}
+
+
+// All are worth the same, so the last slot goes, whatever the order in the module is.
+TEST(FOldGameUnits, TheLastSlotHasToLeaveAFullSquare)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    _difficulty = god_Impossible;           // units of nobody cost only half
+    OldGameBridge::TakeOverGame();
+    constexpr EUnitType Type = EUnitType::HighManPikemen;
+    const auto Add = [](int X, int Y, int Plane)
+    {
+        EXPECT_TRUE(OldGameBridge::CreateUnitWithoutLimit(Type, Person, X, Y, Plane));
+        return static_cast<int16_t>(_units - 1);
+    };
+    const int16_t First = Add(7, 8, 0);
+    ASSERT_GE(OldGameBridge::GetUnitGoldUpkeep(First), 2);
+    // Neither of these is on the square.
+    Add(8, 8, 0);
+    Add(7, 9, 0);
+    Add(7, 8, 1);
+    const int16_t Dead = Add(7, 8, 0);
+    OldGameBridge::KillUnit(Dead, EUnitLoss::Killed);
+    _UNITS[Dead].wp = 0;
+    while(_units < First + 13)
+    {
+        Add(7, 8, 0);
+    }
+    EXPECT_EQ(OldGameBridge::FindWeakestOfTooMany(First), ST_UNDEFINED);        // nine
+
+    // Now it comes last in the module.
+    const int16_t Moved = static_cast<int16_t>(First + 6);
+    _UNITS[Moved].wp = BattlePlane;
+    _UNITS[Moved].wp = 0;
+    ASSERT_EQ(OldGameBridge::ToUnitId(Moved), OldGameBridge::GetSession().GetUnits().GetAll().back());
+    const int16_t RecalledOne = static_cast<int16_t>(First + 7);
+    _UNITS[RecalledOne].owner_idx = Recalled;                                   // it still counts, with the upkeep of its owner
+    Add(20, 20, 0);
+    const int16_t Last = Add(7, 8, 0);
+    EXPECT_EQ(OldGameBridge::FindWeakestOfTooMany(First), Last);
+    EXPECT_EQ(OldGameBridge::FindWeakestOfTooMany(Last), Last);
+
+    _UNITS[Last].Level = 1;
+    EXPECT_EQ(OldGameBridge::FindWeakestOfTooMany(First), Last - 2);
+    _UNITS[RecalledOne].owner_idx = Person;             // the module hears of nothing before
+    for(int Slot = First + 1; Slot < Last; Slot++)
+    {
+        _UNITS[Slot].Level = 1;
+    }
+    EXPECT_EQ(OldGameBridge::FindWeakestOfTooMany(Last), First);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}
+
+
+TEST(FOldGameUnits, ANeutralUnitWithoutRoomIsDismissed)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    const int16_t First = _units;
+    const auto CountDead = [] { return std::count_if(_UNITS, _UNITS + _units, [](const s_UNIT & Unit) { return Unit.owner_idx == ST_UNDEFINED; }); };
+    for(int Index = 0; Index < 9; Index++)
+    {
+        ASSERT_TRUE(OldGameBridge::CreateUnitWithoutLimit(EUnitType::HighManSpearmen, NEUTRAL_PLAYER_IDX, 7, 8, 0));
+    }
+    Evict_Weakest_Unit(First);
+    EXPECT_EQ(CountDead(), 0);
+    ASSERT_TRUE(OldGameBridge::CreateUnitWithoutLimit(EUnitType::HighManSpearmen, NEUTRAL_PLAYER_IDX, 7, 8, 0));
+    Evict_Weakest_Unit(First);
+    EXPECT_EQ(CountDead(), 1);
+    EXPECT_EQ(_UNITS[_units - 1].owner_idx, ST_UNDEFINED);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+}

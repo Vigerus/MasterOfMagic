@@ -257,6 +257,34 @@ TEST_F(FUnitsTest, UpdatesTheLevelOfAUnitThatIsNotThere)
 }
 
 
+TEST_F(FUnitsTest, TheBaseLevelHasNoBonuses)
+{
+    Wizards->AddRetort(Merlin, ERetort::Warlord);
+    FUnit Lost;
+    Lost.Type = Soldier;
+    Lost.Owner = Merlin;
+    Lost.Enchantments = UE_HEROISM;
+    Lost.Level = 5;
+    Lost.Experience = 70;
+    Units->UpdateBaseLevel(Lost);
+    EXPECT_EQ(Lost.Level, 2);
+    EXPECT_EQ(Lost.Experience, 70);
+    EXPECT_EQ(Lost.Enchantments, static_cast<uint32_t>(UE_HEROISM));
+
+    Lost.Experience = 5000;
+    Units->UpdateBaseLevel(Lost);
+    EXPECT_EQ(Lost.Level, UL_ELITE);
+    EXPECT_EQ(Lost.Experience, 120);
+
+    Lost.Type = Bard;
+    Lost.Hero = FHeroGear();
+    Lost.Experience = 5000;
+    Units->UpdateBaseLevel(Lost);
+    EXPECT_EQ(Lost.Level, UNIT_LEVEL_MAX);
+    EXPECT_EQ(Lost.Experience, 1000);
+}
+
+
 TEST_F(FUnitsTest, TheOldCodeCanReplaceUnits)
 {
     const FUnitId Id = AddSoldier(Merlin);

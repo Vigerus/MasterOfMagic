@@ -466,3 +466,18 @@ TEST_F(FUnitsTest, TheLastOfTheWeakestHasToGo)
     Units->SetMutations(Stack[2], UM_UNDEAD);
     EXPECT_EQ(Units->FindWeakestOfTooMany(Home), Stack[2]);
 }
+
+
+TEST_F(FUnitsTest, TheWeakestIsFoundByItsPosition)
+{
+    const FUnit Unit = Get(AddSoldier(Merlin));
+    std::vector<FUnit> Stack(3, Unit);
+    EXPECT_EQ(Units->FindWeakest({Unit}), 0u);
+    EXPECT_EQ(Units->FindWeakest(Stack), 2u);
+    Stack[2].Level++;
+    EXPECT_EQ(Units->FindWeakest(Stack), 1u);
+    Stack[1].Enchantments = UE_IMMOLATION;
+    EXPECT_EQ(Units->FindWeakest(Stack), 0u);
+    Stack[0].Level = 9;
+    EXPECT_EQ(Units->FindWeakest(Stack), 2u);
+}
