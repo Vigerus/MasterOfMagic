@@ -12,6 +12,7 @@
 #include <optional>
 
 #include "IUnits.h"
+#include "UnitTypes.h"
 
 namespace OldGameBridge
 {
@@ -24,6 +25,15 @@ void AddUnitSlot();
 void DropLastUnitSlot();
 // Closes the gap. The slots behind it move, the units keep their IDs.
 void RemoveUnitSlot(int Slot);
+
+// New units go behind the last one, so afterwards the unit is in the slot _units - 1. False: there are too many, and nothing has changed.
+// Dead units count until Delete_Dead_Units(), and a computer player stops earlier than the person.
+bool HasRoomForUnit(int Player);
+bool CreateUnit(EUnitType Type, int Player, int X, int Y, int Plane, int Experience = 0);
+// For lairs and battles. On plane 9 it only lives in the battle and is not in the module.
+bool CreateUnitWithoutLimit(EUnitType Type, int Player, int X, int Y, int Plane);
+// With what the wizard and Chaos Surge add in a town. Weapons: wq_
+bool CreateUnitFromTown(EUnitType Type, int Player, int X, int Y, int Plane, int Experience, int Weapons);
 
 // Also for slots that are not in the module: summoned in a battle, dead, or the one behind the last unit
 int16_t GetUnitGoldUpkeep(int Slot);

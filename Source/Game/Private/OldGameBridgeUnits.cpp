@@ -74,6 +74,7 @@ public:
     {
         return Change([&](IUnits & It) { return It.Create(Unit, Enchantments); });
     }
+    FUnit Make(const FNewUnit & Unit, const FOverlandEnchantmentSet & Enchantments) override { return Module().Make(Unit, Enchantments); }
     void Remove(FUnitId Unit, EUnitLoss Loss) override { Change([&](IUnits & It) { It.Remove(Unit, Loss); }); }
 
     const FUnit * Find(FUnitId Unit) const override { return Module().Find(Unit); }

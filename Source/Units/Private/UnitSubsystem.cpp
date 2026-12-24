@@ -97,7 +97,12 @@ std::optional<FUnitId> FUnitSubsystem::Create(const FNewUnit & NewUnit, const FO
     {
         return std::nullopt;
     }
+    return Adopt(Make(NewUnit, Enchantments));
+}
 
+
+FUnit FUnitSubsystem::Make(const FNewUnit & NewUnit, const FOverlandEnchantmentSet & Enchantments)
+{
     FUnit Unit;
     Unit.Owner = NewUnit.Owner;
     Unit.Type = NewUnit.Type;
@@ -121,10 +126,7 @@ std::optional<FUnitId> FUnitSubsystem::Create(const FNewUnit & NewUnit, const FO
     {
         UpdateLevel(Unit, Enchantments);
     }
-
-    Unit.Id = Ids.Create<FUnitId>();
-    Units.push_back(std::move(Unit));
-    return Units.back().Id;
+    return Unit;
 }
 
 

@@ -166,6 +166,8 @@ public:
 
     // None when there are too many units already. The new unit has no moves left in this turn.
     virtual std::optional<FUnitId> Create(const FNewUnit & Unit, const FOverlandEnchantmentSet & Enchantments) = 0;
+    // The same unit without an ID and without looking at the limits. It is not added, for one that only lives in a battle.
+    virtual FUnit Make(const FNewUnit & Unit, const FOverlandEnchantmentSet & Enchantments) = 0;
     // The unit is gone at once, and its ID is no longer found.
     virtual void Remove(FUnitId Unit, EUnitLoss Loss) = 0;
 
