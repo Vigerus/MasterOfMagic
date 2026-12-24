@@ -1,63 +1,121 @@
 #ifndef UNITS_UNIT_SUBSYSTEM_H
 #define UNITS_UNIT_SUBSYSTEM_H
 
+#include <cstddef>
+
 #include "IUnits.h"
 
-// Skeleton: it keeps, saves and loads, nothing else yet.
+// UnitSubsystem.cpp: the data and what happens to a single unit. UnitValues.cpp: values that follow from the data.
+// UnitHeroes.cpp: heroes and mercenaries. UnitTurn.cpp: the parts of a turn.
 class FUnitSubsystem final : public IUnits
 {
 public:
-    explicit FUnitSubsystem(std::vector<FUnit> InUnits);
+    FUnitSubsystem(const FUnitTypeTable & InUnitTypes, const IWizards & InWizards, IHeroes & InHeroes, IItems & InItems, IRandom & InRandom,
+        FIdGenerator & InIds, FGameEvents & InEvents, std::vector<FUnit> InUnits);
 
-    std::optional<FUnitId> Create(const FNewUnit &, const FOverlandEnchantmentSet &) override { return std::nullopt; }
-    void Remove(FUnitId, EUnitLoss) override {}
+    std::optional<FUnitId> Create(const FNewUnit & NewUnit, const FOverlandEnchantmentSet & Enchantments) override;
+    void Remove(FUnitId Unit, EUnitLoss Loss) override;
 
     const FUnit * Find(FUnitId Unit) const override;
     std::vector<FUnitId> GetAll() const override;
-    std::vector<FUnitId> GetAt(FMapPosition) const override { return {}; }
-    int CountAt(FMapPosition, FWizardId) const override { return 0; }
+    std::vector<FUnitId> GetAt(FMapPosition Position) const override;
+    int CountAt(FMapPosition Position, FWizardId Wizard) const override;
 
-    void SetPosition(FUnitId, FMapPosition, bool) override {}
-    void SetOrder(FUnitId, EUnitOrder, FMapSquare) override {}
-    void SetMovesLeft(FUnitId, int) override {}
-    void SetFinished(FUnitId, bool) override {}
-    void SetRoad(FUnitId, int, FMapSquare) override {}
-    void SetDamage(FUnitId, int) override {}
-    void SetEnchantments(FUnitId, uint32_t) override {}
-    void SetMutations(FUnitId, uint8_t) override {}
-    void ApplyChaosChannels(FUnitId) override {}
-    void AddExperience(FUnitId, int, const FOverlandEnchantmentSet &) override {}
+    void SetPosition(FUnitId Unit, FMapPosition Position, bool bIsInTower) override;
+    void SetOrder(FUnitId Unit, EUnitOrder Order, FMapSquare Destination) override;
+    void SetMovesLeft(FUnitId Unit, int MovesLeft) override;
+    void SetFinished(FUnitId Unit, bool bIsFinished) override;
+    void SetRoad(FUnitId Unit, int TurnsLeft, FMapSquare Start) override;
+    void SetDamage(FUnitId Unit, int Damage) override;
+    void SetEnchantments(FUnitId Unit, uint32_t UnitEnchantments) override;
+    void SetMutations(FUnitId Unit, uint8_t Mutations) override;
+    void ApplyChaosChannels(FUnitId Unit) override;
+    void AddExperience(FUnitId Unit, int Experience, const FOverlandEnchantmentSet & Enchantments) override;
 
-    FArmyTotals GetTotals(FWizardId) const override { return {}; }
-    int GetGoldUpkeep(FUnitId) const override { return 0; }
-    int GetManaUpkeep(FUnitId) const override { return 0; }
-    int GetMoves(FUnitId, const FOverlandEnchantmentSet &) const override { return 0; }
-    int GetMaxHits(FUnitId, const FOverlandEnchantmentSet &) const override { return 0; }
-    int GetFame(FWizardId, const FOverlandEnchantmentSet &) const override { return 0; }
-    FStackMoves GetStackMoves(const std::vector<FUnitId> &) const override { return {}; }
-    std::vector<FUnitId> GetBoatRiders(const std::vector<FUnitId> &) const override { return {}; }
-    std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition) const override { return std::nullopt; }
+    FArmyTotals GetTotals(FWizardId Wizard) const override;
+    int GetGoldUpkeep(FUnitId Unit) const override;
+    int GetManaUpkeep(FUnitId Unit) const override;
+    int GetMoves(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) const override;
+    int GetMaxHits(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) const override;
+    int GetFame(FWizardId Wizard, const FOverlandEnchantmentSet & Enchantments) const override;
+    FStackMoves GetStackMoves(const std::vector<FUnitId> & Stack) const override;
+    std::vector<FUnitId> GetBoatRiders(const std::vector<FUnitId> & Stack) const override;
+    std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition Position) const override;
 
-    bool HasFreeHeroSlot(FWizardId) const override { return false; }
-    std::optional<FUnitId> Hire(FWizardId, EUnitType, FMapPosition) override { return std::nullopt; }
-    std::optional<FUnitId> Resurrect(FWizardId, EUnitType, FMapPosition, const FOverlandEnchantmentSet &) override { return std::nullopt; }
-    void SetHeroName(FUnitId, const std::string &) override {}
-    void SetHeroItem(FUnitId, int, FItemId) override {}
-    std::optional<EUnitType> PickPrisoner(FWizardId) override { return std::nullopt; }
-    void AddPrisoner(FWizardId, EUnitType, FMapPosition) override {}
+    bool HasFreeHeroSlot(FWizardId Wizard) const override;
+    std::optional<FUnitId> Hire(FWizardId Wizard, EUnitType Hero, FMapPosition Position) override;
+    std::optional<FUnitId> Resurrect(FWizardId Wizard, EUnitType Hero, FMapPosition Position, const FOverlandEnchantmentSet & Enchantments) override;
+    void SetHeroName(FUnitId Hero, const std::string & Name) override;
+    void SetHeroItem(FUnitId Hero, int Slot, FItemId Item) override;
+    std::optional<EUnitType> PickPrisoner(FWizardId Wizard) override;
+    void AddPrisoner(FWizardId Wizard, EUnitType Hero, FMapPosition Position) override;
 
-    std::optional<FMercenaryOffer> RollMercenaries(const FMercenaryInput &) override { return std::nullopt; }
+    std::optional<FMercenaryOffer> RollMercenaries(const FMercenaryInput & Input) override;
 
-    void RefreshMoves(const FOverlandEnchantmentSet &) override {}
-    void Train(const FOverlandEnchantmentSet &, FWizardId, const std::function<bool(FUnitId)> &) override {}
-    void Heal(const FOverlandEnchantmentSet &, FWizardId, const std::vector<FGarrisonedTown> &) override {}
+    void RefreshMoves(const FOverlandEnchantmentSet & Enchantments) override;
+    void Train(const FOverlandEnchantmentSet & Enchantments, FWizardId TimeStop, const std::function<bool(FUnitId)> & ResistsStasis) override;
+    void Heal(const FOverlandEnchantmentSet & Enchantments, FWizardId TimeStop, const std::vector<FGarrisonedTown> & Towns) override;
 
-    void SetUpkeepPercent(FWizardId, int) override {}
+    void SetUpkeepPercent(FWizardId Wizard, int Percent) override;
 
     void Serialize(FArchive & Archive) override;
 
 private:
-    std::vector<FUnit> Units;       // in the order they were created
+    struct FUpkeepPercent
+    {
+        FWizardId Wizard;
+        int Percent = 100;
+
+        void Serialize(FArchive & Archive) { Archive << Wizard << Percent; }
+    };
+
+    // An unknown ID is a bug of the caller: then it is about nobody.
+    const FUnit & Get(FUnitId Unit) const;
+    FUnit & Change(FUnitId Unit);
+    // Without those of the other plane in the same tower. As indexes into Units.
+    std::vector<size_t> FindOnSquareOfPlane(FMapPosition Position) const;
+    std::vector<const FUnit *> GetStack(const std::vector<FUnitId> & Stack) const;
+
+    const FUnitTypeInfo & GetInfo(const FUnit & Unit) const;
+    bool HasRetort(FWizardId Wizard, ERetort Retort) const;     // false for no wizard
+    uint32_t GetHeroAbilities(const FUnit & Unit) const;        // HSA_, 0 when it is no hero
+    std::vector<const FItem *> GetItemsOf(const FUnit & Unit) const;
+    uint32_t GetItemPowers(const FUnit & Unit) const;           // IP_
+    int GetUpkeepPercent(FWizardId Wizard) const;
+
+    void AddTownBonuses(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments);
+    void ApplyChaosChannels(FUnit & Unit);
+    void UpdateLevelOf(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const;
+    void ReleaseHero(FUnit & Unit, EUnitLoss Loss);
+
+    int GetGoldUpkeep(const FUnit & Unit) const;
+    int GetManaUpkeep(const FUnit & Unit) const;
+    int GetMoves(const FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const;
+    int GetMaxHits(const FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const;
+
+    std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const;
+    std::optional<FUnitId> AddHero(FWizardId Wizard, EUnitType Hero, FMapPosition Position);
+    bool IsMercenary(EUnitType Type, const std::array<bool, NUM_PLANES> & bHasPlace) const;
+
+    bool CanHeal(const FUnit & Unit) const;
+    void TrainOne(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments);
+    void TrainWithArmsmasters(FWizardId Wizard, const FOverlandEnchantmentSet & Enchantments);
+    int GetArmsmasterExperience(FWizardId Wizard, const std::vector<size_t> & Stack) const;
+    std::vector<int> GetHealRates(const std::vector<FGarrisonedTown> & Towns) const;
+
+    bool IsValid() const;
+
+    const FUnitTypeTable & UnitTypes;
+    const IWizards & Wizards;
+    IHeroes & Heroes;
+    IItems & Items;
+    IRandom & Random;
+    FIdGenerator & Ids;
+    FGameEvents & Events;
+
+    std::vector<FUnit> Units;                       // in the order they were created
+    std::vector<FUpkeepPercent> UpkeepPercents;     // 100 for those who are not in it
+    FUnit Nobody;
 };
 
 #endif // UNITS_UNIT_SUBSYSTEM_H
