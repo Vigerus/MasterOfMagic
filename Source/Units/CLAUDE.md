@@ -4,7 +4,7 @@ Units, heroes, items.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and are compared with the old code every turn of three worlds. Upkeep, food, fame, moves, hits and how stacks move come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
+**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and what is still old code is compared with it every turn of three worlds. Upkeep, food, fame, moves, hits, levels, how stacks move, and training and healing between turns come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -44,7 +44,8 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 | `GetFame` | `CITYCALC.cpp`: `Player_Fame`. **Done** |
 | `GetMoves` | `NEXTTURN.cpp`: `Unit_Moves2`. **Done** |
 | `GetMaxHits` | `COMBINIT.cpp`: `Unit_Hit_Points`. **Done** |
-| the level | `CITYCALC.cpp`: `Calc_Unit_Level`, `Unit_Base_Level` |
+| `UpdateLevel` | `CITYCALC.cpp`: `Calc_Unit_Level`. **Done** |
+| the level without bonuses | `CITYCALC.cpp`: `Unit_Base_Level` |
 | `GetStackMoves` | `UnitMove.cpp`: `Army_Movement_Modes`; `MainScr.cpp`: `Army_Moves2`. **Done** |
 | `GetBoatRiders`, `FindBoatRiders` | `MainScr.cpp`: `Army_Boatriders`. **Done**. The `Unit_Has_...` functions stay, others use them |
 | `FindWeakestOfTooMany` | `CITYCALC.cpp`: `Evict_Weakest_Unit`, the choice only |
@@ -52,9 +53,9 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 | `PickPrisoner`, `AddPrisoner` | `IHeroes::PickRandom` for the class Hero, free of charge; the rules in `HIRE.cpp`: `Hire_Hero_Popup` |
 | `ApplyChaosChannels` | `Spells129.cpp`: `Apply_Chaos_Channels` |
 | `RollMercenaries` | `CITYCALC.cpp`: `Generate_Mercenaries`, up to the cost before Charismatic |
-| `RefreshMoves` | `NEXTTURN.cpp`: `Update_Units_MvsSts` |
-| `Train` | `NEXTTURN.cpp`: `Do_All_Units_XP_Check` |
-| `Heal` | `NEXTTURN.cpp`: `Heal_All_Units`, `Heal_Unit` |
+| `RefreshMoves` | `NEXTTURN.cpp`: the loop in `Update_Units_MvsSts`. **Done** |
+| `Train` | `NEXTTURN.cpp`: `Do_All_Units_XP_Check`. **Done** |
+| `Heal` | `NEXTTURN.cpp`: `Heal_All_Units`, `Heal_Unit`. **Done** |
 
 **Traps**
 
@@ -70,8 +71,8 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 - `GetStackMoves`: as the original, it counts swimmers and flyers twice in some cases. Do not simplify it: `FStacksTest` has the strange cases, and the old function to compare with is gone.
 - `GetAt`: the old functions differ in units in a tower, the limit of 9, and dead units. `Heal`, `Train` and `FindWeakestOfTooMany` only look at the plane the unit is on, as `Army_At_Square_1` does.
 - `FindWeakestOfTooMany`: the last of the lowest. The new unit itself can be the one.
-- `Heal`: one random number for each damaged unit, in the order of the units. A healer heals the whole square after its own turn, so those created after it do not get the normal healing any more, but one with a strange rate of 66 (`NATURAL_HEALER_ALREADY_APPLIED`). Undead and units of Death never heal, but a healer among them heals others.
-- `Train`: `ResistsStasis` is called for each unit in stasis, in the order of the units, because it uses random numbers. For the comparison it calls `Load_Battle_Unit` and `Combat_Resistance_Check` with -5. Herb Mastery is there, not in `Heal`. Armsmasters train only normal units, the best one counts, and heroes on the square of an earlier one are skipped, which ends up in the wrong place for normal units (`Hero_Slot` -1).
+- `Heal`: one random number for each damaged unit, in the order of the units. A healer heals the whole square after its own turn, so those created after it do not get the normal healing any more, but one with a strange rate of 66. Undead and units of Death never heal, but a healer among them heals others.
+- `Train`: `ResistsStasis` is called for each unit in stasis, in the order of the units, because it uses random numbers. The bridge calls `Load_Battle_Unit` and `Combat_Resistance_Check` with -5. Herb Mastery is there, not in `Heal`. Armsmasters train only normal units, the best one counts, and heroes on the square of an earlier one are skipped, which ends up in the wrong place for normal units (`Hero_Slot` -1).
 - `FHeroReachedLevel` is sent for every wizard, at the place where the old code opens its window.
 - `RollMercenaries`: the first attempt compares the cost with memory that was never set (`Stack_Garbage()`), here with 0. In the comparison leave out the cases where that makes a difference. Being too expensive and Charismatic are up to the caller.
 - The old code uses the item in slot 0 by mistake when a spell has taken a hero's items (0 instead of -1). Such heroes come from the bridge with an item that may not exist any more; leave them out.
@@ -80,7 +81,7 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 **Tests**
 
 - Unit tests for every method with fakes, and `Serialize` with damaged data.
-- On real worlds, 3 seeds, 60 turns, before every turn: the module filled from `ReadUnits()`, `ReadHero()` and `ReadItems()` against each old function in the table. Random numbers must be the same for `Heal`, `Train`, `RollMercenaries` and `ApplyChaosChannels`. Enchantments, mutations, damage, heroes with items, Time Stop and overland enchantments are rare: set them in the old data for some of the turns.
+- On real worlds, 3 seeds, 60 turns, before every turn: the module filled from `ReadUnits()`, `ReadHero()` and `ReadItems()` against each old function in the table. Random numbers must be the same for `RollMercenaries` and `ApplyChaosChannels`. Enchantments, mutations, damage, heroes with items, Time Stop and overland enchantments are rare: set them in the old data for some of the turns.
 
 ### Task: heroes and items
 
@@ -134,12 +135,18 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 - `_unit_stack` and lists made earlier can have a dead unit, so these functions of `IUnits` also take units instead of IDs.
 - For a stack of nobody the original gives Forester, Mountaineer and Sailing. The module gives nothing, the bridge keeps the old answer.
 
+**Done:** the turn and the level. Old code calls `TrainUnits()`, `HealUnits()`, `RefreshUnitMoves()` and `UpdateUnitLevel(Slot)`. The last one is also asked for units that are not in the module, so `UpdateLevel()` also takes an `FUnit`.
+
+- `TrainUnits()` and `HealUnits()` put the module into the order of the slots first, because each unit uses random numbers. They need a world without dead and recalled units, as the original would roll for them, too.
+- A window in the middle of a loop of the module (`ShowNewLevel()`): the slots are older than the module there. So first `RefreshUnits()`, and only then write into a slot, because every write sends the whole slot. The window may change units in place, but nothing in it may create or remove one.
+- The window for a new level wants the old level in the slot and adds 1 itself. The real level, which can be higher, is written after it. `LevelWindowTest` has the pictures as the old code drew them.
+
 **Solved by the bridge:** dead units that keep their slot, and owner 100 and plane 9 in a battle. The first two traps matter again when old loops and battles use IDs.
 
 **Traps for the next tasks**
 
 - `Battle_Unit_Item_Stats()` adds the bonuses of a hero's items to the battle unit it gets, every time it is called. The `Unit_Has_..._Item` functions give it `global_battle_unit`, from which the unit window reads its numbers.
-- The order in the module is not always the order of the slots: a unit of an old save that is moved from plane 2 to 0, or a dead slot that is used again, comes last in the module, but keeps its slot. After loading the orders are the same again. Where the order decides (`Heal`, `Train`, `RefreshMoves`, `FindWeakestOfTooMany`, `GetAt`), this can change the game.
+- The order in the module is not always the order of the slots: a unit of an old save that is moved from plane 2 to 0, or a dead slot that is used again, comes last in the module, but keeps its slot. After loading the orders are the same again. Where the order decides (`Heal`, `Train`, `FindWeakestOfTooMany`, `GetAt`), this can change the game. The functions for the turn sort the module by slots first (`SortModuleBySlots()`), the others still have to.
 - While a unit is recalled (owner 100), nothing may change it through the module: the slot is not refreshed, and what the module changed is overwritten at the end of the battle.
 - `Kill_Unit` leaves the slot with owner -1 and plane -1 until `Delete_Dead_Units`; `Remove` closes the gap at once. Loops that kill while they count up (`AIDUDES`, `CONQUEST`, `Combat`), and arrays that keep slots, would skip units or hit the wrong one. `Evict_Unit_With_Message` reads the unit after its death.
 - A battle keeps `battle_units[].unit_idx` and uses owner 100 (recalled) and plane 9 (summoned). `FUnit` has neither.
