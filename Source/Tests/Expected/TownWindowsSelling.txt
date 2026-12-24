@@ -1,0 +1,135 @@
+== no
+picture 391506e97d957302
+picture 200faa7d683b3d3f
+picture bbc53a54b30bf4d5
+town Exeter owner 0 population 8 farmers 4 sold 0 gold 3000 units 2
+product 16 production 0 queue 2
+earns food 10 production 13 gold 22-5 mana 11 research 0
+buildings 3:1 8:1 22:1 26:1 29:1 32:1
+turn 3 random 4711 units 19 cities 11
+wizard 0 gold 3000 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 325b42b120ef3ee6
+counts 6d775fe6e671839d
+wizards 61729b0b77a6870b
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities 40c138eba13804f2
+units 0d3a4f53933ad66b
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 52c3ed6079e1f141
+== yes, but only one each turn
+picture 391506e97d957302
+picture 200faa7d683b3d3f
+picture 575a6acc0b8f459a
+picture c611ae47991ee924
+picture 2c1015297ff6da8c
+town Exeter owner 0 population 8 farmers 4 sold 1 gold 3013 units 2
+product 16 production 0 queue 16 2
+earns food 8 production 13 gold 22-4 mana 11 research 0
+buildings 3:1 8:1 22:1 26:1 29:2 32:1
+turn 3 random 4711 units 19 cities 11
+wizard 0 gold 3013 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 325b42b120ef3ee6
+counts 6d775fe6e671839d
+wizards 08c6155ec6c537b6
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities c4b9bb9210df5ee1
+units 0d3a4f53933ad66b
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest f1dcfa9949792872
+== needed by another building
+picture f59969e8d8766cd7
+picture e85c2d56d0c4eb4e
+picture fbacd259a73ea1d4
+town Exeter owner 0 population 8 farmers 4 sold 0 gold 3000 units 2
+product 16 production 0 queue 2
+earns food 10 production 13 gold 22-7 mana 13 research 0
+buildings 3:1 8:1 22:1 23:1 26:1 29:1 32:1
+turn 3 random 4711 units 19 cities 11
+wizard 0 gold 3000 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 325b42b120ef3ee6
+counts 6d775fe6e671839d
+wizards 61729b0b77a6870b
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities 62ab90b5e68d0a78
+units 0d3a4f53933ad66b
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 52c3ed6079e1f141
+== needed by the product
+picture 6f86c6885a3188b2
+picture 02df277e5cdbf042
+picture e4c55d8ef235b1f4
+picture f5fd4d9c90380bf4
+town Exeter owner 0 population 8 farmers 4 sold 1 gold 3010 units 2
+product 2 production 0 queue 2
+earns food 10 production 13 gold 22-5 mana 11 research 0
+buildings 3:2 8:1 22:1 26:1 29:1 32:1
+turn 3 random 4711 units 19 cities 11
+wizard 0 gold 3010 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 325b42b120ef3ee6
+counts 6d775fe6e671839d
+wizards 33771e6ff88212ad
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities 4920ad3f8c664bf6
+units 0d3a4f53933ad66b
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 52c3ed6079e1f141
