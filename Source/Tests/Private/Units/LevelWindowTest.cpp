@@ -19,7 +19,6 @@
 
 #include "CITYCALC.h"
 #include "MainScr.h"
-#include "Spells132.h"
 
 #include "Support/ExpectedText.h"
 #include "Support/OldGame.h"
@@ -31,7 +30,7 @@ constexpr int16_t Person = 0;
 
 int16_t HireHero(EUnitType Type, int Experience, int Level)
 {
-    Hire_Hero(Person, static_cast<int16_t>(ToIndex(Type)), Hero_Slot_Open(Person), ST_FALSE);
+    OldGameBridge::HireHero(Person, ToIndex(Type));
     OldGameBridge::SetHeroGone(Person, ToIndex(Type));
     const int16_t Slot = static_cast<int16_t>(_units - 1);
     s_UNIT & Hero = _UNITS[Slot];

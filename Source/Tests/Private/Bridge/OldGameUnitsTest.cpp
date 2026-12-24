@@ -99,7 +99,7 @@ int16_t AddUnit(int16_t Player, EUnitType Type)
 
 int16_t AddHero(int16_t Player)
 {
-    Hire_Hero(Player, HeroType, Hero_Slot_Open(Player), ST_FALSE);
+    OldGameBridge::HireHero(Player, HeroType);
     OldGameBridge::SetHeroGone(Player, HeroType);
     return static_cast<int16_t>(_units - 1);
 }

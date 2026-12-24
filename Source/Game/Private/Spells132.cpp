@@ -65,8 +65,6 @@
 
 // WZD dseg:68A0
 char message_lbx_file__ovr132[] = "message";
-// WZD dseg:68A8
-char names_lbx_file__ovr132[] = "NAMES";
 // WZD dseg:68AE
 char cnst_PlaneShift_2[] = "Plane Shift";
 // WZD dseg:68BA
@@ -107,7 +105,7 @@ void Cast_Summon_Hero(int16_t player_idx, int16_t type)
     int16_t hero_slot_idx = 0;
     int16_t unit_type = 0;  // _DI_
 
-    hero_slot_idx = Hero_Slot_Open(player_idx);
+    hero_slot_idx = OldGameBridge::FindFreeHeroSlot(player_idx);
 
     if(hero_slot_idx == ST_UNDEFINED)
     {
@@ -236,7 +234,7 @@ void Cast_Summon_Hero(int16_t player_idx, int16_t type)
 
                 }
 
-                Hire_Hero(player_idx, unit_type, hero_slot_idx, ST_FALSE);
+                OldGameBridge::HireHero(player_idx, unit_type);
 
                 Evict_Weakest_Unit((_units - 1));
 
@@ -273,7 +271,7 @@ void Cast_Incarnation(int16_t player_idx)
     int16_t hero_slot_idx = 0;
     int16_t unit_type = 0;  // _DI_
 
-    hero_slot_idx = Hero_Slot_Open(player_idx);
+    hero_slot_idx = OldGameBridge::FindFreeHeroSlot(player_idx);
 
     if(hero_slot_idx == ST_UNDEFINED)
     {
@@ -358,7 +356,7 @@ void Cast_Incarnation(int16_t player_idx)
                 else
                 {
 
-                    Hire_Hero(player_idx, unit_type, hero_slot_idx, ST_FALSE);
+                    OldGameBridge::HireHero(player_idx, unit_type);
 
                     Evict_Weakest_Unit((_units - 1));
 
@@ -643,113 +641,6 @@ void Apply_Stream_Of_Life(int16_t city_idx)
 
 }
 
-static void Load_Hero_Name(int16_t player_idx, int16_t unit_type_idx, int16_t hero_slot_idx)
-{
-    char name[LEN_HERO_NAME];
-    // The file has one byte less.
-    memcpy(name, _players[player_idx].Heroes[hero_slot_idx].name, LEN_HERO_NAME);
-    LBX_Load_Data_Static(names_lbx_file__ovr132, 0, (SAMB_ptr)name, ((player_idx * NUM_HERO_TYPES) + unit_type_idx), 1, 13);
-    _players[player_idx].Heroes[hero_slot_idx].name.SetBytes(name);
-}
-
-
-
-// WZD o132p06
-// drake178: WIZ_HireHero()
-// ¿ MoO2  Module: OFFICER  Set_Officer_To_Player_()
-// Hire_Officer_() |-> Set_Officer_To_Player_()  ...Hire_Officer_() handles the officer cost
-/*
-
-    assumes (_units - 1)
-
-unit_type_idx is passed over all the way from Hire_Hero_Popup()
-so, not quite 'Generate Random Hero'
-
-
-XREF:
-    Cast_Summon_Hero()   (o132p01)  saved_flag = ST_FALSE
-    Cast_Incarnation()   (o132p02)  saved_flag = ST_FALSE
-    Cast_Resurrection()  (o132p07)  saved_flag = ST_TRUE  (x2)
-    j_Hire_Hero()
-        Hire_Hero_Popup()  (o127p06)  saved_flag = ST_FALSE
-        AI_Accept_Hero()   (o127p09)  saved_flag = ST_FALSE
-e.g.,
-    Hire_Hero_Popup()
-        |-> j_Hire_Hero(HUMAN_PLAYER_IDX, unit_type_idx, hero_slot_idx, ST_FALSE)
-
-    void AI_Accept_Hero(int16_t player_idx, int16_t hero_slot_idx, int16_t unit_type_idx)
-        Hero_Hired = Hire_Hero(player_idx, unit_type_idx, hero_slot_idx, ST_FALSE);
-
-"Hire" as in "Summon"
-...except "Summon" uses 'Summoning Circle', rather than 'Fortress City'
-*/
-int16_t Hire_Hero(int16_t player_idx, int16_t unit_type_idx, int16_t hero_slot_idx, int16_t saved_flag)
-{
-    int16_t itr = 0;
-
-    OldGameBridge::CreateUnit(static_cast<EUnitType>(unit_type_idx), player_idx, FORTX(), FORTY(), FORTP());
-
-    _UNITS[(_units - 1)].Finished = ST_FALSE;  // default is ST_TRUE
-    _UNITS[(_units - 1)].moves2 = _UNITS[(_units - 1)].moves2_max;  // default is 0
-    _UNITS[(_units - 1)].Hero_Slot = hero_slot_idx;  // default is ST_UNDEFINED
-
-    _players[player_idx].Heroes[hero_slot_idx].unit_idx = (_units - 1);
-
-    Hero_Slot_Types(unit_type_idx, _players[player_idx].Heroes[hero_slot_idx].Item_Slots);
-
-    for(itr = 0; itr < NUM_HERO_ITEM_SLOTS; itr++)
-    {
-
-        _players[player_idx].Heroes[hero_slot_idx].Items[itr] = ST_UNDEFINED;
-    }
-
-    if(saved_flag == ST_TRUE)
-    {
-
-        if(player_idx == HUMAN_PLAYER_IDX)
-        {
-
-            _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name.Set(hero_names_table[unit_type_idx].name);
-
-            _UNITS[(_units - 1)].XP = hero_names_table[unit_type_idx].experience_points;
-
-            OldGameBridge::UpdateUnitLevel(_units - 1);
-
-        }
-        else
-        {
-
-            Load_Hero_Name(player_idx, unit_type_idx, hero_slot_idx);
-
-            _UNITS[(_units - 1)].Level = (abs(_HEROES2[player_idx]->heroes[unit_type_idx].Level) - 1);
-
-            _UNITS[(_units - 1)].XP = TBL_Experience[_UNITS[(_units - 1)].Level];
-
-        }
-
-    }
-    else
-    {
-
-        Load_Hero_Name(player_idx, unit_type_idx, hero_slot_idx);
-
-        OldGameBridge::LimitHeroLevel(player_idx, unit_type_idx, HL_GRANDLORD);
-
-        _UNITS[(_units - 1)].Level = _HEROES2[player_idx]->heroes[unit_type_idx].Level;
-
-        _UNITS[(_units - 1)].XP = TBL_Experience[_HEROES2[player_idx]->heroes[unit_type_idx].Level];
-
-    }
-
-    // BUG  Did this used to do something different? What tests it?
-    // may be is/was success status as in cast the spell
-    // NOTE(JimBalcomb,202409090905): AI_Accept_Hero() tests this
-    /* CLAUDE */  /* NOTE  asm: mov ax, e_ST_TRUE  ...the OG always returns ST_TRUE; there is no failure path */
-    return ST_TRUE;
-
-}
-
-
 // WZD o132p07
 // int16_t Cast_Resurrection(int16_t player_idx)
 void Cast_Resurrection(int16_t player_idx)
@@ -791,7 +682,7 @@ void Cast_Resurrection(int16_t player_idx)
 
         }
 
-        hero_slot_idx = Hero_Slot_Open(player_idx);
+        hero_slot_idx = OldGameBridge::FindFreeHeroSlot(player_idx);
 
         if(player_idx != HUMAN_PLAYER_IDX)
         {
@@ -805,7 +696,7 @@ void Cast_Resurrection(int16_t player_idx)
 
                 unit_type = hero_list[hero_ctr];
 
-                Hire_Hero(player_idx, unit_type, hero_slot_idx, ST_TRUE);
+                OldGameBridge::ResurrectHero(player_idx, unit_type);
 
                 Evict_Weakest_Unit((_units - 1));
 
@@ -844,7 +735,7 @@ void Cast_Resurrection(int16_t player_idx)
 
                 }
 
-                Hire_Hero(player_idx, unit_type, hero_slot_idx, ST_TRUE);
+                OldGameBridge::ResurrectHero(player_idx, unit_type);
 
                 _UNITS[(_units - 1)].wx = (int8_t)_players[player_idx].summon_wx;
                 _UNITS[(_units - 1)].wy = (int8_t)_players[player_idx].summon_wy;

@@ -44,6 +44,7 @@
 #include <stdlib.h>
 
 #include "SBookScr.h"
+#include "OldGameHeroes.h"
 #include "OldGameItems.h"
 
 
@@ -683,7 +684,7 @@ void Questionable_Spell_Cast(int16_t spell_idx, int16_t * confirm_result)
     /* Check 2: Hero / Champion summoning spells with no open hero slot */
     if(spell_idx == ToIndex(ESpell::Incarnation) || spell_idx == ToIndex(ESpell::SummonHero) || spell_idx == ToIndex(ESpell::SummonChampion))
     {
-        open_slot = Hero_Slot_Open(HUMAN_PLAYER_IDX);
+        open_slot = OldGameBridge::FindFreeHeroSlot(HUMAN_PLAYER_IDX);
         if(open_slot == ST_UNDEFINED)
         {
             LBX_Load_Data_Static(message_lbx_file__ovr134, 0, (SAMB_ptr)GUI_NearMsgString, 13, 1, 150);

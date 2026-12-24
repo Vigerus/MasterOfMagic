@@ -3398,7 +3398,7 @@ void Determine_Offer(void)
             ((_units + 1) < MAX_UNIT_COUNT)
         )
         {
-            hero_slot = Hero_Slot_Open(itr_players);
+            hero_slot = OldGameBridge::FindFreeHeroSlot(itr_players);
             unit_type = OldGameBridge::PickRandomHero(itr_players, false, 0);
             if(
                 (hero_slot > ST_UNDEFINED)
@@ -3414,7 +3414,7 @@ void Determine_Offer(void)
                 }
                 else
                 {
-                    AI_Accept_Hero(itr_players, hero_slot, unit_type);
+                    AI_Accept_Hero(itr_players, unit_type);
                 }
             }
         }

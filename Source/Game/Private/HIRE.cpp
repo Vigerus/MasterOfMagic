@@ -452,7 +452,6 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
 {
     uint8_t Name_Edit_Colors[20] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     int16_t Hero_Hired = 0;
-    int16_t Hire_Success = 0;
     int16_t window_y = 0;
     int16_t hire_button_field = 0;
     int16_t reject_button_field = 0;
@@ -503,17 +502,7 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
 
     _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name.Set(hirehero_unit_type_name);
 
-    Hire_Success = Hire_Hero(HUMAN_PLAYER_IDX, unit_type_idx, hero_slot_idx, ST_FALSE);
-
-    // ; conflicting condition - will always jump
-    if(Hire_Success == ST_FALSE)
-    {
-
-        Cache_Graphics_Overland();
-
-        return ST_FALSE;
-
-    }
+    OldGameBridge::HireHero(HUMAN_PLAYER_IDX, unit_type_idx);
 
     GAME_AssetCost = (_unit_type_table[unit_type_idx].cost + ((_UNITS[(_units - 1)].Level * _unit_type_table[unit_type_idx].cost) / 4));
 
@@ -939,9 +928,8 @@ int16_t Hire_Merc_Popup(int16_t type, int16_t count, int16_t level, int16_t cost
 /*
 
 */
-void AI_Accept_Hero(int16_t player_idx, int16_t hero_slot_idx, int16_t unit_type_idx)
+void AI_Accept_Hero(int16_t player_idx, int16_t unit_type_idx)
 {
-    int16_t Hero_Hired;
     int16_t allowance;
     int16_t unit_cost;  // _DI_
 
@@ -958,12 +946,7 @@ void AI_Accept_Hero(int16_t player_idx, int16_t hero_slot_idx, int16_t unit_type
 
     if(allowance >= unit_cost)
     {
-        Hero_Hired = Hire_Hero(player_idx, unit_type_idx, hero_slot_idx, ST_FALSE);
-
-        if(Hero_Hired == ST_FALSE)
-        {
-            return;
-        }
+        OldGameBridge::HireHero(player_idx, unit_type_idx);
 
         Evict_Weakest_Unit((_units - 1));
 

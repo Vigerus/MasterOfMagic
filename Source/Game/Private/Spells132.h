@@ -37,9 +37,6 @@ void Apply_Meteor_Storm(int16_t player_idx);
 // WZD o132p05
 void Apply_Stream_Of_Life(int16_t city_idx);
 
-// WZD o132p06
-int16_t Hire_Hero(int16_t player_idx, int16_t unit_type_idx, int16_t hero_slot_idx, int16_t saved_flag);
-
 // WZD o132p07
 void Cast_Resurrection(int16_t player_idx);
 

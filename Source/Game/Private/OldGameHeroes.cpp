@@ -42,6 +42,20 @@ void LoadHeroName(int Player, int UnitType, int Slot)
 }
 
 
+// Who offers himself has at most this level, also when he had more before.
+void LimitHeroLevel(int Player, int UnitType)
+{
+    const FWizardId Wizard = ToWizardId(Player);
+    const EUnitType Type = static_cast<EUnitType>(UnitType);
+    FHero Hero = GetSession().GetHeroes().Get(Wizard, Type);
+    if((Hero.State == EHeroState::Free) && (Hero.Level > HL_GRANDLORD))
+    {
+        Hero.Level = HL_GRANDLORD;
+        ChangeHero(Wizard, Type, Hero);
+    }
+}
+
+
 void SetLevel(int UnitSlot, int Level)
 {
     _UNITS[UnitSlot].Level = Level;
@@ -147,7 +161,7 @@ void HireHero(int Player, int UnitType)
 {
     const FWizardId Wizard = ToWizardId(Player);
     const EUnitType Type = static_cast<EUnitType>(UnitType);
-    LimitHeroLevel(Player, UnitType, HL_GRANDLORD);
+    LimitHeroLevel(Player, UnitType);
     const FHero Hero = GetSession().GetHeroes().Get(Wizard, Type);
     if(!HasRoomForUnit(Player))
     {
@@ -220,19 +234,6 @@ void SetHeroLost(int Player, int UnitType, int Level, int Experience, const char
     {
         hero_names_table[UnitType].experience_points = static_cast<int16_t>(Experience);
         stu_strcpy(hero_names_table[UnitType].name, Name);
-    }
-}
-
-
-void LimitHeroLevel(int Player, int UnitType, int Limit)
-{
-    const FWizardId Wizard = ToWizardId(Player);
-    const EUnitType Type = static_cast<EUnitType>(UnitType);
-    FHero Hero = GetSession().GetHeroes().Get(Wizard, Type);
-    if((Hero.State == EHeroState::Free) && (Hero.Level > Limit))
-    {
-        Hero.Level = Limit;
-        ChangeHero(Wizard, Type, Hero);
     }
 }
 

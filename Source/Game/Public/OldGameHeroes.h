@@ -28,7 +28,6 @@ void ResurrectHero(int Player, int UnitType);
 void SetHeroGone(int Player, int UnitType);
 // He may come back
 void SetHeroLost(int Player, int UnitType, int Level, int Experience, const char * Name);
-void LimitHeroLevel(int Player, int UnitType, int Limit);
 // Only for the person: the name he gets when he comes back
 void SetHeroName(int UnitType, const char * Name);
 
