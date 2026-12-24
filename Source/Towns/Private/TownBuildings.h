@@ -3,11 +3,7 @@
 #ifndef TOWNS_TOWN_BUILDINGS_H
 #define TOWNS_TOWN_BUILDINGS_H
 
-#include <array>
-
 #include "ITowns.h"
-
-bool HasAll(const FTown & Town, const std::array<EBuilding, 2> & Needed);
 
 // Without the land, and always true for products that never finish.
 bool HasBuildingsFor(const FTown & Town, const FProduct & Product, const FTownTables & Tables, const FUnitTypeTable & UnitTypes);

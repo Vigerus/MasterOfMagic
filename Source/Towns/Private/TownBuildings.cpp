@@ -1,6 +1,7 @@
 #include "TownBuildings.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <optional>
 
@@ -38,15 +39,10 @@ std::array<EBuilding, 2> GetNeeds(const FProduct & Product, const FTownTables & 
 } // namespace
 
 
-bool HasAll(const FTown & Town, const std::array<EBuilding, 2> & Needed)
-{
-    return std::all_of(Needed.begin(), Needed.end(), [&Town](EBuilding Building) { return (Building == EBuilding::None) || Town.Has(Building); });
-}
-
-
 bool HasBuildingsFor(const FTown & Town, const FProduct & Product, const FTownTables & Tables, const FUnitTypeTable & UnitTypes)
 {
-    return HasAll(Town, GetNeeds(Product, Tables, UnitTypes));
+    const std::array<EBuilding, 2> Needs = GetNeeds(Product, Tables, UnitTypes);
+    return std::all_of(Needs.begin(), Needs.end(), [&Town](EBuilding Building) { return (Building == EBuilding::None) || Town.Has(Building); });
 }
 
 
