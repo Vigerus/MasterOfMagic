@@ -627,21 +627,6 @@ enum E_COMBAT_ENTITY_TYPE
 
 
 /*
-    ¿ Meaning / Usage ?
-
-*/
-enum e_BATTLE_UNIT_STATUS
-{
-    bus_Active      = 0,  /* ~== Alive; checked for 'attackable' target */
-    bus_Recalled    = 1,  /* ¿ ? */
-    bus_Fleeing     = 2,  /* the progressive tense is meaningful, this is a transitory state */
-    bus_Uninvolved  = 3,  /* ~ "can not engage" used for 'Floating Island', Transports, etc.; included in 'Flee'; EoC, set to bus_Active; */
-    bus_Dead        = 4,  /* ¿ ? */
-    bus_Drained     = 5,  /* ¿ ? */
-    bus_Gone        = 6   /* ¿ ? ¿ ~== _UNITS[].wp == 9 ? ¿ excluded from 'Raise Dead' */  /* ~== unsummoned, banished, disintegrated, stoned, cracks called */
-};
-
-/*
 (battle_units[battle_unit_idx].Move_Flags & MV_FLYING)
 etc.
 */
@@ -695,29 +680,6 @@ enum e_BATTLE_UNIT_FIGURE_EFFECT
     bufe_Warp_Creature      = 3,  /* reverse-greyscale, tint  40 */
     bufe_Invisible_Revealed = 4,  /* flat silhouette */
     bufe_Invisible_Hidden   = 5   /* sprite transparent */
-};
-
-/*
-Begin_Combat_Turn() uses `test .. jz`
-*/
-enum e_BATTLE_UNIT_EFFECT
-{
-    bue_Vertigo           = 0x1,
-    bue_Confusion         = 0x2,
-    bue_Whirlwind         = 0x4,
-    bue_Mind_Storm        = 0x8,
-    bue_Shatter           = 0x10,
-    bue_Weakness          = 0x20,
-    bue_Black_Sleep       = 0x40,
-    bue_Warped_Attack     = 0x80,
-    bue_Warped_Defense    = 0x100,
-    bue_Warped_Resist     = 0x200,
-    bue_Mind_Twist        = 0x400,
-    bue_Haste             = 0x800,
-    bue_Web               = 0x1000,
-    bue_Creature_Binding  = 0x2000,
-    bue_Possession        = 0x4000,
-    bue_NoEffect          = 0x8000
 };
 
 /*

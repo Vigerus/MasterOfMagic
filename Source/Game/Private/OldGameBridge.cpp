@@ -330,6 +330,9 @@ FSpellTable OldGameBridge::MakeSpellTable()
         Info.Category = spell_data_table[Index].type;
         Info.CastingCost = spell_data_table[Index].casting_cost;
         Info.Name = spell_data_table[Index].name;
+        Info.Strength = spell_data_table[Index].strength;
+        Info.Immunities = spell_data_table[Index].immunities;
+        Info.AttackAttributes = spell_data_table[Index].attributes;
         Table.push_back(Info);
     }
     return Table;

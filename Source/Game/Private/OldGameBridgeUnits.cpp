@@ -415,6 +415,14 @@ FUnitTypeTable OldGameBridge::MakeUnitTypeTable()
         Info.Abilities = Old.Abilities;
         Info.Immunities = Old.Attribs_1;
         Info.SpellAbilities = static_cast<uint8_t>(Old.Attribs_2);
+        Info.Melee = Old.Melee;
+        Info.Ranged = Old.Ranged;
+        Info.Ammo = Old.Ammo;
+        Info.ToHit = Old.To_Hit;
+        Info.Defense = Old.Defense;
+        Info.Resistance = Old.Resist;
+        Info.AttackAttributes = Old.attack_attributes;
+        Info.SpecialStrength = Old.Spec_Att_Attr;
         if(Table.size() >= NUM_HERO_TYPES)
         {
             Info.Needs = {static_cast<EBuilding>(static_cast<uint8_t>(Old.reqd_bldg_1)), static_cast<EBuilding>(static_cast<uint8_t>(Old.reqd_bldg_2))};

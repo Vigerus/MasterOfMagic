@@ -20,49 +20,6 @@ attake type 0 is Melee
 Ranged_Animation() thinks Bow and Sling are 26 and 27
 
 */
-enum e_RANGED_ATTACK_TYPE
-{
-    rat_UNDEF        =  -1,     /* ¿ out of ammo / not enough mana ? Battle_Unit_Attack() */
-    rat_NONE         =   0,     /* sbr_ NONE  AKA rat_MELEE? */
-        /* BU_IsRangedUnit() checks ranged_type > 0 */
-        /* Check_Attack_Melee() checks ranged_type > 0 */
-
-    rat_Rock         =  10,     /* sbr_ NONE   */
-    rat_Cannon       =  11,     /* sbr_ NONE   */
-
-    rat_Bow          =  20,     /* sbr_ NONE   */
-    rat_Sling        =  21,     /* sbr_ NONE   */
-    rat_Unknown      =  22,     /* sbr_ NONE   */
-
-    /* this group is used for assigning 'Arcane Power' - "magic ranged attack" */
-    /* the OSG lists these by magic realm color */
-    /* there is no Life / "White Magic" 'magic ranged attack' */
-    rat_Lightning    =  30,     /* sbr_Chaos   */
-    rat_Fireball     =  31,     /* sbr_Chaos   */  /* "Red Magic"   */
-    rat_Sorcery      =  32,     /* sbr_Sorcery */  /* "Blue Magic"  */
-    rat_Deathbolt    =  33,     /* sbr_Chaos   */  /* "Black Magic" */
-    rat_Icebolt      =  34,     /* sbr_Nature  */  /* "Green Magic" */
-    rat_Pr_Shaman    =  35,     /* sbr_Nature  */
-    rat_Drow         =  36,     /* sbr_Chaos   */
-    rat_Sprite       =  37,     /* sbr_Nature  */
-    rat_Nat_Bolt     =  38,     /* sbr_Nature  */ /* hard-coded in conventional spell damage call to Battle_Unit_Defense_Special() */
-
-    srat_Thrown      = 100,     /* Thrown Attack    sbr_NONE   */
-    srat_FireBreath  = 101,     /* Breath Attack    sbr_Chaos  */  /* "Fiery Breath"     */
-    srat_Lightning   = 102,     /* Breath Attack    sbr_Chaos  */  /* "Lightning Breath" */
-    srat_StoneGaze   = 103,     /* Gaze Attack      sbr_Nature */
-    srat_MultiGaze   = 104,     /* Gaze Attack      sbr_Chaos  */
-    srat_DeathGaze   = 105      /* Gaze Attack      sbr_Death  */
-};
-
-enum e_RANGED_ATTACK_GROUP
-{
-    rag_Boulder =  1,   /* { 10, ...,  19} / 10 */
-    rag_Missile =  2,   /* { 20, ...,  29} / 10 */
-    rag_Magic   =  3,   /* { 30, ...,  39} / 10 */
-    rag_Short   = 10    /* {100, ..., 109} / 10 */
-};
-
 // sizeof:  24h  36d
 #pragma pack(push)
 #pragma pack(2)
