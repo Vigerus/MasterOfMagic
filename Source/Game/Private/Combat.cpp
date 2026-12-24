@@ -95,6 +95,7 @@
 #include "OldGameBridgeHelpers.h"
 #include "OldGameLairs.h"
 #include "OldGamePathfinding.h"
+#include "OldGameUnits.h"
 #include "Combat.h"
 #include "COMBINIT.h"
 #include "OldGameWizards.h"
@@ -3546,7 +3547,7 @@ void Lair_Make_Guardians(int16_t lair_idx)
     unit_count = 0;
     for(itr = 0; ((itr < guard_count) && (unit_count < MAX_STACK)); itr++)
     {
-        if(Create_Unit(_LAIRS[lair_idx].guard1_unit_type, NEUTRAL_PLAYER_IDX, _LAIRS[lair_idx].wx, _LAIRS[lair_idx].wy, _LAIRS[lair_idx].wp, 2000) == ST_TRUE)
+        if(OldGameBridge::CreateUnitWithoutLimit(static_cast<EUnitType>(_LAIRS[lair_idx].guard1_unit_type), NEUTRAL_PLAYER_IDX, _LAIRS[lair_idx].wx, _LAIRS[lair_idx].wy, _LAIRS[lair_idx].wp))
         {
             if(_LAIRS[lair_idx].guard1_unit_type < ToIndex(EUnitType::MagicSpirit))
             {
@@ -3558,7 +3559,7 @@ void Lair_Make_Guardians(int16_t lair_idx)
     guard_count = (_LAIRS[lair_idx].guard2_count & 0x0F);
     for(itr = 0; ((itr < guard_count) && (unit_count < MAX_STACK)); itr++)
     {
-        if(Create_Unit(_LAIRS[lair_idx].guard2_unit_type, NEUTRAL_PLAYER_IDX, _LAIRS[lair_idx].wx, _LAIRS[lair_idx].wy, _LAIRS[lair_idx].wp, 2000) == ST_TRUE)
+        if(OldGameBridge::CreateUnitWithoutLimit(static_cast<EUnitType>(_LAIRS[lair_idx].guard2_unit_type), NEUTRAL_PLAYER_IDX, _LAIRS[lair_idx].wx, _LAIRS[lair_idx].wy, _LAIRS[lair_idx].wp))
         {
             if(_LAIRS[lair_idx].guard2_unit_type < ToIndex(EUnitType::MagicSpirit))
             {
@@ -10371,7 +10372,6 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
     uint32_t enchantments = 0;
     int16_t resistance_modifier = 0;
     int16_t figure_count = 0;
-    int16_t did_create_unit = 0;
     int16_t player_idx = 0;
     int16_t itr = 0;
     int16_t resist_fails = 0;
@@ -11039,8 +11039,7 @@ void Combat_Cast_Apply_Spell_Effect(int16_t spell_idx, int16_t target_idx, int16
         } break;
         case scc_Summoning:
         {
-            did_create_unit = Create_Unit(spell_data_table[spell_idx].unit_type, player_idx, 0, 0, 9, 2000);
-            if(did_create_unit == ST_TRUE)
+            if(OldGameBridge::CreateUnitWithoutLimit(static_cast<EUnitType>(spell_data_table[spell_idx].unit_type), player_idx, 0, 0, 9))
             {
                 Prepare_Battle_Unit_Summons(player_idx, (_units - 1), target_cgx, target_cgy);
                 Battle_Unit_Summon_Animation((_combat_total_unit_count - 1), target_cgx, target_cgy, spell_idx, caster_idx);
@@ -12687,13 +12686,12 @@ void Summon_Demon(int16_t caster_idx)
         battle_units[caster_idx].Attribs_1 ^= USA_SUMMON_DEMON_1;
     }
     /*
-        Create_Unit(unit_type, owner_idx, wx, wy, wp, R_Param)
-            wx, wy  =    0  no world position; the demon exists only on the battlefield
-            wp      =    9  the "in combat" marker; Prepare_Battle_Unit_Summons tests _UNITS[].wp == 9 to find a recyclable slot once all 36 battle unit slots are full
-            R_Param = 2000  bypasses both unit-count caps in Create_Unit() -- >950 for non-human owners, and >980 for anyone
+        CreateUnitWithoutLimit(Type, Player, X, Y, Plane)
+            X, Y    =    0  no world position; the demon exists only on the battlefield
+            Plane   =    9  the "in combat" marker; Prepare_Battle_Unit_Summons tests _UNITS[].wp == 9 to find a recyclable slot once all 36 battle unit slots are full
     */
     /* OGBUG  no limit checks: the demon is created without testing the side's unit count or whether the battle unit slots are full, and Prepare_Battle_Unit_Summons() is then called with (_units - 1) regardless */
-    Create_Unit(ToIndex(EUnitType::Demon), battle_units[caster_idx].controller_idx, 0, 0, 9, 2000);
+    OldGameBridge::CreateUnitWithoutLimit(EUnitType::Demon, battle_units[caster_idx].controller_idx, 0, 0, 9);
     /* OGBUG: will enter an infinite loop if all 9 squares that the unit's side can summon to are occupied */
     do {
         if(battle_units[caster_idx].controller_idx == _combat_attacker_player)

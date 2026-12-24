@@ -34,7 +34,6 @@
 #include "NEXTTURN.h"
 #include "Spells129.h"
 #include "Spells132.h"
-#include "Terrain.h"
 #include "WZD_o059.h"
 
 #include "Support/EmptyModules.h"
@@ -340,7 +339,7 @@ protected:
         FNewUnits New;
         const size_t CountBefore = New.GetAll().size();
         NewCode(New);
-        // Create_Unit() leaves what an earlier unit in the slot had there.
+        // The bridge leaves what an earlier unit in the slot had there.
         for(size_t Index = CountBefore; Index < OldUnits.size(); Index++)
         {
             OldUnits[Index].RoadStart = FMapSquare();
@@ -355,7 +354,6 @@ protected:
     void CompareSquares();
     void CompareWeakest();
     void CompareLosses();
-    void CompareNewUnits();
     void CompareHiring();
     void CompareAll();
 
@@ -543,81 +541,6 @@ void FUnitsAgainstOldGame::CompareLosses()
 }
 
 
-void FUnitsAgainstOldGame::CompareNewUnits()
-{
-    struct FOrder
-    {
-        FNewUnit New;
-        int16_t Type = 0;
-        int16_t Owner = 0;
-        int16_t OldParameter = 0;
-    };
-    constexpr int NoLimit = 100000;
-    std::vector<FOrder> Orders;
-    for(int Index = 0; Index < 40; Index++)
-    {
-        FOrder Order;
-        const int16_t City = static_cast<int16_t>(Pick(_cities));
-        const s_CITY & Town = _CITIES[City];
-        do
-        {
-            Order.Type = static_cast<int16_t>(Pick(NUM_UNIT_TYPES));
-        }
-        while((FNewUnits::GetUnitTypes()[static_cast<size_t>(Order.Type)].Abilities & UA_CREATEOUTPOST) != 0);
-        Order.Owner = Town.owner_idx;
-        Order.New.Type = static_cast<EUnitType>(Order.Type);
-        Order.New.Owner = OldGameBridge::ToWizardId(Order.Owner);
-        Order.New.Position = {{Town.wx, Town.wy}, static_cast<EPlane>(Town.wp)};
-        Order.New.Limit = (Order.Owner == HUMAN_PLAYER_IDX) ? 980 : 950;
-
-        const auto HasBuilding = [&Town](EBuilding Building)
-        {
-            const int Status = Town.bldg_status[ToIndex(Building)];
-            return (Status == bs_Built) || (Status == bs_Replaced);
-        };
-        switch(Pick(4))
-        {
-            case 0:
-                Order.OldParameter = -1;
-                break;
-            case 1:
-                Order.OldParameter = 2000;
-                Order.New.Limit = NoLimit;
-                break;
-            case 2:
-                Order.OldParameter = static_cast<int16_t>(-2 - Pick(3));
-                Order.New.Experience = TBL_Experience[-Order.OldParameter - 1];
-                break;
-            default:
-                Order.OldParameter = City;
-                Order.New.bIsFromTown = true;
-                Order.New.Weapons = City_Best_Weapon(City);
-                Order.New.Experience = HasBuilding(EBuilding::FightersGuild) ? 20 : 0;
-                Order.New.Experience = HasBuilding(EBuilding::WarCollege) ? 60 : Order.New.Experience;
-                Order.New.Experience = (Town.enchantments[ToIndex(ECityEnchantment::AltarOfBattle)] > 0) ? 120 : Order.New.Experience;
-                break;
-        }
-        Orders.push_back(Order);
-    }
-    Compare(
-        [&]
-        {
-            for(const FOrder & Order : Orders)
-            {
-                const FMapSquare Square = Order.New.Position.Square;
-                Create_Unit(Order.Type, Order.Owner, Square.X, Square.Y, static_cast<int16_t>(Order.New.Position.Plane), Order.OldParameter);
-            }
-        },
-        [&](FNewUnits & New)
-        {
-            for(const FOrder & Order : Orders)
-            {
-                EXPECT_TRUE(New.Units->Create(Order.New, New.Enchantments).has_value());
-            }
-        });
-}
-
-
 void FUnitsAgainstOldGame::CompareHiring()
 {
     static const FHeroTypeTable HeroTypes = OldGameBridge::MakeHeroTypeTable();
@@ -687,7 +610,6 @@ void FUnitsAgainstOldGame::CompareAll()
     CompareSquares();
     CompareWeakest();
     CompareLosses();
-    CompareNewUnits();
     CompareHiring();
 }
 

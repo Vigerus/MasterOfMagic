@@ -91,7 +91,7 @@ std::vector<FSeenUnit> LookAtSlots()
 
 int16_t AddUnit(int16_t Player, EUnitType Type)
 {
-    EXPECT_EQ(Create_Unit(static_cast<int16_t>(ToIndex(Type)), Player, 10, 11, 0, ST_UNDEFINED), ST_TRUE);
+    EXPECT_TRUE(OldGameBridge::CreateUnit(Type, Player, 10, 11, 0));
     return static_cast<int16_t>(_units - 1);
 }
 
@@ -441,7 +441,7 @@ TEST(FOldGameUnits, ASummonedOneIsNoUnit)
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
 
     // On the plane of the battle from the start, as the spells create it
-    ASSERT_EQ(Create_Unit(static_cast<int16_t>(ToIndex(EUnitType::PhantomWarriors)), Person, 0, 0, BattlePlane, 2000), ST_TRUE);
+    ASSERT_TRUE(OldGameBridge::CreateUnitWithoutLimit(EUnitType::PhantomWarriors, Person, 0, 0, BattlePlane));
     EXPECT_EQ(_units, Slot + 2);
     EXPECT_EQ(CountInModule(), Count);
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
@@ -836,8 +836,8 @@ TEST(FOldGameUnits, HaveALevelAlsoInABattle)
     EXPECT_EQ(_UNITS[OnMap].Level, UL_ELITE + 2);
     _players[Person].Globals[ToIndex(EOverlandEnchantment::Crusade)] = 0;
 
-    // Its level is asked for before it is a unit. -3 is the experience of a veteran.
-    ASSERT_EQ(Create_Unit(static_cast<int16_t>(ToIndex(EUnitType::HighManBowmen)), Person, 10, 11, 0, -3), ST_TRUE);
+    // Warlord also counts for a new one with experience.
+    ASSERT_TRUE(OldGameBridge::CreateUnit(EUnitType::HighManBowmen, Person, 10, 11, 0, 60));
     const FUnit * Created = FindInModule(OldGameBridge::ToUnitId(_units - 1));
     ASSERT_NE(Created, nullptr);
     EXPECT_EQ(Created->Level, UL_VETERAN + 1);
@@ -1350,8 +1350,7 @@ TEST(FOldGameUnits, AreCreatedWithAChaosMutation)
     _players[Person].alchemy = 1;       // gives magic weapons, which have to stay
     const auto CreateInTown = [Town]
     {
-        const int16_t Type = static_cast<int16_t>(ToIndex(EUnitType::HighManSpearmen));
-        EXPECT_EQ(Create_Unit(Type, Person, Town->wx, Town->wy, Town->wp, static_cast<int16_t>(Town - _CITIES)), ST_TRUE);
+        EXPECT_TRUE(OldGameBridge::CreateUnitFromTown(EUnitType::HighManSpearmen, Person, Town->wx, Town->wy, Town->wp, 0, wq_Normal));
         return _units - 1;
     };
     EXPECT_EQ(GetMutations(CreateInTown()), wq_Magic);

@@ -6,12 +6,12 @@
 
 #include "OldGameBridge.h"
 #include "OldGameLairs.h"
+#include "OldGameUnits.h"
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 
 #include "Combat.h"
-#include "NEXTTURN.h"
 
 #include "Support/OldGame.h"
 
@@ -42,7 +42,7 @@ TEST_F(FOldLairWindow, ShowsALairThatWasCleared)
     EXPECT_EQ(OldGameBridge::FindLairSlot(Before.wx, Before.wy, Before.wp), Slot);
     for(int Count = 0; Count < 8; Count++)
     {
-        Create_Unit(static_cast<int16_t>(ToIndex(EUnitType::GreatDrake)), Computer, Before.wx, Before.wy, Before.wp, 2000);
+        OldGameBridge::CreateUnitWithoutLimit(EUnitType::GreatDrake, Computer, Before.wx, Before.wy, Before.wp);
     }
 
     EXPECT_EQ(OldGameBridge::EnterLair(Slot, Computer), ELairResult::Won);

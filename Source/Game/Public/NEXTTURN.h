@@ -75,9 +75,6 @@ void All_Colony_Calculations(void);
     WIZARDS.EXE  ovr121
 */
 
-// WZD o121p01
-int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy, int16_t wp, int16_t R_Param);
-
 // WZD o121p03
 int16_t Casting_Cost(int16_t player_idx, int16_t spell_idx, int16_t combat_flag);
 
