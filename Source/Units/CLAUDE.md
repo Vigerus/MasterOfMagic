@@ -4,7 +4,7 @@ Units, heroes, items.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and what is still old code is compared with it every turn of three worlds. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, hiring heroes, mercenaries and Chaos Channels come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
+**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and what is still old code is compared with it every turn of three worlds. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, lost units, hiring heroes, mercenaries and Chaos Channels come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -38,17 +38,17 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 | New | Old |
 |---|---|
 | `Create`, `Make` | `NEXTTURN.cpp`: `Create_Unit`, without what it does to the town. **Done** |
-| `Remove` | `CITYCALC.cpp`: `Kill_Unit`; `NEXTTURN.cpp`: `Delete_Dead_Units` |
+| `Remove` | `CITYCALC.cpp`: `Kill_Unit`. **Done**. `NEXTTURN.cpp`: `Delete_Dead_Units` waits for Battle |
 | `GetAt`, `CountAt` | `WZD_o059.cpp`: `Player_Army_At_Square`, `Enemy_Army_At_Square`, `Army_At_Square_2`, `Army_At_Square_3`, `Army_At_City`; `CITYCALC.cpp`: `Army_At_Square_1` |
 | `GetTotals`, `GetGoldUpkeep`, `GetManaUpkeep` | `CITYCALC.cpp`: `Unit_Gold_Upkeep`, `Player_Armies_Gold_Upkeep`, `Player_Armies_Food_Upkeep`, `Players_Normal_Units`, `Unit_Mana_Upkeep`, and the sum in `Player_Armies_And_Enchantments_Mana_Upkeep`. **Done** |
 | `GetFame` | `CITYCALC.cpp`: `Player_Fame`. **Done** |
 | `GetMoves` | `NEXTTURN.cpp`: `Unit_Moves2`. **Done** |
 | `GetMaxHits` | `COMBINIT.cpp`: `Unit_Hit_Points`. **Done** |
 | `UpdateLevel` | `CITYCALC.cpp`: `Calc_Unit_Level`. **Done** |
-| the level without bonuses | `CITYCALC.cpp`: `Unit_Base_Level` |
+| `UpdateBaseLevel` | `CITYCALC.cpp`: `Unit_Base_Level`. **Done** |
 | `GetStackMoves` | `UnitMove.cpp`: `Army_Movement_Modes`; `MainScr.cpp`: `Army_Moves2`. **Done** |
 | `GetBoatRiders`, `FindBoatRiders` | `MainScr.cpp`: `Army_Boatriders`. **Done**. The `Unit_Has_...` functions stay, others use them |
-| `FindWeakestOfTooMany` | `CITYCALC.cpp`: `Evict_Weakest_Unit`, the choice only |
+| `FindWeakestOfTooMany`, `FindWeakest` | `CITYCALC.cpp`: `Evict_Weakest_Unit`, the choice only. **Done** |
 | `HasFreeHeroSlot`, `Hire`, `Resurrect` | `CITYCALC.cpp`: `Hero_Slot_Open`; `Spells132.cpp`: `Hire_Hero`. **Done** |
 | `PickPrisoner`, `AddPrisoner` | `IHeroes::PickRandom` for the class Hero, free of charge; the rules in `HIRE.cpp`: `Hire_Hero_Popup` |
 | `ApplyChaosChannels` | `Spells129.cpp`: `Apply_Chaos_Channels`. **Done** |
@@ -62,7 +62,7 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 - The order of the units decides random numbers and choices, so keep the order they were created in; removing one closes the gap.
 - `Create`: with `bIsFromTown` Alchemy (only without better weapons), Chaos Surge, then the level, in this order. With experience only the level. Without both there is no level at all, not even with Warlord. `Make` gives the same unit without the limits and without adding it.
 - Level: experience is cut at the limit, Heroism is removed when the unit has reached elite by itself, then Warlord, then Crusade. Types from Magic Spirit on keep the level they have. The limit is 8.
-- `Remove`: the level that is kept is `Unit_Base_Level`, without bonuses. The Chosen always loses his items and is never gone, whatever the loss. The old code makes a lost hero free again, not dead (`Level` stays positive), so Resurrection never finds anyone. Keep that, it is on the list of bugs.
+- `Remove`: the level that is kept is that of `UpdateBaseLevel()`, without bonuses. The Chosen always loses his items and is never gone, whatever the loss. The old code makes a lost hero free again, not dead (`Level` stays positive), so Resurrection never finds anyone. Keep that, it is on the list of bugs.
 - Upkeep: only noble heroes and The Chosen are free. The percentage of `SetUpkeepPercent` is applied to each unit, rounded down, 100 for a person, 75 on Hard and 50 on Impossible for the others. In the old code this includes monsters.
 - `GetManaUpkeep` counts enchantments only up to the first missing one (see the bugs in PLAN.md), and `(type & 0x22) == 0` was meant to be The Chosen: many normal units match.
 - `GetFame`: the fame of legendary heroes is commented out in the old code, so `HeroFame` is always 0. Keep that, too.
@@ -165,19 +165,27 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 - `ResurrectHero`: a computer player gets the first name, and the level the hero had, without Warlord and Crusade.
 - Without room (`HasRoomForUnit()`) the last unit becomes the hero, a bug of the original (`MakeLastUnitAHero`).
 
+**Done:** lost units, and too many on a square. Old code calls `KillUnit(Slot, Loss)` and `FindWeakestOfTooMany(Slot)`.
+
+- The unit leaves the module at once, its slot stays with owner and plane -1 until `Delete_Dead_Units()`. About 35 places rely on it, so this waits until Battle is connected.
+- A recalled unit (owner 100) belongs to its wizard again before it is lost, because the gear of a hero is with him.
+- Items of a dismissed hero and of The Chosen are removed by their slots, and the slots are emptied before `Remove()`: some spells have written 0 there, and the module would remove an item twice.
+- `FindWeakestOfTooMany(Slot)` collects the stack in the order of the slots and asks `FindWeakest()`, because the module can have another order, and it cannot be sorted while there are dead or recalled units.
+- `Evict_Unit` stays old code, because only World knows the land around. So do the functions behind `GetAt` and `CountAt`, whose callers use slots.
+
 **Solved by the bridge:** dead units that keep their slot, and owner 100 and plane 9 in a battle. The first two traps matter again when old loops and battles use IDs.
 
 **Traps for the next tasks**
 
 - `Battle_Unit_Item_Stats()` adds the bonuses of a hero's items to the battle unit it gets, every time it is called. The `Unit_Has_..._Item` functions give it `global_battle_unit`, from which the unit window reads its numbers.
-- The order in the module is not always the order of the slots: a unit of an old save that is moved from plane 2 to 0, or a dead slot that is used again, comes last in the module, but keeps its slot. After loading the orders are the same again. Where the order decides (`Heal`, `Train`, `FindWeakestOfTooMany`, `GetAt`), this can change the game. The functions for the turn sort the module by slots first (`SortModuleBySlots()`), the others still have to.
+- The order in the module is not always the order of the slots: a unit of an old save that is moved from plane 2 to 0, or a dead slot that is used again, comes last in the module, but keeps its slot. After loading the orders are the same again. Where the order decides (`Heal`, `Train`, `FindWeakestOfTooMany`, `GetAt`), this can change the game. The functions for the turn sort the module by slots first (`SortModuleBySlots()`), `FindWeakestOfTooMany(Slot)` passes the stack in, and `GetAt` still has to.
 - While a unit is recalled (owner 100), nothing may change it through the module: the slot is not refreshed, and what the module changed is overwritten at the end of the battle.
-- `Kill_Unit` leaves the slot with owner -1 and plane -1 until `Delete_Dead_Units`; `Remove` closes the gap at once. Loops that kill while they count up (`AIDUDES`, `CONQUEST`, `Combat`), and arrays that keep slots, would skip units or hit the wrong one. `Evict_Unit_With_Message` reads the unit after its death.
+- `KillUnit` leaves the slot with owner -1 and plane -1 until `Delete_Dead_Units`; `Remove` closes the gap at once. Loops that kill while they count up (`AIDUDES`, `CONQUEST`, `Combat`), and arrays that keep slots, would skip units or hit the wrong one. `Evict_Unit_With_Message` reads the unit after its death.
 - A battle keeps `battle_units[].unit_idx` and uses owner 100 (recalled) and plane 9 (summoned). `FUnit` has neither.
 - Old code takes a new unit as `_units - 1`, also when `CreateUnit` has failed.
 - The caller sets moves and `bIsFinished` for mercenaries, and makes room with `FindWeakestOfTooMany`.
 - After a battle units only get experience. The level comes with the next `Train`, which also sends `FHeroReachedLevel`.
-- The old arrays hold 9 units, `Evict_Weakest_Unit` 10. More overwrites the stack.
+- The old arrays hold 9 units. More overwrites the stack.
 - IDs of items do not follow the old slots: a slot is used again, an ID never. Slots 136 minus player, and 137, hold items that are still being enchanted, they are not in the module.
 - `Remove` of an item also takes it out of every vault. The old code leaves the number there. `SetVaultItem` refuses items that do not exist.
 - The limit of 999 units in `Pick_Random_Hero` is up to the caller.
@@ -190,10 +198,10 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 | owner | `CONQUEST`, `EVENTS`, `Combat`, `AIDUDES` |
 | experience, level | `Combat`, `Spells132`, `LVLMAKE`, `HIRE`, `NEXTTURN` |
 | `Move_Failed`, `Draw_Priority` | `AIDUDES`; `MainScr`, `MainScr_Maps` |
-| `_HEROES2` `Level` | `CITYCALC`, `HIRE`, `Spells132`, `INITGAME` |
+| `_HEROES2` `Level` | `HIRE`, `Spells132`, `INITGAME` |
 | `_ITEMS` | `Items`, `ItemScrn`, `ItemMake`, `SBookScr`, `INITGAME` |
 | `Vault_Items` | `INITGAME`, `ItemScrn` (`Move_Item`, through a pointer) |
-| `hero_names_table`, `_prefab_item_table` | `CITYCALC`, `HIRE`; `ItemMake`, `INITGAME`; loading |
+| `hero_names_table`, `_prefab_item_table` | `HIRE`; `ItemMake`, `INITGAME`; loading |
 
 **Different from the old code on purpose**
 

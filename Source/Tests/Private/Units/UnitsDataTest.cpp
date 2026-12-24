@@ -282,6 +282,27 @@ TEST_F(FUnitsTest, TheBaseLevelHasNoBonuses)
     Units->UpdateBaseLevel(Lost);
     EXPECT_EQ(Lost.Level, UNIT_LEVEL_MAX);
     EXPECT_EQ(Lost.Experience, 1000);
+
+    // It learns nothing and keeps its level, but not more than the highest one.
+    FUnit Creature;
+    Creature.Type = EUnitType::MagicSpirit;
+    Creature.Level = 9;
+    Creature.Experience = 5000;
+    Units->UpdateBaseLevel(Creature);
+    EXPECT_EQ(Creature.Level, UNIT_LEVEL_MAX);
+    EXPECT_EQ(Creature.Experience, 5000);
+}
+
+
+// In the original a hero is still free while he offers himself.
+TEST_F(FUnitsTest, AFreeHeroCanBeGone)
+{
+    const FUnitId Id = AddHero(Merlin);
+    FHero Hero = Heroes.Get(Merlin, Bard);
+    Hero.State = EHeroState::Free;
+    Heroes.Set(Merlin, Bard, Hero);
+    Units->Remove(Id, EUnitLoss::Destroyed);
+    EXPECT_EQ(Heroes.Get(Merlin, Bard).State, EHeroState::Gone);
 }
 
 
