@@ -62,14 +62,14 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 |---|---|
 | [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md), [World](Source/World/CLAUDE.md) (lairs) | connected |
 | [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, lost units, hiring heroes, mercenaries and Chaos Channels come from the module, the rest is still calculated by the old code |
-| [Towns](Source/Towns/CLAUDE.md) | written and tested on the branch `module/towns`, not merged |
+| [Towns](Source/Towns/CLAUDE.md) | in `modules` with all its tests, not connected |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
 **The next tasks, in this order.** One is started when the one before is merged. The later ones may be cut again. For all of them: the tests pass with gcc and clang, the recorded games, the 40-turn games and the tactical battles are the same as before, no new warnings, documents up to date.
 
 | # | Task | Done when |
 |---|---|---|
-| 6 | **Towns: corrections and merge.** The decisions below | `module/towns` is in `modules`, its comparisons pass without corrections of their own |
+| 6 | **Towns: corrections.** The decisions below. The module itself is merged | its comparisons pass without corrections of their own |
 | 7 | **Towns: connect** | the module owns the towns, `_CITIES`, `_city_queues` and `_FORTRESSES` are windows |
 | 8 | **Towns: numbers and unrest** | `Do_City_Calculations`, `City_Rebel_Count`, `Player_Resource_Income_Total` and what only they use are gone |
 | 9 | **Towns: production** | what can be built, costs, buying, selling and the queue come from the module, the old functions are gone |
