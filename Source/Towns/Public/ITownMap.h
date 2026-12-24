@@ -4,7 +4,8 @@
 #include "MapPosition.h"
 #include "TownData.h"
 
-// What a town gets from a square, without what the town itself makes of it
+// What a town gets from a square, without what the town itself makes of it. When towns share the square, this is what it gives before
+// it is shared: the module halves it.
 struct FTownSquare
 {
     int FoodHalves = 0;

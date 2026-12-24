@@ -85,17 +85,6 @@ void FOldState::Restore() const
 }
 
 
-FTownSquare FLandWithAllFood::GetSquare(FMapPosition Position) const
-{
-    FTownSquare Square = OldGameBridge::GetTownMap().GetSquare(Position);
-    if(City_Area_Square_Is_Shared(Position.Square.X, Position.Square.Y, static_cast<int16_t>(Position.Plane)) != ST_FALSE)
-    {
-        Square.FoodHalves *= 2;
-    }
-    return Square;
-}
-
-
 FCityId ToTownId(int Slot)
 {
     return FCityId(static_cast<uint32_t>(Slot + 1));
@@ -130,12 +119,7 @@ std::vector<FCapital> ReadAllCapitals()
 
 
 FNewTowns::FNewTowns()
-    : Input([this]
-    {
-        const FTownInput Old = OldGameBridge::ReadTownInput(Enchantments);
-        return FTownInput{Land, Enchantments, Old.bIsManaShort, Old.bIsGoodMoon, Old.bIsBadMoon, Old.GrowingTown};
-    }())
-    , Listener(Events.Add([this](const FGameEvent & Event)
+    : Listener(Events.Add([this](const FGameEvent & Event)
     {
         if(const FTownReport * Report = std::get_if<FTownReport>(&Event))
         {

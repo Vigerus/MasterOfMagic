@@ -183,9 +183,11 @@ public:
         const size_t Index = (static_cast<size_t>(Plane) * WORLD_SIZE) + Position.Square.ToIndex();
         const int Special = _map_square_terrain_specials[Index];
 
+        const bool bIsShared = (City_Area_Square_Is_Shared(X, Y, Plane) != ST_FALSE);
+
         FTownSquare Square;
-        Square.FoodHalves = Square_Food_x2(X, Y, Plane);
-        Square.ProductionPercent = GetUnsharedPercent(Square_Production_Bonus(X, Y, Plane, ST_FALSE), City_Area_Square_Is_Shared(X, Y, Plane) != ST_FALSE);
+        Square.FoodHalves = Square_Food_x2(X, Y, Plane) * (bIsShared ? 2 : 1);      // the old function has halved an even number
+        Square.ProductionPercent = GetUnsharedPercent(Square_Production_Bonus(X, Y, Plane, ST_FALSE), bIsShared);
         Square.Mineral = Special & MineralBits;
         Square.bHasWildGame = (Special & TS_WILDGAME) != 0;
         Square.bHasNightshade = (Special & TS_NIGHTSHADE) != 0;

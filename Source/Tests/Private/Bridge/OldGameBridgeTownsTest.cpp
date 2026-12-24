@@ -88,12 +88,19 @@ TEST_F(FOldGameBridgeTownsTest, KnowsWhatTheLandGives)
     Start(0);
     // Two towns that share land
     ASSERT_GE(_cities, 2);
+    const auto GetFood = [](FMapSquare Square, EPlane Plane) { return OldGameBridge::GetTownMap().GetSquare(FMapPosition{Square, Plane}).FoodHalves; };
+    std::vector<int> FoodBefore;
+    for(size_t Index = 0; Index < 2 * WORLD_SIZE; Index++)
+    {
+        FoodBefore.push_back(GetFood(FMapSquare::FromIndex(Index % WORLD_SIZE), static_cast<EPlane>(Index / WORLD_SIZE)));
+    }
     _CITIES[1].wx = static_cast<int8_t>((_CITIES[0].wx < 30) ? (_CITIES[0].wx + 2) : (_CITIES[0].wx - 2));
     _CITIES[1].wy = _CITIES[0].wy;
     _CITIES[1].wp = _CITIES[0].wp;
     Reset_City_Area_Bitfields();
 
     int SharedCount = 0;
+    int SharedFood = 0;
     for(const EPlane Plane : {EPlane::Arcanus, EPlane::Myrror})
     {
         for(size_t Index = 0; Index < WORLD_SIZE; Index++)
@@ -101,10 +108,12 @@ TEST_F(FOldGameBridgeTownsTest, KnowsWhatTheLandGives)
             const FMapSquare Square = FMapSquare::FromIndex(Index);
             const int16_t OldPlane = static_cast<int16_t>(Plane);
             const FTownSquare Land = OldGameBridge::GetTownMap().GetSquare(FMapPosition{Square, Plane});
-            EXPECT_EQ(Land.FoodHalves, Square_Food_x2(Square.X, Square.Y, OldPlane));
+            const bool bIsShared = (City_Area_Square_Is_Shared(Square.X, Square.Y, OldPlane) != ST_FALSE);
+            EXPECT_EQ(Land.FoodHalves, FoodBefore[(static_cast<size_t>(Plane) * WORLD_SIZE) + Index]) << Square.X << "," << Square.Y;
+            EXPECT_EQ(Land.FoodHalves / (bIsShared ? 2 : 1), Square_Food_x2(Square.X, Square.Y, OldPlane)) << Square.X << "," << Square.Y;
+            SharedFood += bIsShared ? Land.FoodHalves : 0;
             for(const int16_t bHasGaia : std::array<int16_t, 2>{ST_FALSE, ST_TRUE})
             {
-                const bool bIsShared = (City_Area_Square_Is_Shared(Square.X, Square.Y, OldPlane) != ST_FALSE);
                 const int Percent = Land.ProductionPercent * ((Land.bIsForest && (bHasGaia == ST_TRUE)) ? 2 : 1);
                 EXPECT_EQ(Percent / (bIsShared ? 2 : 1), Square_Production_Bonus(Square.X, Square.Y, OldPlane, bHasGaia)) << Square.X << "," << Square.Y;
                 SharedCount += bIsShared ? 1 : 0;
@@ -112,4 +121,5 @@ TEST_F(FOldGameBridgeTownsTest, KnowsWhatTheLandGives)
         }
     }
     EXPECT_GT(SharedCount, 0);
+    EXPECT_GT(SharedFood, 0);
 }
