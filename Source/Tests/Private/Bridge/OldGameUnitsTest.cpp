@@ -500,11 +500,11 @@ TEST(FOldGameUnits, HaveTheSameNumbersInABattle)
     }
 
     // Recalled: the module still has it with its owner.
-    const int16_t Computers = AddUnit(Computer, EUnitType::Trireme);
-    const FNumbers BeforeRecall = GetNumbers(Computers);
-    EXPECT_EQ(BeforeRecall.Moves, ShipType.moves2_base / 2);
-    _UNITS[Computers].owner_idx = Recalled;
-    EXPECT_EQ(GetNumbers(Computers), BeforeRecall);
+    _UNITS[Ship].wp = 0;
+    const FNumbers BeforeRecall = GetNumbers(Ship);
+    _UNITS[Ship].owner_idx = Recalled;
+    EXPECT_EQ(GetNumbers(Ship), BeforeRecall);
+    EXPECT_EQ(GetNumbers(AddUnit(Computer, EUnitType::Trireme)).Moves, ShipType.moves2_base / 2);
 }
 
 

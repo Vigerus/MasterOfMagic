@@ -4,7 +4,7 @@ Units, heroes, items.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Connected, but the old code still calculates most of it:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and are compared with the old code every turn of three worlds. The old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
+**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and are compared with the old code every turn of three worlds. Upkeep, food, fame, moves and hits come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -40,10 +40,10 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 | `Create` | `NEXTTURN.cpp`: `Create_Unit`, without what it does to the town |
 | `Remove` | `CITYCALC.cpp`: `Kill_Unit`; `NEXTTURN.cpp`: `Delete_Dead_Units` |
 | `GetAt`, `CountAt` | `WZD_o059.cpp`: `Player_Army_At_Square`, `Enemy_Army_At_Square`, `Army_At_Square_2`, `Army_At_Square_3`, `Army_At_City`; `CITYCALC.cpp`: `Army_At_Square_1` |
-| `GetTotals`, `GetGoldUpkeep`, `GetManaUpkeep` | `CITYCALC.cpp`: `Unit_Gold_Upkeep`, `Player_Armies_Gold_Upkeep`, `Player_Armies_Food_Upkeep`, `Players_Normal_Units`, `Unit_Mana_Upkeep`, and the sum in `Player_Armies_And_Enchantments_Mana_Upkeep` |
-| `GetFame` | `CITYCALC.cpp`: `Player_Fame` |
-| `GetMoves` | `NEXTTURN.cpp`: `Unit_Moves2` |
-| `GetMaxHits` | `COMBINIT.cpp`: `Unit_Hit_Points` |
+| `GetTotals`, `GetGoldUpkeep`, `GetManaUpkeep` | `CITYCALC.cpp`: `Unit_Gold_Upkeep`, `Player_Armies_Gold_Upkeep`, `Player_Armies_Food_Upkeep`, `Players_Normal_Units`, `Unit_Mana_Upkeep`, and the sum in `Player_Armies_And_Enchantments_Mana_Upkeep`. **Done** |
+| `GetFame` | `CITYCALC.cpp`: `Player_Fame`. **Done** |
+| `GetMoves` | `NEXTTURN.cpp`: `Unit_Moves2`. **Done** |
+| `GetMaxHits` | `COMBINIT.cpp`: `Unit_Hit_Points`. **Done** |
 | the level | `CITYCALC.cpp`: `Calc_Unit_Level`, `Unit_Base_Level` |
 | `GetStackMoves` | `UnitMove.cpp`: `Army_Movement_Modes`; `MainScr.cpp`: `Army_Moves2` |
 | `GetBoatRiders` | `MainScr.cpp`: `Army_Boatriders` with the `Unit_Has_...` functions it uses |
@@ -121,6 +121,13 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 ## Connecting
 
 **Done:** the data. Loading calls `TakeOver()`, every write to `_UNITS` or to a hero in `_players` calls `Overwrite()`, `Adopt()` or `Forget()`, and heroes, items and vaults go through functions of the bridge. The direct writes in the table below still exist, but the module hears of them at once. `CreateRandomForBooks()` is for the merchant (`NEXTTURN`), who has 12 books of every realm.
+
+**Done:** the numbers. Old code asks `GetUnitGoldUpkeep(Slot)`, `GetFame(Player)` and so on in `OldGameUnits.h`.
+
+- It also asks about units that are not in the module: summoned in a battle, dead, or left in the slot behind the last one. So the functions of `IUnits` for upkeep, moves and hits also take an `FUnit`, and the bridge reads it from the slot when it has no ID. Never call the module with an ID that is not valid.
+- A dead hero has no gear and no abilities there. In the tests, the recorded games and the battles nobody asks for one.
+- `GetFame(Player)` is an `int16_t` as in the old code, so it is negative after a big loss. The module has about 65,000 then.
+- The upkeep of a unit type is not in the data of the original, the old code calculates it when resources and game are loaded. `MakeUnitTypeTable()` does the same, because the module gets its table before.
 
 **Solved by the bridge:** dead units that keep their slot, and owner 100 and plane 9 in a battle. The first two traps matter again when old loops and battles use IDs.
 

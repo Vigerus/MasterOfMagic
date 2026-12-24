@@ -61,7 +61,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | Module | State |
 |---|---|
 | [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md), [World](Source/World/CLAUDE.md) (lairs) | connected |
-| [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. The old code still calculates most of it |
+| [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. Upkeep, food, fame, moves and hits come from the module, the rest is still calculated by the old code |
 | [Towns](Source/Towns/CLAUDE.md) | written and tested on the branch `module/towns`, not merged |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
@@ -69,7 +69,6 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 2 | **Units: numbers.** Upkeep, food, fame, moves and hits come from the module | `Unit_Gold_Upkeep`, `Unit_Mana_Upkeep`, `Player_Armies_Gold_Upkeep`, `Player_Armies_Food_Upkeep`, `Player_Fame`, `Players_Normal_Units`, `Unit_Moves2` and `Unit_Hit_Points` are gone, and `Player_Armies_And_Enchantments_Mana_Upkeep` has no loop over units |
 | 2b | **Units: stacks.** How a stack moves, and who needs a ship | `Army_Moves2`, `Army_Movement_Modes` and `Army_Boatriders` are gone |
 | 3 | **Units: the turn.** Moves, healing, levels, mercenaries | `Heal_All_Units`, `Do_All_Units_XP_Check`, `Generate_Mercenaries`, `Calc_Unit_Level` and the unit part of `Update_Units_MvsSts` are gone. The window for a hero's new level comes from the event |
 | 4 | **Units: create and hire** | `Create_Unit`, `Hire_Hero` and `Apply_Chaos_Channels` are gone |
@@ -157,14 +156,14 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `Spells132.cpp`, `Hire_Hero`: does not notice when there are too many units for a new one, and makes the last unit the hero.
 - `Spells132.cpp`, `Cast_Resurrection`: when nobody can be brought back, the Dwarf is marked as gone. Its limit for a person (950 units) never matters, because 980 is tested first.
 - `Spells129.cpp`, `Apply_Chaos_Channels`: a unit with a ranged attack can not get the armor. Probably meant for the breath.
-- `CITYCALC.cpp`, `Unit_Mana_Upkeep`: the test for The Chosen (`type & 0x22`) also hits other heroes and many normal units, which then cost mana as well as gold.
+- `UnitValues.cpp`, `GetManaUpkeep`: the test for The Chosen (`type & 0x22`) also hits other heroes and many normal units, which then cost mana as well as gold.
 - `MainScr.cpp`, `Army_Boatriders`: units in Wraith Form still need a ship.
 - `ItemMake.cpp`, `Get_Item_Cost`: the number of a spell is a signed byte, so the cost of spell charges for spells from 128 on is read from memory before the table.
 - `NEXTTURN.cpp`, the merchant: when there is no room for an item, `Make_Item` gives -1, and `_ITEMS[-1]` is read.
 - `HIRE.cpp`: a prisoner first arrives in the fortress. When it is full, somebody has to leave, possibly the hero.
 - `Combat.cpp`: there is room for 30 steps of a path in a battle. After that X is written over Y.
-- `CITYCALC.cpp`, `Unit_Mana_Upkeep`: the loop shifts to the next enchantment only after one that is set, so it counts nothing after the first missing one, and most enchantments cost no mana. Maybe a mistake of ReMoM, not of the original.
-- `CITYCALC.cpp`, `Player_Fame`: the fame of legendary heroes is commented out, so they give none. A mistake of ReMoM.
+- `UnitValues.cpp`, `GetEnchantmentUpkeep`: as the old loop, it counts nothing after the first missing one, and most enchantments cost no mana. Maybe a mistake of ReMoM, not of the original.
+- `UnitValues.cpp`, `GetTotals`: the fame of legendary heroes was commented out in the old code, so they give none. A mistake of ReMoM.
 - `CITYCALC.cpp`, `Kill_Unit`: a dead hero keeps a positive level, but `Cast_Resurrection` looks for negative ones, so Resurrection finds nobody, and dead heroes offer themselves again. Probably a mistake of ReMoM: `Hire_Hero` expects a negative level.
 - `Items.cpp` and others: spells that take the items of a hero write 0 instead of -1 into the slots, so the hero carries the item in slot 0.
 - `Combat.cpp`, `End_Of_Combat` and `Combat_City_Capture`: fame is unsigned, so losing more than there is gives about 65,000 instead of 0.
