@@ -4,7 +4,7 @@ Units, heroes, items.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and are compared with the old code every turn of three worlds. Upkeep, food, fame, moves and hits come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
+**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and are compared with the old code every turn of three worlds. Upkeep, food, fame, moves, hits and how stacks move come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -45,8 +45,8 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 | `GetMoves` | `NEXTTURN.cpp`: `Unit_Moves2`. **Done** |
 | `GetMaxHits` | `COMBINIT.cpp`: `Unit_Hit_Points`. **Done** |
 | the level | `CITYCALC.cpp`: `Calc_Unit_Level`, `Unit_Base_Level` |
-| `GetStackMoves` | `UnitMove.cpp`: `Army_Movement_Modes`; `MainScr.cpp`: `Army_Moves2` |
-| `GetBoatRiders` | `MainScr.cpp`: `Army_Boatriders` with the `Unit_Has_...` functions it uses |
+| `GetStackMoves` | `UnitMove.cpp`: `Army_Movement_Modes`; `MainScr.cpp`: `Army_Moves2`. **Done** |
+| `GetBoatRiders`, `FindBoatRiders` | `MainScr.cpp`: `Army_Boatriders`. **Done**. The `Unit_Has_...` functions stay, others use them |
 | `FindWeakestOfTooMany` | `CITYCALC.cpp`: `Evict_Weakest_Unit`, the choice only |
 | `HasFreeHeroSlot`, `Hire`, `Resurrect` | `CITYCALC.cpp`: `Hero_Slot_Open`; `Spells132.cpp`: `Hire_Hero` |
 | `PickPrisoner`, `AddPrisoner` | `IHeroes::PickRandom` for the class Hero, free of charge; the rules in `HIRE.cpp`: `Hire_Hero_Popup` |
@@ -67,7 +67,7 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 - `GetFame`: the fame of legendary heroes is commented out in the old code, so `HeroFame` is always 0. Keep that, too.
 - `GetMoves`: items and spells together, Flight at least 6, then wings of Chaos Channels at least 4, Endurance once, moves of items, and Wind Mastery at the end, of all wizards added up.
 - `GetMaxHits`: Lion Heart only from spells, not from items; Heroism only up to level 3.
-- `GetStackMoves`: the old function counts swimmers and flyers twice in some cases. Do not simplify it before the comparison passes for random stacks with all combinations of flying, swimming, Water Walking, Wraith Form, Wind Walking and hero items. `movement_mode_flags` from it is all that counts, not its order.
+- `GetStackMoves`: as the original, it counts swimmers and flyers twice in some cases. Do not simplify it: `FStacksTest` has the strange cases, and the old function to compare with is gone.
 - `GetAt`: the old functions differ in units in a tower, the limit of 9, and dead units. `Heal`, `Train` and `FindWeakestOfTooMany` only look at the plane the unit is on, as `Army_At_Square_1` does.
 - `FindWeakestOfTooMany`: the last of the lowest. The new unit itself can be the one.
 - `Heal`: one random number for each damaged unit, in the order of the units. A healer heals the whole square after its own turn, so those created after it do not get the normal healing any more, but one with a strange rate of 66 (`NATURAL_HEALER_ALREADY_APPLIED`). Undead and units of Death never heal, but a healer among them heals others.
@@ -129,12 +129,16 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 - `GetFame(Player)` is an `int16_t` as in the old code, so it is negative after a big loss. The module has about 65,000 then.
 - The upkeep of a unit type is not in the data of the original, the old code calculates it when resources and game are loaded. `MakeUnitTypeTable()` does the same, because the module gets its table before.
 
+**Done:** stacks. Old code asks `GetStackMoveFlags()`, `GetStackMovesLeft()` and `FindBoatRiders()` with a list of slots.
+
+- `_unit_stack` and lists made earlier can have a dead unit, so these functions of `IUnits` also take units instead of IDs.
+- For a stack of nobody the original gives Forester, Mountaineer and Sailing. The module gives nothing, the bridge keeps the old answer.
+
 **Solved by the bridge:** dead units that keep their slot, and owner 100 and plane 9 in a battle. The first two traps matter again when old loops and battles use IDs.
 
 **Traps for the next tasks**
 
-- `Battle_Unit_Item_Stats()` adds the bonuses of a hero's items to the battle unit it gets, every time it is called. `Army_Movement_Modes` and the `Unit_Has_..._Item` functions give it `global_battle_unit`, from which the unit window reads its numbers.
-- `Army_Movement_Modes` gives an empty stack Forester, Mountaineer and Sailing, the module gives it nothing.
+- `Battle_Unit_Item_Stats()` adds the bonuses of a hero's items to the battle unit it gets, every time it is called. The `Unit_Has_..._Item` functions give it `global_battle_unit`, from which the unit window reads its numbers.
 - The order in the module is not always the order of the slots: a unit of an old save that is moved from plane 2 to 0, or a dead slot that is used again, comes last in the module, but keeps its slot. After loading the orders are the same again. Where the order decides (`Heal`, `Train`, `RefreshMoves`, `FindWeakestOfTooMany`, `GetAt`), this can change the game.
 - While a unit is recalled (owner 100), nothing may change it through the module: the slot is not refreshed, and what the module changed is overwritten at the end of the battle.
 - `Kill_Unit` leaves the slot with owner -1 and plane -1 until `Delete_Dead_Units`; `Remove` closes the gap at once. Loops that kill while they count up (`AIDUDES`, `CONQUEST`, `Combat`), and arrays that keep slots, would skip units or hit the wrong one. `Evict_Unit_With_Message` reads the unit after its death.

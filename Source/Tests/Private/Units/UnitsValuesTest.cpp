@@ -325,7 +325,7 @@ TEST_F(FUnitsTest, HowAStackMoves)
 }
 
 
-// The numbers are those of Army_Movement_Modes() of the original, with its bugs.
+// As the original, with its bugs. Old and new were compared on random stacks before the old function was removed.
 TEST_F(FStacksTest, WhatOneCanDo)
 {
     EXPECT_EQ(GetMoves({{.MoveFlags = MV_FORESTER}}), "F");
@@ -359,6 +359,7 @@ TEST_F(FStacksTest, WhoHelpsTheOthers)
     EXPECT_EQ(GetMoves({Walker, {.MoveFlags = MV_FLYING, .Capacity = 2}}), "A");
     EXPECT_EQ(GetMoves({Walker, {.Enchantments = UE_FLIGHT, .Capacity = 2}}), "A");
     EXPECT_EQ(GetMoves({Walker, {.Mutations = CC_FLIGHT, .Capacity = 2}}), "");
+    EXPECT_EQ(GetMoves({Walker, {.ItemPowers = IP_FLIGHT, .Capacity = 2}}), "");
 }
 
 
@@ -382,6 +383,8 @@ TEST_F(FStacksTest, TheOriginalCountsWaysAndNotUnits)
     // One off for each way of moving of a unit in Wraith Form
     EXPECT_EQ(GetMoves({{.MoveFlags = MV_FLYING | MV_TELEPORT, .Enchantments = UE_WRAITH_FORM}}), "FMA");
     EXPECT_EQ(GetMoves({{.MoveFlags = MV_FLYING | MV_FORESTER, .Enchantments = UE_WRAITH_FORM}}), "FMW");
+    EXPECT_EQ(GetMoves({Walker, {.MoveFlags = MV_FLYING | MV_FORESTER, .Enchantments = UE_WRAITH_FORM | UE_WATER_WALKING}}), "FW");
+    EXPECT_EQ(GetMoves({{.MoveFlags = MV_SWIMMING}, {.MoveFlags = MV_FORESTER | MV_MOUNTAINEER, .Enchantments = UE_WRAITH_FORM}}), "FMW");
 }
 
 

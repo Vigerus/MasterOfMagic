@@ -8,6 +8,8 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 
 **Where they run:** with gcc and clang on Linux, with AddressSanitizer (gcc) for every task, and with Visual Studio after every merge into `modules`. There, an error that the debug runtime finds makes the test fail.
 
+**Starting:** `Startup()` in `Support/OldGame.cpp` does the same as `FGameInstance`, in the same order: `Init_Engine()`, static data, session, and only then the resources. Keep it that way, or the tests hide mistakes of the program.
+
 | Folder | What is in it |
 |---|---|
 | `Private/Support` | `FOldGame` plays the old game without a window: new world from a seed, load a save, play a turn, capture a screen. `CheckExpectedText` compares with a file in `Expected` |
