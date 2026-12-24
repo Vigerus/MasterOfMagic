@@ -26,12 +26,7 @@ FGameInstance::FGameInstance(FStartOptions InOptions)
     : Options(std::move(InOptions))
 {
     Init_Engine();
-
-    Data.UnitTypes = OldGameBridge::MakeUnitTypeTable();
-    Data.HeroTypes = OldGameBridge::MakeHeroTypeTable();
-    Data.Spells = OldGameBridge::MakeSpellTable();
-    Data.Items = OldGameBridge::MakeItemTables();
-    Data.Towns = OldGameBridge::MakeTownTables();
+    Data = OldGameBridge::MakeStaticData();
 }
 
 

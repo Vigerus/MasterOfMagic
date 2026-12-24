@@ -23,7 +23,8 @@ void Connect(ISession * InSession);
 // The old code has just loaded or started a game: the modules get their data from the globals.
 void TakeOverGame();
 
-// The LBX files must be loaded.
+// Init_Engine() must have run. The resources are not needed. The program and the tests use MakeStaticData().
+FStaticData MakeStaticData();
 FUnitTypeTable MakeUnitTypeTable();
 FHeroTypeTable MakeHeroTypeTable();
 FSpellTable MakeSpellTable();

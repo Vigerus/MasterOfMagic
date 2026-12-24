@@ -575,6 +575,18 @@ FTerrainMoveCosts OldGameBridge::ReadTerrainMoveCosts(EPlane Plane)
 }
 
 
+FStaticData OldGameBridge::MakeStaticData()
+{
+    FStaticData Data;
+    Data.UnitTypes = MakeUnitTypeTable();
+    Data.HeroTypes = MakeHeroTypeTable();
+    Data.Spells = MakeSpellTable();
+    Data.Items = MakeItemTables();
+    Data.Towns = MakeTownTables();
+    return Data;
+}
+
+
 std::unique_ptr<ISession> OldGameBridge::CreateSession(const FStaticData & Data, const FGameSettings & Settings, uint32_t Seed)
 {
     FOldModules OldModules;

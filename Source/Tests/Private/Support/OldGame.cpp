@@ -212,18 +212,14 @@ void Startup()
     stu_putenv(AudioDriver);
 
     Startup_Platform();
+    // In the order of the program (FGameInstance)
     Init_Engine();
+    StaticData = OldGameBridge::MakeStaticData();
+    Session = OldGameBridge::CreateSession(StaticData, FGameSettings(), 1);
+    OldGameBridge::Connect(Session.get());
     Init_Credits();
     Load_WZD_Resources_Once();
     Platform_Register_Frame_Callback(OnFrame);
-
-    StaticData.UnitTypes = OldGameBridge::MakeUnitTypeTable();
-    StaticData.HeroTypes = OldGameBridge::MakeHeroTypeTable();
-    StaticData.Spells = OldGameBridge::MakeSpellTable();
-    StaticData.Items = OldGameBridge::MakeItemTables();
-    StaticData.Towns = OldGameBridge::MakeTownTables();
-    Session = OldGameBridge::CreateSession(StaticData, FGameSettings(), 1);
-    OldGameBridge::Connect(Session.get());
 }
 
 // What does not belong to the world, so it must not depend on what ran before.
