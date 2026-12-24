@@ -1,3 +1,4 @@
+#include <cstddef>
 #include <cstring>
 #include <memory>
 #include <vector>
@@ -15,6 +16,7 @@
 #include "CITYCALC.h"
 #include "Combat.h"
 #include "NEXTTURN.h"
+#include "UNITTYPE.h"
 
 #include "Support/OldGame.h"
 
@@ -86,6 +88,28 @@ TEST_F(FOldGameBridgeTest, KeepsTheWizards)
     ASSERT_EQ(Wizards.size(), static_cast<size_t>(_num_players));
     OldGameBridge::WriteWizards(Wizards);
     EXPECT_EQ(std::memcmp(Before.data(), _players, sizeof(_players)), 0);
+}
+
+
+// The game makes its table before the old code has calculated the upkeep.
+TEST_F(FOldGameBridgeTest, KnowsTheUpkeepOfUnitTypesAtAnyTime)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    Start(0);
+
+    std::vector<int> Expected;
+    for(s_UNIT_TYPE & Type : _unit_type_table)
+    {
+        Expected.push_back(Type.Upkeep);
+        Type.Upkeep = 77;
+    }
+    const FUnitTypeTable UnitTypes = OldGameBridge::MakeUnitTypeTable();
+    ASSERT_EQ(UnitTypes.size(), Expected.size());
+    for(size_t Type = 0; Type < Expected.size(); Type++)
+    {
+        EXPECT_EQ(UnitTypes[Type].Upkeep, Expected[Type]) << "type " << Type;
+        EXPECT_EQ(_unit_type_table[Type].Upkeep, 77);
+    }
 }
 
 

@@ -18,6 +18,7 @@
 #include "CITYCALC.h"
 #include "MainScr.h"
 #include "NewGame.h"
+#include "LOADER.h"
 #include "NEXTTURN.h"
 #include "Spells129.h"
 #include "Spells130.h"
@@ -190,8 +191,9 @@ public:
 
 FUnitTypeTable OldGameBridge::MakeUnitTypeTable()
 {
-    // The old code calculates the upkeep when a game is loaded, and until then others may still use the numbers from before.
+    // The old code calculates the upkeep when its resources and a game are loaded, and until then others may still use the numbers from before.
     const std::vector<s_UNIT_TYPE> Before(std::begin(_unit_type_table), std::end(_unit_type_table));
+    Units_Upkeeps();
     Patch_Units_Upkeep_And_Sound();
     const std::vector<s_UNIT_TYPE> OldTable(std::begin(_unit_type_table), std::end(_unit_type_table));
     std::copy(Before.begin(), Before.end(), std::begin(_unit_type_table));
