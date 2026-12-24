@@ -313,10 +313,8 @@ std::vector<FCapital> OldGameBridge::ReadCapitals()
     for(int Player = 0; Player < _num_players; Player++)
     {
         const s_FORTRESS & Old = _FORTRESSES[Player];
-        if(Old.active == ST_TRUE)
-        {
-            Capitals.push_back({ToWizardId(Player), MakePosition(Old.wx, Old.wy, Old.wp), static_cast<ERace>(_players[Player].capital_race)});
-        }
+        Capitals.push_back({ToWizardId(Player), MakePosition(Old.wx, Old.wy, Old.wp), static_cast<ERace>(_players[Player].capital_race),
+            Old.active == ST_TRUE});
     }
     return Capitals;
 }

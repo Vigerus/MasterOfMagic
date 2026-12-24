@@ -86,10 +86,11 @@ struct FCapital
     FWizardId Wizard;
     FMapPosition Position;
     ERace Race = ERace::Barbarian;
+    bool bHasFortress = true;           // changes nothing here: also without it the town is the capital, and its race counts for unrest
 
     bool operator==(const FCapital &) const = default;
 
-    void Serialize(FArchive & Archive) { Archive << Wizard << Position << Race; }
+    void Serialize(FArchive & Archive) { Archive << Wizard << Position << Race << bHasFortress; }
 };
 
 // What towns need from modules that come after this one

@@ -51,7 +51,23 @@ TEST_F(FOldGameBridgeTownsTest, KeepsTheTowns)
             EXPECT_EQ(reinterpret_cast<const uint8_t *>(&After)[Byte], reinterpret_cast<const uint8_t *>(&Before[Slot])[Byte]) << "town " << Slot << ", byte " << Byte;
         }
     }
-    EXPECT_EQ(OldGameBridge::ReadCapitals().size(), static_cast<size_t>(_num_players));
+}
+
+
+TEST_F(FOldGameBridgeTownsTest, KnowsTheCapitalsAlsoWithoutAFortress)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    Start(0);
+    _FORTRESSES[1].active = ST_FALSE;
+    const std::vector<FCapital> Capitals = OldGameBridge::ReadCapitals();
+    ASSERT_EQ(Capitals.size(), static_cast<size_t>(_num_players));
+    for(size_t Player = 0; Player < Capitals.size(); Player++)
+    {
+        const s_FORTRESS & Old = _FORTRESSES[Player];
+        const FMapPosition Position{{Old.wx, Old.wy}, static_cast<EPlane>(Old.wp)};
+        const FCapital Expected{OldGameBridge::ToWizardId(static_cast<int>(Player)), Position, static_cast<ERace>(_players[Player].capital_race), Player != 1};
+        EXPECT_EQ(Capitals[Player], Expected) << "player " << Player;
+    }
 }
 
 

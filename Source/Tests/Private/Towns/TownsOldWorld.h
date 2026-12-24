@@ -70,8 +70,6 @@ struct FNewTowns
 FCityId ToTownId(int Slot);
 const FTownTables & GetTownTables();
 const FUnitTypeTable & GetUnitTypes();
-// Also of wizards whose fortress is gone. Their race still counts for the unrest.
-std::vector<FCapital> ReadAllCapitals();
 // The IDs of the old game are the slots, which shift when a town goes. A queue that says no more than the product counts for nothing.
 std::vector<FTown> ToComparable(std::vector<FTown> Towns);
 void ExpectSameTowns(const std::vector<FTown> & New, const std::vector<FTown> & Old);

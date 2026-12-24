@@ -105,19 +105,6 @@ const FUnitTypeTable & GetUnitTypes()
 }
 
 
-std::vector<FCapital> ReadAllCapitals()
-{
-    std::vector<FCapital> Capitals;
-    for(int Player = 0; Player < _num_players; Player++)
-    {
-        const s_FORTRESS & Old = _FORTRESSES[Player];
-        const FMapPosition Position{{Old.wx, Old.wy}, static_cast<EPlane>(Old.wp)};
-        Capitals.push_back({OldGameBridge::ToWizardId(Player), Position, static_cast<ERace>(_players[Player].capital_race)});
-    }
-    return Capitals;
-}
-
-
 FNewTowns::FNewTowns()
     : Listener(Events.Add([this](const FGameEvent & Event)
     {
@@ -129,7 +116,7 @@ FNewTowns::FNewTowns()
     , Units(CreateUnits(GetUnitTypes(), *Wizards, Heroes, Items, *Generator, Ids, Events, OldGameBridge::ReadUnits()))
     , Towns(CreateTowns(GetTownTables(), GetUnitTypes(), Settings, *Wizards, *Units, *Generator, Ids, Events))
 {
-    Towns->TakeOver(OldGameBridge::ReadTowns(), ReadAllCapitals());
+    Towns->TakeOver(OldGameBridge::ReadTowns(), OldGameBridge::ReadCapitals());
     for(int Player = 0; Player < _num_players; Player++)
     {
         const FWizardId Wizard = OldGameBridge::ToWizardId(Player);

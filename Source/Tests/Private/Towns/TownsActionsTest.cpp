@@ -442,6 +442,7 @@ TEST_F(FTownsTest, DamageCanStopTheProduct)
 TEST_F(FTownsTest, SavesEverything)
 {
     Towns->SetCapital({Merlin, Home, ERace::Orc});
+    Towns->SetCapital({Raven, FarAway, ERace::Gnoll, false});
     Towns->SetBonus(Merlin, {100, 200, 100, 100, 100, 100, 100});
     Towns->SetChoosesProducts(Raven, true);
     const FCityId Town = Add(5, Home, [this](FTown & Edited)
@@ -459,6 +460,7 @@ TEST_F(FTownsTest, SavesEverything)
     EXPECT_EQ(Loaded->GetAll(), (std::vector{Town, Other}));
     EXPECT_EQ(*Loaded->Find(Town), Get(Town));
     EXPECT_EQ(Loaded->GetCapital(Merlin), Towns->GetCapital(Merlin));
+    EXPECT_EQ(Loaded->GetCapital(Raven), (FCapital{Raven, FarAway, ERace::Gnoll, false}));
     EXPECT_EQ(Loaded->CalculateOutput(Town, Input), Towns->CalculateOutput(Town, Input));
     EXPECT_NE(Loaded->CalculateOutput(Town, Input).Food, 10);
     Loaded->Grow(Input, [](FCityId) {});

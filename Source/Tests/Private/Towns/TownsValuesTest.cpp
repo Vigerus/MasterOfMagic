@@ -404,6 +404,21 @@ TEST_F(FTownsValuesTest, PowerOfTheCapital)
 }
 
 
+TEST_F(FTownsValuesTest, WithoutItsFortressACapitalIsStillOne)
+{
+    Wizards->AddBook(Merlin, sbr_Nature);
+    Tables.Races[static_cast<size_t>(ToIndex(ERace::Orc))].Unrest[static_cast<size_t>(ToIndex(ERace::Barbarian))] = 20;
+    Towns->SetCapital({Merlin, Home, ERace::Orc, true});
+    const FTownOutput Output = GetOutput();
+    const int Rebels = GetRebels();
+    Towns->SetCapital({Merlin, Home, ERace::Orc, false});
+    EXPECT_EQ(GetOutput(), Output);
+    EXPECT_EQ(GetRebels(), Rebels);
+    EXPECT_EQ(Output.Power, 1);
+    EXPECT_GT(Rebels, 0);
+}
+
+
 TEST_F(FTownsValuesTest, PowerInTheGround)
 {
     SetMineral(Mithril);
