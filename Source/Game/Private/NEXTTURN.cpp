@@ -79,6 +79,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <optional>
+
 #include "Spells132.h"
 #include "OldGameWizards.h"
 #include "OldGameHeroes.h"
@@ -1178,7 +1180,7 @@ int16_t Create_Unit(int16_t unit_type, int16_t owner_idx, int16_t wx, int16_t wy
             ((_unit_type_table[unit_type].Abilities & UA_FANTASTIC) == 0)
         )
         {
-            Apply_Chaos_Channels(_units);
+            OldGameBridge::ApplyChaosChannels(_units);
         }
         OldGameBridge::UpdateUnitLevel(_units);
     }
@@ -3329,7 +3331,7 @@ void All_Players_Apply_Spell_Casting(void)
  * 3. Mercenary offer branch (all players if unit cap allows):
  *    - Compute chance from fame/famous plus AI bonus.
  *    - Optionally force via debug trigger.
- *    - Generate mercenary offer via @c Generate_Mercenaries().
+ *    - Generate mercenary offer via @c RollMercenaries().
  *    - If accepted/auto-accepted and affordable, deduct gold, create units at
  *      fortress location, initialize level/xp/moves, and enforce stack limits
  *      with @c Evict_Weakest_Unit().
@@ -3353,7 +3355,7 @@ void All_Players_Apply_Spell_Casting(void)
  * @note Mercenary generated coordinates are overwritten with fortress
  *       coordinates before unit creation.
  *
- * @see Player_Fame(), Make_Item(), Merchant_Popup(), Generate_Mercenaries(),
+ * @see Player_Fame(), Make_Item(), Merchant_Popup(), RollMercenaries(),
  *      Hire_Merc_Popup(), Create_Unit(), Evict_Weakest_Unit(),
  *      Hero_Slot_Open(), Pick_Random_Hero(), Hire_Hero_Popup(), AI_Accept_Hero()
  */
@@ -3362,14 +3364,11 @@ void Determine_Offer(void)
     int16_t bookshelf[NUM_MAGIC_TYPES] = { 0, 0, 0, 0, 0 };
     int16_t item_price = 0;
     int16_t hire_response = 0;
-    int16_t merc_level = 0;
-    int16_t merc_cost = 0;
-    int16_t merc_amount = 0;
     int16_t wp = 0;
     int16_t wy = 0;
     int16_t wx = 0;
     int16_t hero_slot = 0;
-    int16_t unit_type = 0;  // used for Generate_Mercenaries() and Pick_Random_Hero()
+    int16_t unit_type = 0;  // used for PickRandomHero()
     int16_t player_fame = 0;
     int16_t itr = 0;
     int16_t itr_players = 0;
@@ -3451,35 +3450,35 @@ void Determine_Offer(void)
 #endif
         if(Random(100) <= offer_chance_pct)
         {
-            unit_type = 0;
-            Generate_Mercenaries(itr_players, &wx, &wy, &wp, &merc_amount, &unit_type, &merc_cost, &merc_level);
+            const std::optional<FMercenaryOffer> Offer = OldGameBridge::RollMercenaries(itr_players);
             wx = _FORTRESSES[itr_players].wx;
             wy = _FORTRESSES[itr_players].wy;
             wp = _FORTRESSES[itr_players].wp;
             if(
-                (merc_amount > 0)
+                Offer
                 &&
-                ((_units + merc_amount) < 1000)
+                ((_units + Offer->Count) < 1000)
             )
             {
                 // ; conflicting condition - will always jump
-                if(_players[itr_players].gold_reserve >= merc_cost)
+                if(_players[itr_players].gold_reserve >= Offer->Cost)
                 {
                     hire_response = ST_TRUE;
                     if(itr_players == HUMAN_PLAYER_IDX)
                     {
                         Set_Mouse_List(1, mouse_list_default);
-                        hire_response = Hire_Merc_Popup(unit_type, merc_amount, merc_level, merc_cost);
+                        hire_response = Hire_Merc_Popup(static_cast<int16_t>(ToIndex(Offer->Type)), static_cast<int16_t>(Offer->Count),
+                            static_cast<int16_t>(Offer->Level), static_cast<int16_t>(Offer->Cost));
                         Set_Mouse_List(1, mouse_list_hourglass);
                     }
                     if(hire_response == ST_TRUE)
                     {
-                        _players[itr_players].gold_reserve -= merc_cost;
-                        for(itr = 0; itr < merc_amount; itr++)
+                        _players[itr_players].gold_reserve -= Offer->Cost;
+                        for(itr = 0; itr < Offer->Count; itr++)
                         {
-                            Create_Unit(unit_type, itr_players, wx, wy, wp, -1);
-                            _UNITS[(_units - 1)].Level = (int8_t)merc_level;
-                            _UNITS[(_units - 1)].XP = TBL_Experience[merc_level];
+                            Create_Unit(static_cast<int16_t>(ToIndex(Offer->Type)), itr_players, wx, wy, wp, -1);
+                            _UNITS[(_units - 1)].Level = Offer->Level;
+                            _UNITS[(_units - 1)].XP = TBL_Experience[Offer->Level];
                             _UNITS[(_units - 1)].Finished = ST_FALSE;
                             _UNITS[(_units - 1)].moves2 = _UNITS[(_units - 1)].moves2_max;
                             Evict_Weakest_Unit((_units - 1));
