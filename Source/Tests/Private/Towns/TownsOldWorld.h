@@ -12,7 +12,6 @@
 
 #include <gtest/gtest.h>
 
-#include "ITownMap.h"
 #include "ITowns.h"
 #include "IUnits.h"
 #include "IWizards.h"
@@ -44,19 +43,6 @@ private:
 };
 
 
-// The bridge gives half the food for a shared square already, but the module does that itself, as for everything else on a square.
-class FLandWithAllFood final : public ITownMap
-{
-public:
-    FTownSquare GetSquare(FMapPosition Position) const override;
-    int GetTradePercent(FMapPosition Position) const override { return OldGameBridge::GetTownMap().GetTradePercent(Position); }
-    bool AreConnectedByRoad(FMapPosition First, FMapPosition Second) const override
-    {
-        return OldGameBridge::GetTownMap().AreConnectedByRoad(First, Second);
-    }
-};
-
-
 // The new module, filled from the old world, with the new units
 struct FNewTowns
 {
@@ -65,9 +51,8 @@ struct FNewTowns
     std::vector<FTown> GetAll() const;
     int CountReports(FTownReport::EKind Kind, FWizardId Owner) const;
 
-    const FLandWithAllFood Land;
     const FOverlandEnchantmentSet Enchantments = OldGameBridge::ReadOverlandEnchantments();
-    const FTownInput Input;
+    const FTownInput Input = OldGameBridge::ReadTownInput(Enchantments);
     const FGameSettings Settings = OldGameBridge::ReadSettings();
     const std::unique_ptr<IWizards> Wizards = OldGameBridge::CreateWizards();
     const std::unique_ptr<IRandom> Generator = OldGameBridge::CreateRandom();
@@ -85,8 +70,6 @@ struct FNewTowns
 FCityId ToTownId(int Slot);
 const FTownTables & GetTownTables();
 const FUnitTypeTable & GetUnitTypes();
-// Also of wizards whose fortress is gone. Their race still counts for the unrest.
-std::vector<FCapital> ReadAllCapitals();
 // The IDs of the old game are the slots, which shift when a town goes. A queue that says no more than the product counts for nothing.
 std::vector<FTown> ToComparable(std::vector<FTown> Towns);
 void ExpectSameTowns(const std::vector<FTown> & New, const std::vector<FTown> & Old);

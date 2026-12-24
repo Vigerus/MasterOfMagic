@@ -416,7 +416,7 @@ TEST_F(FTownsTest, DamageCanStopTheProduct)
     const std::vector<FProduct> Queue = {FProduct::Make(EBuilding::Temple), FProduct::Make(EBuilding::Bank), TradeGoods};
     const FCityId Town = Add(5, Home, [&](FTown & Edited) { Edited.Product = Queue[0]; Edited.Queue = Queue; Edited.Name = "Exeter"; });
     const FCityId Computers = Add(5, FarAway, [&](FTown & Edited) { Edited.Product = Queue[0]; Edited.Owner = Raven; });
-    Towns->SetChoosesProducts(Raven, true);
+    Towns->SetLeader(Raven, ETownLeader::Computer);
     for(const FCityId Hit : {Town, Computers})
     {
         SetState(Hit, EBuilding::Shrine);
@@ -439,11 +439,103 @@ TEST_F(FTownsTest, DamageCanStopTheProduct)
 }
 
 
+TEST_F(FTownsTest, DamageAndEveryLeader)
+{
+    const std::vector<FProduct> Queue = {FProduct::Make(EBuilding::Temple), FProduct::Make(EBuilding::Bank), Housing};
+    const auto Hit = [&](std::optional<ETownLeader> Leader, const std::vector<FProduct> & Given)
+    {
+        Towns = Make();
+        Reports.clear();
+        if(Leader.has_value())
+        {
+            Towns->SetLeader(Merlin, *Leader);
+        }
+        const FCityId Town = Add(5, Home, [&](FTown & Edited) { Edited.Product = Queue[0]; Edited.Queue = Given; });
+        SetState(Town, EBuilding::Shrine);
+        Random.Rolls.push_back(1);
+        Towns->Damage(Town, 0, 10, Input);
+        return Town;
+    };
+    using EKind = FTownReport::EKind;
+    // Nothing set: a person
+    for(const std::optional<ETownLeader> Leader : {std::optional<ETownLeader>(), std::optional(ETownLeader::Person), std::optional(ETownLeader::PersonWithVizier)})
+    {
+        const FCityId Queued = Hit(Leader, Queue);
+        EXPECT_EQ(GetReportKinds(), std::vector{EKind::ProductImpossible});
+        EXPECT_EQ(Get(Queued).Product, Queue[0]);
+        Towns->ForgetRemovedBuildings();
+        EXPECT_EQ(Get(Queued).Queue, (std::vector{Queue[1], Queue[2]}));
+
+        const FCityId WithoutQueue = Hit(Leader, {});
+        EXPECT_EQ(GetReportKinds(), std::vector{EKind::ProductImpossible});
+        EXPECT_EQ(Get(WithoutQueue).Product, Queue[0]);
+        Towns->ForgetRemovedBuildings();
+        EXPECT_EQ(Get(WithoutQueue).Product, Housing);
+    }
+    for(const std::vector<FProduct> & Given : {Queue, std::vector<FProduct>()})
+    {
+        const FCityId Town = Hit(ETownLeader::Computer, Given);
+        EXPECT_TRUE(Reports.empty());
+        EXPECT_EQ(Get(Town).Product, Undecided);
+        EXPECT_TRUE(Get(Town).Queue.empty());
+    }
+    const FCityId Spared = Hit(ETownLeader::Computer, {});
+    Edit(Spared, [&](FTown & Edited) { Edited.Product = Queue[1]; Edited.Queue = {Queue[1], Housing}; });
+    Towns->Damage(Spared, 0, 0, Input);
+    EXPECT_EQ(Get(Spared).Product, Queue[1]);
+    EXPECT_EQ(Get(Spared).Queue.size(), 2U);
+}
+
+
+TEST_F(FTownsTest, SellingWhatAComputerPlayerNeeds)
+{
+    Towns->SetLeader(Merlin, ETownLeader::Computer);
+    const FCityId Town = Add(5);
+    SetState(Town, EBuilding::Shrine);
+    ASSERT_EQ(Towns->SetQueue(Town, {FProduct::Make(EBuilding::Temple), FProduct::Make(EBuilding::Bank), Housing}, Input), EActionResult::Done);
+    EXPECT_EQ(Towns->Sell(Town, EBuilding::Shrine, Input), EActionResult::Done);
+    EXPECT_EQ(Get(Town).Product, Undecided);
+    EXPECT_TRUE(Get(Town).Queue.empty());
+}
+
+
+TEST_F(FTownsTest, SavesTheLeaders)
+{
+    for(const ETownLeader Leader : {ETownLeader::Person, ETownLeader::PersonWithVizier, ETownLeader::Computer})
+    {
+        Towns = Make();
+        Towns->SetLeader(Raven, ETownLeader::Computer);
+        Towns->SetLeader(Raven, Leader);
+        const FCityId Town = Add(5, Home, [this](FTown & Edited) { Edited.Owner = Raven; Edited.Product = FProduct::Make(Ship); Edited.Production = 90; });
+        const std::unique_ptr<ITowns> Loaded = Make();
+        ASSERT_TRUE(Load(Save(*Towns), *Loaded));
+        Loaded->Grow(Input, {});
+        const FProduct Expected = (Leader == ETownLeader::Person) ? FProduct::Make(Ship) : Undecided;
+        EXPECT_EQ(Loaded->Find(Town)->Product, Expected);
+        EXPECT_EQ(Units.Asked.back().Limit, (Leader == ETownLeader::Computer) ? 950 : 980);
+    }
+}
+
+
+TEST_F(FTownsTest, RefusesLeadersThatDoNotExist)
+{
+    for(const int Leader : {-1, 0, 1, 2, 3})
+    {
+        Towns = Make();
+        Towns->SetLeader(Merlin, static_cast<ETownLeader>(Leader));
+        FArchive Archive;
+        Towns->Serialize(Archive);
+        EXPECT_EQ(Load(Archive.GetData(), *Make()), (Leader >= 0) && (Leader <= 2)) << Leader;
+    }
+}
+
+
 TEST_F(FTownsTest, SavesEverything)
 {
     Towns->SetCapital({Merlin, Home, ERace::Orc});
+    Towns->SetCapital({Raven, FarAway, ERace::Gnoll, false});
     Towns->SetBonus(Merlin, {100, 200, 100, 100, 100, 100, 100});
-    Towns->SetChoosesProducts(Raven, true);
+    Towns->SetLeader(Raven, ETownLeader::Computer);
     const FCityId Town = Add(5, Home, [this](FTown & Edited)
     {
         Edited.Queue = {FProduct::Make(EBuilding::Bank), FProduct::Make(Ship), Repeat};
@@ -459,9 +551,10 @@ TEST_F(FTownsTest, SavesEverything)
     EXPECT_EQ(Loaded->GetAll(), (std::vector{Town, Other}));
     EXPECT_EQ(*Loaded->Find(Town), Get(Town));
     EXPECT_EQ(Loaded->GetCapital(Merlin), Towns->GetCapital(Merlin));
+    EXPECT_EQ(Loaded->GetCapital(Raven), (FCapital{Raven, FarAway, ERace::Gnoll, false}));
     EXPECT_EQ(Loaded->CalculateOutput(Town, Input), Towns->CalculateOutput(Town, Input));
     EXPECT_NE(Loaded->CalculateOutput(Town, Input).Food, 10);
-    Loaded->Grow(Input, [](FCityId) {});
+    Loaded->Grow(Input, {});
     EXPECT_EQ(Loaded->Find(Other)->Product, Undecided);
 }
 
@@ -470,6 +563,8 @@ TEST_F(FTownsTest, RefusesDamagedSaves)
 {
     Add(3);
     Towns->SetCapital({Merlin, Home, ERace::Orc});
+    Towns->SetCapital({Raven, Home, ERace::Orc, false});
+    Towns->SetLeader(Merlin, ETownLeader::PersonWithVizier);
     const std::vector<uint8_t> Good = Save(*Towns);
     const std::unique_ptr<ITowns> Loaded = Make();
     for(size_t Size = 0; Size < Good.size(); Size++)

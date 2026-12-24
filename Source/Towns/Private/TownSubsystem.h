@@ -3,7 +3,6 @@
 
 #include <array>
 #include <cstddef>
-#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -54,12 +53,12 @@ public:
     void AddKnownBy(FCityId Town, FWizardId Wizard) override;
 
     void GrowOutposts(const FTownInput & Input) override;
-    void Grow(const FTownInput & Input, const std::function<void(FCityId)> & AfterTown) override;
+    void Grow(const FTownInput & Input, const FTownTurnCalls & Calls) override;
     void Update(FCityId Town, const FTownInput & Input) override;
     void ForgetRemovedBuildings() override;
 
     std::vector<FCityId> GetUndecided(FWizardId Wizard) const override;
-    void SetChoosesProducts(FWizardId Wizard, bool bChooses) override;
+    void SetLeader(FWizardId Wizard, ETownLeader Leader) override;
     void SetBonus(FWizardId Wizard, const FTownBonus & Bonus) override;
 
     void TakeOver(std::vector<FTown> InTowns, std::vector<FCapital> InCapitals) override;
@@ -74,6 +73,14 @@ private:
         FTownBonus Bonus;
 
         void Serialize(FArchive & Archive) { Archive << Wizard << Bonus; }
+    };
+
+    struct FWizardLeader
+    {
+        FWizardId Wizard;
+        ETownLeader Leader = ETownLeader::Person;
+
+        void Serialize(FArchive & Archive) { Archive << Wizard << Leader; }
     };
 
     // An unknown ID is a bug of the caller: then it is an empty town, and a change goes nowhere.
@@ -100,13 +107,13 @@ private:
     int CalculateCost(const FTown & Town, const FProduct & Product, const FTownInput & Input) const;
     int CalculateCostLeft(const FTown & Town, const FTownInput & Input) const;
 
-    bool ChoosesProducts(FWizardId Wizard) const;
-    // The computer has no queue, it is asked for every single product.
+    ETownLeader GetLeader(FWizardId Wizard) const;
     bool IsLedByComputer(const FTown & Town) const;
     void SynchronizeQueue(FTown & Town) const;
     void StartNextProduct(FTown & Town, const FTownInput & Input) const;
     void SkipProduct(FTown & Town) const;
     void TakeFromQueue(FTown & Town) const;
+    void BecomeUndecided(FTown & Town) const;
     void DropImpossibleProducts(FTown & Town, const FTownInput & Input) const;
     void DropProductWithoutBuildings(FTown & Town) const;
 
@@ -121,12 +128,11 @@ private:
     void ChangePopulation(FTown & Town, const FTownInput & Input);
     void AddCitizen(FTown & Town, const FTownFacts & Facts) const;
     void LoseCitizen(FTown & Town) const;
-    void Produce(size_t Index, const FTownInput & Input);
+    void Produce(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls);
     void FinishBuilding(FTown & Town, const FTownInput & Input) const;
-    void FinishUnit(size_t Index, const FTownInput & Input);
+    void FinishUnit(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls);
     bool CreateUnit(const FTown & Town, const FTownInput & Input) const;
     void SendSettlers(FTown & Town);
-    void MakeRoomAt(FMapPosition Position) const;
 
     const FTownTables & Tables;
     const FUnitTypeTable & UnitTypes;
@@ -140,7 +146,7 @@ private:
     std::vector<FTown> Towns;               // in the order they were founded
     std::vector<FCapital> Capitals;
     std::vector<FWizardBonus> Bonuses;
-    std::vector<FWizardId> Choosers;        // of their own products, see SetChoosesProducts()
+    std::vector<FWizardLeader> Leaders;
     FTown Nowhere;
 };
 

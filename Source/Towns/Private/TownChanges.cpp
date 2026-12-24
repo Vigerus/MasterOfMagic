@@ -238,24 +238,30 @@ void FTownSubsystem::SynchronizeQueue(FTown & Town) const
 {
     if(Town.Queue.empty() || (Town.Queue.front() != Town.Product))
     {
-        Town.Queue = MakeQueue(Town.Product, !ChoosesProducts(Town.Owner));
+        Town.Queue = MakeQueue(Town.Product, GetLeader(Town.Owner) == ETownLeader::Person);
     }
 }
 
 
 bool FTownSubsystem::IsLedByComputer(const FTown & Town) const
 {
-    return ChoosesProducts(Town.Owner) && Town.Queue.empty();
+    return GetLeader(Town.Owner) == ETownLeader::Computer;
+}
+
+
+void FTownSubsystem::BecomeUndecided(FTown & Town) const
+{
+    Town.Product = FProduct{FProduct::EKind::Undecided};
+    Town.Queue.clear();
 }
 
 
 void FTownSubsystem::TakeFromQueue(FTown & Town) const
 {
     Town.Product = Town.Queue.front();
-    if(ChoosesProducts(Town.Owner) && !CanFinish(Town.Product))
+    if((GetLeader(Town.Owner) != ETownLeader::Person) && !CanFinish(Town.Product))
     {
-        Town.Product = FProduct{FProduct::EKind::Undecided};
-        Town.Queue.clear();
+        BecomeUndecided(Town);
     }
 }
 
@@ -300,7 +306,7 @@ void FTownSubsystem::DropProductWithoutBuildings(FTown & Town) const
     }
     if(IsLedByComputer(Town))
     {
-        Town.Product = FProduct{FProduct::EKind::Undecided};
+        BecomeUndecided(Town);
     }
     else
     {

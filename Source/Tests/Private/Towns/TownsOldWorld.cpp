@@ -85,17 +85,6 @@ void FOldState::Restore() const
 }
 
 
-FTownSquare FLandWithAllFood::GetSquare(FMapPosition Position) const
-{
-    FTownSquare Square = OldGameBridge::GetTownMap().GetSquare(Position);
-    if(City_Area_Square_Is_Shared(Position.Square.X, Position.Square.Y, static_cast<int16_t>(Position.Plane)) != ST_FALSE)
-    {
-        Square.FoodHalves *= 2;
-    }
-    return Square;
-}
-
-
 FCityId ToTownId(int Slot)
 {
     return FCityId(static_cast<uint32_t>(Slot + 1));
@@ -116,26 +105,8 @@ const FUnitTypeTable & GetUnitTypes()
 }
 
 
-std::vector<FCapital> ReadAllCapitals()
-{
-    std::vector<FCapital> Capitals;
-    for(int Player = 0; Player < _num_players; Player++)
-    {
-        const s_FORTRESS & Old = _FORTRESSES[Player];
-        const FMapPosition Position{{Old.wx, Old.wy}, static_cast<EPlane>(Old.wp)};
-        Capitals.push_back({OldGameBridge::ToWizardId(Player), Position, static_cast<ERace>(_players[Player].capital_race)});
-    }
-    return Capitals;
-}
-
-
 FNewTowns::FNewTowns()
-    : Input([this]
-    {
-        const FTownInput Old = OldGameBridge::ReadTownInput(Enchantments);
-        return FTownInput{Land, Enchantments, Old.bIsManaShort, Old.bIsGoodMoon, Old.bIsBadMoon, Old.GrowingTown};
-    }())
-    , Listener(Events.Add([this](const FGameEvent & Event)
+    : Listener(Events.Add([this](const FGameEvent & Event)
     {
         if(const FTownReport * Report = std::get_if<FTownReport>(&Event))
         {
@@ -145,12 +116,13 @@ FNewTowns::FNewTowns()
     , Units(CreateUnits(GetUnitTypes(), *Wizards, Heroes, Items, *Generator, Ids, Events, OldGameBridge::ReadUnits()))
     , Towns(CreateTowns(GetTownTables(), GetUnitTypes(), Settings, *Wizards, *Units, *Generator, Ids, Events))
 {
-    Towns->TakeOver(OldGameBridge::ReadTowns(), ReadAllCapitals());
+    Towns->TakeOver(OldGameBridge::ReadTowns(), OldGameBridge::ReadCapitals());
     for(int Player = 0; Player < _num_players; Player++)
     {
         const FWizardId Wizard = OldGameBridge::ToWizardId(Player);
         Towns->SetBonus(Wizard, OldGameBridge::ReadTownBonus(Wizard));
-        Towns->SetChoosesProducts(Wizard, (Player != HUMAN_PLAYER_IDX) || (grand_vizier == ST_TRUE));
+        const ETownLeader Person = (grand_vizier == ST_TRUE) ? ETownLeader::PersonWithVizier : ETownLeader::Person;
+        Towns->SetLeader(Wizard, (Player == HUMAN_PLAYER_IDX) ? Person : ETownLeader::Computer);
     }
     for(int Player = 1; Player <= NEUTRAL_PLAYER_IDX; Player++)
     {

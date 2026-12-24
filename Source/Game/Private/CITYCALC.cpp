@@ -1022,7 +1022,8 @@ int16_t City_Production_Production(int16_t city_idx)
 
         }
 
-        worker_count = (_CITIES[city_idx].population - _CITIES[city_idx].farmer_count - City_Rebel_Count(city_idx));
+        worker_count = (_CITIES[city_idx].population - _CITIES[city_idx].farmer_count);
+        worker_count -= City_Rebel_Count(city_idx);  /* can change farmer_count, so it comes after */
 
         if(
             (_CITIES[city_idx].race == ToIndex(ERace::Dwarf))

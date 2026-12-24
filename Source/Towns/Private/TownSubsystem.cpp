@@ -172,19 +172,22 @@ std::vector<FCityId> FTownSubsystem::GetUndecided(FWizardId Wizard) const
 }
 
 
-void FTownSubsystem::SetChoosesProducts(FWizardId Wizard, bool bChooses)
+void FTownSubsystem::SetLeader(FWizardId Wizard, ETownLeader Leader)
 {
-    std::erase(Choosers, Wizard);
-    if(bChooses)
-    {
-        Choosers.push_back(Wizard);
-    }
+    assert(Wizard.IsValid() && "independent towns are always led by the computer");
+    std::erase_if(Leaders, [Wizard](const FWizardLeader & Entry) { return Entry.Wizard == Wizard; });
+    Leaders.push_back({Wizard, Leader});
 }
 
 
-bool FTownSubsystem::ChoosesProducts(FWizardId Wizard) const
+ETownLeader FTownSubsystem::GetLeader(FWizardId Wizard) const
 {
-    return !Wizard.IsValid() || (std::find(Choosers.begin(), Choosers.end(), Wizard) != Choosers.end());
+    if(!Wizard.IsValid())
+    {
+        return ETownLeader::Computer;
+    }
+    const auto Leader = std::find_if(Leaders.begin(), Leaders.end(), [Wizard](const FWizardLeader & Entry) { return Entry.Wizard == Wizard; });
+    return (Leader != Leaders.end()) ? Leader->Leader : ETownLeader::Person;
 }
 
 
@@ -249,7 +252,11 @@ bool FTownSubsystem::IsValid() const
     const bool bHasValidTowns = std::all_of(Towns.begin(), Towns.end(), [this](const FTown & Town) { return IsValid(Town); });
     const bool bHasValidCapitals = std::all_of(Capitals.begin(), Capitals.end(),
         [this](const FCapital & Capital) { return Capital.Wizard.IsValid() && (static_cast<size_t>(ToIndex(Capital.Race)) < Tables.Races.size()); });
-    return !bHasDuplicateIds && bHasValidTowns && bHasValidCapitals;
+    const bool bHasValidLeaders = std::all_of(Leaders.begin(), Leaders.end(), [](const FWizardLeader & Entry)
+    {
+        return Entry.Wizard.IsValid() && (Entry.Leader >= ETownLeader::Person) && (Entry.Leader <= ETownLeader::Computer);
+    });
+    return !bHasDuplicateIds && bHasValidTowns && bHasValidCapitals && bHasValidLeaders;
 }
 
 
@@ -257,7 +264,7 @@ void FTownSubsystem::Serialize(FArchive & Archive)
 {
     Archive.Block("Towns", 1, [&]
     {
-        Archive << Towns << Capitals << Bonuses << Choosers;
+        Archive << Towns << Capitals << Bonuses << Leaders;
         Archive.Require(IsValid());
     });
 }

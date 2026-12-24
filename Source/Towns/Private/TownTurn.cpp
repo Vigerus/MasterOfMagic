@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <optional>
 
 #include "IUnits.h"
 #include "RandomGenerator.h"
@@ -143,7 +144,7 @@ void FTownSubsystem::GrowOutpost(FTown & Town, int GrowthFromLand) const
 }
 
 
-void FTownSubsystem::Grow(const FTownInput & Input, const std::function<void(FCityId)> & AfterTown)
+void FTownSubsystem::Grow(const FTownInput & Input, const FTownTurnCalls & Calls)
 {
     // Original bug: when a town disappears, the next one is at its index at once, gets the rest of its turn, and loses its own.
     for(size_t Index = 0; Index < Towns.size(); Index++)
@@ -155,11 +156,11 @@ void FTownSubsystem::Grow(const FTownInput & Input, const std::function<void(FCi
         else
         {
             ChangePopulation(Towns[Index], Input);
-            Produce(Index, Input);
+            Produce(Index, Input, Calls);
         }
-        if(Index < Towns.size())
+        if((Index < Towns.size()) && Calls.AfterTown)
         {
-            AfterTown(Towns[Index].Id);
+            Calls.AfterTown(Towns[Index].Id);
         }
     }
 }
@@ -241,7 +242,7 @@ void FTownSubsystem::LoseCitizen(FTown & Town) const
 }
 
 
-void FTownSubsystem::Produce(size_t Index, const FTownInput & Input)
+void FTownSubsystem::Produce(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls)
 {
     FTown & Town = Towns[Index];
     const bool bIsLedByComputer = IsLedByComputer(Town);
@@ -253,7 +254,7 @@ void FTownSubsystem::Produce(size_t Index, const FTownInput & Input)
     {
         if(bIsLedByComputer)
         {
-            Town.Product = FProduct{FProduct::EKind::Undecided};
+            BecomeUndecided(Town);
         }
         return;
     }
@@ -271,7 +272,7 @@ void FTownSubsystem::Produce(size_t Index, const FTownInput & Input)
     }
     else
     {
-        FinishUnit(Index, Input);
+        FinishUnit(Index, Input, Calls);
     }
 }
 
@@ -285,7 +286,7 @@ void FTownSubsystem::FinishBuilding(FTown & Town, const FTownInput & Input) cons
 }
 
 
-void FTownSubsystem::FinishUnit(size_t Index, const FTownInput & Input)
+void FTownSubsystem::FinishUnit(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls)
 {
     if(Units.GetAll().size() + 1 >= MAX_UNIT_COUNT)
     {
@@ -301,7 +302,11 @@ void FTownSubsystem::FinishUnit(size_t Index, const FTownInput & Input)
     {
         Report(FTownReport::EKind::ProductFinished, Towns[Index], Towns[Index].Product);
         SendSettlers(Towns[Index]);
-        MakeRoomAt(Position);
+        const std::optional<FUnitId> Weakest = Units.FindWeakestOfTooMany(Position);
+        if(Weakest.has_value() && Calls.HasNoRoom)
+        {
+            Calls.HasNoRoom(*Weakest);
+        }
     }
     // Original bug: when the settlers were the last people, the next town loses its product.
     if(Index < Towns.size())
@@ -340,15 +345,6 @@ void FTownSubsystem::SendSettlers(FTown & Town)
     if(Town.IsOutpost())
     {
         Destroy(Town.Id);
-    }
-}
-
-
-void FTownSubsystem::MakeRoomAt(FMapPosition Position) const
-{
-    while(const std::optional<FUnitId> Weakest = Units.FindWeakestOfTooMany(Position))
-    {
-        Units.Remove(*Weakest, EUnitLoss::Dismissed);
     }
 }
 

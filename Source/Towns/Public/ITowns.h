@@ -86,10 +86,11 @@ struct FCapital
     FWizardId Wizard;
     FMapPosition Position;
     ERace Race = ERace::Barbarian;
+    bool bHasFortress = true;           // changes nothing here: also without it the town is the capital, and its race counts for unrest
 
     bool operator==(const FCapital &) const = default;
 
-    void Serialize(FArchive & Archive) { Archive << Wizard << Position << Race; }
+    void Serialize(FArchive & Archive) { Archive << Wizard << Position << Race << bHasFortress; }
 };
 
 // What towns need from modules that come after this one
@@ -145,6 +146,21 @@ struct FSellAnswer
     int Gold = 0;
 };
 
+// Who decides what the towns of a wizard work on
+enum class ETownLeader
+{
+    Person,             // the queue, and Housing at its end
+    PersonWithVizier,   // the queue, and Undecided at its end
+    Computer            // Undecided after every product, or at the end of a queue when it was given one
+};
+
+// What Grow() leaves to others, at the moment it happens. Each may be empty.
+struct FTownTurnCalls
+{
+    std::function<void(FCityId)> AfterTown;     // its enchantments, which belong to Spells, and the choice of a new product
+    std::function<void(FUnitId)> HasNoRoom;     // a new unit has filled the town, and this one has to leave
+};
+
 // All towns and outposts.
 class ITowns
 {
@@ -196,15 +212,15 @@ public:
 
     // The parts of a turn, in the order of the original
     virtual void GrowOutposts(const FTownInput & Input) = 0;
-    // Population and products of each town, one after the other. AfterTown: its enchantments, which belong to Spells, and the choice of a new product.
-    virtual void Grow(const FTownInput & Input, const std::function<void(FCityId)> & AfterTown) = 0;
+    // Population and products of each town, one after the other. Removes no unit: only World knows whether there is room nearby.
+    virtual void Grow(const FTownInput & Input, const FTownTurnCalls & Calls) = 0;
     virtual void Update(FCityId Town, const FTownInput & Input) = 0;    // FTown::Output
     virtual void ForgetRemovedBuildings() = 0;                          // at the end of the turn
 
     // Towns whose product is FProduct::EKind::Undecided
     virtual std::vector<FCityId> GetUndecided(FWizardId Wizard) const = 0;
-    // The next product when the queue has nothing left: Undecided for computer players and the Grand Vizier, Housing for others.
-    virtual void SetChoosesProducts(FWizardId Wizard, bool bChooses) = 0;
+    // Person when nothing was set. Independent towns are always led by Computer.
+    virtual void SetLeader(FWizardId Wizard, ETownLeader Leader) = 0;
 
     virtual void SetBonus(FWizardId Wizard, const FTownBonus & Bonus) = 0;
 

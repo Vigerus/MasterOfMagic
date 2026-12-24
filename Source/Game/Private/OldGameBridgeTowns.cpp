@@ -183,9 +183,11 @@ public:
         const size_t Index = (static_cast<size_t>(Plane) * WORLD_SIZE) + Position.Square.ToIndex();
         const int Special = _map_square_terrain_specials[Index];
 
+        const bool bIsShared = (City_Area_Square_Is_Shared(X, Y, Plane) != ST_FALSE);
+
         FTownSquare Square;
-        Square.FoodHalves = Square_Food_x2(X, Y, Plane);
-        Square.ProductionPercent = GetUnsharedPercent(Square_Production_Bonus(X, Y, Plane, ST_FALSE), City_Area_Square_Is_Shared(X, Y, Plane) != ST_FALSE);
+        Square.FoodHalves = Square_Food_x2(X, Y, Plane) * (bIsShared ? 2 : 1);      // the old function has halved an even number
+        Square.ProductionPercent = GetUnsharedPercent(Square_Production_Bonus(X, Y, Plane, ST_FALSE), bIsShared);
         Square.Mineral = Special & MineralBits;
         Square.bHasWildGame = (Special & TS_WILDGAME) != 0;
         Square.bHasNightshade = (Special & TS_NIGHTSHADE) != 0;
@@ -311,10 +313,8 @@ std::vector<FCapital> OldGameBridge::ReadCapitals()
     for(int Player = 0; Player < _num_players; Player++)
     {
         const s_FORTRESS & Old = _FORTRESSES[Player];
-        if(Old.active == ST_TRUE)
-        {
-            Capitals.push_back({ToWizardId(Player), MakePosition(Old.wx, Old.wy, Old.wp), static_cast<ERace>(_players[Player].capital_race)});
-        }
+        Capitals.push_back({ToWizardId(Player), MakePosition(Old.wx, Old.wy, Old.wp), static_cast<ERace>(_players[Player].capital_race),
+            Old.active == ST_TRUE});
     }
     return Capitals;
 }
