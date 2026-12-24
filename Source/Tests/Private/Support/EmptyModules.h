@@ -91,6 +91,7 @@ public:
     std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition) const override { return std::nullopt; }
 
     bool HasFreeHeroSlot(FWizardId) const override { return false; }
+    std::optional<int> FindFreeHeroSlot(FWizardId) const override { return std::nullopt; }
     std::optional<FUnitId> Hire(FWizardId, EUnitType, FMapPosition) override { return std::nullopt; }
     std::optional<FUnitId> Resurrect(FWizardId, EUnitType, FMapPosition, const FOverlandEnchantmentSet &) override { return std::nullopt; }
     void SetHeroName(FUnitId, const std::string &) override {}

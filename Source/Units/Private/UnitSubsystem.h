@@ -56,6 +56,7 @@ public:
     std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition Position) const override;
 
     bool HasFreeHeroSlot(FWizardId Wizard) const override;
+    std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const override;
     std::optional<FUnitId> Hire(FWizardId Wizard, EUnitType Hero, FMapPosition Position) override;
     std::optional<FUnitId> Resurrect(FWizardId Wizard, EUnitType Hero, FMapPosition Position, const FOverlandEnchantmentSet & Enchantments) override;
     void SetHeroName(FUnitId Hero, const std::string & Name) override;
@@ -104,7 +105,6 @@ private:
     void AddTownBonuses(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments);
     void ReleaseHero(FUnit & Unit, EUnitLoss Loss);
 
-    std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const;
     std::optional<FUnitId> AddHero(FWizardId Wizard, EUnitType Hero, FMapPosition Position);
     bool IsMercenary(EUnitType Type, const std::array<bool, NUM_PLANES> & bHasPlace) const;
 

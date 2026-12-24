@@ -116,6 +116,7 @@ public:
     std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition Position) const override { return Module().FindWeakestOfTooMany(Position); }
 
     bool HasFreeHeroSlot(FWizardId Wizard) const override { return Module().HasFreeHeroSlot(Wizard); }
+    std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const override { return Module().FindFreeHeroSlot(Wizard); }
     std::optional<FUnitId> Hire(FWizardId Wizard, EUnitType Hero, FMapPosition Position) override
     {
         return Change([&](IUnits & It) { return It.Hire(Wizard, Hero, Position); });

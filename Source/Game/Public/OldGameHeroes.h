@@ -17,6 +17,13 @@ bool AreHeroesInStep();
 int16_t PickRandomHero(int Player, bool bIsFree, int Class);
 int CountDeadHeroes(int Player);
 
+// The first one, ST_UNDEFINED when there is none
+int16_t FindFreeHeroSlot(int Player);
+// They come to the fortress and take the first free slot. Afterwards the hero is the unit in the slot _units - 1.
+// A hired hero is still free, because he can be sent away: the caller calls SetHeroGone() when he stays.
+void HireHero(int Player, int UnitType);
+void ResurrectHero(int Player, int UnitType);
+
 // In service, or gone forever
 void SetHeroGone(int Player, int UnitType);
 // He may come back
