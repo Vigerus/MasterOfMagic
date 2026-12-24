@@ -181,6 +181,7 @@ protected:
     int EvictedCount = 0;
     int SettledCount = 0;
     int TooManyCount = 0;
+    int ImpossibleCount = 0;
 };
 
 
@@ -579,19 +580,28 @@ void FTownsAgainstOldGame::CompareGrowth()
 
 void FTownsAgainstOldGame::CompareRemovedBuildings()
 {
-    Compare([]
+    const FOldState Before;
+    for(int Slot = 0; Slot < _cities; Slot++)
+    {
+        for(int Index = ToIndex(EBuilding::Barracks); Index < NUM_BUILDINGS; Index++)
+        {
+            int8_t & Status = _CITIES[Slot].bldg_status[Index];
+            Status = ((Status == bs_Built) && Maybe(20)) ? int8_t{bs_Removed} : Status;
+        }
+    }
+    Compare([&]
     {
         All_City_Removed_Buildings();
         for(int16_t Slot = 0; Slot < _cities; Slot++)
         {
             // Next_Turn_Proc() does this for towns with a message that something can not be produced any more.
-            const s_CITY Before = _CITIES[Slot];
-            if((Before.owner_idx == HUMAN_PLAYER_IDX) && (Before.construction != ToIndex(EBuilding::Auto)))
+            if((_CITIES[Slot].owner_idx == HUMAN_PLAYER_IDX) && (_CITIES[Slot].construction != ToIndex(EBuilding::Auto)))
             {
                 g_bldg_msg_ctr = 0;
                 City_Check_Production(Slot);
                 if(g_bldg_msg_ctr > 0)
                 {
+                    ImpossibleCount++;
                     City_Queue_Refresh(Slot);
                 }
             }
@@ -599,6 +609,7 @@ void FTownsAgainstOldGame::CompareRemovedBuildings()
         }
     },
     [](const FNewTowns & New) { New.Towns->ForgetRemovedBuildings(); });
+    Before.Restore();
 }
 
 
@@ -662,6 +673,7 @@ TEST_P(FTownsAgainstOldGame, EveryTurn)
     EXPECT_GT(EvictedCount, 3);
     EXPECT_GT(SettledCount, 10);
     EXPECT_GT(TooManyCount, 5);
+    EXPECT_GT(ImpossibleCount, 5);
 }
 
 INSTANTIATE_TEST_SUITE_P(Seeds, FTownsAgainstOldGame, testing::Values(12345, 777, 42));

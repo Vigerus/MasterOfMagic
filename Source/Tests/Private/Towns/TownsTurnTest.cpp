@@ -350,6 +350,8 @@ TEST_F(FTownsTurnTest, ComputerPlayersAreAskedForEveryProduct)
     Grow();
     EXPECT_EQ(Towns->GetUndecided(Raven), (std::vector{Builder, Trainer, Trader}));
     EXPECT_TRUE(Towns->GetUndecided(FWizardId()).empty());
+    Add(0, {{50, 25}, EPlane::Arcanus}, [this](FTown & Edited) { Edited.Owner = Raven; Edited.Product = Undecided; });
+    EXPECT_EQ(Towns->GetUndecided(Raven).size(), 3U);       // an outpost can not work on anything
     Towns->SetChoosesProducts(Raven, false);
     Edit(Builder, [](FTown & Edited) { Edited.Product = TradeGoods; });
     Grow();
