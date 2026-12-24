@@ -1,6 +1,31 @@
 #include "UnitSubsystem.h"
 
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <iterator>
 #include <utility>
+
+#include "IHeroes.h"
+#include "IItems.h"
+#include "IWizards.h"
+#include "RandomGenerator.h"
+#include "UnitLevels.h"
+
+namespace
+{
+
+constexpr int NoRangedAttack = -1;      // FUnitTypeInfo::RangedType
+constexpr uint8_t WeaponBits = 0x03;    // in the original the weapons are in the same byte as the mutations
+
+
+bool IsOnSquare(const FUnit & Unit, FMapPosition Position)
+{
+    return (Unit.Position.Square == Position.Square) && ((Unit.Position.Plane == Position.Plane) || Unit.bIsInTower);
+}
+
+} // namespace
+
 
 void FHeroGear::Serialize(FArchive & Archive)
 {
@@ -15,47 +40,314 @@ void FUnit::Serialize(FArchive & Archive)
     Archive << Order << Destination << Moves << MovesLeft << bIsFinished << bMoveFailed << Sight << DrawPriority;
     Archive << Level << Experience << Damage << Weapons << Mutations << Enchantments;
     Archive << RoadTurnsLeft << RoadStart << Hero;
+    Archive.Require(Id.IsValid());
+    Archive.Require((Weapons >= wq_Normal) && (Weapons <= wq_Adamantium) && ((Mutations & WeaponBits) == 0));
+    Archive.Require(!Hero || (Owner.IsValid() && (Type <= EUnitType::HeroChosen)));
 }
 
 
-FUnitSubsystem::FUnitSubsystem(std::vector<FUnit> InUnits)
-    : Units(std::move(InUnits))
+FUnitSubsystem::FUnitSubsystem(const FUnitTypeTable & InUnitTypes, const IWizards & InWizards, IHeroes & InHeroes, IItems & InItems, IRandom & InRandom,
+    FIdGenerator & InIds, FGameEvents & InEvents, std::vector<FUnit> InUnits)
+    : UnitTypes(InUnitTypes)
+    , Wizards(InWizards)
+    , Heroes(InHeroes)
+    , Items(InItems)
+    , Random(InRandom)
+    , Ids(InIds)
+    , Events(InEvents)
+    , Units(std::move(InUnits))
 {
+    for(const FUnit & Unit : Units)
+    {
+        Ids.Reserve(Unit.Id.GetValue());
+    }
+}
+
+
+std::optional<FUnitId> FUnitSubsystem::Create(const FNewUnit & NewUnit, const FOverlandEnchantmentSet & Enchantments)
+{
+    const int UnitCount = static_cast<int>(Units.size());
+    if((UnitCount > NewUnit.Limit) || (UnitCount >= MAX_UNIT_COUNT))
+    {
+        return std::nullopt;
+    }
+
+    FUnit Unit;
+    Unit.Owner = NewUnit.Owner;
+    Unit.Type = NewUnit.Type;
+    Unit.Position = NewUnit.Position;
+    Unit.Moves = GetInfo(Unit).Moves;
+    Unit.Sight = GetInfo(Unit).Sight;
+    Unit.bIsFinished = true;
+    Unit.Weapons = NewUnit.Weapons;
+    Unit.Experience = NewUnit.Experience;
+
+    if(NewUnit.bIsFromTown)
+    {
+        AddTownBonuses(Unit, Enchantments);
+    }
+    if(NewUnit.Level)
+    {
+        Unit.Level = *NewUnit.Level;
+        Unit.Experience = GetExperienceForLevel(Unit.Level);
+    }
+    else if(NewUnit.bIsFromTown || (NewUnit.Experience > 0))
+    {
+        UpdateLevelOf(Unit, Enchantments);
+    }
+
+    Unit.Id = Ids.Create<FUnitId>();
+    Units.push_back(std::move(Unit));
+    return Units.back().Id;
+}
+
+
+void FUnitSubsystem::AddTownBonuses(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments)
+{
+    if((Unit.Weapons == wq_Normal) && HasRetort(Unit.Owner, ERetort::Alchemy))
+    {
+        Unit.Weapons = wq_Magic;
+    }
+    const bool bIsFantastic = (GetInfo(Unit).Abilities & UA_FANTASTIC) != 0;
+    if(Enchantments.Has(Unit.Owner, EOverlandEnchantment::ChaosSurge) && !bIsFantastic)
+    {
+        ApplyChaosChannels(Unit);
+    }
+}
+
+
+void FUnitSubsystem::Remove(FUnitId Unit, EUnitLoss Loss)
+{
+    const auto Removed = std::find_if(Units.begin(), Units.end(), [Unit](const FUnit & Candidate) { return Candidate.Id == Unit; });
+    assert((Removed != Units.end()) && "no unit with this ID");
+    if(Removed != Units.end())
+    {
+        ReleaseHero(*Removed, Loss);
+        Units.erase(Removed);
+    }
 }
 
 
 const FUnit * FUnitSubsystem::Find(FUnitId Unit) const
 {
-    for(const FUnit & Candidate : Units)
+    const auto Found = std::find_if(Units.begin(), Units.end(), [Unit](const FUnit & Candidate) { return Candidate.Id == Unit; });
+    return (Found != Units.end()) ? &*Found : nullptr;
+}
+
+
+const FUnit & FUnitSubsystem::Get(FUnitId Unit) const
+{
+    const FUnit * Found = Find(Unit);
+    assert((Found != nullptr) && "no unit with this ID");
+    return (Found != nullptr) ? *Found : Nobody;
+}
+
+
+FUnit & FUnitSubsystem::Change(FUnitId Unit)
+{
+    const auto Found = std::find_if(Units.begin(), Units.end(), [Unit](const FUnit & Candidate) { return Candidate.Id == Unit; });
+    assert((Found != Units.end()) && "no unit with this ID");
+    if(Found == Units.end())
     {
-        if(Candidate.Id == Unit)
-        {
-            return &Candidate;
-        }
+        Nobody = FUnit();
+        return Nobody;
     }
-    return nullptr;
+    return *Found;
 }
 
 
 std::vector<FUnitId> FUnitSubsystem::GetAll() const
 {
     std::vector<FUnitId> Result;
+    std::transform(Units.begin(), Units.end(), std::back_inserter(Result), [](const FUnit & Unit) { return Unit.Id; });
+    return Result;
+}
+
+
+std::vector<FUnitId> FUnitSubsystem::GetAt(FMapPosition Position) const
+{
+    std::vector<FUnitId> Result;
     for(const FUnit & Unit : Units)
     {
-        Result.push_back(Unit.Id);
+        if(IsOnSquare(Unit, Position))
+        {
+            Result.push_back(Unit.Id);
+        }
     }
     return Result;
 }
 
 
-void FUnitSubsystem::Serialize(FArchive & Archive)
+int FUnitSubsystem::CountAt(FMapPosition Position, FWizardId Wizard) const
 {
-    Archive.Block("Units", 1, [&] { Archive << Units; });
+    return static_cast<int>(std::count_if(Units.begin(), Units.end(),
+        [&](const FUnit & Unit) { return (Unit.Owner == Wizard) && IsOnSquare(Unit, Position); }));
 }
 
 
-std::unique_ptr<IUnits> CreateUnits(const FUnitTypeTable &, IWizards &, IHeroes &, IItems &, IRandom &, FIdGenerator &, FGameEvents &,
-    std::vector<FUnit> Units)
+std::vector<size_t> FUnitSubsystem::FindOnSquareOfPlane(FMapPosition Position) const
 {
-    return std::make_unique<FUnitSubsystem>(std::move(Units));
+    std::vector<size_t> Result;
+    for(size_t Index = 0; Index < Units.size(); Index++)
+    {
+        if(Units[Index].Position == Position)
+        {
+            Result.push_back(Index);
+        }
+    }
+    return Result;
+}
+
+
+void FUnitSubsystem::SetPosition(FUnitId Unit, FMapPosition Position, bool bIsInTower)
+{
+    FUnit & Changed = Change(Unit);
+    Changed.Position = Position;
+    Changed.bIsInTower = bIsInTower;
+}
+
+
+void FUnitSubsystem::SetOrder(FUnitId Unit, EUnitOrder Order, FMapSquare Destination)
+{
+    FUnit & Changed = Change(Unit);
+    Changed.Order = Order;
+    Changed.Destination = Destination;
+}
+
+
+void FUnitSubsystem::SetMovesLeft(FUnitId Unit, int MovesLeft)
+{
+    Change(Unit).MovesLeft = MovesLeft;
+}
+
+
+void FUnitSubsystem::SetFinished(FUnitId Unit, bool bIsFinished)
+{
+    Change(Unit).bIsFinished = bIsFinished;
+}
+
+
+void FUnitSubsystem::SetRoad(FUnitId Unit, int TurnsLeft, FMapSquare Start)
+{
+    FUnit & Changed = Change(Unit);
+    Changed.RoadTurnsLeft = TurnsLeft;
+    Changed.RoadStart = Start;
+}
+
+
+void FUnitSubsystem::SetDamage(FUnitId Unit, int Damage)
+{
+    Change(Unit).Damage = static_cast<int8_t>(Damage);      // the original keeps it in 8 bits
+}
+
+
+void FUnitSubsystem::SetEnchantments(FUnitId Unit, uint32_t UnitEnchantments)
+{
+    Change(Unit).Enchantments = UnitEnchantments;
+}
+
+
+void FUnitSubsystem::SetMutations(FUnitId Unit, uint8_t Mutations)
+{
+    assert((Mutations & WeaponBits) == 0);
+    Change(Unit).Mutations = static_cast<uint8_t>(Mutations & ~WeaponBits);
+}
+
+
+void FUnitSubsystem::ApplyChaosChannels(FUnitId Unit)
+{
+    ApplyChaosChannels(Change(Unit));
+}
+
+
+void FUnitSubsystem::ApplyChaosChannels(FUnit & Unit)
+{
+    const FUnitTypeInfo & Info = GetInfo(Unit);
+    const bool bCanGetWings = (Info.MoveFlags & (MV_FLYING | MV_SAILING)) == 0;
+    // Original bug: probably meant for the breath, which is a ranged attack.
+    const bool bCanGetArmor = (Info.RangedType == NoRangedAttack);
+
+    constexpr std::array ChaosMutations = {CC_FLIGHT, CC_ARMOR, CC_BREATH};
+    const std::array bIsPossible = {bCanGetWings, bCanGetArmor, true};
+
+    size_t Rolled = 0;
+    do
+    {
+        Rolled = static_cast<size_t>(Random.Roll(static_cast<int>(ChaosMutations.size())) - 1);
+    }
+    while(!bIsPossible[Rolled]);
+    Unit.Mutations = static_cast<uint8_t>(Unit.Mutations | ChaosMutations[Rolled]);
+}
+
+
+void FUnitSubsystem::AddExperience(FUnitId Unit, int Experience, const FOverlandEnchantmentSet & Enchantments)
+{
+    FUnit & Changed = Change(Unit);
+    Changed.Experience += Experience;
+    UpdateLevelOf(Changed, Enchantments);
+}
+
+
+void FUnitSubsystem::UpdateLevelOf(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const
+{
+    UpdateLevel(Unit, {HasRetort(Unit.Owner, ERetort::Warlord), Enchantments.Has(Unit.Owner, EOverlandEnchantment::Crusade)});
+}
+
+
+const FUnitTypeInfo & FUnitSubsystem::GetInfo(const FUnit & Unit) const
+{
+    return UnitTypes[static_cast<size_t>(ToIndex(Unit.Type))];
+}
+
+
+bool FUnitSubsystem::HasRetort(FWizardId Wizard, ERetort Retort) const
+{
+    return Wizard.IsValid() && Wizards.Get(Wizard).HasRetort(Retort);
+}
+
+
+void FUnitSubsystem::SetUpkeepPercent(FWizardId Wizard, int Percent)
+{
+    std::erase_if(UpkeepPercents, [Wizard](const FUpkeepPercent & Entry) { return Entry.Wizard == Wizard; });
+    UpkeepPercents.push_back({Wizard, Percent});
+}
+
+
+bool FUnitSubsystem::IsValid() const
+{
+    std::vector<FUnitId> SortedIds = GetAll();
+    std::sort(SortedIds.begin(), SortedIds.end());
+    const bool bHasDuplicateIds = std::adjacent_find(SortedIds.begin(), SortedIds.end()) != SortedIds.end();
+
+    std::vector<std::pair<FWizardId, int>> HeroSlots;
+    for(const FUnit & Unit : Units)
+    {
+        if(Unit.Hero)
+        {
+            HeroSlots.emplace_back(Unit.Owner, Unit.Hero->Slot);
+        }
+    }
+    std::sort(HeroSlots.begin(), HeroSlots.end());
+    const bool bHasDuplicateSlots = std::adjacent_find(HeroSlots.begin(), HeroSlots.end()) != HeroSlots.end();
+
+    const bool bHasAllTypes = std::all_of(Units.begin(), Units.end(),
+        [this](const FUnit & Unit) { return static_cast<size_t>(ToIndex(Unit.Type)) < UnitTypes.size(); });
+    return !bHasDuplicateIds && !bHasDuplicateSlots && bHasAllTypes;
+}
+
+
+void FUnitSubsystem::Serialize(FArchive & Archive)
+{
+    Archive.Block("Units", 1, [&]
+    {
+        Archive << Units << UpkeepPercents;
+        Archive.Require(IsValid());
+    });
+}
+
+
+std::unique_ptr<IUnits> CreateUnits(const FUnitTypeTable & UnitTypes, IWizards & Wizards, IHeroes & Heroes, IItems & Items, IRandom & Random,
+    FIdGenerator & Ids, FGameEvents & Events, std::vector<FUnit> Units)
+{
+    return std::make_unique<FUnitSubsystem>(UnitTypes, Wizards, Heroes, Items, Random, Ids, Events, std::move(Units));
 }
