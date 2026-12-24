@@ -552,7 +552,14 @@ void FTownsAgainstOldGame::CompareGrowth()
     },
     [&](const FNewTowns & New)
     {
-        New.Towns->Grow(New.Input, [&New](FCityId Town) { LetViziersChoose(New, Town); });
+        // Towns of wizards have room here, and a unit of a neutral town is lost in the old code, too.
+        int NoRoomCount = 0;
+        New.Towns->Grow(New.Input, {.AfterTown = [&New](FCityId Town) { LetViziersChoose(New, Town); }, .HasNoRoom = [&New, &NoRoomCount](FUnitId Unit)
+        {
+            EXPECT_FALSE(New.Units->Find(Unit)->Owner.IsValid());
+            New.Units->Remove(Unit, EUnitLoss::Dismissed);
+            NoRoomCount++;
+        }});
         int Buildings = 0;
         for(const FTownReport & Report : New.Reports)
         {
@@ -572,7 +579,8 @@ void FTownsAgainstOldGame::CompareGrowth()
         FinishedCount += Finished;
         TooManyCount += static_cast<int>(std::count_if(New.Reports.begin(), New.Reports.end(),
             [](const FTownReport & Report) { return Report.Kind == FTownReport::EKind::TooManyUnits; }));
-        EvictedCount += (UnitsBefore + Finished) - UnitsAfter;
+        EXPECT_EQ(NoRoomCount, (UnitsBefore + Finished) - UnitsAfter);
+        EvictedCount += NoRoomCount;
     });
     Before.Restore();
 }

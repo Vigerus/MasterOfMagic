@@ -154,6 +154,13 @@ enum class ETownLeader
     Computer            // Undecided after every product, or at the end of a queue when it was given one
 };
 
+// What Grow() leaves to others, at the moment it happens. Each may be empty.
+struct FTownTurnCalls
+{
+    std::function<void(FCityId)> AfterTown;     // its enchantments, which belong to Spells, and the choice of a new product
+    std::function<void(FUnitId)> HasNoRoom;     // a new unit has filled the town, and this one has to leave
+};
+
 // All towns and outposts.
 class ITowns
 {
@@ -205,8 +212,8 @@ public:
 
     // The parts of a turn, in the order of the original
     virtual void GrowOutposts(const FTownInput & Input) = 0;
-    // Population and products of each town, one after the other. AfterTown: its enchantments, which belong to Spells, and the choice of a new product.
-    virtual void Grow(const FTownInput & Input, const std::function<void(FCityId)> & AfterTown) = 0;
+    // Population and products of each town, one after the other. Removes no unit: only World knows whether there is room nearby.
+    virtual void Grow(const FTownInput & Input, const FTownTurnCalls & Calls) = 0;
     virtual void Update(FCityId Town, const FTownInput & Input) = 0;    // FTown::Output
     virtual void ForgetRemovedBuildings() = 0;                          // at the end of the turn
 

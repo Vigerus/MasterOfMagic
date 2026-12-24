@@ -3,7 +3,6 @@
 
 #include <array>
 #include <cstddef>
-#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -54,7 +53,7 @@ public:
     void AddKnownBy(FCityId Town, FWizardId Wizard) override;
 
     void GrowOutposts(const FTownInput & Input) override;
-    void Grow(const FTownInput & Input, const std::function<void(FCityId)> & AfterTown) override;
+    void Grow(const FTownInput & Input, const FTownTurnCalls & Calls) override;
     void Update(FCityId Town, const FTownInput & Input) override;
     void ForgetRemovedBuildings() override;
 
@@ -129,12 +128,11 @@ private:
     void ChangePopulation(FTown & Town, const FTownInput & Input);
     void AddCitizen(FTown & Town, const FTownFacts & Facts) const;
     void LoseCitizen(FTown & Town) const;
-    void Produce(size_t Index, const FTownInput & Input);
+    void Produce(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls);
     void FinishBuilding(FTown & Town, const FTownInput & Input) const;
-    void FinishUnit(size_t Index, const FTownInput & Input);
+    void FinishUnit(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls);
     bool CreateUnit(const FTown & Town, const FTownInput & Input) const;
     void SendSettlers(FTown & Town);
-    void MakeRoomAt(FMapPosition Position) const;
 
     const FTownTables & Tables;
     const FUnitTypeTable & UnitTypes;

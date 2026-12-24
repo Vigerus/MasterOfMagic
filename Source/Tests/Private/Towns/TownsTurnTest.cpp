@@ -20,7 +20,7 @@ protected:
     void Grow()
     {
         Reports.clear();
-        Towns->Grow(Input, [this](FCityId Town) { Visited.push_back(Town); });
+        Towns->Grow(Input, {.AfterTown = [this](FCityId Town) { Visited.push_back(Town); }, .HasNoRoom = {}});
     }
 
     // Finishes in the next turn
@@ -501,14 +501,72 @@ TEST_F(FTownsTurnTest, ComputerPlayersHaveFewerUnits)
 }
 
 
-TEST_F(FTownsTurnTest, SomebodyLeavesAFullTown)
+TEST_F(FTownsTurnTest, AFullTownSaysAtOnceWhoHasToGo)
+{
+    Units.StackLimit = 2;
+    const FUnitId Weakest = Units.Add(Soldier, Merlin, Home);
+    for(int Index = 0; Index < 3; Index++)
+    {
+        Units.Add(Soldier, Merlin, Home);       // even then only one call for a new unit
+    }
+    Units.Add(Soldier, Merlin, FarAway);
+    const FCityId Full = AddWithProduct(FProduct::Make(Ship));
+    const FCityId WithRoom = AddWithProduct(FProduct::Make(Ship), 5, FarAway);
+    const FCityId Builder = AddWithProduct(FProduct::Make(EBuilding::Smithy), 5, OnMyrror);
+    for(int Index = 0; Index < 3; Index++)
+    {
+        Units.Add(Soldier, Merlin, OnMyrror);
+    }
+    const size_t CountBefore = Units.Units.size();
+
+    struct FCall
+    {
+        FCityId Town;
+        FUnitId Unit;
+        size_t UnitCount = 0;       // at this moment
+        bool operator==(const FCall &) const = default;
+    };
+    std::vector<FCall> Calls;
+    Towns->Grow(Input, {.AfterTown = [&](FCityId Town) { Calls.push_back({Town, FUnitId(), Units.Units.size()}); },
+        .HasNoRoom = [&](FUnitId Unit) { Calls.push_back({FCityId(), Unit, Units.Units.size()}); }});
+    EXPECT_EQ(Calls, (std::vector<FCall>{{FCityId(), Weakest, CountBefore + 1}, {Full, FUnitId(), CountBefore + 1}, {WithRoom, FUnitId(), CountBefore + 2},
+        {Builder, FUnitId(), CountBefore + 2}}));
+    EXPECT_TRUE(Units.Removed.empty());
+}
+
+
+TEST_F(FTownsTurnTest, WithoutANewUnitNobodyHasToGo)
 {
     Units.StackLimit = 1;
-    const FUnitId First = Units.Add(Soldier, Merlin, Home);
+    Units.bIsFull = true;
+    Units.Add(Soldier, Merlin, Home);
+    Units.Add(Soldier, Merlin, Home);
     AddWithProduct(FProduct::Make(Ship));
-    Grow();
-    EXPECT_EQ(Units.Removed, std::vector{First});
-    EXPECT_EQ(Units.Units.size(), 1U);
+    Towns->Grow(Input, {.AfterTown = {}, .HasNoRoom = [](FUnitId) { ADD_FAILURE() << "no unit was created"; }});
+    EXPECT_EQ(Units.Asked.size(), 1U);
+}
+
+
+TEST_F(FTownsTurnTest, NobodyIsRemovedWhenTheCallerDoesNothing)
+{
+    Units.StackLimit = 1;
+    Units.Add(Soldier, Merlin, Home);
+    AddWithProduct(FProduct::Make(Ship));
+    Towns->Grow(Input, {});
+    EXPECT_TRUE(Units.Removed.empty());
+    EXPECT_EQ(Units.Units.size(), 2U);
+}
+
+
+// The settlers of the last people stand on a full square without a town.
+TEST_F(FTownsTurnTest, AnAbandonedPlaceCanBeTooFull)
+{
+    Units.StackLimit = 1;
+    const FUnitId Weakest = Units.Add(Soldier, Merlin, Home);
+    const FCityId Empty = AddWithProduct(FProduct::Make(Settlers), 1);
+    std::vector<FUnitId> Leaving;
+    Towns->Grow(Input, {.AfterTown = {}, .HasNoRoom = [&](FUnitId Unit) { Leaving.push_back(Unit); EXPECT_EQ(Towns->Find(Empty), nullptr); }});
+    EXPECT_EQ(Leaving, std::vector{Weakest});
 }
 
 
@@ -572,14 +630,15 @@ TEST_F(FTownsTurnTest, AfterTownMayDestroyTheTown)
     Add(5);
     const FCityId Second = Add(5, FarAway);
     const FCityId Third = Add(5, OnMyrror);
-    Towns->Grow(Input, [this](FCityId Town)
+    const auto DestroyFirst = [this](FCityId Town)
     {
         if(Visited.empty())
         {
             Towns->Destroy(Town);
         }
         Visited.push_back(Town);
-    });
+    };
+    Towns->Grow(Input, {.AfterTown = DestroyFirst, .HasNoRoom = {}});
     EXPECT_EQ(Towns->GetAll(), (std::vector{Second, Third}));
     EXPECT_EQ(Visited.size(), 2U);
     EXPECT_EQ(Get(Second).Growth, 3);

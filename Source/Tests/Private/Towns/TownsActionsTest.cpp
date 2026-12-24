@@ -509,7 +509,7 @@ TEST_F(FTownsTest, SavesTheLeaders)
         const FCityId Town = Add(5, Home, [this](FTown & Edited) { Edited.Owner = Raven; Edited.Product = FProduct::Make(Ship); Edited.Production = 90; });
         const std::unique_ptr<ITowns> Loaded = Make();
         ASSERT_TRUE(Load(Save(*Towns), *Loaded));
-        Loaded->Grow(Input, [](FCityId) {});
+        Loaded->Grow(Input, {});
         const FProduct Expected = (Leader == ETownLeader::Person) ? FProduct::Make(Ship) : Undecided;
         EXPECT_EQ(Loaded->Find(Town)->Product, Expected);
         EXPECT_EQ(Units.Asked.back().Limit, (Leader == ETownLeader::Computer) ? 950 : 980);
@@ -554,7 +554,7 @@ TEST_F(FTownsTest, SavesEverything)
     EXPECT_EQ(Loaded->GetCapital(Raven), (FCapital{Raven, FarAway, ERace::Gnoll, false}));
     EXPECT_EQ(Loaded->CalculateOutput(Town, Input), Towns->CalculateOutput(Town, Input));
     EXPECT_NE(Loaded->CalculateOutput(Town, Input).Food, 10);
-    Loaded->Grow(Input, [](FCityId) {});
+    Loaded->Grow(Input, {});
     EXPECT_EQ(Loaded->Find(Other)->Product, Undecided);
 }
 
