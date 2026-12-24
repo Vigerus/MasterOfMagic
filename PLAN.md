@@ -69,7 +69,9 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 7 | **Towns: connect** | the module owns the towns, `_CITIES`, `_city_queues` and `_FORTRESSES` are windows |
+| 7 | **Towns: recordings.** What a person sees and does in the city screen, with the old code | tests with pictures and the world afterwards for farmers, choosing, buying, selling, the queue, an outpost and the list of cities |
+| 7b | **Towns: windows.** The fields of `_CITIES`, `_city_queues` and `_FORTRESSES` get types that notice every write, `_cities` can only be changed by the bridge. Nobody listens yet | the game is the same, no old code writes past the types |
+| 7c | **Towns: connect** | the module owns the towns, the three tables are windows, checked in every recorded game |
 | 8 | **Towns: numbers and unrest** | `Do_City_Calculations`, `City_Rebel_Count`, `Player_Resource_Income_Total` and what only they use are gone |
 | 9 | **Towns: production** | what can be built, costs, buying, selling and the queue come from the module, the old functions are gone |
 | 10 | **Towns: the turn** | growth, outposts and finished products come from the module, `Apply_City_Changes` keeps only the enchantments |
@@ -158,6 +160,8 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `Spells132.cpp`, `Cast_Resurrection`: when nobody can be brought back, the Dwarf is marked as gone. Its limit for a person (950 units) never matters, because 980 is tested first.
 - `UnitSubsystem.cpp`, `ApplyChaosChannels`: a unit with a ranged attack can not get the armor. Probably meant for the breath.
 - `Combat.cpp`, end of a battle: a recalled unit that finds no room and dies gets the owner 100 all the same, and later its wizard again, on plane -1. From reading the code.
+- `NEXTTURN.cpp`, `City_Apply_Production`: calls `Evict_Weakest_Unit` for the last unit in the list also when no unit was created, because there are too many. So somebody may have to go from a full square anywhere. From reading the code; the module does not do it (task 10).
+- `CITYCALC.cpp`, `City_Growth_Rate` (Housing) and the breakdown of production: the farmers and the call of `City_Rebel_Count`, which can change them, are in one expression, so the compiler decides which comes first. Both go in task 8.
 - `UnitValues.cpp`, `GetManaUpkeep`: the test for The Chosen (`type & 0x22`) also hits other heroes and many normal units, which then cost mana as well as gold.
 - `StackMoves.cpp`, `NeedsShip`: ghosts and units in Wraith Form still need a ship.
 - `ItemMake.cpp`, `Get_Item_Cost`: the number of a spell is a signed byte, so the cost of spell charges for spells from 128 on is read from memory before the table.
