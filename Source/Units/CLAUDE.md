@@ -4,7 +4,7 @@ Units, heroes, items.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and what is still old code is compared with it every turn of three worlds. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, mercenaries and Chaos Channels come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
+**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and what is still old code is compared with it every turn of three worlds. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, mercenaries and Chaos Channels come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -37,7 +37,7 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 
 | New | Old |
 |---|---|
-| `Create` | `NEXTTURN.cpp`: `Create_Unit`, without what it does to the town |
+| `Create`, `Make` | `NEXTTURN.cpp`: `Create_Unit`, without what it does to the town. **Done** |
 | `Remove` | `CITYCALC.cpp`: `Kill_Unit`; `NEXTTURN.cpp`: `Delete_Dead_Units` |
 | `GetAt`, `CountAt` | `WZD_o059.cpp`: `Player_Army_At_Square`, `Enemy_Army_At_Square`, `Army_At_Square_2`, `Army_At_Square_3`, `Army_At_City`; `CITYCALC.cpp`: `Army_At_Square_1` |
 | `GetTotals`, `GetGoldUpkeep`, `GetManaUpkeep` | `CITYCALC.cpp`: `Unit_Gold_Upkeep`, `Player_Armies_Gold_Upkeep`, `Player_Armies_Food_Upkeep`, `Players_Normal_Units`, `Unit_Mana_Upkeep`, and the sum in `Player_Armies_And_Enchantments_Mana_Upkeep`. **Done** |
@@ -60,7 +60,7 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 **Traps**
 
 - The order of the units decides random numbers and choices, so keep the order they were created in; removing one closes the gap.
-- `Create`, by the `R_Param` of `Create_Unit`: a town from 0 to 1999 is `bIsFromTown`: Alchemy (only without better weapons), Chaos Surge, then the level, in this order. Below -1 is experience: only the level. -1 and 2000 get no level at all, not even with Warlord. 2000 also ignores the limit.
+- `Create`: with `bIsFromTown` Alchemy (only without better weapons), Chaos Surge, then the level, in this order. With experience only the level. Without both there is no level at all, not even with Warlord. `Make` gives the same unit without the limits and without adding it.
 - Level: experience is cut at the limit, Heroism is removed when the unit has reached elite by itself, then Warlord, then Crusade. Types from Magic Spirit on keep the level they have. The limit is 8.
 - `Remove`: the level that is kept is `Unit_Base_Level`, without bonuses. The Chosen always loses his items and is never gone, whatever the loss. The old code makes a lost hero free again, not dead (`Level` stays positive), so Resurrection never finds anyone. Keep that, it is on the list of bugs.
 - Upkeep: only noble heroes and The Chosen are free. The percentage of `SetUpkeepPercent` is applied to each unit, rounded down, 100 for a person, 75 on Hard and 50 on Impossible for the others. In the old code this includes monsters.
@@ -146,6 +146,18 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 - `RollMercenaries(Player)` uses exactly one `Stack_Garbage()` for each call, also before turn 30: the garbage has a sequence of its own, and one more or less changes the game later.
 - The 40-turn games never ask for mercenaries, and the tactical battles never use Chaos Channels. Only the tests and the recorded games do.
 
+**Done:** new units. Afterwards the unit is in the slot `_units - 1`.
+
+| Function | For |
+|---|---|
+| `CreateUnit` | everything on the map: monsters, raiders, mercenaries, heroes, summoned with an overland spell |
+| `CreateUnitWithoutLimit` | the guards of a lair, and what is summoned in a battle (plane 9, not in the module) |
+| `CreateUnitFromTown` | what a town has finished, with Alchemy, Chaos Surge and Warlord |
+
+- The limits count slots, also the dead ones, which the module does not have. So the bridge asks `HasRoomForUnit()` and then uses `Make()`, not `Create()`.
+- What a new unit costs the town is in `FinishUnit()` in `NEXTTURN.cpp`, until Towns is connected. The town pays only when there is room, and settlers can empty it: then its index is another town.
+- The start of a road stays from an earlier unit in the slot, because it goes into the save.
+
 **Solved by the bridge:** dead units that keep their slot, and owner 100 and plane 9 in a battle. The first two traps matter again when old loops and battles use IDs.
 
 **Traps for the next tasks**
@@ -155,7 +167,7 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 - While a unit is recalled (owner 100), nothing may change it through the module: the slot is not refreshed, and what the module changed is overwritten at the end of the battle.
 - `Kill_Unit` leaves the slot with owner -1 and plane -1 until `Delete_Dead_Units`; `Remove` closes the gap at once. Loops that kill while they count up (`AIDUDES`, `CONQUEST`, `Combat`), and arrays that keep slots, would skip units or hit the wrong one. `Evict_Unit_With_Message` reads the unit after its death.
 - A battle keeps `battle_units[].unit_idx` and uses owner 100 (recalled) and plane 9 (summoned). `FUnit` has neither.
-- Old code takes a new unit as `_units - 1`, also when `Create_Unit` has failed.
+- Old code takes a new unit as `_units - 1`, also when `CreateUnit` has failed.
 - The caller sets moves and `bIsFinished` for mercenaries, and makes room with `FindWeakestOfTooMany`.
 - After a battle units only get experience. The level comes with the next `Train`, which also sends `FHeroReachedLevel`.
 - The old arrays hold 9 units, `Evict_Weakest_Unit` 10. More overwrites the stack.
