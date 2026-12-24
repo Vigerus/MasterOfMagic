@@ -19,6 +19,9 @@
 
 #include "Support/EmptyModules.h"
 
+namespace UnitFakes
+{
+
 // Gives the rolls it was told to, and remembers what was asked for.
 class FScriptedRandom final : public IRandom
 {
@@ -84,6 +87,8 @@ public:
 private:
     std::vector<FItem> Items;
 };
+
+} // namespace UnitFakes
 
 
 class FUnitsTest : public testing::Test
@@ -204,9 +209,9 @@ protected:
     FUnitTypeTable UnitTypes = FUnitTypeTable(NUM_UNIT_TYPES);
     FIdGenerator Ids;
     FGameEvents Events;
-    FScriptedRandom Random;
-    FFakeHeroes Heroes;
-    FFakeItems Items;
+    UnitFakes::FScriptedRandom Random;
+    UnitFakes::FFakeHeroes Heroes;
+    UnitFakes::FFakeItems Items;
     std::unique_ptr<IWizards> Wizards = CreateWizards(Spells, Ids);
     const FWizardId Merlin = Wizards->Add(FWizard());
     const FWizardId Raven = Wizards->Add(FWizard());

@@ -17,6 +17,8 @@
 
 #include "Units/HeroesFakes.h"
 
+using namespace HeroFakes;
+
 namespace
 {
 

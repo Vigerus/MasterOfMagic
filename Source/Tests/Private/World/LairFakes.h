@@ -18,6 +18,9 @@
 
 #include "Support/EmptyModules.h"
 
+namespace LairFakes
+{
+
 using FCallLog = std::vector<std::string>;
 
 // Gives the rolls of the test, and fails when there are more.
@@ -210,5 +213,7 @@ public:
 private:
     FCallLog & Log;
 };
+
+} // namespace LairFakes
 
 #endif // TESTS_LAIR_FAKES_H

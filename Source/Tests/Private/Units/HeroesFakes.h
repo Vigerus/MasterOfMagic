@@ -10,6 +10,9 @@
 
 #include "RandomGenerator.h"
 
+namespace HeroFakes
+{
+
 // Gives the numbers of a test, in their order, and remembers what was asked for.
 class FScriptedRandom final : public IRandom
 {
@@ -41,5 +44,7 @@ private:
     std::vector<int> Rolls;
     std::vector<int> Asked;     // the sides of each roll
 };
+
+} // namespace HeroFakes
 
 #endif // TESTS_HEROES_FAKES_H

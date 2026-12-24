@@ -14,6 +14,8 @@
 #include "ILairs.h"
 #include "World/LairFakes.h"
 
+using namespace LairFakes;
+
 namespace
 {
 

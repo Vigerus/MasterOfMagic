@@ -33,6 +33,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - Every converted subsystem is tested here in the same step.
 - GoogleTest is in `F:\progs\libs`, with its path in a props file, as for SDL3.
 - A test that uses `FOldGame` starts with `SKIP_WITHOUT_OLD_GAME()` and plays one game only.
+- Fakes in a header are in a namespace of their own (`LairFakes`). Two classes with the same name in two tests make the program do anything.
 - Each module has its own folder here, written by whoever works on that module.
 - A test needs no window, no sound and no waiting.
 - Recorded games: save, seed and number of turns, and the world that must come out.
