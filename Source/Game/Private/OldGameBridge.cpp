@@ -314,6 +314,7 @@ FSpellTable OldGameBridge::MakeSpellTable()
         Info.Realm = spell_data_table[Index].magic_realm;
         Info.Category = spell_data_table[Index].type;
         Info.CastingCost = spell_data_table[Index].casting_cost;
+        Info.Name = spell_data_table[Index].name;
         Table.push_back(Info);
     }
     return Table;

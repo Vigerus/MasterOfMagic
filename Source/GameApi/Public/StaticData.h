@@ -60,6 +60,7 @@ struct FSpellInfo
     int Realm = 0;                  // sbr_
     int Category = 0;               // scc_
     int CastingCost = 0;
+    std::string Name;
 };
 
 // Index: ToIndex(ESpell)
