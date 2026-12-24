@@ -16,9 +16,9 @@
 #include "stu_compat.h"
 
 #include "CITYCALC.h"
+#include "LOADER.h"
 #include "MainScr.h"
 #include "NewGame.h"
-#include "LOADER.h"
 #include "NEXTTURN.h"
 #include "Spells129.h"
 #include "Spells130.h"

@@ -69,7 +69,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 2b | **Units: stacks.** How a stack moves, and who needs a ship | `Army_Moves2`, `Army_Movement_Modes` and `Army_Boatriders` are gone |
+| 2b | **Units: stacks.** How a stack moves, and who needs a ship. Before that: program and tests make the static data with the same function and in the same order | `Army_Moves2`, `Army_Movement_Modes` and `Army_Boatriders` are gone |
 | 3 | **Units: the turn.** Moves, healing, levels, mercenaries | `Heal_All_Units`, `Do_All_Units_XP_Check`, `Generate_Mercenaries`, `Calc_Unit_Level` and the unit part of `Update_Units_MvsSts` are gone. The window for a hero's new level comes from the event |
 | 4 | **Units: create and hire** | `Create_Unit`, `Hire_Hero` and `Apply_Chaos_Channels` are gone |
 | 5 | **Units: lose** | `Kill_Unit` and `Unit_Base_Level` are gone, `Evict_Weakest_Unit` asks the module |
