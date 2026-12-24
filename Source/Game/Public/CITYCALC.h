@@ -107,28 +107,11 @@ struct s_POWER_BREAKDOWN
 // drake178: CTY_Recalculate()
 void Do_City_Calculations(int16_t city_idx);
 
-// WZD o120p03
-int16_t Unit_Gold_Upkeep(int16_t unit_idx);
-
-// WZD o120p04
-int16_t Player_Armies_Gold_Upkeep(int16_t player_idx);
-
-// WZD o120p05
-int16_t Player_Armies_Food_Upkeep(int16_t player_idx);
-
-// WZD o120p06
-// drake178: WIZ_GetNUCounts()
-void Players_Normal_Units(int16_t normal_units[]);
-
 // WZD o120p07
 void Player_Resource_Income_Total(int16_t player_idx, int16_t * gold_total, int16_t * food_total, int16_t * mana_total);
 
 // WZD o120p08
 int16_t Player_Armies_And_Enchantments_Mana_Upkeep(int16_t player_idx);
-
-// WZD o120p09
-// drake178: UNIT_GetManaUpkeep()
-int16_t Unit_Mana_Upkeep(int16_t unit_idx);
 
 // WZD o120p10
 // drake178: CTY_EnchantsUpkeep()
@@ -156,9 +139,6 @@ void Army_At_Square_1(int16_t wx, int16_t wy, int16_t wp, int16_t * troop_count,
 // WZD o120p16
 // drake178: UU_WIZ_GetReligion()
 // UU_WIZ_GetReligion()
-
-// WZD o120p20
-int16_t Player_Fame(int16_t player_idx);
 
 // WZD o120p21
 int16_t Hero_Slot_Open(int16_t player_idx);

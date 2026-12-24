@@ -46,6 +46,7 @@
 #include "stu_compat.h"
 
 #include "UnitStat.h"
+#include "OldGameUnits.h"
 
 
 
@@ -1729,8 +1730,8 @@ void UV_Draw_Upkeep_Icons(int16_t xstart, int16_t ystart, int16_t unit_or_neg_ty
     if(unit_or_neg_type > -1)
     {
         // Unit Index
-        gold_upkeep = Unit_Gold_Upkeep(unit_idx);
-        mana_upkeep = Unit_Mana_Upkeep(unit_idx);
+        gold_upkeep = OldGameBridge::GetUnitGoldUpkeep(unit_idx);
+        mana_upkeep = OldGameBridge::GetUnitManaUpkeep(unit_idx);
         food_upkeep = 0;
         if(
             // ((_unit_type_table[_UNITS[unit_idx].type].Abilities & UA_FANTASTIC) != 0)

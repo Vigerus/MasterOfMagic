@@ -12,6 +12,7 @@
 #include "NEXTTURN.h"
 #include "OldGameBridge.h"
 #include "OldGameBridgeHelpers.h"
+#include "OldGameUnits.h"
 
 namespace OldGameBridge
 {
@@ -50,7 +51,7 @@ int16_t PickRandomHero(int Player, bool bIsFree, int Class)
         return ST_UNDEFINED;
     }
     const std::optional<EUnitType> Hero = GetSession().GetHeroes().PickRandom(ToWizardId(Player), static_cast<IHeroes::EClass>(Class), bIsFree,
-        Player_Fame(static_cast<int16_t>(Player)));
+        GetFame(Player));
     return Hero ? static_cast<int16_t>(ToIndex(*Hero)) : static_cast<int16_t>(ST_UNDEFINED);
 }
 

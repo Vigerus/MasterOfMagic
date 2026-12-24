@@ -27,6 +27,7 @@
 #include "UNITTYPE.h"   // WTFMATE
 
 #include "stu_compat.h"
+#include "OldGameUnits.h"
 #include "OldGameWizards.h"
 
 #include <string.h>     /* memcpy() memset(), stu_strcat(), stu_strcpy(); */
@@ -420,7 +421,7 @@ void Mirror_Screen_Draw(void)
 
     _help_entries[7].help_idx = ST_UNDEFINED;
 
-    fame = Player_Fame(mirror_screen_player_idx);
+    fame = OldGameBridge::GetFame(mirror_screen_player_idx);
 
     if(fame > 0)
     {

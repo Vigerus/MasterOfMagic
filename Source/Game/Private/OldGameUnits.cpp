@@ -315,8 +315,13 @@ int16_t OldGameBridge::GetFame(int Player)
 
 int16_t OldGameBridge::GetArmyGoldUpkeep(int Player)
 {
-    const int Upkeep = Module().GetTotals(ToWizardId(Player)).GoldUpkeep - GetFame(Player);
-    return static_cast<int16_t>(std::max(Upkeep, 0));
+    return static_cast<int16_t>(std::max(GetArmyGoldUpkeepBeforeFame(Player) - GetFame(Player), 0));
+}
+
+
+int16_t OldGameBridge::GetArmyGoldUpkeepBeforeFame(int Player)
+{
+    return static_cast<int16_t>(Module().GetTotals(ToWizardId(Player)).GoldUpkeep);
 }
 
 
@@ -360,7 +365,7 @@ void OldGameBridge::TakeOverUnits()
     }
     Module().TakeOver(ReadUnits());
 
-    // As Unit_Gold_Upkeep(): the computer players have it easier
+    // The computer players have it easier
     const int Percent = (_difficulty == god_Impossible) ? 50 : ((_difficulty == god_Hard) ? 75 : 100);
     for(const FWizardId Wizard : GetWizards().GetAll())
     {

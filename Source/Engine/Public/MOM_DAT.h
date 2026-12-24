@@ -1579,10 +1579,6 @@ extern char * _city_enchantment_names[26];
 
 
 
-// WZD dseg:1F18
-// drake178: TBL_UE_Upkeep
-extern int16_t unit_enchantment_upkeep_table[32];
-
 // WZD dseg:1F58
 // drake178: TBL_CE_Upkeep
 extern int16_t city_enchantment_upkeep_table[26];

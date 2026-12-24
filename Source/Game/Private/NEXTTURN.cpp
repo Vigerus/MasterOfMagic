@@ -2351,7 +2351,7 @@ void Players_Apply_Upkeeps(void)
     for(itr = 0; itr < _num_players; itr++)
     {
 
-        food_upkeep = Player_Armies_Food_Upkeep(itr);
+        food_upkeep = OldGameBridge::GetArmyFoodUpkeep(itr);
 
         if(
             (excess_foods[itr] < food_upkeep)
@@ -2364,7 +2364,7 @@ void Players_Apply_Upkeeps(void)
 
         }
 
-        gold_upkeeps[itr] = Player_Armies_Gold_Upkeep(itr);
+        gold_upkeeps[itr] = OldGameBridge::GetArmyGoldUpkeep(itr);
 
         if(
             (gold_upkeeps[itr] > _players[itr].gold_reserve)
@@ -2505,7 +2505,7 @@ int16_t WIZ_MatchGoldUpkeep(int16_t player_idx, int16_t gold_upkeep)
         )
         {
             
-            unit_gold_upkeep = Unit_Gold_Upkeep(itr_units);
+            unit_gold_upkeep = OldGameBridge::GetUnitGoldUpkeep(itr_units);
 
             if(unit_gold_upkeep > 0)
             {
@@ -2518,7 +2518,7 @@ int16_t WIZ_MatchGoldUpkeep(int16_t player_idx, int16_t gold_upkeep)
                     for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
                     {
 
-                        gold_upkeep -= Unit_Gold_Upkeep(troops[itr_troops]);
+                        gold_upkeep -= OldGameBridge::GetUnitGoldUpkeep(troops[itr_troops]);
                         
                         if(
                             (msg_unit_lost_ctr < 20) &&
@@ -2638,7 +2638,7 @@ int16_t WIZ_DisbandSummons(int16_t player_idx, int16_t mana_upkeep)
         )
         {
             
-            mana_upkeep -= (Unit_Mana_Upkeep(itr_units) / Channeler_Divisor);
+            mana_upkeep -= (OldGameBridge::GetUnitManaUpkeep(itr_units) / Channeler_Divisor);
 
             UNIT_GetDependants(itr_units, &troop_count, &troops[0]);
 
@@ -2647,7 +2647,7 @@ int16_t WIZ_DisbandSummons(int16_t player_idx, int16_t mana_upkeep)
                 for(itr_troops = 0; itr_troops < troop_count; itr_troops++)
                 {
 
-                    mana_upkeep -= (Unit_Mana_Upkeep(troops[itr_troops]) / Channeler_Divisor);
+                    mana_upkeep -= (OldGameBridge::GetUnitManaUpkeep(troops[itr_troops]) / Channeler_Divisor);
                     
                     if(
                         (msg_unit_lost_ctr < 20) &&
@@ -2853,7 +2853,7 @@ int16_t Remove_Unit_Enchantments_For_Upkeep(int16_t player_idx, int16_t mana_upk
         if(_UNITS[unit_idx].owner_idx == player_idx)
         {
 
-            enchantments_upkeep = (Unit_Mana_Upkeep(unit_idx) / channeler_divisor);
+            enchantments_upkeep = (OldGameBridge::GetUnitManaUpkeep(unit_idx) / channeler_divisor);
 
             if((_unit_type_table[_UNITS[unit_idx].type].Abilities & UA_FANTASTIC) != 0)
             {
@@ -2927,7 +2927,7 @@ int16_t Human_Gold_Upkeep_Shortfall__NIU(void)
 
     }
 
-    army_gold_upkeep = Player_Armies_Gold_Upkeep(HUMAN_PLAYER_IDX);
+    army_gold_upkeep = OldGameBridge::GetArmyGoldUpkeep(HUMAN_PLAYER_IDX);
 
     if((city_gold_income + _players[HUMAN_PLAYER_IDX].gold_reserve) < army_gold_upkeep)
     {
@@ -3541,7 +3541,7 @@ void Determine_Offer(void)
         }
         if(itr_players == HUMAN_PLAYER_IDX)
         {
-            player_fame = Player_Fame(itr_players);
+            player_fame = OldGameBridge::GetFame(itr_players);
             offer_chance_pct = (2 + (player_fame / 25));
             if(_players[itr_players].famous > 0)
             {

@@ -30,6 +30,7 @@ int16_t GetUnitMaxHits(int Slot);           // per figure
 
 int16_t GetFame(int Player);                // negative after a big loss. The neutral player has none.
 int16_t GetArmyGoldUpkeep(int Player);      // without what fame pays, at least 0
+int16_t GetArmyGoldUpkeepBeforeFame(int Player);
 int16_t GetArmyManaUpkeep(int Player);      // only the units
 int16_t GetArmyFoodUpkeep(int Player);
 

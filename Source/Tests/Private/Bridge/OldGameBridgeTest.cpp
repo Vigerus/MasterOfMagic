@@ -113,22 +113,6 @@ TEST_F(FOldGameBridgeTest, KnowsTheUpkeepOfUnitTypesAtAnyTime)
 }
 
 
-TEST_F(FOldGameBridgeTest, CountsWhatTheOldCodeCounts)
-{
-    SKIP_WITHOUT_OLD_GAME();
-    Start(60);
-
-    const std::unique_ptr<IUnits> Units = OldGameBridge::CreateUnits();
-    for(int16_t Player = 0; Player < _num_players; Player++)
-    {
-        const FArmyTotals Army = Units->GetTotals(OldGameBridge::ToWizardId(Player));
-        EXPECT_EQ(std::max(Army.GoldUpkeep - Player_Fame(Player), 0), Player_Armies_Gold_Upkeep(Player));
-        EXPECT_EQ(Army.NormalUnits, Player_Armies_Food_Upkeep(Player));
-        EXPECT_GT(Army.NormalUnits, 0);
-    }
-}
-
-
 // A battle through the bridge is the battle of the old code. This is also how old and new code are compared: take a snapshot of the world,
 // run the old code, keep the result, restore the snapshot, run the new code.
 TEST_F(FOldGameBridgeTest, FightsAsTheOldCode)

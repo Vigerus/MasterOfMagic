@@ -29,6 +29,7 @@
 #include "CMBMAGIC.h"
 
 #include "COMBINIT.h"
+#include "OldGameUnits.h"
 
 
 
@@ -494,7 +495,7 @@ void Load_Battle_Unit(int16_t unit_idx, struct s_BATTLE_UNIT * battle_unit)
     battle_unit->item_charges = 0;
     battle_unit->target_battle_unit_idx = ST_UNDEFINED;
     battle_unit->Poison_Strength = 0;
-    battle_unit->upkeep = (int8_t)Unit_Gold_Upkeep(unit_idx);
+    battle_unit->upkeep = (int8_t)OldGameBridge::GetUnitGoldUpkeep(unit_idx);
     if((battle_unit->attack_attributes & Att_Poison) != 0)
     {
         battle_unit->Poison_Strength = battle_unit->Spec_Att_Attrib;

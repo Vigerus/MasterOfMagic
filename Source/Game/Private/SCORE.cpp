@@ -45,6 +45,7 @@
 #include "stu_compat.h"
 
 #include "SCORE.h"
+#include "OldGameUnits.h"
 
 
 // SPLMASTR.c
@@ -710,7 +711,7 @@ void End_Of_Game_Score_Draw(void)
         Draw(draw_x, draw_y, hof_banished_seg[itr]);
         draw_x += 35;
     }
-    temp_val = Player_Fame(_current_player_idx);
+    temp_val = OldGameBridge::GetFame(_current_player_idx);
     stu_itoa(temp_val, GUI_String_2, 10);
     stu_strcpy(GUI_String_1, GUI_String_2);
     stu_strcat(GUI_String_1, space);

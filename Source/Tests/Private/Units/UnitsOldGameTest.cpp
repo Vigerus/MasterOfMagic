@@ -22,6 +22,7 @@
 #include "OldGameBridge.h"
 #include "OldGameHeroes.h"
 #include "OldGameItems.h"
+#include "OldGameUnits.h"
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
@@ -137,38 +138,6 @@ private:
 
 
 // The new module, filled from the old world
-FArmyTotals CountAsOldCode(int16_t Player)
-{
-    FArmyTotals Totals;
-    for(int16_t Index = 0; Index < _units; Index++)
-    {
-        if(_UNITS[Index].owner_idx == Player)
-        {
-            Totals.GoldUpkeep += Unit_Gold_Upkeep(Index);
-            Totals.ManaUpkeep += Unit_Mana_Upkeep(Index);
-        }
-    }
-    int16_t NormalUnits[NUM_PLAYERS] = {};
-    Players_Normal_Units(NormalUnits);
-    Totals.NormalUnits = NormalUnits[Player];
-
-    for(const s_OWNED_HERO & Hero : _players[Player].Heroes)
-    {
-        if(Hero.unit_idx > -1)
-        {
-            const s_UNIT & Unit = _UNITS[Hero.unit_idx];
-            const uint32_t Abilities = _HEROES2[Player]->heroes[Unit.type].abilities;
-            Totals.NobleHeroes += ((Abilities & HSA_NOBLE) != 0) ? 1 : 0;
-            Totals.SageResearch += ((Abilities & HSA_SAGE) != 0) ? (Unit.Level * 3) : 0;
-            Totals.SageResearch += ((Abilities & HSA_SAGE2) != 0) ? (Unit.Level * 9) : 0;
-        }
-    }
-    const int JustCause = (_players[Player].Globals[ToIndex(EOverlandEnchantment::JustCause)] > 0) ? 10 : 0;
-    Totals.HeroFame = Player_Fame(Player) - static_cast<int16_t>(_players[Player].fame) - JustCause;
-    return Totals;
-}
-
-
 struct FNewUnits
 {
     FNewUnits()
@@ -400,7 +369,6 @@ protected:
     }
 
     void CompareValues();
-    void CompareEnchantmentUpkeep();
     void CompareSquares();
     void CompareStacks();
     void CompareLevels();
@@ -429,43 +397,14 @@ void FUnitsAgainstOldGame::CompareValues()
     for(int16_t Slot = 0; Slot < _units; Slot++)
     {
         const FUnitId Id = ToUnitId(Slot);
-        ASSERT_EQ(New.Units->GetGoldUpkeep(Id), Unit_Gold_Upkeep(Slot));
-        ASSERT_EQ(New.Units->GetManaUpkeep(Id), Unit_Mana_Upkeep(Slot));
         ASSERT_EQ(New.Units->GetMoves(Id, New.Enchantments), Unit_Moves2(Slot));
         ASSERT_EQ(New.Units->GetMaxHits(Id, New.Enchantments), Unit_Hit_Points(Slot));
     }
 
-    std::array<int16_t, NUM_PLAYERS> NormalUnits = {};
-    Players_Normal_Units(NormalUnits.data());
     for(int16_t Player = 0; Player < _num_players; Player++)
     {
-        const FWizardId Wizard = OldGameBridge::ToWizardId(Player);
-        const FArmyTotals Totals = New.Units->GetTotals(Wizard);
-        const FArmyTotals Old = CountAsOldCode(Player);
-        EXPECT_EQ(Totals.GoldUpkeep, Old.GoldUpkeep);
-        EXPECT_EQ(Totals.ManaUpkeep, Old.ManaUpkeep);
-        EXPECT_EQ(Totals.NobleHeroes, Old.NobleHeroes);
-        EXPECT_EQ(Totals.SageResearch, Old.SageResearch);
-        EXPECT_EQ(Totals.HeroFame, Old.HeroFame);
-        EXPECT_EQ(Totals.NormalUnits, Player_Armies_Food_Upkeep(Player));
-        EXPECT_EQ(Totals.NormalUnits, NormalUnits[static_cast<size_t>(Player)]);
-        EXPECT_EQ(New.Units->GetFame(Wizard, New.Enchantments), Player_Fame(Player));
-        EXPECT_EQ(std::max(Totals.GoldUpkeep - New.Units->GetFame(Wizard, New.Enchantments), 0), Player_Armies_Gold_Upkeep(Player));
-        EXPECT_EQ(New.Units->HasFreeHeroSlot(Wizard), Hero_Slot_Open(Player) != ST_UNDEFINED);
+        EXPECT_EQ(New.Units->HasFreeHeroSlot(OldGameBridge::ToWizardId(Player)), Hero_Slot_Open(Player) != ST_UNDEFINED);
     }
-}
-
-
-// Only the first enchantments without a gap cost mana, so this needs every length.
-void FUnitsAgainstOldGame::CompareEnchantmentUpkeep()
-{
-    const FOldState Before;
-    for(int Count = 0; Count <= NUM_UNIT_ENCHANTMENTS; Count++)
-    {
-        _UNITS[0].enchantments = static_cast<uint32_t>((uint64_t{1} << Count) - 1);
-        ASSERT_EQ(FNewUnits().Units->GetManaUpkeep(ToUnitId(0)), Unit_Mana_Upkeep(0)) << Count;
-    }
-    Before.Restore();
 }
 
 
@@ -863,7 +802,7 @@ void FUnitsAgainstOldGame::CompareMercenaries()
         FMercenaryInput Input;
         Input.Wizard = OldGameBridge::ToWizardId(Player);
         Input.Turn = _turn;
-        Input.Fame = Player_Fame(Player);
+        Input.Fame = OldGameBridge::GetFame(Player);
         for(int City = 0; City < _cities; City++)
         {
             const s_CITY & Town = _CITIES[City];
@@ -993,7 +932,6 @@ TEST_P(FUnitsAgainstOldGame, EveryTurn)
 {
     SKIP_WITHOUT_OLD_GAME();
     FOldGame::StartNewWorld(static_cast<uint32_t>(GetParam()));
-    CompareEnchantmentUpkeep();
     for(int Turn = 1; Turn <= 60; Turn++)
     {
         SCOPED_TRACE("turn " + std::to_string(Turn));
