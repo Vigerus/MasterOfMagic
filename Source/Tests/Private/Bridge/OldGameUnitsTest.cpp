@@ -387,6 +387,14 @@ TEST(FOldGameUnits, TheWindowFollowsTheModule)
     EXPECT_EQ(_units, Slot - 1);
     EXPECT_EQ(GetGear(Computer, HeroSlot).unit_idx, HeroSlot);
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    const std::optional<FUnitId> Hired = Units->Hire(OldGameBridge::ToWizardId(Person), EUnitType::HeroDwarf, New.Position);
+    ASSERT_TRUE(Hired.has_value());
+    const int16_t HiredSlot = static_cast<int16_t>(_units - 1);
+    EXPECT_EQ(OldGameBridge::ToUnitId(HiredSlot), *Hired);
+    ASSERT_NE(_UNITS[HiredSlot].Hero_Slot, ST_UNDEFINED);
+    EXPECT_EQ(GetGear(Person, HiredSlot).unit_idx, HiredSlot);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
 }
 
 
@@ -438,6 +446,14 @@ TEST(FOldGameUnits, AreNoticedWhenTheyDiffer)
     EXPECT_FALSE(OldGameBridge::AreUnitsInStep());
     OldGameBridge::GetSession().GetUnits().Forget(Id);
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    // The number of units set directly, as for a new map. The next one is not the one that was in the slot.
+    const FUnitId Last = OldGameBridge::ToUnitId(_units - 1);
+    _units_writable--;
+    EXPECT_FALSE(OldGameBridge::AreUnitsInStep());
+    EXPECT_NE(OldGameBridge::ToUnitId(AddUnit(Person, EUnitType::HighManBowmen)), Last);
+    OldGameBridge::TakeOverGame();
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
 }
 
 
@@ -471,6 +487,16 @@ TEST(FOldGameUnits, AreTakenOverFromASave)
     const std::vector<FUnitId> Ids = OldGameBridge::GetSession().GetUnits().GetAll();
     const FUnitId New = OldGameBridge::ToUnitId(AddUnit(Person, EUnitType::HighManBowmen));
     EXPECT_EQ(std::count(Ids.begin(), Ids.end(), New), 0);
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+
+    // Saved with a dead one, and now there is another unit in its slot
+    Kill_Unit(3, kt_Normal);
+    FOldGame::TakeSnapshot();
+    Delete_Dead_Units();
+    EXPECT_TRUE(OldGameBridge::ToUnitId(3).IsValid());
+    FOldGame::RestoreSnapshot();
+    EXPECT_EQ(_UNITS[3].owner_idx, ST_UNDEFINED);
+    EXPECT_FALSE(OldGameBridge::ToUnitId(3).IsValid());
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
 }
 
