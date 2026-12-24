@@ -30,7 +30,7 @@ struct s_BATTLE_UNIT;
 namespace OldGameBridge
 {
 
-// The wizards belong to the module now, _players is a window onto it (see OldWizardField.h): whatever the old code writes goes to the module at once.
+// The wizards belong to the module now, _players is a window onto it (see OldField.h): whatever the old code writes goes to the module at once.
 // This is the module of the connected session; a change through it is in the window at once, too.
 IWizards & GetWizards();
 // For tests: the module and the window are the same.

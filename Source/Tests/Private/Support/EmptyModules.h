@@ -44,6 +44,8 @@ private:
 class FEmptyUnits : public IUnits
 {
 public:
+    FUnitId Adopt(const FUnit &) override { return FUnitId(); }
+    void Forget(FUnitId) override {}
     std::optional<FUnitId> Create(const FNewUnit &, const FOverlandEnchantmentSet &) override { return std::nullopt; }
     void Remove(FUnitId, EUnitLoss) override {}
 

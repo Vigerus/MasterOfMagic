@@ -1849,7 +1849,7 @@ void Simulate_World_Map_Generation(void)
 
         Generate_Lairs();
         
-        _units = 0;
+        _units_writable = 0;
         Generate_Home_Cities();
         Generate_Neutral_Cities(ARCANUS_PLANE);
         Generate_Neutral_Cities(MYRROR_PLANE);

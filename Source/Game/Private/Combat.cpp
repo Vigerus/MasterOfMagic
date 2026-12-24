@@ -18089,7 +18089,7 @@ int16_t Battle_Unit_Is_Summoned_Creature(int16_t battle_unit_idx)
 int16_t Battle_Unit_Moves2(int16_t battle_unit_idx)
 {
     uint32_t enchantments;
-    int16_t * hero_items = NULL;
+    const TOldUnitField<int16_t> * hero_items = NULL;
     int16_t wind_mastery = 0;
     int16_t item_moves2 = 0;
     int16_t itr = 0;

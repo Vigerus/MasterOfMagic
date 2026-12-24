@@ -2612,7 +2612,7 @@ void Get_Unit_Enchantment_Names(int16_t unit_idx, char ** unit_enchantment_names
     uint8_t unit_mutations = 0;
     uint32_t unit_enchantments = 0;
     int16_t itr = 0;
-    struct s_UNIT youknit = {0};
+    struct s_UNIT youknit = {};
 
     unit_enchantments = _UNITS[unit_idx].enchantments;
 

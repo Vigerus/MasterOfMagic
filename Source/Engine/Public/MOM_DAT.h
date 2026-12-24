@@ -1,8 +1,8 @@
 #ifndef MOM_DATA_H
 #define MOM_DATA_H
 
+#include "OldField.h"
 #include "OldReadOnlyField.h"
-#include "OldWizardField.h"
 #include "Input.h"
 #include "MOM_DEF.h"
 #include "Mouse.h"
@@ -197,9 +197,9 @@ struct s_HEROES
 #pragma pack(2)
 struct s_OWNED_HERO
 {
-    /* 00 */ int16_t unit_idx;       /*  Unit Index;      index into _UNITS[]                                        */
-    /* 02 */ char name[LEN_HERO_NAME];
-    /* 10 */ int16_t Items[3];       /*  Item Index;      index into _ITEMS[]                                        */
+    /* 00 */ TOldUnitField<int16_t> unit_idx;       /*  Unit Index;      index into _UNITS[]                                        */
+    /* 02 */ TOldUnitText<LEN_HERO_NAME> name;
+    /* 10 */ TOldUnitField<int16_t> Items[3];       /*  Item Index;      index into _ITEMS[]                                        */
     /* 16 */ int16_t Item_Slots[3];  /*  Item Slot Type;  index into item_slot_icons_seg[] and itemtile_icons_seg[]  */
     /* 1C */
 };
@@ -933,32 +933,32 @@ struct s_NODE
 #pragma pack(2)
 struct s_UNIT
 {
-    /* 00 */  int8_t  wx;
-    /* 01 */  int8_t  wy;
-    /* 02 */  int8_t  wp;  // somewhere, doubles as a status? ... wp == 9 is excluded from 'Raise Dead', ~== battle_units[].status == bus_Gone
-    /* 03 */  int8_t  owner_idx;    /* set to ST_UNDEFINED when a unit dies; set to 100 when recalled during combat to skip post-combat move */
-    /* 04 */  int8_t  moves2_max;
-    /* 05 */  uint8_t type;         /* 1-byte, unsigned;  Unit Type Index |-> Unit Type Table */
-    /* 06 */  int8_t  Hero_Slot;    /* index into _players[owner_idx].Heroes[] */
-    /* 07 */  int8_t  Finished;     /* ¿ orderable ? {F,T}; Unit is out of Movement Points or is Busy performing a Unit Action (Go-To, Build Road, Purify, etc.) */
-    /* 08 */  int8_t  moves2;       /* Movement Points, as half-points */
-    /* 09 */  int8_t  dst_wx;       /* 1-byte, signed; ...used as Pruify progress?;  Go-To Destination World X */  /* AI_Stacks_Order_Ferry() uses this as some timer value */
-    /* 0A */  int8_t  dst_wy;       /* 1-byte, signed;  Go-To Destination World Y */
-    /* 0B */  int8_t  Status;
-    /* 0C */  int8_t  Level;
+    /* 00 */  TOldUnitField<int8_t>  wx;
+    /* 01 */  TOldUnitField<int8_t>  wy;
+    /* 02 */  TOldUnitField<int8_t>  wp;  // somewhere, doubles as a status? ... wp == 9 is excluded from 'Raise Dead', ~== battle_units[].status == bus_Gone
+    /* 03 */  TOldUnitField<int8_t>  owner_idx;    /* set to ST_UNDEFINED when a unit dies; set to 100 when recalled during combat to skip post-combat move */
+    /* 04 */  TOldUnitField<int8_t>  moves2_max;
+    /* 05 */  TOldUnitField<uint8_t>  type;         /* 1-byte, unsigned;  Unit Type Index |-> Unit Type Table */
+    /* 06 */  TOldUnitField<int8_t>  Hero_Slot;    /* index into _players[owner_idx].Heroes[] */
+    /* 07 */  TOldUnitField<int8_t>  Finished;     /* ¿ orderable ? {F,T}; Unit is out of Movement Points or is Busy performing a Unit Action (Go-To, Build Road, Purify, etc.) */
+    /* 08 */  TOldUnitField<int8_t>  moves2;       /* Movement Points, as half-points */
+    /* 09 */  TOldUnitField<int8_t>  dst_wx;       /* 1-byte, signed; ...used as Pruify progress?;  Go-To Destination World X */  /* AI_Stacks_Order_Ferry() uses this as some timer value */
+    /* 0A */  TOldUnitField<int8_t>  dst_wy;       /* 1-byte, signed;  Go-To Destination World Y */
+    /* 0B */  TOldUnitField<int8_t>  Status;
+    /* 0C */  TOldUnitField<int8_t>  Level;
     /* 0D */  uint8_t pad2B_0Dh;    /* 2-byte alignment padding */
-    /* 0E */  int16_t XP;  // should be `"ep"
-    /* 10 */  int8_t  Move_Failed;  /* used to decide if needs call to Make_Move_Path(); OON set ST_TRUE in Stack_Move_To(); reset to ST_FALSE in AI_Next_Turn(), for all non-human units */
-    /* 11 */  int8_t  Damage;       /* 1-byte, signed */  /* 'Nature's Cures' sets this and only this to 0. ¿ What does that mean for my understanding of Unit/Figure damage, including front_figure_damage ?*/
-    /* 12 */  int8_t  Draw_Priority;    /* ~ draw order, z-index, depth, overlay ... 2-D bitmap graphics  Moo2 ~ _moveable_box_order Box_Order_() */
+    /* 0E */  TOldUnitField<int16_t>  XP;  // should be `"ep"
+    /* 10 */  TOldUnitField<int8_t>  Move_Failed;  /* used to decide if needs call to Make_Move_Path(); OON set ST_TRUE in Stack_Move_To(); reset to ST_FALSE in AI_Next_Turn(), for all non-human units */
+    /* 11 */  TOldUnitField<int8_t>  Damage;       /* 1-byte, signed */  /* 'Nature's Cures' sets this and only this to 0. ¿ What does that mean for my understanding of Unit/Figure damage, including front_figure_damage ?*/
+    /* 12 */  TOldUnitField<int8_t>  Draw_Priority;    /* ~ draw order, z-index, depth, overlay ... 2-D bitmap graphics  Moo2 ~ _moveable_box_order Box_Order_() */
     /* 13 */  uint8_t pad2B_13h;    /* 2-byte alignment padding */
-    /* 14 */  int16_t in_tower;     /* {F,T};  Unit is on/in a Tower of Wizardry */
-    /* 16 */  int8_t  Sight_Range;
-    /* 17 */  int8_t  mutations;    // UM_...  ; enum MUT_FLAGS
-    /* 18 */  uint32_t enchantments;    /* ; enum UE_FLAGS_L ; enum UE_FLAGS_H */
-    /* 1C */  int8_t  Rd_Constr_Left;  // 1-byte, signed;  turns to build  ~ movement points;  Move_Units() sets movepath_cost_array[0]
-    /* 1D */  int8_t  Rd_From_X;  // wx?
-    /* 1E */  int8_t  Rd_From_Y;  // wy?
+    /* 14 */  TOldUnitField<int16_t>  in_tower;     /* {F,T};  Unit is on/in a Tower of Wizardry */
+    /* 16 */  TOldUnitField<int8_t>  Sight_Range;
+    /* 17 */  TOldUnitField<int8_t>  mutations;    // UM_...  ; enum MUT_FLAGS
+    /* 18 */  TOldUnitField<uint32_t>  enchantments;    /* ; enum UE_FLAGS_L ; enum UE_FLAGS_H */
+    /* 1C */  TOldUnitField<int8_t>  Rd_Constr_Left;  // 1-byte, signed;  turns to build  ~ movement points;  Move_Units() sets movepath_cost_array[0]
+    /* 1D */  TOldUnitField<int8_t>  Rd_From_X;  // wx?
+    /* 1E */  TOldUnitField<int8_t>  Rd_From_Y;  // wy?
     /* 1F */  uint8_t pad2B_1Fh;    /* 2-byte alignment padding */
     /* 20 */
 };
@@ -3335,7 +3335,10 @@ extern int16_t _current_player_idx;
 // WZD dseg:BD8E
 extern int16_t _unit;
 extern int16_t _turn;
-extern int16_t _units;
+// Units are added and taken away by OldGameUnits.h in Game.
+extern const int16_t & _units;
+// Only for new games, loading and OldGameBridge
+extern int16_t _units_writable;
 extern int16_t _cities;
 extern int16_t _difficulty;
 extern int16_t _magic;

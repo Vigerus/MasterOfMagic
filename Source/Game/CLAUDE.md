@@ -16,7 +16,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 
 **A connected module owns its data, and the old global is a window onto it.** So far these are `_players` with the module Wizards, `_LAIRS` with World, and `_HEROES2`, `_ITEMS` and the vaults in `_players` with Units. For `_players`:
 
-- The fields have the type `TOldWizardField` (Engine, `OldWizardField.h`) and are used as before. Reading reads the window. Writing goes to the module at once.
+- The fields have the type `TOldWizardField` (Engine, `OldField.h`) and are used as before. Reading reads the window. Writing goes to the module at once.
 - `OldGameBridge::GetWizards()` is the module. What is changed through it is in the window at once, too. Never change the module of the session past it while old code runs.
 - After loading or starting a game, `TakeOverGame()` fills the modules from the globals.
 - A pointer to a field needs `TOldWizardField<...> *`, or `AsArray()` for reading. Do not cast it, that goes past the module. Cast to `int` when a field goes to `printf` or `LOG_...`.

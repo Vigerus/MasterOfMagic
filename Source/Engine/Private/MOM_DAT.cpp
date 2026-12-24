@@ -3000,7 +3000,8 @@ int16_t _turn;
 /*
 *always* use itr_units
 */
-int16_t _units;                             // MoO2 _NUM_SHIPS
+int16_t _units_writable;                    // MoO2 _NUM_SHIPS
+const int16_t & _units = _units_writable;
 /*
 *always* use itr_cities
 */

@@ -39,15 +39,6 @@ namespace
 
 constexpr int GoneLevel = -20;
 constexpr size_t HeroNameLength = 13;       // in NAMES.LBX
-constexpr uint8_t WeaponMask = 0x03;
-
-constexpr size_t SlotOf(FUnitId Unit) { return Unit.GetValue() - 1; }
-
-int16_t ToShortSlot(FUnitId Unit)
-{
-    assert(Unit.IsValid() && (SlotOf(Unit) < static_cast<size_t>(_units)));
-    return static_cast<int16_t>(SlotOf(Unit));
-}
 
 s_HERO & OldHero(FWizardId Wizard, EUnitType Type)
 {
@@ -60,131 +51,70 @@ std::string ToString(const char (&Text)[TSize])
     return std::string(Text, strnlen(Text, TSize));
 }
 
-std::vector<int16_t> ToSlots(const std::vector<FUnitId> & Units)
+// The units of the connected session. _UNITS and the heroes in _players follow.
+class FLinkedUnits final : public IUnits
 {
-    std::vector<int16_t> Slots;
-    std::transform(Units.begin(), Units.end(), std::back_inserter(Slots), ToShortSlot);
-    return Slots;
-}
+    static IUnits & Module() { return OldGameBridge::GetSession().GetUnits(); }
 
-class FOldUnits final : public IUnits
-{
+    template<typename TChange>
+    static auto Change(TChange && DoIt)
+    {
+        struct FRefreshAfterwards
+        {
+            ~FRefreshAfterwards() { RefreshUnits(); }
+        };
+        const FRefreshAfterwards Refresh;
+        return DoIt(Module());
+    }
+
 public:
-    std::optional<FUnitId> Create(const FNewUnit &, const FOverlandEnchantmentSet &) override { return NotConnected(std::optional<FUnitId>()); }
-    void Remove(FUnitId, EUnitLoss) override { NotConnected(0); }
-
-    const FUnit * Find(FUnitId) const override { return NotConnected<const FUnit *>(nullptr); }
-    std::vector<FUnitId> GetAll() const override { return NotConnected(std::vector<FUnitId>()); }
-
-    std::vector<FUnitId> GetAt(FMapPosition Position) const override
+    std::optional<FUnitId> Create(const FNewUnit & Unit, const FOverlandEnchantmentSet & Enchantments) override
     {
-        int16_t Count = 0;
-        std::vector<int16_t> Troops(static_cast<size_t>(MAX_UNIT_COUNT));
-        Army_At_Square_2(Position.Square.X, Position.Square.Y, static_cast<int16_t>(Position.Plane), &Count, Troops.data());
-        std::vector<FUnitId> Result;
-        for(int Index = 0; Index < Count; Index++)
-        {
-            Result.push_back(FUnitId(static_cast<uint32_t>(Troops[static_cast<size_t>(Index)] + 1)));
-        }
-        return Result;
+        return Change([&](IUnits & It) { return It.Create(Unit, Enchantments); });
     }
+    void Remove(FUnitId Unit, EUnitLoss Loss) override { Change([&](IUnits & It) { It.Remove(Unit, Loss); }); }
 
-    int CountAt(FMapPosition Position, FWizardId Wizard) const override
+    const FUnit * Find(FUnitId Unit) const override { return Module().Find(Unit); }
+    std::vector<FUnitId> GetAll() const override { return Module().GetAll(); }
+    std::vector<FUnitId> GetAt(FMapPosition Position) const override { return Module().GetAt(Position); }
+    int CountAt(FMapPosition Position, FWizardId Wizard) const override { return Module().CountAt(Position, Wizard); }
+
+    void SetOwner(FUnitId Unit, FWizardId Owner) override { Change([&](IUnits & It) { It.SetOwner(Unit, Owner); }); }
+    void SetPosition(FUnitId Unit, FMapPosition Position, bool bIsInTower) override { Change([&](IUnits & It) { It.SetPosition(Unit, Position, bIsInTower); }); }
+    void SetOrder(FUnitId Unit, EUnitOrder Order, FMapSquare Destination) override { Change([&](IUnits & It) { It.SetOrder(Unit, Order, Destination); }); }
+    void SetMovesLeft(FUnitId Unit, int MovesLeft) override { Change([&](IUnits & It) { It.SetMovesLeft(Unit, MovesLeft); }); }
+    void SetFinished(FUnitId Unit, bool bIsFinished) override { Change([&](IUnits & It) { It.SetFinished(Unit, bIsFinished); }); }
+    void SetRoad(FUnitId Unit, int TurnsLeft, FMapSquare Start) override { Change([&](IUnits & It) { It.SetRoad(Unit, TurnsLeft, Start); }); }
+    void SetDamage(FUnitId Unit, int Damage) override { Change([&](IUnits & It) { It.SetDamage(Unit, Damage); }); }
+    void SetEnchantments(FUnitId Unit, uint32_t Enchantments) override { Change([&](IUnits & It) { It.SetEnchantments(Unit, Enchantments); }); }
+    void SetMutations(FUnitId Unit, uint8_t Mutations) override { Change([&](IUnits & It) { It.SetMutations(Unit, Mutations); }); }
+    void ApplyChaosChannels(FUnitId Unit) override { Change([&](IUnits & It) { It.ApplyChaosChannels(Unit); }); }
+    void AddExperience(FUnitId Unit, int Amount) override { Change([&](IUnits & It) { It.AddExperience(Unit, Amount); }); }
+    void UpdateLevel(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) override { Change([&](IUnits & It) { It.UpdateLevel(Unit, Enchantments); }); }
+    void SetMoveFailed(FUnitId Unit, bool bMoveFailed) override { Change([&](IUnits & It) { It.SetMoveFailed(Unit, bMoveFailed); }); }
+    void SetDrawPriority(FUnitId Unit, int DrawPriority) override { Change([&](IUnits & It) { It.SetDrawPriority(Unit, DrawPriority); }); }
+
+    FArmyTotals GetTotals(FWizardId Wizard) const override { return Module().GetTotals(Wizard); }
+    int GetGoldUpkeep(FUnitId Unit) const override { return Module().GetGoldUpkeep(Unit); }
+    int GetManaUpkeep(FUnitId Unit) const override { return Module().GetManaUpkeep(Unit); }
+    int GetMoves(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) const override { return Module().GetMoves(Unit, Enchantments); }
+    int GetMaxHits(FUnitId Unit, const FOverlandEnchantmentSet & Enchantments) const override { return Module().GetMaxHits(Unit, Enchantments); }
+    int GetFame(FWizardId Wizard, const FOverlandEnchantmentSet & Enchantments) const override { return Module().GetFame(Wizard, Enchantments); }
+    FStackMoves GetStackMoves(const std::vector<FUnitId> & Stack) const override { return Module().GetStackMoves(Stack); }
+    std::vector<FUnitId> GetBoatRiders(const std::vector<FUnitId> & Stack) const override { return Module().GetBoatRiders(Stack); }
+    std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition Position) const override { return Module().FindWeakestOfTooMany(Position); }
+
+    bool HasFreeHeroSlot(FWizardId Wizard) const override { return Module().HasFreeHeroSlot(Wizard); }
+    std::optional<FUnitId> Hire(FWizardId Wizard, EUnitType Hero, FMapPosition Position) override
     {
-        int16_t Count = 0;
-        int16_t Troops[MAX_STACK] = {};
-        Player_Army_At_Square(Position.Square.X, Position.Square.Y, static_cast<int16_t>(Position.Plane), ToShortIndex(Wizard), &Count, Troops);
-        return Count;
+        return Change([&](IUnits & It) { return It.Hire(Wizard, Hero, Position); });
     }
-
-    void SetPosition(FUnitId, FMapPosition, bool) override { NotConnected(0); }
-    void SetOrder(FUnitId, EUnitOrder, FMapSquare) override { NotConnected(0); }
-    void SetMovesLeft(FUnitId, int) override { NotConnected(0); }
-    void SetFinished(FUnitId, bool) override { NotConnected(0); }
-    void SetRoad(FUnitId, int, FMapSquare) override { NotConnected(0); }
-    void SetDamage(FUnitId, int) override { NotConnected(0); }
-    void SetEnchantments(FUnitId, uint32_t) override { NotConnected(0); }
-    void SetMutations(FUnitId, uint8_t) override { NotConnected(0); }
-    void ApplyChaosChannels(FUnitId Unit) override { Apply_Chaos_Channels(ToShortSlot(Unit)); }
-    void AddExperience(FUnitId, int) override { NotConnected(0); }
-    void UpdateLevel(FUnitId, const FOverlandEnchantmentSet &) override { NotConnected(0); }
-    void SetOwner(FUnitId, FWizardId) override { NotConnected(0); }
-    void SetMoveFailed(FUnitId, bool) override { NotConnected(0); }
-    void SetDrawPriority(FUnitId, int) override { NotConnected(0); }
-    void TakeOver(std::vector<FUnit>) override { NotConnected(0); }
-    void Overwrite(const FUnit &) override { NotConnected(0); }
-
-    FArmyTotals GetTotals(FWizardId Wizard) const override
+    std::optional<FUnitId> Resurrect(FWizardId Wizard, EUnitType Hero, FMapPosition Position, const FOverlandEnchantmentSet & Enchantments) override
     {
-        const int16_t Player = ToShortIndex(Wizard);
-        FArmyTotals Totals;
-        for(int16_t Index = 0; Index < _units; Index++)
-        {
-            if(_UNITS[Index].owner_idx == Player)
-            {
-                Totals.GoldUpkeep += Unit_Gold_Upkeep(Index);
-                Totals.ManaUpkeep += Unit_Mana_Upkeep(Index);
-            }
-        }
-        int16_t NormalUnits[NUM_PLAYERS] = {};
-        Players_Normal_Units(NormalUnits);
-        Totals.NormalUnits = NormalUnits[Player];
-
-        for(const s_OWNED_HERO & Hero : _players[Player].Heroes)
-        {
-            if(Hero.unit_idx > -1)
-            {
-                const s_UNIT & Unit = _UNITS[Hero.unit_idx];
-                const uint32_t Abilities = _HEROES2[Player]->heroes[Unit.type].abilities;
-                Totals.NobleHeroes += ((Abilities & HSA_NOBLE) != 0) ? 1 : 0;
-                Totals.SageResearch += ((Abilities & HSA_SAGE) != 0) ? (Unit.Level * 3) : 0;
-                Totals.SageResearch += ((Abilities & HSA_SAGE2) != 0) ? (Unit.Level * 9) : 0;
-            }
-        }
-        const int JustCause = (_players[Player].Globals[ToIndex(EOverlandEnchantment::JustCause)] > 0) ? 10 : 0;
-        Totals.HeroFame = Player_Fame(Player) - static_cast<int16_t>(_players[Player].fame) - JustCause;
-        return Totals;
+        return Change([&](IUnits & It) { return It.Resurrect(Wizard, Hero, Position, Enchantments); });
     }
-
-    int GetGoldUpkeep(FUnitId Unit) const override { return Unit_Gold_Upkeep(ToShortSlot(Unit)); }
-    int GetManaUpkeep(FUnitId Unit) const override { return Unit_Mana_Upkeep(ToShortSlot(Unit)); }
-    int GetMoves(FUnitId Unit, const FOverlandEnchantmentSet &) const override { return Unit_Moves2(ToShortSlot(Unit)); }
-    int GetMaxHits(FUnitId Unit, const FOverlandEnchantmentSet &) const override { return Unit_Hit_Points(ToShortSlot(Unit)); }
-    int GetFame(FWizardId Wizard, const FOverlandEnchantmentSet &) const override { return Player_Fame(ToShortIndex(Wizard)); }
-
-    FStackMoves GetStackMoves(const std::vector<FUnitId> & Stack) const override
-    {
-        std::vector<int16_t> Troops = ToSlots(Stack);
-        int16_t Flags[6] = {};
-        Army_Movement_Modes(Flags, Troops.data(), static_cast<int16_t>(Troops.size()));
-
-        FStackMoves Moves;
-        Moves.Abilities.bForester = (Flags[MM_FORESTER] != 0);
-        Moves.Abilities.bMountaineer = (Flags[MM_MOUNTAINEER] != 0);
-        Moves.Abilities.bSwimming = (Flags[MM_SWIMMING] != 0);
-        Moves.Abilities.bSailing = (Flags[MM_SAILING] != 0);
-        Moves.Abilities.bFlying = (Flags[MM_FLYING] != 0);
-        Moves.MovesLeft = Army_Moves2(Troops.data(), static_cast<int16_t>(Troops.size()));
-        return Moves;
-    }
-
-    std::vector<FUnitId> GetBoatRiders(const std::vector<FUnitId> & Stack) const override
-    {
-        std::vector<int16_t> Troops = ToSlots(Stack);
-        std::vector<int16_t> Riders(Troops.size());
-        const int16_t Count = Army_Boatriders(static_cast<int16_t>(Troops.size()), Troops.data(), Riders.data());
-        std::vector<FUnitId> Result;
-        for(int Index = 0; Index < Count; Index++)
-        {
-            Result.push_back(FUnitId(static_cast<uint32_t>(Riders[static_cast<size_t>(Index)] + 1)));
-        }
-        return Result;
-    }
-
-    std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition) const override { return NotConnected(std::optional<FUnitId>()); }
-
-    bool HasFreeHeroSlot(FWizardId Wizard) const override { return Hero_Slot_Open(ToShortIndex(Wizard)) != ST_UNDEFINED; }
-
+    void SetHeroName(FUnitId Hero, const std::string & Name) override { Change([&](IUnits & It) { It.SetHeroName(Hero, Name); }); }
+    void SetHeroItem(FUnitId Hero, int Slot, FItemId Item) override { Change([&](IUnits & It) { It.SetHeroItem(Hero, Slot, Item); }); }
     std::optional<EUnitType> PickPrisoner(FWizardId Wizard) override
     {
         const int16_t Hero = PickRandomHero(ToPlayerIndex(Wizard), true, 1);
@@ -202,27 +132,29 @@ public:
             Evict_Weakest_Unit(static_cast<int16_t>(_units - 1));
         }
         s_UNIT & Unit = _UNITS[_units - 1];
-        Unit.wx = static_cast<int8_t>(Position.Square.X);
-        Unit.wy = static_cast<int8_t>(Position.Square.Y);
-        Unit.wp = static_cast<int8_t>(Position.Plane);
+        Unit.wx = Position.Square.X;
+        Unit.wy = Position.Square.Y;
+        Unit.wp = static_cast<int>(Position.Plane);
     }
 
-    std::optional<FUnitId> Hire(FWizardId, EUnitType, FMapPosition) override { return NotConnected(std::optional<FUnitId>()); }
-    std::optional<FUnitId> Resurrect(FWizardId, EUnitType, FMapPosition, const FOverlandEnchantmentSet &) override
+    std::optional<FMercenaryOffer> RollMercenaries(const FMercenaryInput & Input) override { return Module().RollMercenaries(Input); }
+
+    void RefreshMoves(const FOverlandEnchantmentSet & Enchantments) override { Change([&](IUnits & It) { It.RefreshMoves(Enchantments); }); }
+    void Train(const FOverlandEnchantmentSet & Enchantments, FWizardId TimeStop, const std::function<bool(FUnitId)> & ResistsStasis) override
     {
-        return NotConnected(std::optional<FUnitId>());
+        Change([&](IUnits & It) { It.Train(Enchantments, TimeStop, ResistsStasis); });
     }
-    void SetHeroName(FUnitId, const std::string &) override { NotConnected(0); }
-    void SetHeroItem(FUnitId, int, FItemId) override { NotConnected(0); }
+    void Heal(const FOverlandEnchantmentSet & Enchantments, FWizardId TimeStop, const std::vector<FGarrisonedTown> & Towns) override
+    {
+        Change([&](IUnits & It) { It.Heal(Enchantments, TimeStop, Towns); });
+    }
 
-    std::optional<FMercenaryOffer> RollMercenaries(const FMercenaryInput &) override { return NotConnected(std::optional<FMercenaryOffer>()); }
+    void SetUpkeepPercent(FWizardId Wizard, int Percent) override { Module().SetUpkeepPercent(Wizard, Percent); }
 
-    void RefreshMoves(const FOverlandEnchantmentSet &) override { NotConnected(0); }
-    void Train(const FOverlandEnchantmentSet &, FWizardId, const std::function<bool(FUnitId)> &) override { NotConnected(0); }
-    void Heal(const FOverlandEnchantmentSet &, FWizardId, const std::vector<FGarrisonedTown> &) override { NotConnected(0); }
-
-    void SetUpkeepPercent(FWizardId, int) override { NotConnected(0); }
-
+    void TakeOver(std::vector<FUnit>) override { NotConnected(0); }
+    void Overwrite(const FUnit & Unit) override { Change([&](IUnits & It) { It.Overwrite(Unit); }); }
+    FUnitId Adopt(const FUnit & Unit) override { return Change([&](IUnits & It) { return It.Adopt(Unit); }); }
+    void Forget(FUnitId Unit) override { Change([&](IUnits & It) { It.Forget(Unit); }); }
     void Serialize(FArchive &) override { NotConnected(0); }
 };
 
@@ -253,8 +185,14 @@ public:
 
 FUnitTypeTable OldGameBridge::MakeUnitTypeTable()
 {
+    // The old code calculates the upkeep when a game is loaded, and until then others may still use the numbers from before.
+    const std::vector<s_UNIT_TYPE> Before(std::begin(_unit_type_table), std::end(_unit_type_table));
+    Patch_Units_Upkeep_And_Sound();
+    const std::vector<s_UNIT_TYPE> OldTable(std::begin(_unit_type_table), std::end(_unit_type_table));
+    std::copy(Before.begin(), Before.end(), std::begin(_unit_type_table));
+
     FUnitTypeTable Table;
-    for(const s_UNIT_TYPE & Old : _unit_type_table)
+    for(const s_UNIT_TYPE & Old : OldTable)
     {
         FUnitTypeInfo Info;
         Info.Race = static_cast<ERace>(Old.race_type);
@@ -316,106 +254,6 @@ FHeroTypeTable OldGameBridge::MakeHeroTypeTable()
         Table.push_back(Info);
     }
     return Table;
-}
-
-
-std::vector<FUnit> OldGameBridge::ReadUnits()
-{
-    std::vector<FUnit> Units;
-    for(int Slot = 0; Slot < _units; Slot++)
-    {
-        const s_UNIT & Old = _UNITS[Slot];
-        if((Old.owner_idx < 0) || (Old.owner_idx > NEUTRAL_PLAYER_IDX))
-        {
-            continue;
-        }
-        FUnit Unit;
-        Unit.Id = FUnitId(static_cast<uint32_t>(Slot + 1));
-        Unit.Owner = ToWizardId(Old.owner_idx);
-        Unit.Type = static_cast<EUnitType>(Old.type);
-        Unit.Position = MakePosition(Old.wx, Old.wy, Old.wp);
-        Unit.bIsInTower = (Old.in_tower == ST_TRUE);
-        Unit.Order = static_cast<EUnitOrder>(Old.Status);
-        Unit.Destination = FMapSquare{Old.dst_wx, Old.dst_wy};
-        Unit.Moves = Old.moves2_max;
-        Unit.MovesLeft = Old.moves2;
-        Unit.bIsFinished = (Old.Finished == ST_TRUE);
-        Unit.bMoveFailed = (Old.Move_Failed == ST_TRUE);
-        Unit.Sight = Old.Sight_Range;
-        Unit.DrawPriority = Old.Draw_Priority;
-        Unit.Level = Old.Level;
-        Unit.Experience = Old.XP;
-        Unit.Damage = Old.Damage;
-        Unit.Weapons = Old.mutations & WeaponMask;
-        Unit.Mutations = static_cast<uint8_t>(Old.mutations & ~WeaponMask);
-        Unit.Enchantments = Old.enchantments;
-        Unit.RoadTurnsLeft = Old.Rd_Constr_Left;
-        Unit.RoadStart = FMapSquare{Old.Rd_From_X, Old.Rd_From_Y};
-        if(Old.Hero_Slot > ST_UNDEFINED)
-        {
-            const s_OWNED_HERO & OldGear = _players[Old.owner_idx].Heroes[Old.Hero_Slot];
-            FHeroGear Hero;
-            Hero.Slot = Old.Hero_Slot;
-            Hero.Name = ToString(OldGear.name);
-            std::transform(std::begin(OldGear.Items), std::end(OldGear.Items), Hero.Items.begin(), ToItemId);
-            Unit.Hero = Hero;
-        }
-        Units.push_back(Unit);
-    }
-    return Units;
-}
-
-
-void OldGameBridge::WriteUnits(const std::vector<FUnit> & Units)
-{
-    assert(Units.size() <= MAX_UNIT_COUNT);
-    for(int Player = 0; Player < NEUTRAL_PLAYER_IDX; Player++)
-    {
-        for(s_OWNED_HERO & OldGear : _players[Player].Heroes)
-        {
-            OldGear.unit_idx = ST_UNDEFINED;
-        }
-    }
-
-    _units = static_cast<int16_t>(Units.size());
-    for(size_t Slot = 0; Slot < Units.size(); Slot++)
-    {
-        const FUnit & Unit = Units[Slot];
-        s_UNIT & Old = _UNITS[Slot];
-        Old.owner_idx = static_cast<int8_t>(ToPlayerIndex(Unit.Owner));
-        Old.type = static_cast<uint8_t>(Unit.Type);
-        Old.wx = static_cast<int8_t>(Unit.Position.Square.X);
-        Old.wy = static_cast<int8_t>(Unit.Position.Square.Y);
-        Old.wp = static_cast<int8_t>(Unit.Position.Plane);
-        Old.in_tower = Unit.bIsInTower ? ST_TRUE : ST_FALSE;
-        Old.Status = static_cast<int8_t>(Unit.Order);
-        Old.dst_wx = static_cast<int8_t>(Unit.Destination.X);
-        Old.dst_wy = static_cast<int8_t>(Unit.Destination.Y);
-        Old.moves2_max = static_cast<int8_t>(Unit.Moves);
-        Old.moves2 = static_cast<int8_t>(Unit.MovesLeft);
-        Old.Finished = Unit.bIsFinished ? ST_TRUE : ST_FALSE;
-        Old.Move_Failed = Unit.bMoveFailed ? ST_TRUE : ST_FALSE;
-        Old.Sight_Range = static_cast<int8_t>(Unit.Sight);
-        Old.Draw_Priority = static_cast<int8_t>(Unit.DrawPriority);
-        Old.Level = static_cast<int8_t>(Unit.Level);
-        Old.XP = static_cast<int16_t>(Unit.Experience);
-        Old.Damage = static_cast<int8_t>(Unit.Damage);
-        Old.mutations = static_cast<int8_t>(Unit.Weapons | Unit.Mutations);
-        Old.enchantments = Unit.Enchantments;
-        Old.Rd_Constr_Left = static_cast<int8_t>(Unit.RoadTurnsLeft);
-        Old.Rd_From_X = static_cast<int8_t>(Unit.RoadStart.X);
-        Old.Rd_From_Y = static_cast<int8_t>(Unit.RoadStart.Y);
-        Old.Hero_Slot = ST_UNDEFINED;
-        if(Unit.Hero)
-        {
-            Old.Hero_Slot = static_cast<int8_t>(Unit.Hero->Slot);
-            s_OWNED_HERO & OldGear = _players[Old.owner_idx].Heroes[Unit.Hero->Slot];
-            OldGear.unit_idx = static_cast<int16_t>(Slot);
-            stu_strncpy(OldGear.name, Unit.Hero->Name.c_str(), sizeof(OldGear.name) - 1);
-            std::transform(Unit.Hero->Items.begin(), Unit.Hero->Items.end(), std::begin(OldGear.Items), ToItemSlot);
-            Hero_Slot_Types(Old.type, OldGear.Item_Slots);
-        }
-    }
 }
 
 
@@ -521,7 +359,7 @@ void OldGameBridge::WriteHero(FWizardId Wizard, EUnitType Type, const FHero & He
 
 std::unique_ptr<IUnits> OldGameBridge::CreateUnits()
 {
-    return std::make_unique<FOldUnits>();
+    return std::make_unique<FLinkedUnits>();
 }
 
 

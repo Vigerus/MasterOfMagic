@@ -42,6 +42,7 @@
 #include "HIRE.h"
 #include "OldGameHeroes.h"
 #include "OldGameItems.h"
+#include "OldGameUnits.h"
 
 
 
@@ -500,7 +501,7 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
     window_x = 25;
     window_y = 17;
 
-    stu_strcpy(_players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name, hirehero_unit_type_name);
+    _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name.Set(hirehero_unit_type_name);
 
     Hire_Success = Hire_Hero(HUMAN_PLAYER_IDX, unit_type_idx, hero_slot_idx, ST_FALSE);
 
@@ -718,9 +719,12 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
         // Setup_Input_Box_Popup((window_x + 45), (window_y + 75), 120, _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name, (LEN_HERO_NAME - 1), 0, 0, 0, &Name_Edit_Colors[0], empty_string__ovr127[0]);
         /* OGBUG  the asm pushes 11 arguments to the 10-parameter Setup_Input_Box_Popup(): help receives the offset of empty_string__ovr127 (dseg:6508), and the trailing ST_UNDEFINED is never read */
         /* CLAUDE */  /* REBUG */  /* asm: mov ax, offset empty_string__ovr127 / push ax (the help parameter) - not the string's first byte */
-        Setup_Input_Box_Popup((window_x + 45), (window_y + 75), 120, _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name, (LEN_HERO_NAME - 1), 0, 0, 0, &Name_Edit_Colors[0], 25864);  /* HACK  25864 = 6508h, the dseg offset of empty_string__ovr127 the OG passes as help */
+        char new_name[LEN_HERO_NAME] = "";
+        stu_strcpy(new_name, _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name);
+        Setup_Input_Box_Popup((window_x + 45), (window_y + 75), 120, new_name, (LEN_HERO_NAME - 1), 0, 0, 0, &Name_Edit_Colors[0], 25864);  /* HACK  25864 = 6508h, the dseg offset of empty_string__ovr127 the OG passes as help */
 
-        OldGameBridge::SetHeroName(unit_type_idx, _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name);
+        _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name.Set(new_name);
+        OldGameBridge::SetHeroName(unit_type_idx, new_name);
 
     }
 
@@ -891,7 +895,7 @@ int16_t Hire_Merc_Popup(int16_t type, int16_t count, int16_t level, int16_t cost
         {
             leave_screen = ST_TRUE;
             Play_Left_Click__DUPE();
-            _units -= 1;
+            OldGameBridge::DropLastUnitSlot();
             return_value = ST_FALSE;
         }
 
@@ -899,7 +903,7 @@ int16_t Hire_Merc_Popup(int16_t type, int16_t count, int16_t level, int16_t cost
         {
             Play_Left_Click();
             leave_screen = ST_TRUE;
-            _units -= 1;
+            OldGameBridge::DropLastUnitSlot();
             return_value = ST_TRUE;
         }
 

@@ -4731,14 +4731,14 @@ void AI_Stacks_Order_Attack_Target_Or_Goto_Destination(int16_t unit_idx, int16_t
     _UNITS[unit_idx].dst_wx = (int8_t)target_wx;
     _UNITS[unit_idx].dst_wy = (int8_t)target_wy;
 
-        LOG_DEBUG(LOG_CAT_AIMOVE, "DEBUG: [%s, %d]: unit_idx: %d, status: %d, dst_wx: %d, dst_wy: %d", __FILE__, __LINE__, unit_idx, _UNITS[unit_idx].Status, _UNITS[unit_idx].dst_wx, _UNITS[unit_idx].dst_wy);
+        LOG_DEBUG(LOG_CAT_AIMOVE, "DEBUG: [%s, %d]: unit_idx: %d, status: %d, dst_wx: %d, dst_wy: %d", __FILE__, __LINE__, unit_idx, (int)_UNITS[unit_idx].Status, (int)_UNITS[unit_idx].dst_wx, (int)_UNITS[unit_idx].dst_wy);
 
     _ai_own_stack_unit_list[stack_idx][list_unit_idx] = ST_UNDEFINED;
 
 #ifdef STU_DEBUG
     if(target_wx == 0 && target_wy == 0)
     {
-        LOG_DEBUG(LOG_CAT_AIMOVE, "AI_ORDERS: WARNING unit %d (owner %d type %d) at (%d,%d) assigned dst (0,0) — status=%d stack_idx=%d list_unit=%d wp=%d caller=%d", unit_idx, _UNITS[unit_idx].owner_idx, _UNITS[unit_idx].type, _UNITS[unit_idx].wx, _UNITS[unit_idx].wy, _UNITS[unit_idx].Status, stack_idx, list_unit_idx, _UNITS[unit_idx].wp, g_ai_set_target_caller);
+        LOG_DEBUG(LOG_CAT_AIMOVE, "AI_ORDERS: WARNING unit %d (owner %d type %d) at (%d,%d) assigned dst (0,0) — status=%d stack_idx=%d list_unit=%d wp=%d caller=%d", unit_idx, (int)_UNITS[unit_idx].owner_idx, (int)_UNITS[unit_idx].type, (int)_UNITS[unit_idx].wx, (int)_UNITS[unit_idx].wy, (int)_UNITS[unit_idx].Status, stack_idx, list_unit_idx, (int)_UNITS[unit_idx].wp, g_ai_set_target_caller);
     }
 #endif
 
@@ -6567,21 +6567,21 @@ HERE:
     {
         if(_UNITS[itr_units].owner_idx < 0 || _UNITS[itr_units].owner_idx > 5)
         {
-            LOG_DEBUG(LOG_CAT_OGBUG, "_UNITS[%d].owner_idx: %d", itr_units, _UNITS[itr_units].owner_idx);
+            LOG_DEBUG(LOG_CAT_OGBUG, "_UNITS[%d].owner_idx: %d", itr_units, (int)_UNITS[itr_units].owner_idx);
             // STU_DEBUG_BREAK();
         }
         if(_UNITS[itr_units].owner_idx == player_idx)
         {
             if(_UNITS[itr_units].type < 0 || _UNITS[itr_units].type > 197)
             {
-                LOG_DEBUG(LOG_CAT_OGBUG, "_UNITS[%d].owner_idx: %d", itr_units, _UNITS[itr_units].owner_idx);
+                LOG_DEBUG(LOG_CAT_OGBUG, "_UNITS[%d].owner_idx: %d", itr_units, (int)_UNITS[itr_units].owner_idx);
                 STU_DEBUG_BREAK();
             }
             if(_unit_type_table[_UNITS[itr_units].type].Construction == 0)
             {
                 if(_UNITS[itr_units].dst_wx < 0 || _UNITS[itr_units].dst_wx > 59 || _UNITS[itr_units].dst_wy < 0 || _UNITS[itr_units].dst_wy > 39)
                 {
-                    LOG_DEBUG(LOG_CAT_OGBUG, "_UNITS[%d].dst_wx: %d, dst_wy: %d", itr_units, _UNITS[itr_units].dst_wx, _UNITS[itr_units].dst_wy);
+                    LOG_DEBUG(LOG_CAT_OGBUG, "_UNITS[%d].dst_wx: %d, dst_wy: %d", itr_units, (int)_UNITS[itr_units].dst_wx, (int)_UNITS[itr_units].dst_wy);
                     STU_DEBUG_BREAK();
                 }
                 /* OGBUG  wp is left at NUM_PLANES (2) by the Phase 2 plane loop: les bx,[g_ai_evaluation_map+bx] with bx = 8 loads the next far pointer in dseg, city_area_bits, so a unit's orders are cancelled when the city-area bitmap WORD at (dst_wy * WORLD_WIDTH + dst_wx) * 2 is 0, unrelated to any threat */

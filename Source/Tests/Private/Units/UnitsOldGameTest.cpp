@@ -89,7 +89,7 @@ public:
         {
             RestoreBytes(Heroes[Player], _HEROES2_writable[Player]);
         }
-        _units = UnitCount;
+        _units_writable = UnitCount;
         g_timestop_player_num = TimeStop;
         _difficulty = Difficulty;
         _turn = Turn;
@@ -137,6 +137,38 @@ private:
 
 
 // The new module, filled from the old world
+FArmyTotals CountAsOldCode(int16_t Player)
+{
+    FArmyTotals Totals;
+    for(int16_t Index = 0; Index < _units; Index++)
+    {
+        if(_UNITS[Index].owner_idx == Player)
+        {
+            Totals.GoldUpkeep += Unit_Gold_Upkeep(Index);
+            Totals.ManaUpkeep += Unit_Mana_Upkeep(Index);
+        }
+    }
+    int16_t NormalUnits[NUM_PLAYERS] = {};
+    Players_Normal_Units(NormalUnits);
+    Totals.NormalUnits = NormalUnits[Player];
+
+    for(const s_OWNED_HERO & Hero : _players[Player].Heroes)
+    {
+        if(Hero.unit_idx > -1)
+        {
+            const s_UNIT & Unit = _UNITS[Hero.unit_idx];
+            const uint32_t Abilities = _HEROES2[Player]->heroes[Unit.type].abilities;
+            Totals.NobleHeroes += ((Abilities & HSA_NOBLE) != 0) ? 1 : 0;
+            Totals.SageResearch += ((Abilities & HSA_SAGE) != 0) ? (Unit.Level * 3) : 0;
+            Totals.SageResearch += ((Abilities & HSA_SAGE2) != 0) ? (Unit.Level * 9) : 0;
+        }
+    }
+    const int JustCause = (_players[Player].Globals[ToIndex(EOverlandEnchantment::JustCause)] > 0) ? 10 : 0;
+    Totals.HeroFame = Player_Fame(Player) - static_cast<int16_t>(_players[Player].fame) - JustCause;
+    return Totals;
+}
+
+
 struct FNewUnits
 {
     FNewUnits()
@@ -236,7 +268,7 @@ protected:
                 Hire_Hero(Player, Type, Slot, ST_FALSE);
                 OldGameBridge::SetHeroGone(Player, Type);
                 _HEROES2_writable[Player]->heroes[Type].abilities = static_cast<uint32_t>(Dice()) & static_cast<uint32_t>(Dice());
-                for(int16_t & Item : _players[Player].Heroes[Slot].Items)
+                for(TOldUnitField<int16_t> & Item : _players[Player].Heroes[Slot].Items)
                 {
                     Item = Maybe(60) ? OldGameBridge::MakeItem(0, Player, 0) : static_cast<int16_t>(ST_UNDEFINED);
                     if(Item != ST_UNDEFINED)
@@ -409,7 +441,7 @@ void FUnitsAgainstOldGame::CompareValues()
     {
         const FWizardId Wizard = OldGameBridge::ToWizardId(Player);
         const FArmyTotals Totals = New.Units->GetTotals(Wizard);
-        const FArmyTotals Old = OldGameBridge::CreateUnits()->GetTotals(Wizard);
+        const FArmyTotals Old = CountAsOldCode(Player);
         EXPECT_EQ(Totals.GoldUpkeep, Old.GoldUpkeep);
         EXPECT_EQ(Totals.ManaUpkeep, Old.ManaUpkeep);
         EXPECT_EQ(Totals.NobleHeroes, Old.NobleHeroes);

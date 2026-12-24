@@ -1323,7 +1323,7 @@ void Thing_View_Draw(int16_t x_start, int16_t y_start, int16_t CalledFromFlag, i
             hero_owner_idx = _UNITS[unit_idx].owner_idx;
             Draw((UV_x_start + 9), (UV_y_start + 7), m_hero_portrait_seg);
             Draw((UV_x_start + 8), (UV_y_start + 6), IMG_USW_Portrt_Brdr);
-            Print((UV_x_start + 51), (UV_y_start + 6), _players[hero_owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].name);
+            Print((UV_x_start + 51), (UV_y_start + 6), _players[hero_owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].name.AsOldText());
             Print((UV_x_start + 51), (UV_y_start + 17), "The");
             Print((UV_x_start + 51 + 24), (UV_y_start + 17), *_unit_type_table[unit_type_idx].name);
         }

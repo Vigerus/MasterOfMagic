@@ -231,6 +231,9 @@ public:
     // Only for the old code: all units after loading or starting a game, and one whose data was written directly.
     virtual void TakeOver(std::vector<FUnit> Units) = 0;
     virtual void Overwrite(const FUnit & Unit) = 0;
+    // Without what Create() and Remove() do besides. The ID is new, whatever the unit has.
+    virtual FUnitId Adopt(const FUnit & Unit) = 0;
+    virtual void Forget(FUnitId Unit) = 0;
 
     virtual void Serialize(FArchive & Archive) = 0;
 };

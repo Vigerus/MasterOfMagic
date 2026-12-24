@@ -551,7 +551,7 @@ void Item_Screen_Draw(void)
 
             Set_Outline_Color(0);
 
-            Print((portrait_x1 + 37), portrait_y1, hero_ptr->name);
+            Print((portrait_x1 + 37), portrait_y1, hero_ptr->name.AsOldText());
 
             for(itr_hero_items = 0; itr_hero_items < NUM_HERO_ITEMS; itr_hero_items++)
             {
