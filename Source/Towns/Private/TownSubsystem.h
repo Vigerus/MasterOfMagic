@@ -1,6 +1,7 @@
 #ifndef TOWNS_TOWN_SUBSYSTEM_H
 #define TOWNS_TOWN_SUBSYSTEM_H
 
+#include <array>
 #include <cstddef>
 #include <functional>
 #include <optional>
@@ -109,8 +110,12 @@ private:
     void DropImpossibleProducts(FTown & Town, const FTownInput & Input) const;
     void DropProductWithoutBuildings(FTown & Town) const;
 
+    // The parts of GrowOutposts(). The list goes from one outpost to the next.
+    using FSquareList = std::array<FMapSquare, CITY_AREA_SIZE>;
+    int SumMineralGrowth(size_t Index, const FTownLand & Land, FSquareList & Squares, const ITownMap & Map) const;
+    void GrowOutpost(FTown & Town, int GrowthFromLand) const;
+
     // The parts of Grow(). Index in Towns: the town there can be another one afterwards.
-    void GrowOutpost(FTown & Town, size_t Index, const FTownInput & Input);
     void DevelopOutpost(size_t Index, const FTownInput & Input);
     void BecomeTown(FTown & Town, const FTownInput & Input) const;
     void ChangePopulation(FTown & Town, const FTownInput & Input);

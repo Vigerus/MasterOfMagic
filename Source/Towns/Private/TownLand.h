@@ -29,6 +29,13 @@ struct FMiners
     bool bHaveGuild = false;
 };
 
+struct FWorkedSquare
+{
+    FMapSquare Place;
+    FTownSquare Land;
+    bool bIsShared = false;
+};
+
 // The squares a town works on: 5 x 5 without the corners, and without corrupted ones. Two or more towns can share a square,
 // then each gets half of it, rounded down per square after all bonuses.
 class FTownLand
@@ -46,15 +53,14 @@ public:
     bool HasTerrain(ETownTerrain Terrain) const;
 
     // Row by row
-    const std::vector<FTownSquare> & GetSquares() const { return Squares; }
+    const std::vector<FWorkedSquare> & GetSquares() const { return Squares; }
 
 private:
     // The sum of what each square gives, half of it for a shared one
     template<typename TGetYield>
     int Sum(TGetYield GetYield) const;
 
-    std::vector<FTownSquare> Squares;
-    std::vector<bool> IsShared;         // the same index
+    std::vector<FWorkedSquare> Squares;
 };
 
 bool HasWaterNearby(FMapPosition Center, const ITownMap & Map);

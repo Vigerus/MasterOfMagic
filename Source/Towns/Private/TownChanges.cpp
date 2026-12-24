@@ -6,6 +6,7 @@
 #include <cassert>
 #include <cstddef>
 
+#include "GameDefs.h"
 #include "IWizards.h"
 #include "RandomGenerator.h"
 #include "TownBuildings.h"
@@ -16,6 +17,13 @@ namespace
 
 constexpr size_t MaximumTownCount = MAX_CITY_COUNT - 1;     // the original keeps one slot free
 constexpr int HousesOfNewOutpost = 3;
+
+
+// How the original notes down who has cast an enchantment
+int GetOldNumber(FWizardId Wizard)
+{
+    return Wizard.IsValid() ? static_cast<int>(Wizard.GetValue()) : (NEUTRAL_PLAYER_IDX + 1);
+}
 
 
 FProduct MakeTradeGoods()
@@ -153,7 +161,7 @@ void FTownSubsystem::SetOwner(FCityId Town, FWizardId Owner, const FTownInput & 
 {
     FTown & Changed = Change(Town);
     std::replace(Changed.Enchantments.begin(), Changed.Enchantments.end(), Changed.Owner, FWizardId());
-    if(Changed.Owner.IsValid() && (Changed.NightshadeCount == static_cast<int>(Changed.Owner.GetValue())))
+    if(Changed.NightshadeCount == GetOldNumber(Changed.Owner))
     {
         Changed.NightshadeCount = 0;    // Original bug: takes the number for a wizard, until it is counted again.
     }

@@ -1,7 +1,6 @@
 #include "TownLand.h"
 
 #include <algorithm>
-#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 
@@ -106,8 +105,7 @@ FTownLand::FTownLand(FMapPosition Center, const std::vector<FTown> & AllTowns, c
             const FTownSquare Square = Map.GetSquare(Position);
             if(IsInArea(OffsetX, OffsetY) && !Square.bIsCorrupted)
             {
-                Squares.push_back(Square);
-                IsShared.push_back(IsWorkedByMany(Position, AllTowns));
+                Squares.push_back({Position.Square, Square, IsWorkedByMany(Position, AllTowns)});
             }
         }
     }
@@ -118,10 +116,10 @@ template<typename TGetYield>
 int FTownLand::Sum(TGetYield GetYield) const
 {
     int Total = 0;
-    for(size_t Index = 0; Index < Squares.size(); Index++)
+    for(const FWorkedSquare & Square : Squares)
     {
-        const int Yield = GetYield(Squares[Index]);
-        Total += IsShared[Index] ? (Yield / 2) : Yield;
+        const int Yield = GetYield(Square.Land);
+        Total += Square.bIsShared ? (Yield / 2) : Yield;
     }
     return Total;
 }
@@ -170,13 +168,13 @@ int FTownLand::GetUnitCostReduction(const FMiners & Miners) const
 
 bool FTownLand::HasMineral(EMineral Mineral) const
 {
-    return std::any_of(Squares.begin(), Squares.end(), [Mineral](const FTownSquare & Square) { return GetOpenMineral(Square) == Mineral; });
+    return std::any_of(Squares.begin(), Squares.end(), [Mineral](const FWorkedSquare & Square) { return GetOpenMineral(Square.Land) == Mineral; });
 }
 
 
 bool FTownLand::HasTerrain(ETownTerrain Terrain) const
 {
-    return std::any_of(Squares.begin(), Squares.end(), [Terrain](const FTownSquare & Square) { return Square.Terrain == Terrain; });
+    return std::any_of(Squares.begin(), Squares.end(), [Terrain](const FWorkedSquare & Square) { return Square.Land.Terrain == Terrain; });
 }
 
 

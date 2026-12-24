@@ -60,9 +60,9 @@ int GetWeapons(const FTown & Town, const FTownLand & Land)
 
 
 // Percent for each square
-int GetOutpostGrowth(const FTownSquare & Square)
+int GetOutpostGrowth(int Mineral)
 {
-    switch(static_cast<EMineral>(Square.Mineral))
+    switch(static_cast<EMineral>(Mineral))
     {
         case EMineral::None:
             return 0;
@@ -82,45 +82,54 @@ int GetOutpostLoss(const FTown & Town)
 }
 
 
-int SumOutpostGrowth(const std::vector<FTownSquare> & Squares, size_t TownIndex, const FTownSquare & FirstOfPlane)
-{
-    int Growth = 0;
-    for(const FTownSquare & Square : Squares)
-    {
-        // Original bug: always the square with the number of the town, or the first one of the plane when the town has fewer.
-        // After 25 towns the original reads any memory; here the loop is right then.
-        const FTownSquare & SameForAll = (TownIndex < Squares.size()) ? Squares[TownIndex] : FirstOfPlane;
-        Growth += GetOutpostGrowth((TownIndex < CITY_AREA_SIZE) ? SameForAll : Square);
-    }
-    return Growth;
-}
-
 } // namespace
 
 
 void FTownSubsystem::GrowOutposts(const FTownInput & Input)
 {
+    FSquareList Squares = {};
     for(size_t Index = 0; Index < Towns.size(); Index++)
     {
-        if(Towns[Index].IsOutpost())
+        FTown & Town = Towns[Index];
+        if(Town.IsOutpost())
         {
-            GrowOutpost(Towns[Index], Index, Input);
+            const FTownLand Land(Town.Position, Towns, Input.Map);
+            GrowOutpost(Town, CalculateFoodOfLand(Town, Land) + SumMineralGrowth(Index, Land, Squares, Input.Map));
         }
     }
 }
 
 
-void FTownSubsystem::GrowOutpost(FTown & Town, size_t Index, const FTownInput & Input)
+int FTownSubsystem::SumMineralGrowth(size_t Index, const FTownLand & Land, FSquareList & Squares, const ITownMap & Map) const
+{
+    const std::vector<FWorkedSquare> & Worked = Land.GetSquares();
+    std::transform(Worked.begin(), Worked.end(), Squares.begin(), [](const FWorkedSquare & Square) { return Square.Place; });
+
+    if(Index < Squares.size())
+    {
+        // Original bug: takes the square with the number of the town, again and again. When the town has fewer squares,
+        // it is one of an outpost before.
+        const FTownSquare Square = Map.GetSquare(FMapPosition{Squares[Index], Towns[Index].Position.Plane});
+        return static_cast<int>(Worked.size()) * GetOutpostGrowth(Square.Mineral);
+    }
+    // From here on the original reads any memory, so this is what it was meant to do.
+    int Growth = 0;
+    for(const FWorkedSquare & Square : Worked)
+    {
+        Growth += GetOutpostGrowth(Square.Land.Mineral);
+    }
+    return Growth;
+}
+
+
+void FTownSubsystem::GrowOutpost(FTown & Town, int GrowthFromLand) const
 {
     // Original bug: the bonus was meant for computer players, but everyone gets it.
     constexpr std::array DifficultyPercents = {100, 100, 150, 200, 400};
 
-    const FTownLand Land(Town.Position, Towns, Input.Map);
-    const FTownSquare FirstOfPlane = Input.Map.GetSquare(FMapPosition{{0, 0}, Town.Position.Plane});
-    int Growth = CalculateFoodOfLand(Town, Land) + Tables.Races[static_cast<size_t>(ToIndex(Town.Race))].OutpostGrowth;
+    int Growth = GrowthFromLand + Tables.Races[static_cast<size_t>(ToIndex(Town.Race))].OutpostGrowth;
     Growth += Town.Has(ECityEnchantment::GaiasBlessing) ? 20 : 0;
     Growth += Town.Has(ECityEnchantment::StreamOfLife) ? 10 : 0;
-    Growth += SumOutpostGrowth(Land.GetSquares(), Index, FirstOfPlane);
     Growth = (Growth * DifficultyPercents[static_cast<size_t>(Settings.Difficulty)]) / 100;
 
     if(Random.Roll(100) <= Growth)
