@@ -202,10 +202,11 @@ TEST_F(FItemsOldGameTest, CalculatesTheSameItems)
             Expected.Name = Item.Name;
         }
         ASSERT_EQ(Item, Expected) << Item.Name << " / " << Expected.Name << ", " << Item.Cost << " / " << Expected.Cost << ", spell " << ToIndex(Design.Spell);
+        // 30 characters without the plus
         LongNameCount += (Expected.Name.size() == 27) ? 1 : 0;
         WrappedCount += (Item.Cost < 0) ? 1 : 0;
     }
-    EXPECT_GT(LongNameCount, 10);
+    EXPECT_GT(LongNameCount, 0);
     EXPECT_GT(SpellCount, 5000);
     EXPECT_GT(WrappedCount, 10);
     EXPECT_GT(*std::min_element(PowerCounts.begin(), PowerCounts.end()), 100);

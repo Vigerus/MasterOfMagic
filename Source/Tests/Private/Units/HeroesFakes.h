@@ -1,6 +1,7 @@
 #ifndef TESTS_HEROES_FAKES_H
 #define TESTS_HEROES_FAKES_H
 
+#include <algorithm>
 #include <cstddef>
 #include <utility>
 #include <vector>
@@ -28,7 +29,9 @@ public:
             // Different ones, so that no loop waits for ever
             return (static_cast<int>(Asked.size()) % Sides) + 1;
         }
-        return Rolls[Asked.size() - 1];
+        const int Rolled = Rolls[Asked.size() - 1];
+        EXPECT_LE(Rolled, Sides);
+        return std::min(Rolled, Sides);
     }
 
     bool IsUsedUp() const { return Asked.size() == Rolls.size(); }
