@@ -432,12 +432,12 @@ void FTownsAgainstOldGame::CompareDamage()
         const int16_t Percent = static_cast<int16_t>(Maybe(20) ? 0 : (1 + Pick(60)));
         std::array<int16_t, NUM_BUILDINGS> OldList = {};
         const int CountBefore = _cities;
-        int ImpossibleCount = 0;
+        int OldReportCount = 0;
         bool bIsGone = false;
         Compare([&]
         {
             Apply_Damage_To_City(Slot, PopulationLost, Percent, OldList.data());
-            ImpossibleCount = g_bldg_msg_ctr;
+            OldReportCount = g_bldg_msg_ctr;
             bIsGone = (_cities < CountBefore);
         },
         [&](const FNewTowns & New)
@@ -449,7 +449,7 @@ void FTownsAgainstOldGame::CompareDamage()
                 Lost.push_back(ToIndex(Building));
             }
             EXPECT_EQ(Lost, Expected);
-            EXPECT_EQ(New.CountReports(FTownReport::EKind::ProductImpossible, Human), ImpossibleCount);
+            EXPECT_EQ(New.CountReports(FTownReport::EKind::ProductImpossible, Human), OldReportCount);
             DamagedCount += static_cast<int>(Lost.size());
         });
         DestroyedCount += bIsGone ? 1 : 0;
