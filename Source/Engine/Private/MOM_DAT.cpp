@@ -1159,7 +1159,8 @@ uint32_t SND_Spell_Music_size;  // DNE in Dasm
 // WZD dseg:9136                                                 ? BEGIN:  - Uninitialized Data ?
 
 // WZD dseg:9136
-struct s_ITEM * _ITEMS;
+const struct s_ITEM * _ITEMS;
+struct s_ITEM * _ITEMS_writable;
 
 // WZD dseg:913A
 SAMB_ptr _prefab_item_table;

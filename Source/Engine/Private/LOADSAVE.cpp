@@ -517,7 +517,7 @@ void Load_SAVE_GAM(int16_t save_gam_idx)
     file_pointer_position = stu_ftell(file_pointer);
     assert(file_pointer_position == 28600);
 
-    stu_fread(_ITEMS, NUM_ITEMS, 50, file_pointer);
+    stu_fread(_ITEMS_writable, NUM_ITEMS, 50, file_pointer);
 
     file_pointer_position = stu_ftell(file_pointer);
     assert(file_pointer_position == 35500);

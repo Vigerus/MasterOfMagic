@@ -110,7 +110,7 @@ static void Reset_Game_State(void)
 
     memset(_UNITS, POOL_SENTINEL_BYTE, (NUM_UNITS * sizeof(struct s_UNIT)));
 
-    memset(_ITEMS, POOL_SENTINEL_BYTE, (NUM_ITEMS * sizeof(struct s_ITEM)));
+    memset(_ITEMS_writable, POOL_SENTINEL_BYTE, (NUM_ITEMS * sizeof(struct s_ITEM)));
 
     /* new game doesn't init farmer_count */
     memset(_CITIES, POOL_SENTINEL_BYTE, (NUM_CITIES * sizeof(struct s_CITY)));
@@ -118,7 +118,7 @@ static void Reset_Game_State(void)
     memset(_LAIRS_writable, POOL_SENTINEL_BYTE, (NUM_LAIRS * sizeof(struct s_LAIR)));
 
     memcpy(_UNITS, units_samb_header, SAMB_HEADER_BYTES);
-    memcpy(_ITEMS, items_samb_header, SAMB_HEADER_BYTES);
+    memcpy(_ITEMS_writable, items_samb_header, SAMB_HEADER_BYTES);
     memcpy(_LAIRS_writable, lairs_samb_header, SAMB_HEADER_BYTES);
 
     OldGameBridge::TakeOverGame();

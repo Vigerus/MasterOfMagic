@@ -438,7 +438,7 @@ int16_t Print_Centered_To_Bitmap(int16_t x, int16_t y, char * string, SAMB_ptr b
 int16_t Print_Full_To_Bitmap(int16_t x, int16_t y, char * string, int16_t right_side, SAMB_ptr bitmap);
 
 // WZD s17p66
-int16_t Print_To_Bitmap_Far(int16_t x, int16_t y, char * string, SAMB_ptr bitmap);
+int16_t Print_To_Bitmap_Far(int16_t x, int16_t y, const char * string, SAMB_ptr bitmap);
 
 // WZD s17p67
 // UU_LBX_DrawRtAlgFar()

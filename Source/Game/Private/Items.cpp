@@ -22,6 +22,7 @@
 #include "SBookScr.h"
 #include "UNITTYPE.h"  /* srat_Thrown */
 #include "OldGameWizards.h"
+#include "OldGameItems.h"
 
 
 
@@ -80,20 +81,6 @@ void Player_Process_Item_Pool(int16_t player_idx, int16_t item_count, int16_t it
 }
 
 
-// WZD o109p02
-/*
-    sets 'cost' to 0
-    NOTE: Destroy_Item() sets cost to -1
-
-    ¿ 'cost' is (Base) 'Cost' ?
-    ¿ what does it mean for this to be 0 ?
-*/
-void Remove_Item(int16_t item_idx)
-{
-    _ITEMS[item_idx].cost = 0;
-}
-
-
 // WZD o109p03
 // drake178: AI_ProcessItems()
 /*
@@ -118,7 +105,7 @@ void AI_Process_Item_Pool(int16_t player_idx, int16_t item_count, int16_t item_l
         for(itr = 0; itr < item_count; itr++)
         {
 
-            Remove_Item(item_list[itr]);
+            OldGameBridge::RemoveItem(item_list[itr]);
 
         }
 
@@ -211,7 +198,7 @@ void AI_Process_Item_Pool(int16_t player_idx, int16_t item_count, int16_t item_l
 
         OldGameBridge::AddMana(player_idx, (_ITEMS[pool_list[itr]].cost / 2));
 
-        Remove_Item(pool_list[itr]);
+        OldGameBridge::RemoveItem(pool_list[itr]);
 
     }
 

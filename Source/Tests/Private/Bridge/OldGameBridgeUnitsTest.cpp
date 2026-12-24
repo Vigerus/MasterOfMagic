@@ -7,6 +7,7 @@
 
 #include "OldGameBridge.h"
 #include "OldGameHeroes.h"
+#include "OldGameItems.h"
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
@@ -41,8 +42,8 @@ void Start()
         ASSERT_NE(Type, ST_UNDEFINED);
         Hire_Hero(Player, Type, Slot, ST_FALSE);
         OldGameBridge::SetHeroGone(Player, Type);
-        _players[Player].Heroes[Slot].Items[2] = Make_Item(0, _players[Player].spellranks->AsArray(), 0);
-        _players[Player].Vault_Items[1] = Make_Item(2, _players[Player].spellranks->AsArray(), 0);
+        _players[Player].Heroes[Slot].Items[2] = OldGameBridge::MakeItem(0, Player, 0);
+        OldGameBridge::SetVaultItem(Player, 1, OldGameBridge::MakeItem(2, Player, 0));
     }
     Kill_Unit(3, kt_Normal);
     Delete_Dead_Units();

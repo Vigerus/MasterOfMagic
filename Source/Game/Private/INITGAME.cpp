@@ -353,7 +353,7 @@ void Initialize_Items(void)
     TRACE_ENTER();
     for(itr = 0; itr < NUM_ITEMS; itr++)
     {
-        _ITEMS[itr].cost = 0;
+        _ITEMS_writable[itr].cost = 0;
     }
     for(itr = 0; itr < NUM_PREFAB_ITEMS; itr++)
     {
@@ -880,10 +880,10 @@ void Init_Players(void)
         _players[itr_players].volcanoes = 0;
         _players[itr_players].Globals[ToIndex(EOverlandEnchantment::DetectMagic)] = 0;
         _players[itr_players].tax_rate = 2;
-        _players[itr_players].Vault_Items[0] = ST_UNDEFINED;
-        _players[itr_players].Vault_Items[1] = ST_UNDEFINED;
-        _players[itr_players].Vault_Items[2] = ST_UNDEFINED;
-        _players[itr_players].Vault_Items[3] = ST_UNDEFINED;
+        _players[itr_players].Vault_Items[0].Refresh(ST_UNDEFINED);
+        _players[itr_players].Vault_Items[1].Refresh(ST_UNDEFINED);
+        _players[itr_players].Vault_Items[2].Refresh(ST_UNDEFINED);
+        _players[itr_players].Vault_Items[3].Refresh(ST_UNDEFINED);
         for(itr_heroes = 0; itr_heroes < NUM_HERO_SLOTS; itr_heroes++)
         {
             _players[itr_players].Heroes[itr_heroes].unit_idx = ST_UNDEFINED;

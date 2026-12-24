@@ -44,6 +44,7 @@
 #include <stdlib.h>
 
 #include "SBookScr.h"
+#include "OldGameItems.h"
 
 
 
@@ -527,13 +528,13 @@ int16_t Cast_Spell_Overland_Do(int16_t player_idx, int16_t spell_idx, int16_t sp
                 }
                 else
                 {
-                    item_idx = Make_Item(1, _players[player_idx].spellranks->AsArray(), 1000);
+                    item_idx = OldGameBridge::MakeItem(1, player_idx, 1000);
                     _players[player_idx].casting_cost_original = _ITEMS[item_idx].cost;
                     /* OGBUG  casting_cost_remaining is never set for the AI's item: it keeps its stale value from the previous spell and is then reduced by cost_reduction (bp-8), which is never written; a remaining cost of 0 then cancels the cast below */
                     /* HACK */  cost_reduction = Stack_Garbage();  // DNE in Dasm
                     _players[player_idx].casting_cost_remaining = (_players[player_idx].casting_cost_remaining - (int16_t)(((int32_t)_players[player_idx].casting_cost_remaining * (int32_t)cost_reduction) / 100));
-                    memcpy(&_ITEMS[(136 - player_idx)], &_ITEMS[item_idx], sizeof(struct s_ITEM));
-                    Remove_Item(item_idx);
+                    memcpy(&_ITEMS_writable[(136 - player_idx)], &_ITEMS[item_idx], sizeof(struct s_ITEM));
+                    OldGameBridge::RemoveItem(item_idx);
                 }
             }
             if(spell_idx == ToIndex(ESpell::CreateArtifact))
@@ -548,13 +549,13 @@ int16_t Cast_Spell_Overland_Do(int16_t player_idx, int16_t spell_idx, int16_t sp
                 else
                 {
                     // item_idx = Make_Item(1, &_players[player_idx].spellranks[0], 30000);
-                    item_idx = Make_Item(2, _players[player_idx].spellranks->AsArray(), 30000);  /* CLAUDE */  /* REBUG */  // asm: mov ax, 2; push ax; call j_Make_Item
+                    item_idx = OldGameBridge::MakeItem(2, player_idx, 30000);  /* CLAUDE */  /* REBUG */  // asm: mov ax, 2; push ax; call j_Make_Item
                     _players[player_idx].casting_cost_original = _ITEMS[item_idx].cost;
                     /* OGBUG  casting_cost_remaining is never set for the AI's item: it keeps its stale value from the previous spell and is then reduced by cost_reduction (bp-8), which is never written; a remaining cost of 0 then cancels the cast below */
                     /* HACK */  cost_reduction = Stack_Garbage();  // DNE in Dasm
                     _players[player_idx].casting_cost_remaining = (_players[player_idx].casting_cost_remaining - (int16_t)(((int32_t)_players[player_idx].casting_cost_remaining * (int32_t)cost_reduction) / 100));
-                    memcpy(&_ITEMS[(136 - player_idx)], &_ITEMS[item_idx], sizeof(struct s_ITEM));
-                    Remove_Item(item_idx);
+                    memcpy(&_ITEMS_writable[(136 - player_idx)], &_ITEMS[item_idx], sizeof(struct s_ITEM));
+                    OldGameBridge::RemoveItem(item_idx);
                 }
             }
             if(_players[player_idx].casting_cost_remaining == 0)

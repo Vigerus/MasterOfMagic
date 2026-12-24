@@ -149,5 +149,5 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 
 **Different from the old code on purpose**
 
-- `CreateRandom` decides the number of powers by the type that was rolled. The old code asks for the type before it is rolled, so it depends on what was in memory.
+- `CreateRandom` decides the number of powers by the type that was rolled. The old code asks for the type before it is rolled, so it depends on what was in memory. While the old code lives, the bridge gives the module the same answer (`RollFourPowers`), so the game has not changed.
 - Spells from number 128 on cost what they should as spell charges. The old code reads their cost from memory before the table.

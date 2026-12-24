@@ -56,12 +56,14 @@ int GetOwnSlot(int ItemType)
 } // namespace
 
 
-FItemSubsystem::FItemSubsystem(const FItemTables & InTables, const FSpellTable & InSpells, const IWizards & InWizards, IRandom & InRandom, FIdGenerator & InIds)
+FItemSubsystem::FItemSubsystem(const FItemTables & InTables, const FSpellTable & InSpells, const IWizards & InWizards, IRandom & InRandom, FIdGenerator & InIds,
+    std::function<bool()> InRollFourPowers)
     : Tables(InTables)
     , Spells(InSpells)
     , Wizards(InWizards)
     , Random(InRandom)
     , Ids(InIds)
+    , RollFourPowers(std::move(InRollFourPowers))
 {
     assert(Tables.Prefabs.size() <= UsedPrefabs.size());
 }
@@ -87,7 +89,8 @@ FItemId FItemSubsystem::CreateRandomForBooks(int Power, const std::array<int, NU
         UsedPrefabs[*Prefab] = true;
         return Add(Tables.Prefabs[*Prefab].Item);
     }
-    return Add(Calculate(RollItemDesign(Power, CostLimit, Tables, Spells, Random)));
+    const std::optional<bool> bCanHaveFour = RollFourPowers ? std::optional(RollFourPowers()) : std::nullopt;
+    return Add(Calculate(RollItemDesign(Power, CostLimit, Tables, Spells, Random, bCanHaveFour)));
 }
 
 
@@ -202,6 +205,20 @@ bool FItemSubsystem::HasValidVaults() const
 }
 
 
+std::vector<size_t> FItemSubsystem::GetUsedPrefabs() const
+{
+    std::vector<size_t> Result;
+    for(size_t Prefab = 0; Prefab < UsedPrefabs.size(); Prefab++)
+    {
+        if(UsedPrefabs[Prefab])
+        {
+            Result.push_back(Prefab);
+        }
+    }
+    return Result;
+}
+
+
 void FItemSubsystem::TakeOver(std::vector<FItem> InItems, const std::vector<size_t> & InUsedPrefabs)
 {
     Items = std::move(InItems);
@@ -243,7 +260,8 @@ bool FitsSlot(int ItemType, int SlotType)
 }
 
 
-std::unique_ptr<IItems> CreateItems(const FItemTables & Tables, const FSpellTable & Spells, IWizards & Wizards, IRandom & Random, FIdGenerator & Ids)
+std::unique_ptr<IItems> CreateItems(const FItemTables & Tables, const FSpellTable & Spells, IWizards & Wizards, IRandom & Random, FIdGenerator & Ids,
+    std::function<bool()> RollFourPowers)
 {
-    return std::make_unique<FItemSubsystem>(Tables, Spells, Wizards, Random, Ids);
+    return std::make_unique<FItemSubsystem>(Tables, Spells, Wizards, Random, Ids, std::move(RollFourPowers));
 }

@@ -37,6 +37,7 @@
 
 #include "stu_compat.h"
 #include "OldGameWizards.h"
+#include "OldGameItems.h"
 
 
 
@@ -810,7 +811,7 @@ void Destroy_Item(void)
     if(Confirmation_Box(GUI_String_1) == ST_TRUE)
     {
         OldGameBridge::AddMana(_current_player_idx, item_cost_mana);
-        _ITEMS[m_cursor_item_idx].cost = -1;  // NOTE:  Remove_Item() sets cost to 0
+        OldGameBridge::RemoveItem(m_cursor_item_idx);
         m_item_slot_idx = -1;
         m_cursor_item_idx = -1;
         Set_Mouse_List(1, mouse_list_default);
@@ -836,6 +837,18 @@ static int16_t Move_Item_Hero_Slot_Type(int16_t player_idx, int16_t hero_slot_id
     return slot_type;
 }
 
+static void Put_Item_In_Slot(int16_t hero_slot_idx, int16_t item_slot_idx, int16_t item_idx)
+{
+    if(hero_slot_idx == VAULT_HERO_SLOT_IDX)
+    {
+        OldGameBridge::SetVaultItem(_current_player_idx, item_slot_idx, item_idx);
+    }
+    else
+    {
+        _players[_current_player_idx].Heroes[hero_slot_idx].Items[item_slot_idx] = item_idx;
+    }
+}
+
 // WZD o75p08
 /*
     only called from Item_Screen()
@@ -857,17 +870,13 @@ item_slot_idx: {0,1,2} or {0,1,2,3}  Hero Item Slot Index or Vault Item Slot Ind
 void Move_Item(int16_t hero_slot_idx, int16_t item_slot_idx)
 {
     int16_t item_pickup = 0;
-    int16_t * item_slots_ptr = NULL;  // Item Slots
+    int16_t old_item_idx = 0;       // in the slot
     int16_t can_equip = 0;
 
-    if(hero_slot_idx == VAULT_HERO_SLOT_IDX)
-    {
-        item_slots_ptr = &_players[_current_player_idx].Vault_Items[0];
-    }
-    else
-    {
-        item_slots_ptr = &_players[_current_player_idx].Heroes[hero_slot_idx].Items[0];
-    }
+    old_item_idx = (hero_slot_idx == VAULT_HERO_SLOT_IDX)
+        ? (int16_t)_players[_current_player_idx].Vault_Items[item_slot_idx]
+        : _players[_current_player_idx].Heroes[hero_slot_idx].Items[item_slot_idx];
+
 
     /*
         Is there an item on the mouse cursor?  (item_idx for _ITEMS[])
@@ -877,13 +886,13 @@ void Move_Item(int16_t hero_slot_idx, int16_t item_slot_idx)
     if(m_cursor_item_idx == ST_UNDEFINED)
     {
 
-        if(item_slots_ptr[item_slot_idx] > ST_UNDEFINED)
+        if(old_item_idx > ST_UNDEFINED)
         {
             item_pickup = ST_TRUE;
             
             if(hero_slot_idx != VAULT_HERO_SLOT_IDX)
             {
-                if(Check_Wont_Drown(hero_slot_idx, item_slots_ptr[item_slot_idx]) == ST_FALSE)
+                if(Check_Wont_Drown(hero_slot_idx, old_item_idx) == ST_FALSE)
                 {
                     item_pickup = ST_FALSE;
                 }
@@ -892,8 +901,8 @@ void Move_Item(int16_t hero_slot_idx, int16_t item_slot_idx)
             if(item_pickup == ST_TRUE)
             {
                 m_item_slot_idx = hero_slot_idx;
-                m_cursor_item_idx = item_slots_ptr[item_slot_idx];
-                item_slots_ptr[item_slot_idx] = ST_UNDEFINED;
+                m_cursor_item_idx = old_item_idx;
+                Put_Item_In_Slot(hero_slot_idx, item_slot_idx, ST_UNDEFINED);
                 Set_Mouse_List(1, mouse_list_none);
             }
 
@@ -911,7 +920,7 @@ void Move_Item(int16_t hero_slot_idx, int16_t item_slot_idx)
         // DEDU  are these two code paths effectively, exactly the same?
         // mayhap, they were doing that thing they do where a positive or negative value is meaninful - like a 'type'?
 
-        if(item_slots_ptr[item_slot_idx] < 0)
+        if(old_item_idx < 0)
         {
             /* OGBUG  the hero slot types are read from _players[[_human_player_idx]] only here; the Bow and equality tests below, and all three in the occupied-slot branch, read _players[0] (no player index); and for the vault (hero_slot_idx 6) every one reads Heroes[6], one record past the table (s_WIZARD + 0x76 + 6 * 0x1C, inside Dipl) - reads only, the vault takes any item */
 
@@ -962,7 +971,7 @@ void Move_Item(int16_t hero_slot_idx, int16_t item_slot_idx)
                 can_equip = ST_TRUE;
             }
 
-            if(_ITEMS[m_cursor_item_idx].Slot_Type == _ITEMS[item_slots_ptr[item_slot_idx]].Slot_Type)
+            if(_ITEMS[m_cursor_item_idx].Slot_Type == _ITEMS[old_item_idx].Slot_Type)
             {
                 can_equip = ST_TRUE;
             }
@@ -1008,10 +1017,10 @@ void Move_Item(int16_t hero_slot_idx, int16_t item_slot_idx)
             if(
                 (hero_slot_idx != VAULT_HERO_SLOT_IDX)
                 &&
-                (item_slots_ptr[item_slot_idx] > ST_UNDEFINED)  /* ¿ BUG: couldn't/shouldn't be here if there is no item in the item slot ? */
+                (old_item_idx > ST_UNDEFINED)  /* ¿ BUG: couldn't/shouldn't be here if there is no item in the item slot ? */
             )
             {
-                if(Check_Wont_Drown(hero_slot_idx, item_slots_ptr[item_slot_idx]) == ST_FALSE)
+                if(Check_Wont_Drown(hero_slot_idx, old_item_idx) == ST_FALSE)
                 {
                     item_pickup = ST_FALSE;
                     can_equip = ST_FALSE;
@@ -1065,13 +1074,13 @@ void Move_Item(int16_t hero_slot_idx, int16_t item_slot_idx)
                 OR
                 exchange the item in the cursor item slot with the item in the hero or vault item slot
             */
-            if(item_slots_ptr[item_slot_idx] < 0)
+            if(old_item_idx < 0)
             {
                 if(can_equip == ST_TRUE)
                 {
                     m_item_slot_idx = ST_UNDEFINED;
 
-                    item_slots_ptr[item_slot_idx] = m_cursor_item_idx;
+                    Put_Item_In_Slot(hero_slot_idx, item_slot_idx, m_cursor_item_idx);
                     
                     m_cursor_item_idx = ST_UNDEFINED;
                     
@@ -1084,7 +1093,8 @@ void Move_Item(int16_t hero_slot_idx, int16_t item_slot_idx)
                 {
                     Set_Mouse_List(1, mouse_list_none);
 
-                    Swap_Short(&item_slots_ptr[item_slot_idx], &m_cursor_item_idx);
+                    Put_Item_In_Slot(hero_slot_idx, item_slot_idx, m_cursor_item_idx);
+                    m_cursor_item_idx = old_item_idx;
 
                     m_item_slot_idx = hero_slot_idx;
                 }

@@ -50,6 +50,7 @@
 #include <string.h>
 
 #include "OverSpel.h"
+#include "OldGameItems.h"
 
 
 
@@ -1357,7 +1358,7 @@ void Cast_Spell_Overland(int16_t player_idx)
 
                         Summon_Animation(-1, 3, player_idx);
 
-                        item_list[0] = Activate_Item(MAX_ITEM_COUNT);
+                        item_list[0] = OldGameBridge::AddItem(MAX_ITEM_COUNT);
 
                         Process_Item_Pool(1, &item_list[0]);
 
@@ -1365,7 +1366,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                     else
                     {
 
-                        item_list[0] = Activate_Item((136 - player_idx));
+                        item_list[0] = OldGameBridge::AddItem(136 - player_idx);
 
                         Player_Process_Item_Pool(player_idx, 1, &item_list[0]);
 

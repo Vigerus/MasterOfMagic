@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstddef>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -54,8 +55,11 @@ public:
     virtual FVault GetVault(FWizardId Wizard) const = 0;
     virtual void SetVaultItem(FWizardId Wizard, int Slot, FItemId Item) = 0;
 
+    // Indexes in FItemTables::Prefabs, those that will not come again
+    virtual std::vector<size_t> GetUsedPrefabs() const = 0;
+    virtual int GetCount() const = 0;
+
     // Only for the old code, which loads and starts games: replaces all items. The vaults are empty afterwards.
-    // UsedPrefabs: indexes in FItemTables::Prefabs, those that will not come again
     virtual void TakeOver(std::vector<FItem> Items, const std::vector<size_t> & UsedPrefabs) = 0;
 
     virtual void Serialize(FArchive & Archive) = 0;
@@ -65,6 +69,9 @@ public:
 bool FitsSlot(int ItemType, int SlotType);
 
 // The tables must live as long as the result.
-std::unique_ptr<IItems> CreateItems(const FItemTables & Tables, const FSpellTable & Spells, IWizards & Wizards, IRandom & Random, FIdGenerator & Ids);
+// RollFourPowers: whether a random item can have four powers instead of three. The original decides it by what is in memory, so the old code gives
+// its answer here. Without it the type of the item decides.
+std::unique_ptr<IItems> CreateItems(const FItemTables & Tables, const FSpellTable & Spells, IWizards & Wizards, IRandom & Random, FIdGenerator & Ids,
+    std::function<bool()> RollFourPowers = {});
 
 #endif // UNITS_I_ITEMS_H

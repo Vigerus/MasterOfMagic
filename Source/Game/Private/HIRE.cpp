@@ -41,6 +41,7 @@
 
 #include "HIRE.h"
 #include "OldGameHeroes.h"
+#include "OldGameItems.h"
 
 
 
@@ -284,7 +285,7 @@ void Merchant_Popup(void)
 
         if(input_field_idx == merchant_reject_button)
         {
-            Remove_Item(GUI_InHeroNaming);
+            OldGameBridge::RemoveItem(GUI_InHeroNaming);
             leave_screen = ST_TRUE;
         }
 

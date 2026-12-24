@@ -14,7 +14,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - It has the old functions behind the new interfaces (`CreateUnits()`, `CreateBattles()`), so a new module can run on a real world before the modules it needs are converted.
 - `Connect()` gives it the one pointer to the session. `FGameInstance` calls it (`FOldGame` in the tests). It is the only one allowed, and only for old code.
 
-**A connected module owns its data, and the old global is a window onto it.** So far these are `_players` with the module Wizards, `_LAIRS` with World, and `_HEROES2` with Units. For `_players`:
+**A connected module owns its data, and the old global is a window onto it.** So far these are `_players` with the module Wizards, `_LAIRS` with World, and `_HEROES2`, `_ITEMS` and the vaults in `_players` with Units. For `_players`:
 
 - The fields have the type `TOldWizardField` (Engine, `OldWizardField.h`) and are used as before. Reading reads the window. Writing goes to the module at once.
 - `OldGameBridge::GetWizards()` is the module. What is changed through it is in the window at once, too. Never change the module of the session past it while old code runs.
@@ -27,6 +27,8 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 `_LAIRS` is `const`, because hardly anything writes it: changes go through `OldGameLairs.h`. `End_Of_Combat()` writes the surviving guards into `_LAIRS_writable`, and the module takes them from there at the end of the battle. `AreLairsInStep()` checks both.
 
 `_HEROES2` is `const` in the same way: changes go through `OldGameHeroes.h`, `AreHeroesInStep()` checks both. Only creating a new game (`Init_Heroes`) and loading write it directly, before `TakeOverGame()`. The names of lost heroes (`hero_names_table`) are written by the same functions.
+
+`_ITEMS` is `const`, and the vaults have a type that can only be read (`TOldReadOnlyField`): changes go through `OldGameItems.h`, `AreItemsInStep()` checks all of it. Slots are used again, IDs never, so the bridge keeps a table of which item is in which slot (`ToItemId()`, `ToItemSlot()`). Loading numbers them anew. The slots from 132 on are drafts that old code writes with `_ITEMS_writable`; `AddItem()` makes an item of one.
 
 `OldGameBridge::CreateSession()` gives the session the modules that are still old code (`FOldModules` in Session), so a connected module can use them. When another module is connected, it goes out of there.
 

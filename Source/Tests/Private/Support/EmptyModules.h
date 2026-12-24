@@ -10,6 +10,8 @@
 class FEmptyItems : public IItems
 {
 public:
+    std::vector<size_t> GetUsedPrefabs() const override { return {}; }
+    int GetCount() const override { return 0; }
     FItemId CreateRandom(int, FWizardId, int) override { return {}; }
     FItemId CreateRandomForBooks(int, const std::array<int, NUM_MAGIC_TYPES> &, int) override { return {}; }
     void TakeOver(std::vector<FItem>, const std::vector<size_t> &) override {}

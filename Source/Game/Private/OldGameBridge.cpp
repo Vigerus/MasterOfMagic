@@ -285,6 +285,7 @@ void OldGameBridge::TakeOverGame()
     if(Session != nullptr)
     {
         Session->GetWizards().TakeOver(ReadWizards());
+        TakeOverItems();
         Session->GetHeroes().Clear();
         for(const FWizardId Wizard : Session->GetWizards().GetAll())
         {
@@ -575,6 +576,7 @@ std::unique_ptr<ISession> OldGameBridge::CreateSession(const FStaticData & Data,
     OldModules.Units = CreateUnits();
     OldModules.Heroes = CreateHeroes();
     OldModules.Items = CreateItems();
+    OldModules.RollFourPowers = RollFourPowers;
     OldModules.Spells = CreateSpells();
     OldModules.Battles = CreateBattles();
     return ::CreateSession(Data, Settings, Seed, std::move(OldModules));

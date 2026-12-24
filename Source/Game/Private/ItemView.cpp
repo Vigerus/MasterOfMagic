@@ -292,7 +292,7 @@ void Draw_Item_Icon_With_Enchantment_Outline(int16_t item_idx, SAMB_ptr item_ico
 {
     uint32_t item_powers = 0;
     int16_t magic_realm = 0;
-    struct s_ITEM * item_ptr = NULL;
+    const struct s_ITEM * item_ptr = NULL;
 
     Draw_Picture_To_Bitmap(item_icons_seg[_ITEMS[item_idx].icon_idx], scratch_bitmap_seg);
 

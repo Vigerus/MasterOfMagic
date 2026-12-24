@@ -1,6 +1,7 @@
 #ifndef MOM_DATA_H
 #define MOM_DATA_H
 
+#include "OldReadOnlyField.h"
 #include "OldWizardField.h"
 #include "Input.h"
 #include "MOM_DEF.h"
@@ -593,7 +594,7 @@ struct s_WIZARD
 
     /* 0076 */ struct s_OWNED_HERO Heroes[NUM_HEROES];  /* indexed by s_UNIT.hero_slot_idx */
     /* 011E */ uint16_t Unknown_11Eh;
-    /* 0120 */ int16_t  Vault_Items[NUM_VAULT_ITEM_SLOTS];  /* ¿ index into _ITEMS ? YES */ /* referenced as Hero Slot Index #6 */ /* same data type as Heroes.Items[] */
+    /* 0120 */ TOldReadOnlyField<int16_t>  Vault_Items[NUM_VAULT_ITEM_SLOTS];  /* ¿ index into _ITEMS ? YES */ /* referenced as Hero Slot Index #6 */ /* same data type as Heroes.Items[] */
 
     /* 0128 */ struct s_WIZ_DIPL Dipl;
 
@@ -2154,7 +2155,10 @@ extern uint32_t SND_Spell_Music_size;  // DNE in Dasm
 // but there is nothing of the sort in WZD
 
 // WZD dseg:9136
-extern struct s_ITEM * _ITEMS;
+// The items belong to the module Units now (OldGameItems.h in Game), this is only for reading.
+extern const struct s_ITEM * _ITEMS;
+// For items that are still being made (from LAST_ACTIVE_ITEM_IDX on), new games, loading and OldGameBridge
+extern struct s_ITEM * _ITEMS_writable;
 
 // WZD dseg:913A
 extern SAMB_ptr _prefab_item_table;

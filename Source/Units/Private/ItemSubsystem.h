@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstddef>
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -11,7 +12,8 @@
 class FItemSubsystem final : public IItems
 {
 public:
-    FItemSubsystem(const FItemTables & InTables, const FSpellTable & InSpells, const IWizards & InWizards, IRandom & InRandom, FIdGenerator & InIds);
+    FItemSubsystem(const FItemTables & InTables, const FSpellTable & InSpells, const IWizards & InWizards, IRandom & InRandom, FIdGenerator & InIds,
+        std::function<bool()> InRollFourPowers);
 
     FItemId CreateRandom(int Power, FWizardId Wizard, int CostLimit) override;
     FItemId CreateRandomForBooks(int Power, const std::array<int, NUM_MAGIC_TYPES> & Books, int CostLimit) override;
@@ -23,6 +25,8 @@ public:
     FVault GetVault(FWizardId Wizard) const override;
     void SetVaultItem(FWizardId Wizard, int Slot, FItemId Item) override;
 
+    std::vector<size_t> GetUsedPrefabs() const override;
+    int GetCount() const override { return static_cast<int>(Items.size()); }
     void TakeOver(std::vector<FItem> InItems, const std::vector<size_t> & InUsedPrefabs) override;
 
     void Serialize(FArchive & Archive) override;
@@ -46,6 +50,7 @@ private:
     const IWizards & Wizards;
     IRandom & Random;
     FIdGenerator & Ids;
+    std::function<bool()> RollFourPowers;
 
     std::vector<FItem> Items;                               // in the order they were added
     std::vector<FWizardVault> Vaults;                       // only of wizards who put something in

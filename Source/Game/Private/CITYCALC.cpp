@@ -41,6 +41,7 @@
 #include "CITYCALC.h"
 #include "OldGameWizards.h"
 #include "OldGameHeroes.h"
+#include "OldGameItems.h"
 
 
 
@@ -633,7 +634,7 @@ void Kill_Unit(int16_t unit_idx, int16_t kill_type)
                 if(_players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].Items[itr] > ST_UNDEFINED)
                 {
 
-                    Remove_Item(_players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].Items[itr]);
+                    OldGameBridge::RemoveItem(_players[_UNITS[unit_idx].owner_idx].Heroes[_UNITS[unit_idx].Hero_Slot].Items[itr]);
 
                 }
 

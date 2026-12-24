@@ -21,6 +21,7 @@
 
 #include "OldGameBridge.h"
 #include "OldGameHeroes.h"
+#include "OldGameItems.h"
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
@@ -81,7 +82,7 @@ public:
     {
         RestoreBytes(Units, _UNITS);
         RestoreBytes(Players, _players);
-        RestoreBytes(Items, _ITEMS);
+        RestoreBytes(Items, _ITEMS_writable);
         RestoreBytes(HeroNames, hero_names_table);
         RestoreBytes(Cities, _CITIES);
         for(size_t Player = 0; Player < Heroes.size(); Player++)
@@ -237,11 +238,11 @@ protected:
                 _HEROES2_writable[Player]->heroes[Type].abilities = static_cast<uint32_t>(Dice()) & static_cast<uint32_t>(Dice());
                 for(int16_t & Item : _players[Player].Heroes[Slot].Items)
                 {
-                    Item = Maybe(60) ? Make_Item(0, _players[Player].spellranks->AsArray(), 0) : static_cast<int16_t>(ST_UNDEFINED);
+                    Item = Maybe(60) ? OldGameBridge::MakeItem(0, Player, 0) : static_cast<int16_t>(ST_UNDEFINED);
                     if(Item != ST_UNDEFINED)
                     {
-                        _ITEMS[Item].powers = static_cast<uint32_t>(Dice()) & static_cast<uint32_t>(Dice()) & static_cast<uint32_t>(Dice());
-                        _ITEMS[Item].moves2 = static_cast<int8_t>(Pick(3) * 2);
+                        _ITEMS_writable[Item].powers = static_cast<uint32_t>(Dice()) & static_cast<uint32_t>(Dice()) & static_cast<uint32_t>(Dice());
+                        _ITEMS_writable[Item].moves2 = static_cast<int8_t>(Pick(3) * 2);
                     }
                 }
             }
@@ -964,9 +965,12 @@ TEST_P(FUnitsAgainstOldGame, EveryTurn)
     for(int Turn = 1; Turn <= 60; Turn++)
     {
         SCOPED_TRACE("turn " + std::to_string(Turn));
+        // Restoring numbers the items anew, so they get these numbers before anything is read.
+        OldGameBridge::TakeOverGame();
         CompareAll();
         const FOldState Before;
         AddWhatIsRare();
+        OldGameBridge::TakeOverGame();
         CompareAll();
         Before.Restore();
         if(HasFailure())

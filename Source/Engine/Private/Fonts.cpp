@@ -2111,7 +2111,7 @@ int16_t Print_Full_To_Bitmap(int16_t x, int16_t y, char * string, int16_t right_
 ; returns the next X coordinate to draw to
 */
 // int16_t LBX_DrawFarString(int16_t x, int16_t y, ofst_t src_ofst, sgmt_t src_sgmt, SAMB_ptr bitmap)
-int16_t Print_To_Bitmap_Far(int16_t x, int16_t y, char * string, SAMB_ptr bitmap)
+int16_t Print_To_Bitmap_Far(int16_t x, int16_t y, const char * string, SAMB_ptr bitmap)
 {
     int16_t next_x;  // DNE in Dasm
     // TODO  String_Copy_Far(near_buffer, 0, src_ofst, src_sgmt);

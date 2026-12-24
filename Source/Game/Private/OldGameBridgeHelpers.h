@@ -21,11 +21,9 @@ inline int16_t ToShortIndex(FWizardId Wizard)
     return static_cast<int16_t>(ToPlayerIndex(Wizard));
 }
 
-// Index in _ITEMS
-inline int16_t ToItemSlot(FItemId Item)
-{
-    return static_cast<int16_t>(static_cast<int32_t>(Item.GetValue()) - 1);
-}
+// Index in _ITEMS, ST_UNDEFINED for none
+int16_t ToItemSlot(FItemId Item);
+FItemId ToItemId(int Slot);
 
 inline FMapPosition MakePosition(int X, int Y, int Plane)
 {
@@ -33,6 +31,9 @@ inline FMapPosition MakePosition(int X, int Y, int Plane)
 }
 
 FItem ReadItemAt(int Slot);     // of _ITEMS
+void TakeOverItems();           // after the wizards
+bool RollFourPowers();
+bool AreVaultsInStep();
 
 // In the module and in _HEROES2
 void ChangeHero(FWizardId Wizard, EUnitType Type, const FHero & Hero);

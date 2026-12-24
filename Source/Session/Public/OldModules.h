@@ -1,6 +1,7 @@
 #ifndef SESSION_OLD_MODULES_H
 #define SESSION_OLD_MODULES_H
 
+#include <functional>
 #include <memory>
 
 #include "IBattles.h"
@@ -19,7 +20,8 @@ struct FOldModules
     std::unique_ptr<IWizards> Wizards;      // the module of the session itself, which also keeps _players in step
     std::unique_ptr<IUnits> Units;
     std::unique_ptr<IHeroes> Heroes;        // as Wizards, with _HEROES2
-    std::unique_ptr<IItems> Items;
+    std::unique_ptr<IItems> Items;          // as Wizards, with _ITEMS and the vaults
+    std::function<bool()> RollFourPowers;   // see CreateItems()
     std::unique_ptr<ISpells> Spells;
     std::unique_ptr<IBattles> Battles;
 };

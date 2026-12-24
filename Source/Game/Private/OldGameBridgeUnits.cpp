@@ -15,8 +15,6 @@
 #include "stu_compat.h"
 
 #include "CITYCALC.h"
-#include "ItemMake.h"
-#include "Items.h"
 #include "MainScr.h"
 #include "NewGame.h"
 #include "NEXTTURN.h"
@@ -44,17 +42,11 @@ constexpr size_t HeroNameLength = 13;       // in NAMES.LBX
 constexpr uint8_t WeaponMask = 0x03;
 
 constexpr size_t SlotOf(FUnitId Unit) { return Unit.GetValue() - 1; }
-constexpr size_t SlotOf(FItemId Item) { return Item.GetValue() - 1; }
 
 int16_t ToShortSlot(FUnitId Unit)
 {
     assert(Unit.IsValid() && (SlotOf(Unit) < static_cast<size_t>(_units)));
     return static_cast<int16_t>(SlotOf(Unit));
-}
-
-FItemId ToItemId(int Slot)
-{
-    return (Slot >= 0) ? FItemId(static_cast<uint32_t>(Slot + 1)) : FItemId();
 }
 
 s_HERO & OldHero(FWizardId Wizard, EUnitType Type)
@@ -74,68 +66,6 @@ std::vector<int16_t> ToSlots(const std::vector<FUnitId> & Units)
     std::transform(Units.begin(), Units.end(), std::back_inserter(Slots), ToShortSlot);
     return Slots;
 }
-
-FItem ReadItem(const s_ITEM & Old)
-{
-    FItem Item;
-    Item.Name = ToString(Old.name);
-    Item.Icon = Old.icon_idx;
-    Item.Type = Old.type;
-    Item.Cost = Old.cost;
-    Item.Attack = Old.attack;
-    Item.ToHit = Old.tohit;
-    Item.Defense = Old.defense;
-    Item.Moves = Old.moves2;
-    Item.Resistance = Old.resistance;
-    Item.SpellSkill = Old.spell_skill;
-    Item.SpellSave = Old.spell_save;
-    Item.Powers = Old.powers;
-    Item.Spell = static_cast<ESpell>(static_cast<uint8_t>(Old.embed_spell_idx));
-    Item.SpellCharges = Old.embed_spell_cnt;
-    return Item;
-}
-
-// As Create_Item_Record() does
-int GetSlotType(int ItemType)
-{
-    switch(ItemType)
-    {
-        case it_Bow:
-            return ist_Bow_Slot;
-        case it_Staff:
-        case it_Wand:
-            return ist_Staff_Slot;
-        case it_Misc:
-            return ist_Misc_Slot;
-        case it_Shield:
-        case it_Chainmail:
-        case it_Platemail:
-            return ist_Armor_Slot;
-        default:
-            return ist_Sword_Slot;
-    }
-}
-
-void WriteItem(const FItem & Item, s_ITEM & Old)
-{
-    std::memset(&Old, 0, sizeof(Old));
-    stu_strncpy(Old.name, Item.Name.c_str(), sizeof(Old.name) - 1);
-    Old.icon_idx = static_cast<int16_t>(Item.Icon);
-    Old.Slot_Type = static_cast<int8_t>(GetSlotType(Item.Type));
-    Old.type = static_cast<int8_t>(Item.Type);
-    Old.cost = static_cast<int16_t>(Item.Cost);
-    Old.attack = static_cast<int8_t>(Item.Attack);
-    Old.tohit = static_cast<int8_t>(Item.ToHit);
-    Old.defense = static_cast<int8_t>(Item.Defense);
-    Old.moves2 = static_cast<int8_t>(Item.Moves);
-    Old.resistance = static_cast<int8_t>(Item.Resistance);
-    Old.spell_skill = static_cast<int8_t>(Item.SpellSkill);
-    Old.spell_save = static_cast<int8_t>(Item.SpellSave);
-    Old.powers = Item.Powers;
-    Old.embed_spell_idx = static_cast<int8_t>(ToIndex(Item.Spell));
-    Old.embed_spell_cnt = static_cast<int16_t>(Item.SpellCharges);
-}
-
 
 class FOldUnits final : public IUnits
 {
@@ -318,75 +248,6 @@ public:
 };
 
 
-class FOldItems final : public IItems
-{
-public:
-    FItemId CreateRandom(int Power, FWizardId Wizard, int CostLimit) override
-    {
-        return ToItemId(Make_Item(static_cast<int16_t>(Power), _players[ToPlayerIndex(Wizard)].spellranks->AsArray(), static_cast<int16_t>(CostLimit)));
-    }
-
-    FItemId CreateRandomForBooks(int Power, const std::array<int, NUM_MAGIC_TYPES> & Books, int CostLimit) override
-    {
-        std::array<int16_t, NUM_MAGIC_TYPES> OldBooks;
-        std::transform(Books.begin(), Books.end(), OldBooks.begin(), [](int Count) { return static_cast<int16_t>(Count); });
-        return ToItemId(Make_Item(static_cast<int16_t>(Power), OldBooks.data(), static_cast<int16_t>(CostLimit)));
-    }
-
-    void TakeOver(std::vector<FItem>, const std::vector<size_t> &) override { NotConnected(0); }
-
-    FItemId Add(const FItem & Item) override
-    {
-        WriteItem(Item, _ITEMS[RANDOM_ITEM_IDX]);
-        return ToItemId(Activate_Item(RANDOM_ITEM_IDX));
-    }
-
-    void Remove(FItemId Item) override { Remove_Item(ToItemSlot(Item)); }
-
-    const FItem * Find(FItemId Item) const override
-    {
-        if(!Item.IsValid() || (SlotOf(Item) >= Copies.size()) || (_ITEMS[SlotOf(Item)].cost <= 0))
-        {
-            return nullptr;
-        }
-        FItem & Copy = Copies[SlotOf(Item)];
-        Copy = ReadItem(_ITEMS[SlotOf(Item)]);
-        Copy.Id = Item;
-        return &Copy;
-    }
-
-    FItem Calculate(const FItemDesign & Design) const override
-    {
-        assert(Design.Powers.size() <= NUM_ITEM_POWERS);
-        s_ITEM & Old = _ITEMS[RANDOM_ITEM_IDX];
-        std::memset(&Old, 0, sizeof(Old));
-        Old.embed_spell_idx = static_cast<int8_t>(ToIndex(Design.Spell));
-        Old.embed_spell_cnt = static_cast<int16_t>(Design.SpellCharges);
-
-        std::array<int16_t, NUM_ITEM_POWERS> Powers;
-        Powers.fill(-2);
-        std::transform(Design.Powers.begin(), Design.Powers.end(), Powers.begin(), [](int Power) { return static_cast<int16_t>(Power); });
-        Make_Item_From_Powers(RANDOM_ITEM_IDX, static_cast<int16_t>(Design.Type), static_cast<int16_t>(Design.Icon), Powers.data());
-        return ReadItem(Old);
-    }
-
-    FVault GetVault(FWizardId Wizard) const override
-    {
-        FVault Vault;
-        std::transform(std::begin(Old(Wizard).Vault_Items), std::end(Old(Wizard).Vault_Items), Vault.begin(), ToItemId);
-        return Vault;
-    }
-
-    void SetVaultItem(FWizardId Wizard, int Slot, FItemId Item) override { Old(Wizard).Vault_Items[Slot] = ToItemSlot(Item); }
-
-    void Serialize(FArchive &) override { NotConnected(0); }
-
-private:
-    static s_WIZARD & Old(FWizardId Wizard) { return _players[ToPlayerIndex(Wizard)]; }
-
-    mutable std::array<FItem, LAST_ACTIVE_ITEM_IDX> Copies;
-};
-
 } // namespace
 
 
@@ -455,40 +316,6 @@ FHeroTypeTable OldGameBridge::MakeHeroTypeTable()
         Table.push_back(Info);
     }
     return Table;
-}
-
-
-FItemTables OldGameBridge::MakeItemTables()
-{
-    FItemTables Tables;
-
-    std::vector<s_ITEM_POWER> OldPowers(NUM_ITEM_POWER_RECORDS);
-    static_assert(sizeof(s_ITEM_POWER) == SZ_ITEM_POWER_RECORD);
-    static char PowersFile[] = "ITEMPOW";
-    LBX_Load_Data_Static(PowersFile, 0, reinterpret_cast<SAMB_ptr>(OldPowers.data()), 0, NUM_ITEM_POWER_RECORDS, SZ_ITEM_POWER_RECORD);
-    for(const s_ITEM_POWER & Old : OldPowers)
-    {
-        Tables.Powers.push_back({ToString(Old.name), static_cast<uint16_t>(Old.item_types), Old.cost, Old.type, Old.powers});
-    }
-
-    std::vector<s_ITEM_DATA> OldPrefabs(NUM_PREFAB_ITEMS);
-    static_assert(sizeof(s_ITEM_DATA) == 56);
-    static char PrefabsFile[] = "ITEMDATA";
-    LBX_Load_Data_Static(PrefabsFile, 0, reinterpret_cast<SAMB_ptr>(OldPrefabs.data()), 0, NUM_PREFAB_ITEMS, sizeof(s_ITEM_DATA));
-    for(s_ITEM_DATA & Old : OldPrefabs)
-    {
-        // As Add_Item() does
-        Old.moves = static_cast<int8_t>(Old.moves * 2);
-        s_ITEM OldItem;
-        std::memcpy(&OldItem, &Old, sizeof(OldItem));
-
-        FPrefabItem Prefab;
-        Prefab.Item = ReadItem(OldItem);
-        std::copy(std::begin(Old.spellranks), std::end(Old.spellranks), Prefab.Books.begin());
-        Prefab.bHasSpecialPowers = (Old.flag != 0);
-        Tables.Prefabs.push_back(Prefab);
-    }
-    return Tables;
 }
 
 
@@ -692,42 +519,6 @@ void OldGameBridge::WriteHero(FWizardId Wizard, EUnitType Type, const FHero & He
 }
 
 
-FItem OldGameBridge::ReadItemAt(int Slot)
-{
-    FItem Item = ReadItem(_ITEMS[Slot]);
-    Item.Id = ToItemId(Slot);
-    return Item;
-}
-
-
-std::vector<FItem> OldGameBridge::ReadItems()
-{
-    std::vector<FItem> Items;
-    for(int Slot = 0; Slot < LAST_ACTIVE_ITEM_IDX; Slot++)
-    {
-        if(_ITEMS[Slot].cost > 0)
-        {
-            Items.push_back(ReadItemAt(Slot));
-        }
-    }
-    return Items;
-}
-
-
-void OldGameBridge::WriteItems(const std::vector<FItem> & Items)
-{
-    for(int Slot = 0; Slot < LAST_ACTIVE_ITEM_IDX; Slot++)
-    {
-        _ITEMS[Slot].cost = 0;
-    }
-    for(const FItem & Item : Items)
-    {
-        assert(Item.Id.IsValid() && (SlotOf(Item.Id) < LAST_ACTIVE_ITEM_IDX));
-        WriteItem(Item, _ITEMS[SlotOf(Item.Id)]);
-    }
-}
-
-
 std::unique_ptr<IUnits> OldGameBridge::CreateUnits()
 {
     return std::make_unique<FOldUnits>();
@@ -737,10 +528,4 @@ std::unique_ptr<IUnits> OldGameBridge::CreateUnits()
 std::unique_ptr<IHeroes> OldGameBridge::CreateHeroes()
 {
     return std::make_unique<FLinkedHeroes>();
-}
-
-
-std::unique_ptr<IItems> OldGameBridge::CreateItems()
-{
-    return std::make_unique<FOldItems>();
 }

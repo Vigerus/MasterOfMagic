@@ -5,6 +5,7 @@
 
 #include "OldGameBridge.h"
 #include "OldGameHeroes.h"
+#include "OldGameItems.h"
 #include "OldGameLairs.h"
 
 #include "Support/ExpectedText.h"
@@ -32,6 +33,7 @@ TEST_P(FRecordedGame, SameWorldAsBefore)
         ASSERT_TRUE(OldGameBridge::AreWizardsInStep()) << "after turn " << Turn;
         ASSERT_TRUE(OldGameBridge::AreLairsInStep()) << "after turn " << Turn;
         ASSERT_TRUE(OldGameBridge::AreHeroesInStep()) << "after turn " << Turn;
+        ASSERT_TRUE(OldGameBridge::AreItemsInStep()) << "after turn " << Turn;
         if((Turn % 10) == 0)
         {
             Text << "\n" << FOldGame::DescribeWorld();

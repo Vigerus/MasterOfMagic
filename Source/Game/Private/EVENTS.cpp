@@ -45,6 +45,7 @@
 #include <string.h>
 
 #include "stu_compat.h"
+#include "OldGameItems.h"
 
 
 
@@ -546,7 +547,7 @@ void Determine_Event(void)
         {
             events_table->Gift_Status = 1;
             events_table->Gift_Player = player_idx;
-            events_table->Gift_Data = Make_Item(2, _players[player_idx].spellranks->AsArray(), 0);
+            events_table->Gift_Data = OldGameBridge::MakeItem(2, player_idx, 0);
         } break;
         case et_Disjunction:
         {

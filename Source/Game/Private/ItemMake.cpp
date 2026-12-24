@@ -74,14 +74,6 @@ static int16_t Itam_Make_Screen_Build_Weapon_Powers_List(int16_t player_idx, int
 static void Draw_Item_Make_Spellbook_Popup(void);
 // WZD o115p12
 static int16_t Item_Make_Spellbook_Popup(void);
-// WZD o115p13
-static int16_t Add_Item(int16_t itemdata_idx);
-// WZD o115p14
-int16_t Activate_Item(int16_t old_item_idx);
-// WZD o115p15
-static void Create_Random_Item(int16_t Power, int16_t Value);
-// WZD o115p16
-int16_t Make_Item(int16_t Power, const int16_t spellranks[], int16_t Value);
 
 
 
@@ -118,21 +110,6 @@ struct s_ITEM_TYPE_ICONS_ENTRY ITEM_IconRanges[10] =
     {47, 8},
     {55, 7}
 };
-// WZD dseg:5C14
-struct s_ITEM_TYPE_ICONS_ENTRY CRP_ITEM_IconRanges_2[10] =
-{
-    {  0,  9},
-    {  9, 11},
-    { 20,  9},
-    { 29,  9},
-    { 38,  9},
-    {107,  9},
-    { 72, 35},
-    { 62, 10},
-    { 47,  8},
-    { 55,  7}
-};
-
 // WZD dseg:5C3C
 char itempow_lbx_file__ovr115[] = "ITEMPOW";
 // WZD dseg:5C43
@@ -205,9 +182,6 @@ char cnst_Charges[] = "Charges";
 char cnst_HOTKEY_F_3[] = "F";
 // WZD dseg:5D10
 char cnst_HOTKEY_B_4[] = "B";
-// WZD dseg:5D12
-char itemdata_lbx_file__ovr115[] = "Itemdata";
-
 // WZD dseg:5D1B 00                                              align 2
 
 // WZD dseg:5D1B                                                 END:  ovr115 - Initialized Data
@@ -1186,7 +1160,7 @@ int16_t Item_Make_Screen(int16_t player_idx, int16_t type)
     
     // MEM_Clear_Far(_ITEMS, 50);
     // memset(_ITEMS, 0, sizeof(struct s_ITEM));
-    memset(&_ITEMS[MAX_ITEM_COUNT], 0, sizeof(struct s_ITEM));  /* CLAUDE */  /* REBUG */  // asm: Clear_Memory((_ITEMS + (89h*32h)), 50)
+    memset(&_ITEMS_writable[MAX_ITEM_COUNT], 0, sizeof(struct s_ITEM));  /* CLAUDE */  /* REBUG */  // asm: Clear_Memory((_ITEMS + (89h*32h)), 50)
 
     if(type != 0)  /* Create Artifact */
     {
@@ -1299,7 +1273,7 @@ Item_Make_Screen_Loop:  /* CLAUDE */  /* REBUG */  // asm: loc_95F5C: jmp loc_96
                                     if(m_itemmake_item_powers_array[itr] == m_itemmake_weapon_type_powers_list[itr2])
                                     {
 
-                                        _ITEMS[MAX_ITEM_COUNT].powers ^= _ITEM_POWERS[m_itemmake_weapon_type_powers_list[itr2]].powers;
+                                        _ITEMS_writable[MAX_ITEM_COUNT].powers ^= _ITEM_POWERS[m_itemmake_weapon_type_powers_list[itr2]].powers;
 
                                         Clear_Structure(itr, (uint8_t *)&m_itemmake_item_powers_array[0], 2, 4);
 
@@ -1335,7 +1309,7 @@ Item_Make_Screen_Loop:  /* CLAUDE */  /* REBUG */  // asm: loc_95F5C: jmp loc_96
 
                         /* OGBUG  un-picking "Spell Charges" (power 65) by clicking it again removes the power but leaves _ITEMS[MAX_ITEM_COUNT].embed_spell_idx / embed_spell_cnt set (only the weapon-type change below clears them); Create_Item_Record() carries them over, so the finished item keeps the spell and charges while Get_Item_Cost() and Get_Item_Name() no longer count them */
                         // _ITEMS[MAX_ITEM_COUNT].powers ^= m_itemmake_weapon_type_powers_list[itr_field_arrays];
-                        _ITEMS[MAX_ITEM_COUNT].powers ^= _ITEM_POWERS[m_itemmake_weapon_type_powers_list[itr_field_arrays]].powers;  /* CLAUDE */  /* REBUG */
+                        _ITEMS_writable[MAX_ITEM_COUNT].powers ^= _ITEM_POWERS[m_itemmake_weapon_type_powers_list[itr_field_arrays]].powers;  /* CLAUDE */  /* REBUG */
 
                         Clear_Structure(itr, (uint8_t *)&m_itemmake_item_powers_array[0], 2, 4);
 
@@ -1390,7 +1364,7 @@ Item_Make_Screen_Loop:  /* CLAUDE */  /* REBUG */  // asm: loc_95F5C: jmp loc_96
                             if(itr2 > 0)
                             {
 
-                                _ITEMS[MAX_ITEM_COUNT].embed_spell_idx = (int8_t)itr2;
+                                _ITEMS_writable[MAX_ITEM_COUNT].embed_spell_idx = (int8_t)itr2;
 
                                 niu_did_select_spell = ST_TRUE;
 
@@ -1404,9 +1378,9 @@ Item_Make_Screen_Loop:  /* CLAUDE */  /* REBUG */  // asm: loc_95F5C: jmp loc_96
                             else
                             {
 
-                                _ITEMS[MAX_ITEM_COUNT].embed_spell_cnt = 0;
+                                _ITEMS_writable[MAX_ITEM_COUNT].embed_spell_cnt = 0;
 
-                                _ITEMS[MAX_ITEM_COUNT].embed_spell_idx = 0;
+                                _ITEMS_writable[MAX_ITEM_COUNT].embed_spell_idx = 0;
 
                                 niu_did_select_spell = ST_FALSE;
 
@@ -1469,7 +1443,7 @@ Item_Make_Screen_Loop:  /* CLAUDE */  /* REBUG */  // asm: loc_95F5C: jmp loc_96
 
                 m_itemmake_item_icon_idx = Item_Type_Icon_Ranges[weapon_type_num].start;
 
-                _ITEMS[MAX_ITEM_COUNT].icon_idx = m_itemmake_item_icon_idx;
+                _ITEMS_writable[MAX_ITEM_COUNT].icon_idx = m_itemmake_item_icon_idx;
 
                 Itam_Make_Screen_Build_Weapon_Powers_List(player_idx, max_power_cost);
 
@@ -1514,14 +1488,14 @@ Item_Make_Screen_Loop:  /* CLAUDE */  /* REBUG */  // asm: loc_95F5C: jmp loc_96
                             if(m_itemmake_item_powers_array[itr] == 65)
                             {
 
-                                _ITEMS[MAX_ITEM_COUNT].embed_spell_cnt = 0;
+                                _ITEMS_writable[MAX_ITEM_COUNT].embed_spell_cnt = 0;
 
-                                _ITEMS[MAX_ITEM_COUNT].embed_spell_idx = 0;
+                                _ITEMS_writable[MAX_ITEM_COUNT].embed_spell_idx = 0;
 
                             }
 
                             // _ITEMS[MAX_ITEM_COUNT].powers ^= m_itemmake_item_powers_array[itr];
-                            _ITEMS[MAX_ITEM_COUNT].powers ^= _ITEM_POWERS[m_itemmake_item_powers_array[itr]].powers;  /* CLAUDE */  /* REBUG */
+                            _ITEMS_writable[MAX_ITEM_COUNT].powers ^= _ITEM_POWERS[m_itemmake_item_powers_array[itr]].powers;  /* CLAUDE */  /* REBUG */
 
                             Clear_Structure(itr, (uint8_t *)&m_itemmake_item_powers_array[0], 2, 4);
 
@@ -1686,13 +1660,13 @@ static void Create_Item_Record(int16_t item_idx)
 
     embed_spell_cnt = _ITEMS[item_idx].embed_spell_cnt;
 
-    memset(&_ITEMS[item_idx], 0, sizeof(_ITEMS[0]));
+    memset(&_ITEMS_writable[item_idx], 0, sizeof(_ITEMS[0]));
 
-    stu_strcpy(_ITEMS[item_idx].name, GUI_NearMsgString);
+    stu_strcpy(_ITEMS_writable[item_idx].name, GUI_NearMsgString);
 
-    _ITEMS[item_idx].embed_spell_idx = (int8_t)embed_spell_idx;
+    _ITEMS_writable[item_idx].embed_spell_idx = (int8_t)embed_spell_idx;
 
-    _ITEMS[item_idx].embed_spell_cnt = embed_spell_cnt;
+    _ITEMS_writable[item_idx].embed_spell_cnt = embed_spell_cnt;
 
     weapon_type_bits = m_itemmake_weapon_type_bits;
 
@@ -1707,11 +1681,11 @@ static void Create_Item_Record(int16_t item_idx)
 
     }
 
-    _ITEMS[item_idx].icon_idx = (int8_t)m_itemmake_item_icon_idx;
+    _ITEMS_writable[item_idx].icon_idx = (int8_t)m_itemmake_item_icon_idx;
 
-    _ITEMS[item_idx].type = (int8_t)weapon_type_num;
+    _ITEMS_writable[item_idx].type = (int8_t)weapon_type_num;
 
-    _ITEMS[item_idx].cost = m_itemmake_item_cost;
+    _ITEMS_writable[item_idx].cost = m_itemmake_item_cost;
 
     switch(weapon_type_num)
     {
@@ -1720,30 +1694,30 @@ static void Create_Item_Record(int16_t item_idx)
         case it_Mace:
         case it_Axe:
         {
-            _ITEMS[item_idx].Slot_Type = 1;  /* Sword_Slot */
+            _ITEMS_writable[item_idx].Slot_Type = 1;  /* Sword_Slot */
         } break;
 
         case it_Bow:
         {
-            _ITEMS[item_idx].Slot_Type = 2;  /* Bow_Slot */
+            _ITEMS_writable[item_idx].Slot_Type = 2;  /* Bow_Slot */
         } break;
 
         case it_Staff:
         case it_Wand:
         {
-            _ITEMS[item_idx].Slot_Type = 4;  /* Staff_Slot */
+            _ITEMS_writable[item_idx].Slot_Type = 4;  /* Staff_Slot */
         } break;
 
         case it_Misc:
         {
-            _ITEMS[item_idx].Slot_Type = 6;  /* Misc_Slot */
+            _ITEMS_writable[item_idx].Slot_Type = 6;  /* Misc_Slot */
         } break;
 
         case it_Shield:
         case it_Chainmail:
         case it_Platemail:
         {
-            _ITEMS[item_idx].Slot_Type = 5;  /* Armor_Slot */
+            _ITEMS_writable[item_idx].Slot_Type = 5;  /* Armor_Slot */
         } break;
 
         default:
@@ -1760,47 +1734,47 @@ static void Create_Item_Record(int16_t item_idx)
         {
             if(m_itemmake_item_powers_array[itr] < 6)
             {
-                _ITEMS[item_idx].attack = (m_itemmake_item_powers_array[itr] + 1);
+                _ITEMS_writable[item_idx].attack = (m_itemmake_item_powers_array[itr] + 1);
             }
             else if(m_itemmake_item_powers_array[itr] < 12)
             {
-                _ITEMS[item_idx].defense = (m_itemmake_item_powers_array[itr] - 5);
+                _ITEMS_writable[item_idx].defense = (m_itemmake_item_powers_array[itr] - 5);
             }
             else if(m_itemmake_item_powers_array[itr] < 15)
             {
-                _ITEMS[item_idx].tohit = (m_itemmake_item_powers_array[itr] - 11);
+                _ITEMS_writable[item_idx].tohit = (m_itemmake_item_powers_array[itr] - 11);
             }
             else if(m_itemmake_item_powers_array[itr] < 19)
             {
-                _ITEMS[item_idx].moves2 = ((m_itemmake_item_powers_array[itr] - 14) * 2);
+                _ITEMS_writable[item_idx].moves2 = ((m_itemmake_item_powers_array[itr] - 14) * 2);
             }
             else if(m_itemmake_item_powers_array[itr] < 25)
             {
-                _ITEMS[item_idx].resistance = (m_itemmake_item_powers_array[itr] - 18);
+                _ITEMS_writable[item_idx].resistance = (m_itemmake_item_powers_array[itr] - 18);
             }
             else if(m_itemmake_item_powers_array[itr] < 29)
             {
-                _ITEMS[item_idx].spell_skill = ((m_itemmake_item_powers_array[itr] - 24) * 5);
+                _ITEMS_writable[item_idx].spell_skill = ((m_itemmake_item_powers_array[itr] - 24) * 5);
             }
             else if(m_itemmake_item_powers_array[itr] < 33)
             {
-                _ITEMS[item_idx].spell_save = (m_itemmake_item_powers_array[itr] - 28);
+                _ITEMS_writable[item_idx].spell_save = (m_itemmake_item_powers_array[itr] - 28);
             }
             else
             {
-                _ITEMS[item_idx].powers |= _ITEM_POWERS[m_itemmake_item_powers_array[itr]].powers;
+                _ITEMS_writable[item_idx].powers |= _ITEM_POWERS[m_itemmake_item_powers_array[itr]].powers;
             }
         }
     }
 
     if(weapon_type_num == it_Chainmail)
     {
-        _ITEMS[item_idx].defense += 1;
+        _ITEMS_writable[item_idx].defense += 1;
     }
 
     if(weapon_type_num == it_Platemail)
     {
-        _ITEMS[item_idx].defense += 2;
+        _ITEMS_writable[item_idx].defense += 2;
     }
 
 }
@@ -2191,7 +2165,7 @@ static int16_t Item_Make_Spellbook_Popup(void)
                     m_itemmake_spellbook_idx = itr;
 
                     // 1AEE  6894  MAX_ITEM_COUNT * 50 = 6850  6894 - 6850 = 44  2C  /* 2C */  int16_t  embed_spell_cnt;
-                    _ITEMS[MAX_ITEM_COUNT].embed_spell_cnt = 0;
+                    _ITEMS_writable[MAX_ITEM_COUNT].embed_spell_cnt = 0;
 
                     Clear_Fields();
 
@@ -2244,7 +2218,7 @@ static int16_t Item_Make_Spellbook_Popup(void)
                         if(spell_fields[itr2] == input_field_idx)
                         {
 
-                            _ITEMS[MAX_ITEM_COUNT].embed_spell_cnt = (itr2 + 1);
+                            _ITEMS_writable[MAX_ITEM_COUNT].embed_spell_cnt = (itr2 + 1);
                             
                         }
 
@@ -2289,341 +2263,3 @@ static int16_t Item_Make_Spellbook_Popup(void)
 }
 
 
-// WZD o115p13
-static int16_t Add_Item(int16_t itemdata_idx)
-{
-    struct s_ITEM_DATA itemdata =
-    {
-        { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* name[LEN_ITEM_NAME] */
-        0,                 /* icon_idx */
-        0,                 /* field_1F */
-        0,                 /* field_20 */
-        0,                 /* field_21 */
-        0,                 /* cost */
-        0,                 /* field_24 */
-        0,                 /* field_25 */
-        0,                 /* field_26 */
-        0,                 /* moves */
-        0,                 /* field_28 */
-        0,                 /* field_29 */
-        0,                 /* field_2A */
-        0,                 /* field_2B */
-        0,                 /* field_2C */
-        0,                 /* field_2D */
-        0,                 /* field_2E */
-        0,                 /* field_2F */
-        0,                 /* field_30 */
-        0,                 /* field_31 */
-        { 0, 0, 0, 0, 0 }, /* spellranks[5] */
-        0                  /* flag */
-    };
-    int16_t item_idx = 0;
-    if(itemdata_idx != ST_UNDEFINED)
-    {
-        /* OGBUG  the prefab's 'in game' mark is set here and never cleared: no WIZARDS.EXE code writes _prefab_item_table except this store and Load_SAVE_GAM (Remove_Item only zeroes the record's cost, Destroy_Item sets it to -1), so a prefab item that is destroyed, sold or lost can never be generated again by Make_Item */
-        _prefab_item_table[itemdata_idx] = 1;
-
-        LBX_Load_Data_Static(itemdata_lbx_file__ovr115, 0, (SAMB_ptr)&itemdata, itemdata_idx, 1, 56);
-        itemdata.moves *= 2;  /* convert moves to moves2 */
-        memcpy(&_ITEMS[RANDOM_ITEM_IDX], &itemdata, sizeof(_ITEMS[0]));
-    }
-    item_idx = Activate_Item(RANDOM_ITEM_IDX);
-    return item_idx;
-}
-
-
-// WZD o115p14
-/*
-; copies the item into the first empty slot of the
-; active part of the item table (0-131)
-; returns the new index if successful, or -1 if not
-
-XREF:
-
-
-e.g.,
-Add_Item()
-    Activate_Item(136)
-G_OVL_Cast()
-    j_ITEM_MoveToActive(136)
-    j_ITEM_MoveToActive(137)
-*/
-int16_t Activate_Item(int16_t old_item_idx)
-{
-    int16_t new_item_idx = 0;
-    int16_t itr = 0;
-    new_item_idx = ST_UNDEFINED;;
-    for(itr = 0; itr < LAST_ACTIVE_ITEM_IDX; itr++)
-    {
-        if(_ITEMS[itr].cost <= 0)
-        {
-            memcpy(&_ITEMS[itr], &_ITEMS[old_item_idx], sizeof(_ITEMS[0]));
-            new_item_idx = itr;
-            break;
-        }
-    }
-    return new_item_idx;
-}
-
-
-// WZD o115p15
-/*
-; generates a random item into index $88 (136)
-; WARNING: can only use stat-boosting powers
-; WARNING: value is checked only after adding a power
-
-pass Value = 0 to randomly generate a value between 700 and 1700
-
-*/
-static void Create_Random_Item(int16_t Power, int16_t Value)
-{
-    struct s_ITEM_TYPE_ICONS_ENTRY Item_Type_Icon_Ranges[10];
-    int16_t tries;
-    int16_t max_item_power_cnt;
-    int16_t not_done;
-    int16_t item_power_idx;
-    int16_t max_item_cost;
-    int16_t weapon_type;
-    int16_t itr;  // _SI_
-    int16_t power_ctr;  // _DI_
-
-    /* HACK */  weapon_type = Stack_Garbage();  /* CLAUDE */  // OG reads [bp+weapon_type] before it is set; see the OGBUG below
-
-    memcpy(&Item_Type_Icon_Ranges, &CRP_ITEM_IconRanges_2, 40);
-
-    power_ctr = 0;
-
-    m_itemmake_item_cost = 0;
-
-    for(itr = 0; itr < 4; itr++)
-    {
-        m_itemmake_item_powers_array[itr] = -2;
-    }
-
-    if(Value == 0)
-    {
-        Value = (700 + (Random(10) * 100));  // {700,...,1700}
-    }
-
-    if(Power == 1)
-    {
-        max_item_cost = 200;
-        max_item_power_cnt = 2;
-    }
-    else
-    {
-        max_item_cost = 20000;
-        /* OGBUG  weapon_type is tested here before it is rolled below (asm: loc_971F2 compares [bp+weapon_type]; it is first written after the Random(10) at loc_97215), so whether a Power != 1 item gets 4 or 3 powers depends on whatever an earlier call left in that stack slot, not on the item's type */
-        if(
-            (weapon_type < it_Axe)
-            ||
-            (weapon_type == it_Staff)
-            ||
-            (weapon_type == it_Wand)
-        )
-        {
-            max_item_power_cnt = 4;  // ¿ ~== melee weapon ?  ...Sword, Mace, Axe, Staff, Wand
-        }
-        else
-        {
-            max_item_power_cnt = 3;  // ...Bow, Chain, Plate, Shield, Pendant, Brooch, Ring, Cloak, Gauntlet, Helmet, Orb
-        }
-    }
-
-    weapon_type = (Random(10) - 1);  // {0, ..., 9}
-
-    m_itemmake_weapon_type_bits = (1 << weapon_type);
-
-    m_itemmake_item_icon_idx = ((Item_Type_Icon_Ranges[weapon_type].start + Random(Item_Type_Icon_Ranges[weapon_type].count)) - 1);
-
-    _ITEMS[RANDOM_ITEM_IDX].embed_spell_idx = 0;
-
-    _ITEMS[RANDOM_ITEM_IDX].embed_spell_cnt = 0;
-
-    _ITEMS[RANDOM_ITEM_IDX].type = (int8_t)weapon_type;
-
-    _ITEMS[RANDOM_ITEM_IDX].icon_idx = m_itemmake_item_icon_idx;
-
-    // allocate for and load all of the item power data records
-    _ITEM_POWERS = (struct s_ITEM_POWER * )Near_Allocate_First(2010);  // 2010 B;  67 * 30 = 2010
-    LBX_Load_Data_Static(itempow_lbx_file__ovr115, 0, (SAMB_ptr)_ITEM_POWERS, 0, 67, 30);
-
-    not_done = ST_TRUE;
-    tries = 0;
-    while(not_done != ST_FALSE)
-    {
-        tries++;
-        item_power_idx = (Random(NUM_ITEM_POWER_BASIC) - 1);  // {0,...,32} *Basic* Item Powers
-        if((_ITEM_POWERS[item_power_idx].item_types & m_itemmake_weapon_type_bits) > 0)
-        {
-            if(_ITEM_POWERS[item_power_idx].cost <= max_item_cost)
-            {
-
-                for(itr = 0; itr < power_ctr; itr++)
-                {
-                    if(_ITEM_POWERS[item_power_idx].type == _ITEM_POWERS[m_itemmake_item_powers_array[itr]].type)
-                    {
-                        item_power_idx = -1;
-                        break;
-                    }
-                }
-
-                if(item_power_idx >= 0)
-                {
-                    m_itemmake_item_powers_array[power_ctr] = item_power_idx;
-                    m_itemmake_item_cost = Get_Item_Cost(RANDOM_ITEM_IDX);
-                    stu_strcpy(GUI_NearMsgString, Get_Item_Name(RANDOM_ITEM_IDX));
-                    Create_Item_Record(RANDOM_ITEM_IDX);
-                    power_ctr++;
-                }
-            }
-        }
-
-        if(power_ctr > 0)
-        {
-            if(power_ctr == max_item_power_cnt)
-            {
-                not_done = ST_FALSE;
-            }
-            
-            if(m_itemmake_item_cost > Value)
-            {
-                not_done = ST_FALSE;
-            }
-            if(tries > 50)
-            {
-                not_done = ST_FALSE;
-            }
-        }
-
-    }
-
-}
-
-
-// WZD o115p16
-/*
-
-int16_t Power           {0,1,2}
-int16_t spellranks[]    uint8_t [5] of magic_realms/spellranks/books
-int16_t Value           {0,1000,1200,30000}  ...if value == 0 then {200,2000}
-
-; generates a random item of the specified power level and value (roughly), either by choosing a prefab one or rolling randomly if that fails returns the index of the created item
-; BUG: random artifacts don't always have the intended amount of powers
-; WARNING: prefab items must match the books of the player
-; WARNING: random items can only have stat-boosts
-
-XREF:
-    j_ITEM_Generate()
-        EVNT_GenerateRandom()
-        Determine_Offer()
-        IItems::CreateRandom()
-        Cast_Spell_Overland_Do()
-
-
-e.g.,
-        EVNT_GenerateRandom()
-            j_ITEM_Generate(2, &_players[].spellranks, 0)
-        Determine_Offer()
-            j_ITEM_Generate(0, &Bookshelf, 0)
-        IItems::CreateRandom()
-            j_ITEM_Generate(_LAIRS[].Item_Values, &_players[].spellranks, 0)
-            j_ITEM_Generate(2, &_players[].spellranks, 1200)
-            j_ITEM_Generate(0, &_players[].spellranks, 1200)
-        Cast_Spell_Overland_Do()
-            j_ITEM_Generate(1, &_players[].spellranks, 1000)
-            j_ITEM_Generate(2, &_players[].spellranks, 30000)
-
-*/
-// TODO  initialize struct s_ITEM_DATA itemdata
-int16_t Make_Item(int16_t Power, const int16_t spellranks[], int16_t Value)
-{
-    struct s_ITEM_DATA itemdata = { 0 };
-    int8_t magic[5] = { 0, 0, 0, 0, 0 };
-    int16_t Artifact = 0;
-    int16_t Tries = 0;
-    int16_t itr = 0;
-    int16_t item_idx = 0;
-
-    item_idx = ST_UNDEFINED;
-
-    Tries = 0;
-
-    while((item_idx == -1) && (Tries < 50))
-    {
-        Tries++;
-
-        item_idx = (Random(NUM_PREFAB_ITEMS) - 1);  // {0, ..., 249}
-
-        LBX_Load_Data_Static(itemdata_lbx_file__ovr115, 0, (SAMB_ptr)&itemdata, item_idx, 1, 56);
-
-        if(_prefab_item_table[item_idx] == 1)
-        {
-            item_idx = ST_UNDEFINED;
-        }
-
-        for(itr = 0; itr < NUM_MAGIC_TYPES; itr++)
-        {
-            if(itemdata.spellranks[itr] > spellranks[itr])
-            {
-                item_idx = ST_UNDEFINED;
-            }
-        }
-
-        if(Power == 1)
-        {
-            if(itemdata.flag > 0)  /* ~== flag == 1*/
-            {
-                item_idx = ST_UNDEFINED;
-            }
-        }
-
-        if(Power == 2)
-        {
-            if(itemdata.flag == 0)
-            {
-                item_idx = ST_UNDEFINED;
-            }
-        }
-
-        // DEDU:  What's with the (itemdata.cost <= (Value / 2))? 
-        if(
-            (itemdata.cost > Value)
-            ||
-            ((Value / 2) > itemdata.cost)
-        )
-        {
-            // if(Value == 0)
-            if(Value != 0)  /* CLAUDE */  /* REBUG */  // asm: cmp [bp+Value], 0; jz -> keep; mov item_idx, -1
-            {
-                item_idx = ST_UNDEFINED;
-            }
-        }
-    }
-
-    if(item_idx == ST_UNDEFINED)
-    {
-        Create_Random_Item(Power, Value);
-    }
-
-    item_idx = Add_Item(item_idx);
-
-    return item_idx;
-}
-
-
-void Make_Item_From_Powers(int16_t item_idx, int16_t item_type, int16_t icon_idx, const int16_t powers[NUM_ITEM_POWERS])
-{
-    memcpy(m_itemmake_item_powers_array, powers, (NUM_ITEM_POWERS * sizeof(int16_t)));
-    m_itemmake_weapon_type_bits = (int16_t)(1 << item_type);
-    m_itemmake_item_icon_idx = icon_idx;
-    _ITEMS[item_idx].type = (int8_t)item_type;
-    _ITEMS[item_idx].icon_idx = icon_idx;
-
-    _ITEM_POWERS = (struct s_ITEM_POWER *)Near_Allocate_First(SZ_ITEM_POWER_DATA);
-    LBX_Load_Data_Static(itempow_lbx_file__ovr115, 0, (SAMB_ptr)_ITEM_POWERS, 0, NUM_ITEM_POWER_RECORDS, SZ_ITEM_POWER_RECORD);
-
-    m_itemmake_item_cost = Get_Item_Cost(item_idx);
-    stu_strcpy(GUI_NearMsgString, Get_Item_Name(item_idx));
-    Create_Item_Record(item_idx);
-}

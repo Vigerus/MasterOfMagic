@@ -84,6 +84,7 @@
 #include "Spells132.h"
 #include "OldGameWizards.h"
 #include "OldGameHeroes.h"
+#include "OldGameItems.h"
 
 
 
@@ -3557,12 +3558,12 @@ void Determine_Offer(void)
 #endif
             if(Random(100) <= offer_chance_pct)
             {
-                GUI_InHeroNaming = Make_Item(0, &bookshelf[0], 0);
+                GUI_InHeroNaming = OldGameBridge::MakeItemForMerchant();
                 item_price = (_ITEMS[GUI_InHeroNaming].cost * 3);
                 // drake178: ; BUG: wrong order of operations
                 if(_players[HUMAN_PLAYER_IDX].gold_reserve < item_price)
                 {
-                    Remove_Item(GUI_InHeroNaming);
+                    OldGameBridge::RemoveItem(GUI_InHeroNaming);
                 }
                 else
                 {

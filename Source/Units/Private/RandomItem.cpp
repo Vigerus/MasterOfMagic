@@ -36,7 +36,7 @@ constexpr std::array IconRanges =
 };
 
 
-size_t GetMaxPowerCount(bool bIsPlain, int Type)
+size_t GetMaxPowerCount(bool bIsPlain, int Type, std::optional<bool> bCanHaveFour)
 {
     if(bIsPlain)
     {
@@ -44,7 +44,7 @@ size_t GetMaxPowerCount(bool bIsPlain, int Type)
     }
     // The original asks for the type before it is rolled, so the number depends on what was in memory. Here it is the type of the item.
     const bool bHasFour = (Type == it_Sword) || (Type == it_Mace) || (Type == it_Staff) || (Type == it_Wand);
-    return bHasFour ? 4 : 3;
+    return bCanHaveFour.value_or(bHasFour) ? 4 : 3;
 }
 
 
@@ -61,7 +61,8 @@ bool CanAdd(int NewPower, const FItemDesign & Design, bool bIsPlain, const FItem
 } // namespace
 
 
-FItemDesign RollItemDesign(int Power, int CostLimit, const FItemTables & Tables, const FSpellTable & Spells, IRandom & Random)
+FItemDesign RollItemDesign(int Power, int CostLimit, const FItemTables & Tables, const FSpellTable & Spells, IRandom & Random,
+    std::optional<bool> bCanHaveFour)
 {
     assert(Tables.Powers.size() >= NUM_ITEM_POWER_BASIC);
 
@@ -74,7 +75,7 @@ FItemDesign RollItemDesign(int Power, int CostLimit, const FItemTables & Tables,
     Design.Icon = Icons.First + Random.Roll(Icons.Count) - 1;
 
     // The cost is only checked after a power is added, so an item can cost more than the limit.
-    const size_t MaxPowerCount = GetMaxPowerCount(bIsPlain, Design.Type);
+    const size_t MaxPowerCount = GetMaxPowerCount(bIsPlain, Design.Type, bCanHaveFour);
     const auto IsDone = [&](int Attempts)
     {
         return !Design.Powers.empty()

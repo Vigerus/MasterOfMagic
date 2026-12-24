@@ -98,6 +98,7 @@
 #include "Combat.h"
 #include "COMBINIT.h"
 #include "OldGameWizards.h"
+#include "OldGameItems.h"
 
 
 
@@ -16449,7 +16450,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
                     {
                         if(battle_units[itr_battle_units].status == bus_Gone)
                         {
-                            Remove_Item(_players[_UNITS[battle_units[itr_battle_units].unit_idx].owner_idx].Heroes[_UNITS[battle_units[itr_battle_units].unit_idx].Hero_Slot].Items[itr_hero_items]);
+                            OldGameBridge::RemoveItem(_players[_UNITS[battle_units[itr_battle_units].unit_idx].owner_idx].Heroes[_UNITS[battle_units[itr_battle_units].unit_idx].Hero_Slot].Items[itr_hero_items]);
                         }
                         else
                         {
@@ -16461,7 +16462,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
                             }
                             else
                             {
-                                Remove_Item(_players[_UNITS[battle_units[itr_battle_units].unit_idx].owner_idx].Heroes[_UNITS[battle_units[itr_battle_units].unit_idx].Hero_Slot].Items[itr_hero_items]);
+                                OldGameBridge::RemoveItem(_players[_UNITS[battle_units[itr_battle_units].unit_idx].owner_idx].Heroes[_UNITS[battle_units[itr_battle_units].unit_idx].Hero_Slot].Items[itr_hero_items]);
                             }
                         }
                     }

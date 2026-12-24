@@ -25,9 +25,6 @@ extern "C" {
 // WZD o109p01
 void Player_Process_Item_Pool(int16_t player_idx, int16_t item_count, int16_t item_list[]);
 
-// WZD o109p02
-void Remove_Item(int16_t item_idx);
-
 // WZD o109p03
 void AI_Process_Item_Pool(int16_t player_idx, int16_t item_count, int16_t item_list[]);
 

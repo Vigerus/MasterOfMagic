@@ -63,17 +63,9 @@ int16_t Item_Make_Screen(int16_t player_idx, int16_t type);
 // WZD o115p13
 // static int16_t Add_Item(int16_t itemdata_idx);
 
-// WZD o115p14
-int16_t Activate_Item(int16_t old_item_idx);
-
 /* For OldGameBridge: makes the item from these powers (-2: none), with name and cost. The spell and its charges must already be in it. */
-void Make_Item_From_Powers(int16_t item_idx, int16_t item_type, int16_t icon_idx, const int16_t powers[NUM_ITEM_POWERS]);
-
 // WZD o115p15
 // static void Create_Random_Item(int16_t Power, int16_t Value);
-
-// WZD o115p16
-int16_t Make_Item(int16_t Power, const int16_t spellranks[], int16_t Value);
 
 
 
