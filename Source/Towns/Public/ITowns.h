@@ -2,6 +2,7 @@
 #define TOWNS_I_TOWNS_H
 
 #include <array>
+#include <cstddef>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -152,6 +153,20 @@ struct FTownGrowth
     int Farmers = 0;        // the original corrects them when it looks at Housing. Only the answer has it, the town stays as it is.
 };
 
+// For the windows that show where a resource comes from
+enum class ETownResource
+{
+    Food,
+    Production,
+    Gold,
+    Power,
+    Research
+};
+
+constexpr size_t MaximumTownDetails = 15;
+// In the order of the labels of the original. Original bugs: they are not always what the town earns, see TownDetails.cpp.
+using FTownDetails = std::array<int, MaximumTownDetails>;
+
 // Who decides what the towns of a wizard work on
 enum class ETownLeader
 {
@@ -187,6 +202,8 @@ public:
     virtual int GetMaximumPopulation(FCityId Town, const FTownInput & Input) const = 0;
     virtual int GetMinimumFarmers(FCityId Town, const FTownInput & Input) const = 0;
     virtual FTownGrowth GetPopulationGrowth(FCityId Town, const FTownInput & Input) const = 0;
+    // As the town is. After Update() its farmers are right.
+    virtual FTownDetails GetDetails(FCityId Town, ETownResource Resource, const FTownInput & Input) const = 0;
     virtual FTownTotals GetTotals(FWizardId Wizard) const = 0;          // from FTown::Output
     virtual int GetEnchantmentUpkeep(FWizardId Wizard) const = 0;       // mana, for all town enchantments of the wizard
     virtual int GetEnchantmentUpkeep(FCityId Town, FWizardId Wizard) const = 0;     // only for those in this town

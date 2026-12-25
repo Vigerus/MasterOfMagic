@@ -2517,7 +2517,7 @@ void Resource_Breakdown(int16_t resource_id)
 
             }
 
-            City_Food_Breakdown(_city_idx, (struct s_FOOD_BREAKDOWN *)m_resource_breakdown);
+            OldGameBridge::GetDetails(_city_idx, ETownResource::Food, m_resource_breakdown);
 
             for(itr = 0; itr < RESOURCE_BREAKDOWN_LINES; itr++)
             {
@@ -2547,7 +2547,7 @@ void Resource_Breakdown(int16_t resource_id)
 
             }
 
-            City_Production_Breakdown(_city_idx, (struct s_PRODUCTION_BREAKDOWN *)m_resource_breakdown);
+            OldGameBridge::GetDetails(_city_idx, ETownResource::Production, m_resource_breakdown);
 
             for(itr = 0; itr < RESOURCE_BREAKDOWN_LINES; itr++)
             {
@@ -2564,7 +2564,7 @@ void Resource_Breakdown(int16_t resource_id)
         } break;
 
         // case 3:
-        /* CLAUDE */ /* REBUG */  /* asm: off_4DA0B[3] = loc_4D8DC, the end of the switch -- Building Maintenance has no case: no labels, no City_Gold_Breakdown(); the m_resource_id == 3 block below fills the list */
+        /* CLAUDE */ /* REBUG */  /* asm: off_4DA0B[3] = loc_4D8DC, the end of the switch -- Building Maintenance has no case: no labels, no gold breakdown; the m_resource_id == 3 block below fills the list */
         case 4:
         {
 
@@ -2579,7 +2579,7 @@ void Resource_Breakdown(int16_t resource_id)
 
             }
 
-            City_Gold_Breakdown(_city_idx, (struct s_GOLD_BREAKDOWN *)m_resource_breakdown);
+            OldGameBridge::GetDetails(_city_idx, ETownResource::Gold, m_resource_breakdown);
 
             for(itr = 0; itr < RESOURCE_BREAKDOWN_LINES; itr++)
             {
@@ -2609,7 +2609,7 @@ void Resource_Breakdown(int16_t resource_id)
 
             }
 
-            City_Power_Breakdown(_city_idx, (struct s_POWER_BREAKDOWN *)m_resource_breakdown);
+            OldGameBridge::GetDetails(_city_idx, ETownResource::Power, m_resource_breakdown);
 
             for(itr = 0; itr < RESOURCE_BREAKDOWN_LINES; itr++)
             {
@@ -2639,7 +2639,7 @@ void Resource_Breakdown(int16_t resource_id)
 
             }
 
-            City_Research_Breakdown(_city_idx, m_resource_breakdown);
+            OldGameBridge::GetDetails(_city_idx, ETownResource::Research, m_resource_breakdown);
 
             for(itr = 0; itr < RESOURCE_BREAKDOWN_LINES; itr++)
             {

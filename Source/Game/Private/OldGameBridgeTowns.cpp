@@ -579,6 +579,14 @@ int16_t OldGameBridge::GetPopulationGrowth(int Slot)
 }
 
 
+void OldGameBridge::GetDetails(int Slot, ETownResource Resource, int16_t * Lines)
+{
+    const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
+    const FTownDetails Details = Module().GetDetails(GetTownId(Slot), Resource, ReadTownInput(Enchantments));
+    std::transform(Details.begin(), Details.end(), Lines, [](int Line) { return static_cast<int16_t>(Line); });
+}
+
+
 void OldGameBridge::AddTownSlot()
 {
     assert(_cities < NUM_CITIES);

@@ -10,6 +10,8 @@
 
 #include <cstdint>
 
+#include "ITowns.h"
+
 namespace OldGameBridge
 {
 
@@ -18,6 +20,8 @@ int16_t CountRebels(int Slot);                  // corrects its farmers
 int16_t CountMinimumFarmers(int Slot);
 int16_t GetMaximumPopulation(int Slot);
 int16_t GetPopulationGrowth(int Slot);          // corrects its farmers, but only for Housing with more than one citizen
+// Where a resource comes from: writes MaximumTownDetails numbers to Lines, in the order of the labels. For a town that is up to date.
+void GetDetails(int Slot, ETownResource Resource, int16_t * Lines);
 
 } // namespace OldGameBridge
 

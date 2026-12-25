@@ -174,6 +174,20 @@ int FTownLand::GetPower(const FMiners & Miners) const
 }
 
 
+int FTownLand::GetGoldFrom(EMineral Mineral, const FMiners & Miners) const
+{
+    const int Yield = AddMinersBonus(GetGoldOf(Mineral), Miners);
+    return Sum([Mineral, Yield](const FTownSquare & Square) { return (GetOpenMineral(Square) == Mineral) ? Yield : 0; });
+}
+
+
+int FTownLand::GetPowerFrom(EMineral Mineral, const FMiners & Miners) const
+{
+    const int Yield = AddMinersBonus(GetPowerOf(Mineral), Miners);
+    return Sum([Mineral, Yield](const FTownSquare & Square) { return (GetOpenMineral(Square) == Mineral) ? Yield : 0; });
+}
+
+
 int FTownLand::GetUnitCostReduction(const FMiners & Miners) const
 {
     // Original bug: a Miners' Guild doubles it instead of adding 50 %.
