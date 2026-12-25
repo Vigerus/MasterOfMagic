@@ -84,6 +84,7 @@ private:
 - An action is a plain struct that both sides know (`FBuyProduct{Town, Product}`). There is no `Execute()` in it: the server has one function per action, `EActionResult Execute(const FBuyProduct &, FWizardId Player, FWorld &)`. So the client contains no rules.
 - An action names what the player has seen, for example the product he buys. When it has changed in the meantime, the server refuses.
 - `IGameServer` is an interface, because it has two implementations: `FLocalGameServer`, and `FRemoteGameServer` with the network. `Submit(Action)`, and `TakeUpdates()` for results and changes.
+- There are two views, and they are separate types: `FWorldView` for the rules on the server, which see everything, and `FPlayerView` for the client, with only what this player may see. So client code that asks for something hidden does not compile.
 - An update holds the whole object that has changed, for example the town, and only what this player may see. Single fields come later, if they are needed at all.
 - The UI must be able to wait for the answer. It comes in screen by screen, the town window first.
 - Actions are plain C++ structs in GameApi. **Protobuf stays inside the Network module**, which translates between messages and actions. Game, UI and AI never include a Protobuf header.
