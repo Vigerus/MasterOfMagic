@@ -69,7 +69,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 9b | **Towns: buying and selling**, and farmers. First record a full garrison, right clicks and the window of a new outpost | `Player_City_Buy_Production`, `City_Sell_Building` and `City_Remove_Building` are gone |
+| 9b | **Towns: buying and selling.** Also tests for the messages at the end of a turn, which 10 needs | `Player_City_Buy_Production`, `City_Sell_Building` and what only they use are gone. `City_Remove_Building` stays for damage (11) |
 | 10 | **Towns: the turn** | growth, outposts and finished products come from the module, `Apply_City_Changes` keeps only the enchantments, `City_Queue_Next` and `City_Queue_Skip` are gone, and `CityQueue.cpp` with them |
 | 11 | **Towns: founding, conquering, destroying** | `Create_Outpost`, `Change_City_Ownership`, `Destroy_City` and `Apply_Damage_To_City` keep only what is not about the town |
 | 12 | **Battle part 1: finish and merge.** Unit tests, mistakes on purpose, speed | the "done when" of its `CLAUDE.md`, and `module/battle` is in `modules` |
@@ -80,6 +80,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 **Decided for Towns** (tasks 8 to 11)
 
 - A town that is too full: `Grow` calls `HasNoRoom` with the unit that has to go, and the caller moves or removes it. Until World knows the land around, that caller is the old `Evict_Weakest_Unit`.
+- Not decided: `All_Outpost_Population_Growth` looks at the square with the number of the town. From town 25 on that is behind its list, so the original read any memory, and ReMoM takes numbers from `Stack_Garbage_Range()`. The module takes the squares of the outpost there, as it was meant. That changes the games, also the recorded ones. The suggestion is to connect it in task 10 with the numbers of ReMoM first, to prove that all the rest is the same, and to take the clean way in a commit of its own, when Łukasz agrees.
 - After every change through the module comes `RefreshTowns()`, before old code runs on.
 - The entry of a wizard without a fortress stays in the capitals.
 - The old functions change farmers when they are only asked. The module follows, but its own functions that only answer do not change the town.
