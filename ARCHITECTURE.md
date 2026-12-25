@@ -37,7 +37,7 @@ If something here turns out to be wrong in practice, ask first, then change this
 
 - **Each subsystem owns its data, privately.** `FLairSubsystem` has a `std::vector<FLair>` that nobody else can write to. Others ask it or tell it through its public methods.
 - **A subsystem saves and loads its data with one method that works both ways:** `void Serialize(FArchive & Archive)`. The archive knows whether it is reading or writing, so the two can never get out of step.
-- The session owns the subsystems as `std::unique_ptr` and hands them out as references to the class. No `I...` for a single implementation (Łukasz, 2026-12-25); those that are left are removed one by one.
+- The session owns the subsystems as `std::unique_ptr` and hands them out as references to the class. Whether a part needs an interface is decided for each one, by what makes the whole simpler (Łukasz, 2026-12-25).
 - **Dependencies come through the constructor:** `FLairSubsystem(IUnits & Units, IWizards & Wizards, IRandom & Random, ...)`. Methods take only their own arguments. The constructor shows everything the class depends on.
 - There is no single context with everything in it. A class asks only for the subsystems it uses.
 - **Dependencies have one direction**, or the constructors could not be called: Wizards needs no other module, then Units, Towns, Diplomacy, Spells, Battle, World, each only from those before it. What a module needs from a later one it gets as numbers in a method.
@@ -357,7 +357,7 @@ Decided on 2026-12-23: agents build the new modules on the branch `modules`. If 
 
 1. Collect the functions of the feature in a namespace (`LairUtils`), still with the old globals.
 2. Split every function that mixes rules with drawing or input: the rule, the question, the window.
-3. Show Łukasz the header of the class and agree on it. Then create the class, without an interface. It takes over the data; the old global becomes a deprecated window onto it. Its fields get a type that passes every write on to the module (`TOldWizardField`), so the old code does not have to be changed, and nothing is kept twice that could differ.
+3. Show Łukasz the header of the class and agree on it. Then create the class, with an interface only when that makes the whole simpler. It takes over the data; the old global becomes a deprecated window onto it. Its fields get a type that passes every write on to the module (`TOldWizardField`), so the old code does not have to be changed, and nothing is kept twice that could differ.
 4. Replace questions with `IPlayerDecisions` and pictures with events.
 5. Add `Serialize` and tests.
 6. Move the remaining users from the global to the class, file by file.

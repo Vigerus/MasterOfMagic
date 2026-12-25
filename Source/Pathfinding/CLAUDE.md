@@ -14,7 +14,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - One finder for the map, one for battle, behind the same kind of interface. Special movement (flying, sailing) is a different cost, not a special case in the finder.
 - No state between two calls.
 - No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
-- `Public` has the class of the module and plain data. The `I...` that is there now has only one real implementation: do not extend it, it is up for removal (see the root `CLAUDE.md`).
+- `Public` has the class of the module and plain data. Whether the `I...` stays is decided with Łukasz.
 - Has nothing to save.
 
 ## Comes from the old code
