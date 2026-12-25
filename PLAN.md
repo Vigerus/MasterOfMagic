@@ -87,6 +87,12 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | 14 | **Battle: damage and attacks** | the same for resistance, defense, damage of spells, healing and attacks. The old code only draws |
 | 15 | **Units: no dead slots.** Waits for 14, because a battle keeps the slots of its units until the end, and loops of the computer players kill while they count up | a dead unit leaves `_UNITS` at once, `Delete_Dead_Units` is gone |
 
+**The shape of the modules is discussed with Łukasz first** (2026-12-25), one after the other, before anything is built. This comes before the tasks above.
+
+- Heroes: done, `FHeroRoster` with all three lists. Still open: name, slot and items move from `FUnit::Hero` to `FHero`.
+- Towns: `ITowns` goes. A town is an object with behaviour (`FTown`), all towns are in one list for the world (`FTownList`), a wizard's towns are a view of it. The world comes in as a read-only parameter (`FWorldView`) instead of `FTownInput`. The turn is a piece of its own (`TownTurn`) without callbacks: it returns what happened. It runs town by town, and the caller acts after each one, because what happens to a town changes the next one.
+- After that: `IUnits`, `IItems`, `IWizards`, `ILairs`, `IBattleRules`, the pathfinders.
+
 **Decided for Towns** (tasks 8 to 11)
 
 - A town that is too full: `Grow` calls `HasNoRoom` with the unit that has to go, and the caller moves or removes it. Until World knows the land around, that caller is the old `Send_Unit_Away`.
