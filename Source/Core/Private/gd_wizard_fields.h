@@ -30,7 +30,7 @@ static const gd_field_t wizard_fields[] = {
     { 0x004E, GD_U16  ,   1, "casting_cost_remaining" },
     { 0x0050, GD_U16  ,   1, "casting_cost_original" },
     { 0x0052, GD_U16  ,   1, "casting_spell_idx" },
-    { 0x0054, GD_U16  ,   1, "Skill_Left" },
+    { 0x0054, GD_I16  ,   1, "Skill_Left" },
     { 0x0056, GD_U16  ,   1, "Nominal_Skill" },
     { 0x0058, GD_U16  ,   1, "tax_rate" },
     { 0x005A, GD_I16  ,   5, "spellranks" },

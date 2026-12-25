@@ -84,7 +84,7 @@ wizard 3 gold 89 mana 40 fame 0 skill 621
 wizard 4 gold 29 mana 0 fame 0 skill 643
 heroes 35f98b6ef89a1767
 counts e497a24ef52d81af
-wizards 0ad30c22574f4cd4
+wizards 07a3c1d2527db8e8
 terrain c936abbbfa09d3db
 connections f4d763c9ec8478ee
 landmasses 3a40f96c15e00f58
@@ -158,11 +158,11 @@ turn 60 random 3404393007 units 79 cities 17
 wizard 0 gold 10 mana 180 fame 0 skill 561
 wizard 1 gold 157 mana 19 fame 0 skill 715
 wizard 2 gold 220 mana 9 fame 65535 skill 993
-wizard 3 gold 294 mana 0 fame 0 skill 796
+wizard 3 gold 294 mana 2 fame 0 skill 796
 wizard 4 gold 264 mana 0 fame 0 skill 715
 heroes 4b16269454ce42b2
 counts 44fcb80f920ccbd4
-wizards a33adbdabc56d791
+wizards 5daa189e6e0296c5
 terrain c936abbbfa09d3db
 connections f4d763c9ec8478ee
 landmasses 3a40f96c15e00f58

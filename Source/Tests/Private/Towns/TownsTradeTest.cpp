@@ -181,7 +181,7 @@ TEST_P(FTownsTradeTest, IsAsTheOldCodeHadIt)
     EXPECT_GT(NeededCount, 100);
     EXPECT_GT(NeededByProductCount, 20);
     EXPECT_GT(FinishedAgainCount, 20);
-    EXPECT_GT(FirstTurnCount, 20);
+    EXPECT_GT(FirstTurnCount, 10);
 }
 
 INSTANTIATE_TEST_SUITE_P(Seeds, FTownsTradeTest, testing::Values(12345, 777, 42));

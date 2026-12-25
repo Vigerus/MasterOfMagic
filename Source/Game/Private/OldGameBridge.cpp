@@ -95,7 +95,7 @@ FWizard ReadWizard(int PlayerIndex)
     Wizard.Volcanoes = Old.volcanoes;
     Wizard.SkillPoints = Old.spell_casting_skill;
     Wizard.NominalSkill = Old.Nominal_Skill;
-    Wizard.SkillLeft = static_cast<int16_t>(Old.Skill_Left);
+    Wizard.SkillLeft = Old.Skill_Left;
     return Wizard;
 }
 
@@ -487,7 +487,7 @@ void OldGameBridge::WriteWizards(const std::vector<FWizard> & Wizards)
         Old.volcanoes.Refresh(static_cast<uint16_t>(Wizard.Volcanoes));
         Old.spell_casting_skill.Refresh(Wizard.SkillPoints);
         Old.Nominal_Skill.Refresh(static_cast<uint16_t>(Wizard.NominalSkill));
-        Old.Skill_Left.Refresh(static_cast<uint16_t>(Wizard.SkillLeft));
+        Old.Skill_Left.Refresh(static_cast<int16_t>(Wizard.SkillLeft));
     }
 }
 

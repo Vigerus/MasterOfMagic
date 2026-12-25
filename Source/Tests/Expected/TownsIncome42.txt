@@ -22,144 +22,144 @@ turn 8 rare 4 e4f89fb56af6b908
 turn 8 rare 5 5c86e01acca61c12
 turn 12 wizard 0 gold 3 food 0 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 4 townfood 1 units 2 nobles 0 research 0
 turn 12 wizard 1 gold 10 food 7 mana 12 upkeep 2 enchantments 0 power 28 banished 0 towngold 7 townfood 4 units 2 nobles 0 research 0
-turn 12 wizard 2 gold 15 food 17 mana 7 upkeep 5 enchantments 0 power 26 banished 0 towngold 7 townfood 9 units 3 nobles 0 research 0
-turn 12 wizard 3 gold 16 food 14 mana 11 upkeep 3 enchantments 0 power 30 banished 0 towngold 9 townfood 7 units 2 nobles 0 research 0
+turn 12 wizard 2 gold 15 food 17 mana 6 upkeep 7 enchantments 0 power 26 banished 0 towngold 7 townfood 9 units 3 nobles 0 research 0
+turn 12 wizard 3 gold 12 food 15 mana 11 upkeep 3 enchantments 0 power 30 banished 0 towngold 7 townfood 8 units 3 nobles 0 research 0
 turn 12 wizard 4 gold 9 food 8 mana 6 upkeep 3 enchantments 0 power 18 banished 0 towngold 5 townfood 4 units 3 nobles 0 research 0
-turn 12 rare 0 c0e4b98e685a669e
-turn 12 rare 1 46eabe0c84ac089f
-turn 12 rare 2 2d70689fd83f7979
-turn 12 rare 3 cbba72baa60b4f80
-turn 12 rare 4 5eac301a03e88fe3
-turn 12 rare 5 3d38954cadd8b8f9
+turn 12 rare 0 6708fe136f161182
+turn 12 rare 1 07f8f53cc9675aca
+turn 12 rare 2 d479fc66e6d74fd8
+turn 12 rare 3 e81bc5ac79196262
+turn 12 rare 4 25b1591dbd8d38d2
+turn 12 rare 5 2e58e1416b39c1dd
 turn 16 wizard 0 gold 3 food 0 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 4 townfood 1 units 2 nobles 0 research 0
-turn 16 wizard 1 gold 9 food 8 mana 9 upkeep 5 enchantments 0 power 26 banished 0 towngold 5 townfood 4 units 3 nobles 0 research 0
+turn 16 wizard 1 gold 9 food 8 mana 10 upkeep 4 enchantments 0 power 26 banished 0 towngold 5 townfood 4 units 3 nobles 0 research 0
 turn 16 wizard 2 gold 15 food 17 mana 5 upkeep 9 enchantments 0 power 26 banished 0 towngold 7 townfood 9 units 3 nobles 0 research 0
-turn 16 wizard 3 gold 16 food 14 mana 11 upkeep 3 enchantments 0 power 30 banished 0 towngold 9 townfood 7 units 2 nobles 0 research 0
+turn 16 wizard 3 gold 12 food 15 mana 11 upkeep 3 enchantments 0 power 30 banished 0 towngold 7 townfood 8 units 3 nobles 0 research 0
 turn 16 wizard 4 gold 9 food 8 mana 6 upkeep 3 enchantments 0 power 18 banished 0 towngold 5 townfood 4 units 3 nobles 0 research 0
-turn 16 rare 0 b3cd29bf427552cf
-turn 16 rare 1 6cd83772e1bd6050
-turn 16 rare 2 5ee114881077fac5
-turn 16 rare 3 f13488d0435add72
-turn 16 rare 4 31cf930bdfbd03c8
-turn 16 rare 5 19cc20ca25a87950
+turn 16 rare 0 864311011de002ff
+turn 16 rare 1 d6794209f3aa281b
+turn 16 rare 2 8301ad745adaccc7
+turn 16 rare 3 ba46a440c1b9fcc1
+turn 16 rare 4 58b454723f7cd4d2
+turn 16 rare 5 8339e5e835e0747b
 turn 20 wizard 0 gold 3 food 0 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 4 townfood 1 units 2 nobles 0 research 0
-turn 20 wizard 1 gold 9 food 8 mana 9 upkeep 6 enchantments 0 power 26 banished 0 towngold 5 townfood 4 units 2 nobles 0 research 0
-turn 20 wizard 2 gold 17 food 16 mana 6 upkeep 7 enchantments 0 power 28 banished 0 towngold 9 townfood 8 units 2 nobles 0 research 0
+turn 20 wizard 1 gold 9 food 8 mana 10 upkeep 4 enchantments 0 power 26 banished 0 towngold 5 townfood 4 units 2 nobles 0 research 0
+turn 20 wizard 2 gold 17 food 16 mana 5 upkeep 9 enchantments 0 power 28 banished 0 towngold 9 townfood 8 units 3 nobles 0 research 0
 turn 20 wizard 3 gold 12 food 15 mana 11 upkeep 3 enchantments 0 power 30 banished 0 towngold 7 townfood 8 units 3 nobles 0 research 0
-turn 20 wizard 4 gold 10 food 7 mana 6 upkeep 3 enchantments 0 power 18 banished 0 towngold 7 townfood 4 units 2 nobles 0 research 0
-turn 20 rare 0 9071781e6b6ffac5
-turn 20 rare 1 701c57c28f4fc1f5
-turn 20 rare 2 c6598cffc25a0105
-turn 20 rare 3 ab31bf3fe7eca8aa
-turn 20 rare 4 256d33683b93ca79
-turn 20 rare 5 e758185018b72bcb
+turn 20 wizard 4 gold 10 food 7 mana 5 upkeep 4 enchantments 0 power 18 banished 0 towngold 7 townfood 4 units 3 nobles 0 research 0
+turn 20 rare 0 68bdaca5f271f9c6
+turn 20 rare 1 561ac4cc8a372196
+turn 20 rare 2 8b3a06e161108e5d
+turn 20 rare 3 be938c81b1462a6e
+turn 20 rare 4 b824ae65dcb69022
+turn 20 rare 5 59ce31bd9f07965c
 turn 24 wizard 0 gold 4 food 1 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 5 townfood 1 units 2 nobles 0 research 0
 turn 24 wizard 1 gold 9 food 8 mana 9 upkeep 6 enchantments 0 power 26 banished 0 towngold 5 townfood 4 units 3 nobles 0 research 0
 turn 24 wizard 2 gold 18 food 20 mana 6 upkeep 9 enchantments 0 power 28 banished 0 towngold 8 townfood 10 units 2 nobles 0 research 0
 turn 24 wizard 3 gold 16 food 18 mana 11 upkeep 3 enchantments 0 power 30 banished 0 towngold 9 townfood 9 units 3 nobles 0 research 0
-turn 24 wizard 4 gold 10 food 7 mana 6 upkeep 3 enchantments 0 power 18 banished 0 towngold 7 townfood 4 units 2 nobles 0 research 0
-turn 24 rare 0 822ba5a2bb74793e
-turn 24 rare 1 a309adf2ef4501c3
-turn 24 rare 2 33ac02d9537726c6
-turn 24 rare 3 cdc944ad0ef1380e
-turn 24 rare 4 9e437ef2e1cd0f5d
-turn 24 rare 5 9d4475ab3882c191
-turn 28 wizard 0 gold 4 food 1 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 5 townfood 1 units 2 nobles 0 research 0
-turn 28 wizard 1 gold 10 food 7 mana 9 upkeep 8 enchantments 0 power 28 banished 0 towngold 7 townfood 4 units 3 nobles 0 research 0
-turn 28 wizard 2 gold 19 food 19 mana 6 upkeep 9 enchantments 0 power 28 banished 0 towngold 10 townfood 10 units 2 nobles 0 research 0
-turn 28 wizard 3 gold 15 food 18 mana 11 upkeep 3 enchantments 0 power 30 banished 0 towngold 9 townfood 9 units 3 nobles 0 research 3
-turn 28 wizard 4 gold 10 food 7 mana 7 upkeep 3 enchantments 0 power 20 banished 0 towngold 7 townfood 4 units 2 nobles 0 research 0
-turn 28 rare 0 9345bba311b94ee4
-turn 28 rare 1 895d4f786d64801a
-turn 28 rare 2 74411f39c1f37984
-turn 28 rare 3 2fc4ffe661739f8f
-turn 28 rare 4 2a6bdfbcbccc35b1
-turn 28 rare 5 0720b843a5177444
-turn 32 wizard 0 gold 4 food 1 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 5 townfood 1 units 2 nobles 0 research 0
-turn 32 wizard 1 gold 20 food 10 mana 9 upkeep 8 enchantments 0 power 28 banished 0 towngold 15 townfood 5 units 3 nobles 0 research 0
-turn 32 wizard 2 gold 18 food 20 mana 5 upkeep 11 enchantments 0 power 28 banished 0 towngold 8 townfood 10 units 3 nobles 0 research 0
-turn 32 wizard 3 gold 15 food 18 mana 11 upkeep 3 enchantments 0 power 32 banished 0 towngold 9 townfood 9 units 3 nobles 0 research 3
-turn 32 wizard 4 gold 10 food 7 mana 6 upkeep 4 enchantments 0 power 20 banished 0 towngold 7 townfood 4 units 2 nobles 0 research 0
-turn 32 rare 0 0dd025cf3067b60a
-turn 32 rare 1 a057d737e760e70c
-turn 32 rare 2 c9956ab5f9df92b8
-turn 32 rare 3 f537f0839458ce13
-turn 32 rare 4 228a6423ca346529
-turn 32 rare 5 4a9274d4ab58a657
-turn 36 wizard 0 gold 4 food 1 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 5 townfood 1 units 2 nobles 0 research 0
-turn 36 wizard 1 gold 23 food 17 mana 8 upkeep 8 enchantments 0 power 26 banished 0 towngold 15 townfood 8 units 3 nobles 0 research 0
-turn 36 wizard 2 gold 18 food 18 mana 8 upkeep 15 enchantments 0 power 28 banished 0 towngold 10 townfood 10 units 4 nobles 0 research 0
-turn 36 wizard 3 gold 18 food 17 mana 12 upkeep 3 enchantments 0 power 32 banished 0 towngold 11 townfood 9 units 2 nobles 0 research 3
-turn 36 wizard 4 gold 10 food 7 mana 5 upkeep 5 enchantments 0 power 20 banished 0 towngold 7 townfood 4 units 3 nobles 0 research 0
-turn 36 rare 0 683a9cdd76b64b01
-turn 36 rare 1 094712f9e5f3dffd
-turn 36 rare 2 b21bbb25b65adbdb
-turn 36 rare 3 79e7956b06455a3a
-turn 36 rare 4 b042e37eb21112a9
-turn 36 rare 5 769ac6acc4701d0d
-turn 40 wizard 0 gold 4 food 1 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 5 townfood 1 units 2 nobles 0 research 0
-turn 40 wizard 1 gold 22 food 15 mana 7 upkeep 9 enchantments 0 power 26 banished 0 towngold 15 townfood 8 units 6 nobles 0 research 0
-turn 40 wizard 2 gold 18 food 18 mana 10 upkeep 16 enchantments 0 power 28 banished 0 towngold 10 townfood 10 units 4 nobles 0 research 0
-turn 40 wizard 3 gold 18 food 17 mana 10 upkeep 5 enchantments 0 power 32 banished 0 towngold 11 townfood 9 units 3 nobles 0 research 3
-turn 40 wizard 4 gold 11 food 11 mana 13 upkeep 6 enchantments 0 power 20 banished 0 towngold 6 townfood 6 units 3 nobles 0 research 0
-turn 40 rare 0 953de9c041365b6d
-turn 40 rare 1 2e7622011a6321ec
-turn 40 rare 2 921839fce133c77d
-turn 40 rare 3 c0e4ca69c9a91e2a
-turn 40 rare 4 046b888392c00b98
-turn 40 rare 5 83d9dc13587e3efd
-turn 44 wizard 0 gold 4 food 1 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 5 townfood 1 units 2 nobles 0 research 0
-turn 44 wizard 1 gold 26 food 18 mana 21 upkeep 9 enchantments 0 power 26 banished 0 towngold 17 townfood 9 units 5 nobles 0 research 0
-turn 44 wizard 2 gold 21 food 20 mana 9 upkeep 17 enchantments 0 power 28 banished 0 towngold 12 townfood 10 units 4 nobles 0 research 0
-turn 44 wizard 3 gold 18 food 17 mana 16 upkeep 5 enchantments 0 power 32 banished 0 towngold 11 townfood 9 units 3 nobles 0 research 3
-turn 44 wizard 4 gold 11 food 11 mana 13 upkeep 6 enchantments 0 power 20 banished 0 towngold 6 townfood 6 units 3 nobles 0 research 0
-turn 44 rare 0 2532069c17752f85
-turn 44 rare 1 b4cabb97538d615b
-turn 44 rare 2 50a3395fe2eaeb42
-turn 44 rare 3 65edb035721018ce
-turn 44 rare 4 98c78195079367e8
-turn 44 rare 5 3e76d65e4b349c23
+turn 24 wizard 4 gold 10 food 7 mana 5 upkeep 4 enchantments 0 power 18 banished 0 towngold 7 townfood 4 units 3 nobles 0 research 0
+turn 24 rare 0 ce7435ec670cdd90
+turn 24 rare 1 40a279a191919412
+turn 24 rare 2 a0a55e72fdcedc73
+turn 24 rare 3 0ccd19e77f887465
+turn 24 rare 4 bc22091daa0e3d7d
+turn 24 rare 5 1e2c3fd053991aca
+turn 28 wizard 0 gold 5 food 1 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 6 townfood 1 units 2 nobles 0 research 0
+turn 28 wizard 1 gold 10 food 7 mana 9 upkeep 7 enchantments 0 power 28 banished 0 towngold 7 townfood 4 units 3 nobles 0 research 0
+turn 28 wizard 2 gold 24 food 24 mana 4 upkeep 13 enchantments 0 power 28 banished 0 towngold 12 townfood 12 units 3 nobles 0 research 0
+turn 28 wizard 3 gold 16 food 18 mana 11 upkeep 3 enchantments 0 power 30 banished 0 towngold 9 townfood 9 units 3 nobles 0 research 0
+turn 28 wizard 4 gold 10 food 6 mana 6 upkeep 4 enchantments 0 power 20 banished 0 towngold 7 townfood 4 units 4 nobles 0 research 0
+turn 28 rare 0 254ef7842729d2a8
+turn 28 rare 1 beb26d1c48bb6193
+turn 28 rare 2 5b2f89de7f83a4bf
+turn 28 rare 3 21c8430ff3fb075c
+turn 28 rare 4 f6f587e69c0a3456
+turn 28 rare 5 2c1d1c7ea828c04d
+turn 32 wizard 0 gold 5 food 1 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 6 townfood 1 units 2 nobles 0 research 0
+turn 32 wizard 1 gold 10 food 7 mana 10 upkeep 6 enchantments 0 power 28 banished 0 towngold 7 townfood 4 units 3 nobles 0 research 0
+turn 32 wizard 2 gold 23 food 21 mana 2 upkeep 15 enchantments 0 power 28 banished 0 towngold 14 townfood 12 units 5 nobles 0 research 0
+turn 32 wizard 3 gold 18 food 18 mana 12 upkeep 3 enchantments 0 power 32 banished 0 towngold 9 townfood 9 units 2 nobles 0 research 0
+turn 32 wizard 4 gold 10 food 7 mana 6 upkeep 4 enchantments 0 power 20 banished 0 towngold 7 townfood 4 units 3 nobles 0 research 0
+turn 32 rare 0 82d3ccf24d16b840
+turn 32 rare 1 f39c7a945d70ec87
+turn 32 rare 2 3fe2b811109a3ad5
+turn 32 rare 3 4cd34d67008a00e2
+turn 32 rare 4 d488b7b8d0b864b4
+turn 32 rare 5 c394d423c719f892
+turn 36 wizard 0 gold 5 food 1 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 6 townfood 1 units 2 nobles 0 research 0
+turn 36 wizard 1 gold 8 food 7 mana 12 upkeep 8 enchantments 0 power 26 banished 0 towngold 5 townfood 4 units 4 nobles 0 research 0
+turn 36 wizard 2 gold 29 food 22 mana 10 upkeep 17 enchantments 0 power 28 banished 0 towngold 19 townfood 12 units 6 nobles 0 research 0
+turn 36 wizard 3 gold 19 food 17 mana 12 upkeep 3 enchantments 0 power 32 banished 0 towngold 11 townfood 9 units 2 nobles 0 research 0
+turn 36 wizard 4 gold 15 food 14 mana 6 upkeep 4 enchantments 0 power 20 banished 0 towngold 8 townfood 7 units 3 nobles 0 research 0
+turn 36 rare 0 4e2f24d8927a1a3b
+turn 36 rare 1 eec4775c5ebf1ed9
+turn 36 rare 2 b3a6d67888eecc18
+turn 36 rare 3 39da3ff8c616e3f2
+turn 36 rare 4 eebb0b7d0bcb6aca
+turn 36 rare 5 4ab3791895078f0e
+turn 40 wizard 0 gold 5 food 1 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 6 townfood 1 units 2 nobles 0 research 0
+turn 40 wizard 1 gold 9 food 8 mana 15 upkeep 9 enchantments 0 power 26 banished 0 towngold 5 townfood 4 units 2 nobles 0 research 0
+turn 40 wizard 2 gold 32 food 24 mana 15 upkeep 20 enchantments 0 power 28 banished 0 towngold 21 townfood 13 units 7 nobles 0 research 0
+turn 40 wizard 3 gold 19 food 17 mana 21 upkeep 3 enchantments 0 power 32 banished 0 towngold 11 townfood 9 units 2 nobles 0 research 0
+turn 40 wizard 4 gold 15 food 14 mana 11 upkeep 5 enchantments 0 power 20 banished 0 towngold 8 townfood 7 units 3 nobles 0 research 0
+turn 40 rare 0 7531174afb335f24
+turn 40 rare 1 53c5058d9aa09322
+turn 40 rare 2 24437f923759d68b
+turn 40 rare 3 ce79183e4a799afc
+turn 40 rare 4 5744668d0183c054
+turn 40 rare 5 c49c0f2628d0b1dd
+turn 44 wizard 0 gold 5 food 1 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 6 townfood 1 units 2 nobles 0 research 0
+turn 44 wizard 1 gold 9 food 8 mana 15 upkeep 9 enchantments 0 power 26 banished 0 towngold 5 townfood 4 units 2 nobles 0 research 0
+turn 44 wizard 2 gold 38 food 28 mana 14 upkeep 23 enchantments 0 power 28 banished 0 towngold 25 townfood 15 units 7 nobles 0 research 0
+turn 44 wizard 3 gold 23 food 20 mana 21 upkeep 3 enchantments 0 power 32 banished 0 towngold 13 townfood 10 units 2 nobles 0 research 0
+turn 44 wizard 4 gold 20 food 20 mana 11 upkeep 6 enchantments 0 power 20 banished 0 towngold 10 townfood 10 units 4 nobles 0 research 0
+turn 44 rare 0 ca8a44bf5fb700f4
+turn 44 rare 1 47b5b9719b5251ac
+turn 44 rare 2 f9d32a3530947059
+turn 44 rare 3 7d22ddf063facf24
+turn 44 rare 4 494eabca231647a6
+turn 44 rare 5 e32de32a0c4aeb37
 turn 48 wizard 0 gold 6 food 0 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 7 townfood 1 units 2 nobles 0 research 0
-turn 48 wizard 1 gold 27 food 16 mana 20 upkeep 11 enchantments 0 power 26 banished 0 towngold 19 townfood 9 units 7 nobles 0 research 0
-turn 48 wizard 2 gold 27 food 24 mana 8 upkeep 19 enchantments 0 power 28 banished 0 towngold 16 townfood 12 units 4 nobles 0 research 0
-turn 48 wizard 3 gold 18 food 17 mana 16 upkeep 5 enchantments 0 power 32 banished 0 towngold 11 townfood 9 units 3 nobles 0 research 6
-turn 48 wizard 4 gold 15 food 14 mana 13 upkeep 6 enchantments 0 power 20 banished 0 towngold 8 townfood 7 units 2 nobles 0 research 0
-turn 48 rare 0 475eae63f7ea3604
-turn 48 rare 1 8fc0e793e6a77d48
-turn 48 rare 2 b9af9295096b6e65
-turn 48 rare 3 49f387973c7eb069
-turn 48 rare 4 6ce4f392465067e6
-turn 48 rare 5 8c075cf5e40f527d
+turn 48 wizard 1 gold 18 food 11 mana 14 upkeep 11 enchantments 0 power 26 banished 0 towngold 13 townfood 5 units 3 nobles 0 research 0
+turn 48 wizard 2 gold 35 food 26 mana 11 upkeep 27 enchantments 0 power 28 banished 0 towngold 25 townfood 15 units 9 nobles 0 research 0
+turn 48 wizard 3 gold 26 food 23 mana 21 upkeep 3 enchantments 0 power 32 banished 0 towngold 17 townfood 11 units 3 nobles 0 research 0
+turn 48 wizard 4 gold 19 food 19 mana 10 upkeep 8 enchantments 0 power 20 banished 0 towngold 10 townfood 10 units 6 nobles 0 research 0
+turn 48 rare 0 9a6476484279a2ef
+turn 48 rare 1 afc1559e738119c3
+turn 48 rare 2 6dcbb75a7d2b13d3
+turn 48 rare 3 ef7d11ba6f532ec5
+turn 48 rare 4 622073911ddf36a4
+turn 48 rare 5 ed06d43f8addf15b
 turn 52 wizard 0 gold 6 food 0 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 7 townfood 1 units 2 nobles 0 research 0
-turn 52 wizard 1 gold 35 food 13 mana 18 upkeep 16 enchantments 0 power 28 banished 0 towngold 29 townfood 9 units 10 nobles 0 research 0
-turn 52 wizard 2 gold 47 food 30 mana 7 upkeep 21 enchantments 0 power 32 banished 0 towngold 33 townfood 16 units 5 nobles 0 research 0
-turn 52 wizard 3 gold 33 food 23 mana 16 upkeep 5 enchantments 0 power 32 banished 0 towngold 23 townfood 11 units 3 nobles 0 research 6
-turn 52 wizard 4 gold 24 food 17 mana 12 upkeep 7 enchantments 0 power 20 banished 0 towngold 16 townfood 8 units 2 nobles 0 research 0
-turn 52 rare 0 8103f667a5bf3063
-turn 52 rare 1 829069aaf729c5ed
-turn 52 rare 2 953e7d9c9d925729
-turn 52 rare 3 e809c9892c595733
-turn 52 rare 4 81e8d9b137448708
-turn 52 rare 5 43cb1a7e3f2bcd55
+turn 52 wizard 1 gold 36 food 18 mana 14 upkeep 13 enchantments 0 power 28 banished 0 towngold 27 townfood 8 units 3 nobles 0 research 0
+turn 52 wizard 2 gold 56 food 34 mana 11 upkeep 27 enchantments 0 power 28 banished 0 towngold 41 townfood 18 units 8 nobles 0 research 0
+turn 52 wizard 3 gold 32 food 22 mana 18 upkeep 3 enchantments 0 power 32 banished 0 towngold 23 townfood 11 units 4 nobles 0 research 0
+turn 52 wizard 4 gold 29 food 19 mana 11 upkeep 6 enchantments 0 power 20 banished 0 towngold 20 townfood 10 units 4 nobles 0 research 0
+turn 52 rare 0 b969d2d5f7da9bb7
+turn 52 rare 1 9649b97ef3b3fa53
+turn 52 rare 2 a46cbb670d9c7fd6
+turn 52 rare 3 614bc156ef588b43
+turn 52 rare 4 79855cb4480cfc96
+turn 52 rare 5 d8a5db5bf4a00198
 turn 56 wizard 0 gold 6 food 0 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 7 townfood 1 units 2 nobles 0 research 0
-turn 56 wizard 1 gold 52 food 15 mana 16 upkeep 19 enchantments 0 power 28 banished 0 towngold 45 townfood 10 units 13 nobles 0 research 0
-turn 56 wizard 2 gold 57 food 31 mana 6 upkeep 25 enchantments 0 power 32 banished 0 towngold 43 townfood 16 units 6 nobles 0 research 0
-turn 56 wizard 3 gold 37 food 23 mana 22 upkeep 7 enchantments 0 power 32 banished 0 towngold 29 townfood 12 units 4 nobles 0 research 6
-turn 56 wizard 4 gold 35 food 15 mana 12 upkeep 8 enchantments 0 power 20 banished 0 towngold 28 townfood 8 units 3 nobles 0 research 0
-turn 56 rare 0 12f7f18a8094e811
-turn 56 rare 1 c19b49312f502e25
-turn 56 rare 2 e3fb72db14e87184
-turn 56 rare 3 dbc2b7d16ad1d341
-turn 56 rare 4 b68c936fda2e2833
-turn 56 rare 5 7fa787e6ed654196
+turn 56 wizard 1 gold 50 food 14 mana 12 upkeep 15 enchantments 0 power 28 banished 0 towngold 43 townfood 8 units 7 nobles 0 research 0
+turn 56 wizard 2 gold 74 food 34 mana 15 upkeep 29 enchantments 0 power 34 banished 0 towngold 59 townfood 18 units 8 nobles 0 research 0
+turn 56 wizard 3 gold 40 food 22 mana 18 upkeep 3 enchantments 0 power 32 banished 0 towngold 31 townfood 11 units 4 nobles 0 research 0
+turn 56 wizard 4 gold 43 food 18 mana 10 upkeep 7 enchantments 0 power 20 banished 0 towngold 34 townfood 10 units 4 nobles 0 research 0
+turn 56 rare 0 359865ea48c1f079
+turn 56 rare 1 293b77435113ffb9
+turn 56 rare 2 89263db1e22903dd
+turn 56 rare 3 5cb72ad913f7abb9
+turn 56 rare 4 645981eb1f34b343
+turn 56 rare 5 582506ad8837185d
 turn 60 wizard 0 gold 6 food 0 mana 3 upkeep 0 enchantments 0 power 10 banished 0 towngold 7 townfood 1 units 2 nobles 0 research 0
-turn 60 wizard 1 gold 51 food 13 mana 8 upkeep 22 enchantments 0 power 28 banished 0 towngold 45 townfood 10 units 16 nobles 0 research 0
-turn 60 wizard 2 gold 61 food 31 mana 9 upkeep 27 enchantments 0 power 32 banished 0 towngold 47 townfood 17 units 7 nobles 0 research 0
-turn 60 wizard 3 gold 40 food 27 mana 22 upkeep 7 enchantments 0 power 32 banished 0 towngold 30 townfood 14 units 4 nobles 0 research 6
-turn 60 wizard 4 gold 35 food 15 mana 12 upkeep 8 enchantments 0 power 20 banished 0 towngold 28 townfood 8 units 3 nobles 0 research 0
-turn 60 rare 0 6d2ddd3ea54eea30
-turn 60 rare 1 b8852d22ad2749b7
-turn 60 rare 2 5c6924a45c4791ca
-turn 60 rare 3 88d6cf6b0f068187
-turn 60 rare 4 76b30547ee2c18cf
-turn 60 rare 5 e196320d8e351ba9
+turn 60 wizard 1 gold 49 food 17 mana 7 upkeep 15 enchantments 0 power 26 banished 0 towngold 41 townfood 9 units 9 nobles 0 research 0
+turn 60 wizard 2 gold 90 food 35 mana 16 upkeep 33 enchantments 0 power 34 banished 0 towngold 76 townfood 20 units 10 nobles 0 research 0
+turn 60 wizard 3 gold 54 food 22 mana 17 upkeep 4 enchantments 0 power 32 banished 0 towngold 35 townfood 11 units 4 nobles 1 research 0
+turn 60 wizard 4 gold 37 food 18 mana 8 upkeep 7 enchantments 0 power 20 banished 0 towngold 28 townfood 10 units 4 nobles 0 research 0
+turn 60 rare 0 54a2b2df5a728082
+turn 60 rare 1 d4cd5ae903363966
+turn 60 rare 2 e6ca5a9089080d04
+turn 60 rare 3 b15d6d6b2996ea28
+turn 60 rare 4 37f2e718d0a5c5d8
+turn 60 rare 5 c5eeb6626408ce32

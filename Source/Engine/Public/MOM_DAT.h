@@ -559,7 +559,7 @@ struct s_WIZARD
     /* 004E */ uint16_t casting_cost_remaining; 
     /* 0050 */ uint16_t casting_cost_original;  /* neutral: raiders accumulator */
     /* 0052 */ uint16_t casting_spell_idx;      /* spells_list[] spell_idx of the spell currently being cast */
-    /* 0054 */ TOldWizardField<uint16_t> Skill_Left;
+    /* 0054 */ TOldWizardField<int16_t> Skill_Left;
     /* 0056 */ TOldWizardField<uint16_t> Nominal_Skill;
     /* 0058 */ TOldWizardField<uint16_t> tax_rate;
 

@@ -24,15 +24,15 @@ events 07ea967dfdcca343
 squareflags 81858acd85df81ad
 rest 69bde4c89a7fa61c
 
-turn 10 random 3892142330 units 41 cities 21
+turn 10 random 4270644636 units 40 cities 21
 wizard 0 gold 1 mana 30 fame 0 skill 411
-wizard 1 gold 20 mana 0 fame 0 skill 643
-wizard 2 gold 68 mana 19 fame 0 skill 461
-wizard 3 gold 22 mana 0 fame 0 skill 643
-wizard 4 gold 93 mana 18 fame 0 skill 523
-heroes 0916a176128ad6b4
-counts b3cc5510fa183ef9
-wizards ee3a242d88ee027f
+wizard 1 gold 21 mana 0 fame 0 skill 643
+wizard 2 gold 134 mana 0 fame 0 skill 461
+wizard 3 gold 23 mana 0 fame 0 skill 643
+wizard 4 gold 145 mana 0 fame 0 skill 523
+heroes 279a5733e2b2a185
+counts d78b3058a8caafb0
+wizards f4d9cccb18c63d13
 terrain 2134d363612bc57c
 connections e80ed0a7b8b55358
 landmasses 48b2ba3831ae18b4
@@ -41,24 +41,24 @@ fortresses 17aa4515420e3854
 towers 7a34816cc94e59e3
 lairs 285da37f771d25f3
 items 3524e52e7bef6267
-cities 2c28741d7e13b0ad
-units bfd1ca31af80f0d9
+cities ec623dfa5d0b59cb
+units f54d2f7d47c73b08
 specials 1d13233fb04496cd
 explored 0b2d71adbe87d6f1
 movecosts a5f5246818db2411
 events 07ea967dfdcca343
 squareflags 5dd65ec088c91755
-rest a2e0e0d06ca3780f
+rest 5ced08b440be5b44
 
-turn 20 random 1291361068 units 46 cities 22
+turn 20 random 3952588730 units 47 cities 23
 wizard 0 gold 2 mana 60 fame 0 skill 441
-wizard 1 gold 35 mana 0 fame 0 skill 738
-wizard 2 gold 44 mana 8 fame 0 skill 541
-wizard 3 gold 26 mana 0 fame 0 skill 733
-wizard 4 gold 48 mana 2 fame 0 skill 583
-heroes 0916a176128ad6b4
-counts f55d86b4fd278e8b
-wizards 9c22a7a9a261d428
+wizard 1 gold 32 mana 0 fame 0 skill 738
+wizard 2 gold 85 mana 0 fame 0 skill 541
+wizard 3 gold 40 mana 0 fame 0 skill 733
+wizard 4 gold 39 mana 2 fame 0 skill 583
+heroes 279a5733e2b2a185
+counts 5770d9477c1d4dd3
+wizards 7d8152a498d635e3
 terrain 2134d363612bc57c
 connections e80ed0a7b8b55358
 landmasses 48b2ba3831ae18b4
@@ -66,116 +66,116 @@ nodes afdc47ebe9f91888
 fortresses 17aa4515420e3854
 towers 7a34816cc94e59e3
 lairs 285da37f771d25f3
-items 3524e52e7bef6267
-cities daf0f67826a7b3d0
-units e46877e607347713
+items 7cd2ee3eef92db15
+cities 21cebad682c91c8d
+units 645e9d5c3be88d68
 specials 1d13233fb04496cd
 explored 0b2d71adbe87d6f1
-movecosts dd0e850a87751342
+movecosts b4a981b6029ffca0
 events 07ea967dfdcca343
-squareflags e4bfcff84f9b3bc5
-rest 8f3f8909ef68c534
+squareflags a807bab964ae51bd
+rest 22d061d1355436bb
 
-turn 30 random 385640954 units 51 cities 25
-wizard 0 gold 2 mana 90 fame 0 skill 471
-wizard 1 gold 25 mana 0 fame 0 skill 838
-wizard 2 gold 71 mana 11 fame 0 skill 627
-wizard 3 gold 33 mana 3 fame 0 skill 823
-wizard 4 gold 51 mana 0 fame 0 skill 643
-heroes f8ee51f07ced7e39
-counts 3524de7352182c2b
-wizards a621cc6c497a779f
-terrain 00cc911d77cad1c3
+turn 30 random 1626580823 units 53 cities 24
+wizard 0 gold 2 mana 78 fame 0 skill 471
+wizard 1 gold 23 mana 0 fame 0 skill 838
+wizard 2 gold 62 mana 15 fame 0 skill 627
+wizard 3 gold 27 mana 0 fame 0 skill 823
+wizard 4 gold 54 mana 0 fame 0 skill 643
+heroes 279a5733e2b2a185
+counts da4b5b3701e206ac
+wizards 8483ab2ee9dd3425
+terrain 2134d363612bc57c
 connections e80ed0a7b8b55358
 landmasses 48b2ba3831ae18b4
 nodes afdc47ebe9f91888
 fortresses 17aa4515420e3854
 towers 7a34816cc94e59e3
 lairs 285da37f771d25f3
-items 3524e52e7bef6267
-cities 41162f94f03bebfe
-units 156f422881da050d
+items 8b5927d8828cdec6
+cities e589b21fd0ada8c3
+units 54ddc9f08e9a5a96
 specials 1d13233fb04496cd
 explored 0b2d71adbe87d6f1
-movecosts 8a3970a2f995d827
+movecosts dbc6a259b0edaf26
 events 07ea967dfdcca343
-squareflags 546be9445ec08e15
-rest c66d80bba16fb7ba
+squareflags 3bf299ff9f20340d
+rest 18f4ed3f30112fdf
 
-turn 40 random 218806638 units 59 cities 26
-wizard 0 gold 3 mana 120 fame 0 skill 501
-wizard 1 gold 36 mana 0 fame 0 skill 896
-wizard 2 gold 122 mana 0 fame 65535 skill 687
-wizard 3 gold 66 mana 7 fame 0 skill 895
-wizard 4 gold 48 mana 0 fame 0 skill 681
-heroes f8ee51f07ced7e39
-counts 19de35f109e0dc66
-wizards 68aa7847542909cc
-terrain 00cc911d77cad1c3
+turn 40 random 3214956244 units 63 cities 26
+wizard 0 gold 3 mana 108 fame 0 skill 501
+wizard 1 gold 35 mana 0 fame 0 skill 896
+wizard 2 gold 73 mana 1 fame 0 skill 687
+wizard 3 gold 27 mana 0 fame 0 skill 889
+wizard 4 gold 55 mana 11 fame 0 skill 691
+heroes 50cb2d3a94fc67cc
+counts 8d7194a73421b7c2
+wizards 8d6c51055001bb4d
+terrain 2134d363612bc57c
 connections e80ed0a7b8b55358
 landmasses 48b2ba3831ae18b4
 nodes afdc47ebe9f91888
 fortresses 17aa4515420e3854
 towers 7a34816cc94e59e3
 lairs 285da37f771d25f3
-items 3524e52e7bef6267
-cities 05803f69da0bf55e
-units 4306eb00d659406e
+items 8b5927d8828cdec6
+cities a0ef7678747a6927
+units f9bb009fb5a328c3
 specials 1d13233fb04496cd
 explored 0b2d71adbe87d6f1
-movecosts 5099d74dbbd38b22
+movecosts 0fd8b84b1282d7c2
 events 07ea967dfdcca343
-squareflags 17f7ee9913707d1d
-rest 98780b372c378259
+squareflags 98183a9389a9983d
+rest 57d60de7c87111cd
 
-turn 50 random 2658918323 units 74 cities 27
-wizard 0 gold 4 mana 150 fame 0 skill 531
-wizard 1 gold 45 mana 3 fame 0 skill 936
-wizard 2 gold 247 mana 0 fame 65535 skill 717
-wizard 3 gold 66 mana 0 fame 0 skill 925
-wizard 4 gold 116 mana 1 fame 0 skill 731
-heroes f279120644427d0c
-counts 985999bcc81268b4
-wizards fdc4e2d92dcbb2a1
-terrain 00cc911d77cad1c3
+turn 50 random 4071980332 units 73 cities 28
+wizard 0 gold 4 mana 138 fame 0 skill 531
+wizard 1 gold 69 mana 0 fame 0 skill 936
+wizard 2 gold 166 mana 3 fame 65535 skill 717
+wizard 3 gold 49 mana 0 fame 0 skill 919
+wizard 4 gold 56 mana 0 fame 0 skill 711
+heroes 279a5733e2b2a185
+counts a4bcf19229cd6738
+wizards 3bea24360b538993
+terrain 2134d363612bc57c
 connections e80ed0a7b8b55358
 landmasses 48b2ba3831ae18b4
 nodes afdc47ebe9f91888
 fortresses 17aa4515420e3854
 towers 7a34816cc94e59e3
-lairs 285da37f771d25f3
-items c5c604a74f8f91cf
-cities 543046e070a2c436
-units a2812c524accc9ed
+lairs aff9240d32bab919
+items 22a7eb68aa31bc65
+cities 4a5ff19d8371f620
+units 75f2cb990d192a9a
 specials 1d13233fb04496cd
 explored 0b2d71adbe87d6f1
-movecosts 0519143bd34ae371
+movecosts cdcb0479a5fe6ffa
 events 07ea967dfdcca343
-squareflags 5b88b55efcbb8055
-rest 201d3b7deac9a88a
+squareflags b807b97f41e9caf5
+rest f7ba7ee343a3d17f
 
-turn 60 random 801077929 units 86 cities 30
-wizard 0 gold 4 mana 180 fame 0 skill 561
-wizard 1 gold 192 mana 0 fame 0 skill 992
-wizard 2 gold 341 mana 43 fame 65535 skill 769
-wizard 3 gold 119 mana 0 fame 0 skill 1011
-wizard 4 gold 253 mana 0 fame 1 skill 781
-heroes 3602a48d37566fb0
-counts e3bcaf5cf03ca8e3
-wizards 80516ca8d045487d
-terrain 3beacef725325bdc
+turn 60 random 4184541188 units 92 cities 30
+wizard 0 gold 4 mana 168 fame 0 skill 561
+wizard 1 gold 110 mana 66 fame 0 skill 976
+wizard 2 gold 200 mana 38 fame 65535 skill 753
+wizard 3 gold 120 mana 0 fame 0 skill 949
+wizard 4 gold 151 mana 17 fame 0 skill 731
+heroes d99cb4dd2000e3f9
+counts 0eedc913e7431749
+wizards a8b8b42099982685
+terrain 2134d363612bc57c
 connections e80ed0a7b8b55358
 landmasses 48b2ba3831ae18b4
 nodes afdc47ebe9f91888
 fortresses 17aa4515420e3854
 towers 7a34816cc94e59e3
-lairs 7eecc1b3a8fed148
-items 89632eb8ee4002a5
-cities 21b42b7a62b4b50e
-units 8d6939e1b0fdbcbd
+lairs c37cf69e08bf8036
+items 1d6878714af5ebc6
+cities e1db11af745b7161
+units 128f6803543dc608
 specials 1d13233fb04496cd
 explored 0b2d71adbe87d6f1
-movecosts 78fe95e59e5cc840
+movecosts 09d57943626c8d36
 events 07ea967dfdcca343
-squareflags 326e1f8cdd756905
-rest 29efe324b0adffe2
+squareflags ede74f575ebaf36d
+rest 5427b2a5fa8371a6
