@@ -336,6 +336,10 @@ void FTownSubsystem::FinishUnit(size_t Index, const FTownInput & Input, const FT
             Calls.HasNoRoom(*Weakest);
         }
     }
+    else
+    {
+        Report(FTownReport::EKind::TooManyUnits, Towns[Index], Towns[Index].Product);
+    }
     // Original bug: when the settlers were the last people, the next town loses its product.
     if(Index < Towns.size())
     {
@@ -345,7 +349,7 @@ void FTownSubsystem::FinishUnit(size_t Index, const FTownInput & Input, const FT
 }
 
 
-// Original bug: with more units than the limit, but less than MAX_UNIT_COUNT, the work is lost without a word.
+// False: there are too many, so the work is lost.
 bool FTownSubsystem::CreateUnit(const FTown & Town, const FTownInput & Input) const
 {
     FNewUnit Unit;

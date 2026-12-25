@@ -544,9 +544,13 @@ TEST_F(FTownsTurnTest, WithoutANewUnitNobodyHasToGo)
     Units.bIsFull = true;
     Units.Add(Soldier, Merlin, Home);
     Units.Add(Soldier, Merlin, Home);
-    AddWithProduct(FProduct::Make(Ship));
+    const FCityId Town = AddWithProduct(FProduct::Make(Ship));
     Towns->Grow(Input, {.AfterTown = {}, .HasNoRoom = [](FUnitId) { ADD_FAILURE() << "no unit was created"; }, .ChooseProduct = {}, .TownIsGone = {}});
     EXPECT_EQ(Units.Asked.size(), 1U);
+    ASSERT_EQ(GetReportKinds(), std::vector{EKind::TooManyUnits});
+    EXPECT_EQ(Reports[0].Town, Town);
+    EXPECT_EQ(Reports[0].Product, FProduct::Make(Ship));
+    EXPECT_EQ(Get(Town).Production, 0);
 }
 
 
@@ -691,12 +695,12 @@ TEST_F(FTownsTurnTest, WhoeverIsGoneIsNamed)
 }
 
 
-TEST_F(FTownsTurnTest, JustBelowTheLimitTheUnitIsLostWithoutAWord)
+TEST_F(FTownsTurnTest, JustBelowTheLimitTheUnitIsLostAndRepeated)
 {
     Units.bIsFull = true;
     const FCityId Town = AddWithProduct(FProduct::Make(Settlers), 1);
     Grow();
-    EXPECT_TRUE(Reports.empty());
+    EXPECT_EQ(GetReportKinds(), std::vector{EKind::TooManyUnits});
     EXPECT_EQ(Get(Town).Population, 1);
     EXPECT_EQ(Get(Town).Production, 0);
     EXPECT_EQ(Get(Town).Queue.back(), Repeat);

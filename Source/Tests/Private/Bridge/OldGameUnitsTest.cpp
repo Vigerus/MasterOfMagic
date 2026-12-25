@@ -350,7 +350,7 @@ bool CreateFromTown(int Player, FMapPosition Position, int Experience, int Weapo
     NewUnit.bIsFromTown = true;
     NewUnit.Limit = (Player == Person) ? 980 : 950;
     const int CountBefore = _units;
-    const std::optional<FUnitId> Id = OldGameBridge::CreateUnit(NewUnit, OldGameBridge::ReadOverlandEnchantments());
+    const std::optional<FUnitId> Id = OldGameBridge::CreateUnits()->Create(NewUnit, OldGameBridge::ReadOverlandEnchantments());
     EXPECT_EQ(_units, CountBefore + (Id.has_value() ? 1 : 0));
     EXPECT_TRUE(!Id.has_value() || (*Id == OldGameBridge::ToUnitId(CountBefore)));
     return Id.has_value();
@@ -1679,6 +1679,41 @@ TEST(FOldGameUnits, TheLastSettlersStayWithAFortress)
         EXPECT_EQ(Town.population, 1);
         EXPECT_EQ(Town.Pop_10s, 3);
         EXPECT_EQ(_cities, CityCount);
+    }
+}
+
+
+// Nobody else has to leave, also not where the last unit of all stands with too many others.
+TEST(FOldGameUnits, OneTooManyIsLostAndOnlyThePersonIsTold)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    struct FCase
+    {
+        int16_t Player = 0;
+        int UnitCount = 0;
+        bool bIsCreated = false;
+        bool bIsTold = false;
+    };
+    for(const FCase & Case : {FCase{Computer, 951, false, false}, FCase{Person, 951, true, false}, FCase{Person, 980, true, false},
+        FCase{Person, 981, false, true}, FCase{Computer, 998, false, false}, FCase{Person, 998, false, true}, FCase{Computer, 999, false, false},
+        FCase{Person, 999, false, true}})
+    {
+        SCOPED_TRACE(Case.UnitCount);
+        const int16_t Index = FindTown(Case.Player);
+        ASSERT_NO_FATAL_FAILURE(FillSlots(Case.UnitCount));
+        const size_t CountBefore = CountInModule();
+        bool bIsCreated = false;
+        const std::string Pictures = FOldGame::UseWindows(
+            [&] { bIsCreated = FinishInTown(Index, EUnitType::HighManSpearmen).has_value(); }, {});
+        EXPECT_EQ(bIsCreated, Case.bIsCreated);
+        EXPECT_EQ(!Pictures.empty(), Case.bIsTold);
+        EXPECT_EQ(CountInModule(), CountBefore + (bIsCreated ? 1U : 0U));
+        EXPECT_EQ(_CITIES[Index].Prod_Accu, 0);
+        if(bIsCreated)
+        {
+            OldGameBridge::DropLastUnitSlot();
+        }
     }
 }
 

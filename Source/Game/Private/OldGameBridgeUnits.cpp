@@ -73,12 +73,7 @@ class FLinkedUnits final : public IUnits
 public:
     std::optional<FUnitId> Create(const FNewUnit & Unit, const FOverlandEnchantmentSet & Enchantments) override
     {
-        const std::optional<FUnitId> Id = CreateUnit(Unit, Enchantments);
-        if(!Id.has_value() && Unit.bIsFromTown && (_units > 0))
-        {
-            Evict_Weakest_Unit(static_cast<int16_t>(_units - 1));       // Original bug: looks where the last unit of all stands.
-        }
-        return Id;
+        return CreateUnit(Unit, Enchantments);
     }
     FUnit Make(const FNewUnit & Unit, const FOverlandEnchantmentSet & Enchantments) override { return Module().Make(Unit, Enchantments); }
     void Remove(FUnitId Unit, EUnitLoss Loss) override { Change([&](IUnits & It) { It.Remove(Unit, Loss); }); }
