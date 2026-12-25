@@ -54,6 +54,13 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 | `3689bb7d` | Sorcery, Chaos and Life Ward were always dispelled |
 | `585d0772` | A roll meant to clear an AI wizard's retorts now gives it one extra retort instead (Normal and up) |
 | `42094e0f` | With too many units, a town's new one sent somebody away where the last unit of all stood, and a person was told only from 999 units on |
+| `7b1e7cef` | The window for a new hero's name loaded its background in every frame, until the memory was used up and the program stopped |
+| `0f32b4c2` | The merchant offered what is in memory before the first item when there was no room for his |
+| `54cc7c97` | In a battle, a path of more than 30 steps had X written over Y |
+| `a76f23cb` | Setting up a battlefield cleared 30 of 26 city enchantments |
+| `d43196cf` | Nightshade tried to dispel its own number of squares, and with 7 and more read the skill of a player that does not exist |
+| `d2a9f0f7` | A computer player's Spell of Return that cost less than the skill never ended |
+| `bb593b4a` | The cost of spell charges for spells from 128 on was read from memory before the table |
 
 ## Next
 
@@ -66,7 +73,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | [Towns](Source/Towns/CLAUDE.md) | connected: owns `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race`, which are windows now. What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, its queue, buying and selling, its turn (growth and finished products), what is forgotten at the end of a turn, and what a wizard gets from his towns, come from the module, the other rules still from the old functions. Tasks 10c and 11 replace them |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
-**Pause since 2026-12-25, until the week after.** Everything on `modules` is merged and tested, no task is open, and the game can be played. It goes on with 10c when Łukasz has decided about the outposts (below), otherwise with 11. What is worth a try by hand meanwhile: some turns with several towns, buying and selling, the Grand Vizier, settlers and outposts, the item screen, heroes, battles. The window for a hero's name should be closed quickly, see "Known bugs".
+**Pause since 2026-12-25, until the week after.** Everything on `modules` is merged and tested, no task is open, and the game can be played. It goes on with 10c when Łukasz has decided about the outposts (below), otherwise with 11. What is worth a try by hand meanwhile: some turns with several towns, buying and selling, the Grand Vizier, settlers and outposts, the item screen, heroes, battles.
 
 **The next tasks, in this order.** One is started when the one before is merged. The later ones may be cut again. For all of them: the tests pass with gcc and clang, the recorded games, the 40-turn games and the tactical battles are the same as before, no new warnings, documents up to date.
 
@@ -137,7 +144,6 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 
 **Decided by Łukasz on 2026-12-25: these are to be fixed.** Each in a commit of its own, with a test. Details in the list below.
 
-- **At once, because they end the game or damage its memory:** the window for a hero's name (`HIRE.cpp`), no room for the item of the merchant, more than 30 steps of a path in a battle, 30 of 26 enchantments when a battlefield is set up, 7 or more Nightshade squares, the Spell of Return that never ends, the cost of spell charges from spell 128 on.
 - **Next, with the module they belong to, or before:**
     - Too many units: a hero always gets in, and does not count for the limits of 950 and 980. Nobody else becomes the hero. Only when the table itself is full nobody comes.
     - Fame stops at 0. Cruel Unminding takes up to 10 %. Resurrection finds dead heroes, and they do not offer themselves. `Raze_Check` gets the right town and player.
@@ -152,10 +158,8 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 
 **Known bugs, not fixed:**
 
-- **Serious, ends the program:** `HIRE.cpp`, `Hire_Hero_Popup_Draw`: while the window for a new hero's name is open, every frame loads its background once more behind the last picture (`BACKGRND` 33). After some seconds the memory is used up and the program stops. Seen in a test, not yet tried in the program.
 - `TownTurn.cpp`, `FinishUnit`: when the last people of a town leave as settlers, it goes on with the same index. That is the next town then, which loses its production, or its queue moves on.
 - `TownTurn.cpp`, `HaveSettlersToStay`: the last people may not leave a capital, but it only looks at towns that belong to nobody. So a wizard's town can be lost although the fortress is there.
-- `Combat.cpp`, setting up the battlefield: clears 30 city enchantments, the array has 26.
 - `DIPLOMAC.cpp`, `Change_Relations`: the war roll for the Spell of Mastery tests `ESpell::EarthLore`.
 - `AISPELL.cpp`: `have_the_chosen` tests for Barbarian Spearmen, not The Chosen.
 - `AISPELL.cpp`: `target_spell_scores` is `int8_t`, so scores of 200 and 250 turn negative.
@@ -179,7 +183,6 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `Combat.cpp`, end of a battle: a recalled unit that finds no room and dies gets the owner 100 all the same, and later its wizard again, on plane -1. From reading the code.
 - `Spells132.cpp`, `Apply_Chaos_Rift`: destroys an outpost at once, whatever its chance is, because `Apply_Damage_To_City` takes a town without people for a destroyed one. The next town then loses its turn.
 - `City_ovr55.cpp`, `City_Check_Production`: when a town has no product yet (-4), it reads the needed buildings from memory before the table. If it then finds one missing in a town of a person, `City_Cancel_Production` notes the product as -(-4), so the message would say that building 4 is finished. From reading the code. Goes with task 11, where the module takes over.
-- `Spells132.cpp`, `Apply_Nightshade_Dispel`: looks at all enchantments of the town, and with them at the number of Nightshade squares, which it takes for a player + 1. So the number may be dispelled (it is counted again later in the turn). With 7 or more squares it reads the skill of a player that does not exist, from the memory behind `_players`. The land of a town has 21 squares, so it can happen in a game, but was only seen in a test. `TownsGrowthTest` limits the number to 6 for that reason. Goes with Spells.
 - `TownValues.cpp`, `CalculatePower`: a town gets 3 power for an Animists' Guild and none for an Alchemists' Guild. Probably a mistake of ReMoM, which has it so since its first version (`3ff36747`, 2023-11-15), long before Magic: the building table of the game gives the 3 to the Alchemists' Guild, and the window with the details shows it there. The table is only a hint, it also has numbers that the game does not use. Certain only with a look into the original program (`WIZARDS.EXE`), which is not in `Original`.
 - `ProdScr.cpp`, `City_Race_Can_Unlock_Building`: reads `bldg_list[-1]` for "no building", so what the production window shows under "Allows" depends on what is on the stack. The test for it sets the requirements of building 0 to 0 instead of -1.
 - `City_ovr55.cpp`, `City_Screen_Draw_Resource_Icons`: drawing the gold row adds its field for the upkeep again, so a click on the upkeep never opens its window.
@@ -188,17 +191,14 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `City_ovr55.cpp`, `Destroy_City`: does not correct `Population_Boom_Data` in the events, the number of a town. When a town before it goes, another town gets the boom. `ReadTownInput()` in the bridge does the same. From reading the code.
 - `UnitValues.cpp`, `GetManaUpkeep`: the test for The Chosen (`type & 0x22`) also hits other heroes and many normal units, which then cost mana as well as gold.
 - `StackMoves.cpp`, `NeedsShip`: ghosts and units in Wraith Form still need a ship.
-- `ItemMake.cpp`, `Get_Item_Cost`: the number of a spell is a signed byte, so the cost of spell charges for spells from 128 on is read from memory before the table.
-- `NEXTTURN.cpp`, the merchant: when there is no room for an item, `Make_Item` gives -1, and `_ITEMS[-1]` is read.
 - `HIRE.cpp`: a prisoner first arrives in the fortress. When it is full, somebody has to leave, possibly the hero.
-- `Combat.cpp`: there is room for 30 steps of a path in a battle. After that X is written over Y.
 - `UnitValues.cpp`, `GetEnchantmentUpkeep`: as the old loop, it counts nothing after the first missing one, and most enchantments cost no mana. Maybe a mistake of ReMoM, not of the original.
 - `UnitValues.cpp`, `GetTotals`: the fame of legendary heroes was commented out in the old code, so they give none. A mistake of ReMoM.
 - `KillUnit` (`OldGameUnits.cpp`) and `ReleaseHero` in Units: a dead hero keeps a positive level, but `Cast_Resurrection` looks for negative ones, so Resurrection finds nobody, and dead heroes offer themselves again. Probably a mistake of ReMoM: the old `Hire_Hero` expected a negative level.
 - `Items.cpp` and others: spells that take the items of a hero write 0 instead of -1 into the slots, so the hero carries the item in slot 0.
 - `Combat.cpp`, `End_Of_Combat` and `Combat_City_Capture`: fame is unsigned, so losing more than there is gives about 65,000 instead of 0.
 - `Combat.cpp`, `Combat_City_Capture`: town and player are swapped when `Raze_Check` is called, so computer players decide about the wrong town.
-- `NEXTTURN.cpp`, `All_Players_Apply_Spell_Casting`: the cost that is left and the skill that is left are unsigned but tested for less than 0. A Spell of Return that costs less than the skill never ends, and the skill used at the turn change is not taken off.
+- `NEXTTURN.cpp`, `All_Players_Apply_Spell_Casting`: the skill that is left is unsigned but tested for less than 0, so the skill used at the turn change is not taken off. Not decided: correcting it leaves every wizard less to cast in the turn after a spell is finished, and changes the recorded games.
 - `Spells129.cpp`, `Apply_Cruel_Unminding`: a loop runs `while(ctr > count)` from 0, so never: the casting skill drops to almost nothing instead of by up to 10%.
 - `Fonts.cpp`, `Set_Font_Colors_15`: reads 16 colours, but `Main_Screen_Draw_Summary_Window` gives it 4 and `Draw_Unit_StatFig` 2, so the rest of the block gets what is in memory behind them.
 - `STU_UTIL.cpp`, around line 150: gives `putenv()` a text that only lives as long as the function. Whoever reads the environment later, for example SDL at the start, reads memory that is used again.
