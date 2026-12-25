@@ -21,6 +21,7 @@ MoO2
     Module: MAPGEN
 */
 
+#include "Hotseat.h"
 #include "STU_DBG.h"
 #include "STU_GARB.h"  /* Stack_Garbage_Range() */  /* CLAUDE */
 #include "STU_CI.h"    /* STU_CI_Get() */  /* CLAUDE */
@@ -492,7 +493,11 @@ void Init_New_Game(void)
 
     Draw_Building_The_Worlds(95);
 
-    Init_Square_Explored();
+    for(int16_t person = 0; person < _person_count; person++)
+    {
+        const FSeatGuard Seat(person);
+        Init_Square_Explored();
+    }
     STU_GD_DO(STU_GD_Dump_Square_Explored("129_Init_Square_Explored_E"));  /* CLAUDE */
 
     Animate_Oceans();
@@ -1032,9 +1037,9 @@ Loop_Location_1:
 /*
     BEGIN:  City Race
 */
-                if(itr_players == 0)
+                if(Is_Person(itr_players))
                 {
-                    _CITIES[_cities].race = (int8_t)NEWG_Clicked_Race;
+                    _CITIES[_cities].race = (int8_t)_person_races[itr_players];
                 }
                 else
                 {
@@ -1102,7 +1107,7 @@ Loop_Location_1:
                 _CITIES[_cities].bldg_cnt = 0;
                 _CITIES[_cities].Prod_Accu = 0;
                 _CITIES[_cities].Pop_10s = 0;
-                if(itr_players == HUMAN_PLAYER_IDX)
+                if(Is_Person(itr_players))
                 {
                     _CITIES[_cities].construction = ToIndex(EBuilding::Housing);
                 }

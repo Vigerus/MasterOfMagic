@@ -226,7 +226,10 @@ void Init_Runtime(void)
     Init_Diplomatic_Relations();
     STU_GD_DO(STU_GD_Dump_Players("208_Init_Diplomatic_Relations_P"));  /* CLAUDE */
 
-    _players[HUMAN_PLAYER_IDX].gold_reserve = ((5 - _difficulty) * 25);
+    for(int16_t person = 0; person < _person_count; person++)
+    {
+        _players[person].gold_reserve = ((5 - _difficulty) * 25);
+    }
     for(itr_players = _person_count; itr_players < _num_players; itr_players++)
     {
         _players[itr_players].gold_reserve = 150;
@@ -958,7 +961,10 @@ void Init_Computer_Players_Wizard_Profile(void)
     {
         banners[itr1] = ST_FALSE;
     }
-    banners[_players[HUMAN_PLAYER_IDX].banner_id] = ST_TRUE;
+    for(int16_t person = 0; person < _person_count; person++)
+    {
+        banners[_players[person].banner_id] = ST_TRUE;
+    }
 
 
 BeginTopLevelPlayerLoop:

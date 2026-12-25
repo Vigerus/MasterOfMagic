@@ -5,6 +5,9 @@
 */
 
 #ifdef STU_DEBUG
+#include <algorithm>
+#include <array>
+#include "Hotseat.h"
 #include "STU_DBG.h"
 #endif
 
@@ -1242,6 +1245,14 @@ int16_t m_select_spells_realm;
  */
 int16_t NEWG_Clicked_Race;
 
+// Hotseat
+int16_t _person_races[NUM_PLAYERS] = { 0, 0, 0, 0, 0, 0 };
+static int16_t newgame_person_count = 1;
+static char cnst_Players[] = "Players";
+static char cnst_Humans[] = "uman";
+static char cnst_l[] = "l";
+static int16_t newgame_persons_button_field = 0;
+
 // MGC  dseg:8EA6 00 00                                           dw 0
 // MGC  dseg:8EA8 00 00                                           dw 0
 
@@ -1442,6 +1453,8 @@ NOTE(JimBalcomb,20251221): definitely done-done, non-WIP
             } break;
             case ngscr_Options:
             {
+                _person_at_screen = 0;
+                _current_player_idx = 0;
                 newgame_state = Newgame_Screen_0();  // returns 1 on input field is ok button, -1 on quit
             } break;
             case ngscr_Wizard:
@@ -1517,6 +1530,14 @@ NOTE(JimBalcomb,20251221): definitely done-done, non-WIP
             } break;
             case 99:  /* What sets 99? */
             {
+                _person_races[_person_at_screen] = NEWG_Clicked_Race;
+                if((_person_at_screen + 1) < newgame_person_count)
+                {
+                    _person_at_screen++;
+                    newgame_state = ngscr_Wizard;
+                    break;
+                }
+                _person_at_screen = 0;
                 Can_Create = ST_UNDEFINED;  // ¿ force an early exit of the new game creation process ?
             } break;
 
@@ -1526,6 +1547,7 @@ NOTE(JimBalcomb,20251221): definitely done-done, non-WIP
 
     // ¿ MoO2  Module: HOMEGEN  Generate_Home_Worlds_() ?
     // ¿ MoO2  Module: INITGAME  Init_New_Game_() ?
+    Start_Hotseat(newgame_person_count);
     Init_New_Game();  /* GD series 100 */
 
     Initialize_Events();
@@ -1533,7 +1555,9 @@ NOTE(JimBalcomb,20251221): definitely done-done, non-WIP
     Init_Runtime();  /* GD series 200 */  // ... wrap it up ... 100%!
 
     // save new game as continue save
+    Start_Hotseat(newgame_person_count);     // now their fortresses are there
     Save_SAVE_GAM(8);
+    Save_Hotseat(8);
 
     // printf("PLATFORM: %s\n", PLATFORM);
 
@@ -1592,7 +1616,9 @@ void GAME_WizardsLaunch(int16_t save_gam_idx)
     if(save_gam_idx != 8)
     {
         Load_SAVE_GAM(save_gam_idx);
+        Load_Hotseat(save_gam_idx);
         Save_SAVE_GAM(8);
+        Save_Hotseat(8);
     }
     /* EOG_HACK */  // DONT  Respawn(cnst_EXESwap_File, cnst_EXESwap_Arg, cnst_EXESwap_Arg, empty_string__ovr050);
 }
@@ -1736,8 +1762,10 @@ int16_t Newgame_Screen_0(void)
     _quit_button = Add_Button_Field(171, 179, &empty_string__ovr050[0], _quit_active_seg, str_ESC__ovr050, ST_UNDEFINED);
     newgame_difficulty_button_field = Add_Hidden_Field(250, 38, 315, 54, empty_string__ovr050, ST_UNDEFINED);
     newgame_opponents_button_field = Add_Hidden_Field(250, 65, 315, 81, empty_string__ovr050, ST_UNDEFINED);
-    newgame_landsize_button_field = Add_Hidden_Field(250, 92, 315, 108, empty_string__ovr050, ST_UNDEFINED);
-    newgame_magic_button_field = Add_Hidden_Field(250, 119, 315, 135, empty_string__ovr050, ST_UNDEFINED);
+    newgame_landsize_button_field = Add_Hidden_Field(250, 119, 315, 135, empty_string__ovr050, ST_UNDEFINED);
+    newgame_magic_button_field = Add_Hidden_Field(250, 146, 315, 162, empty_string__ovr050, ST_UNDEFINED);
+    newgame_persons_button_field = Add_Hidden_Field(250, 92, 315, 108, empty_string__ovr050, ST_UNDEFINED);
+    newgame_person_count = std::min<int16_t>(newgame_person_count, static_cast<int16_t>(magic_set.Opponents + 1));
     leave_screen = ST_FALSE;
     First_Draw_Done = ST_FALSE;
     Assign_Auto_Function(Newgame_Screen_0_Draw, 1);
@@ -1781,6 +1809,12 @@ int16_t Newgame_Screen_0(void)
             {
                 magic_set.Opponents = goo_One;
             }
+            newgame_person_count = std::min<int16_t>(newgame_person_count, static_cast<int16_t>(magic_set.Opponents + 1));
+        }
+
+        if(input_field_idx == newgame_persons_button_field)
+        {
+            newgame_person_count = (newgame_person_count > magic_set.Opponents) ? 1 : static_cast<int16_t>(newgame_person_count + 1);
         }
         if(input_field_idx == newgame_landsize_button_field)
         {
@@ -1819,6 +1853,83 @@ int16_t Newgame_Screen_0(void)
 // Non-void function does not return a value in all control paths
 /* HACK */  return 0;
 }
+
+// The H of the big font looks like a small one. Takes the colors from an "l" that is already there, and replaces it.
+static void Draw_Big_H(uint8_t * const position, const uint8_t * const stone, const int stone_width)
+{
+    static const char * const rows[] = { ".###...###.", "..##....##.", "..##....##.", "..##....##.", "..##....##.", "..########.", "..########.",
+        "..##....##.", "..##....##.", "..##....##.", "..##....##.", ".####..####" };
+    constexpr int width = 11;
+    constexpr int height = 12;
+    constexpr int letter_width = 8;
+    std::array<uint8_t, height> colors;
+    uint8_t color = 0;
+    uint8_t shadow = 0;
+    for(int y = 0; y < height; y++)
+    {
+        uint8_t * const line = position + (y * SCREEN_WIDTH);
+        const uint8_t * const old_line = stone + (y * stone_width);
+        bool bIsFirst = true;
+        for(int x = 0; x < letter_width; x++)
+        {
+            if(line[x] != old_line[x])
+            {
+                (bIsFirst ? color : shadow) = line[x];
+                bIsFirst = false;
+            }
+        }
+        colors[static_cast<size_t>(y)] = color;
+    }
+    for(int y = 0; y < height + 2; y++)
+    {
+        std::copy_n(stone + (y * stone_width), letter_width + 2, position + (y * SCREEN_WIDTH));
+    }
+    for(const bool bIsShadow : { true, false })
+    {
+        for(int y = 0; y < height; y++)
+        {
+            for(int x = 0; x < width; x++)
+            {
+                if(rows[y][x] == '#')
+                {
+                    position[((y + (bIsShadow ? 1 : 0)) * SCREEN_WIDTH) + x + (bIsShadow ? 1 : 0)] = bIsShadow ? shadow : colors[static_cast<size_t>(y)];
+                }
+            }
+        }
+    }
+}
+
+
+// The picture has the labels "Difficulty", "Opponents", "Land Size" and "Magic". The last two move down to make room for "Human".
+static void Draw_Newgame_Option_Labels()
+{
+    constexpr int left = 166;
+    constexpr int width = 83;
+    constexpr int height = 22;
+    constexpr int row_distance = 27;
+    constexpr int players_top = 62;
+    constexpr int humans_top = players_top + row_distance;
+    const auto At = [](int y) { return current_video_page + (y * SCREEN_WIDTH) + left; };
+
+    std::array<uint8_t, width * height> stone;      // from below "Magic", where nothing is written
+    for(int y = 0; y < height; y++)
+    {
+        std::copy_n(At(140 + y), width, &stone[static_cast<size_t>(y * width)]);
+    }
+    for(int y = height - 1; y >= 0; y--)
+    {
+        std::copy_n(At(humans_top + row_distance + y), width, At(humans_top + (2 * row_distance) + y));
+        std::copy_n(At(humans_top + y), width, At(humans_top + row_distance + y));
+        std::copy_n(&stone[static_cast<size_t>(y * width)], width, At(players_top + y));
+        std::copy_n(&stone[static_cast<size_t>(y * width)], width, At(humans_top + y));
+    }
+    Set_Font_Style_Shadow_Down(5, 5, ST_NULL, ST_NULL);
+    Print(167, players_top + 3, cnst_Players);
+    Print(167, humans_top + 3, cnst_l);
+    Draw_Big_H(At(humans_top + 3) + 1, &stone[3 * width + 1], width);
+    Print(180, humans_top + 3, cnst_Humans);
+}
+
 
 // MGC  o50p06
 /**
@@ -1861,15 +1972,18 @@ void Newgame_Screen_0_Draw(void)
     struct s_DIFFICULTY_NAMES difficulty_names[5] = { { "Intro" }, { "Easy" }, { "Normal" }, { "Hard" }, { "Impossible" } };
     struct s_LAND_SIZE_NAMES land_size_names[3] = { { "Small" }, { "Medium" }, { "Large" } };
     struct s_MAGIC_STRENGTH_NAMES magic_strength_names[3] = { { "Weak" }, { "Normal" }, { "Powerful" } };
-    struct s_OPPONENT_COUNT_NAMES opponent_count_names[4] = { { "One" }, { "Two" }, { "Three" }, { "Four" } };
+    struct s_OPPONENT_COUNT_NAMES count_names[5] = { { "One" }, { "Two" }, { "Three" }, { "Four" }, { "Five" } };
     Draw(0, 0, newgame_background_seg);
     Fill(250, 38, 315, 54, ST_TRANSPARENT);
     Fill(250, 65, 315, 82, ST_TRANSPARENT);
     Fill(250, 92, 315, 107, ST_TRANSPARENT);
     Fill(250, 119, 315, 134, ST_TRANSPARENT);
+    Fill(250, 146, 315, 162, ST_TRANSPARENT);
     Fill(251, 178, 315, 193, ST_TRANSPARENT);
     Fill(170, 178, 234, 193, ST_TRANSPARENT);
     Draw(165, 0, IMG_NewG_RgtOverlay);
+
+    Draw_Newgame_Option_Labels();
     auto_input_field_idx = Auto_Input();
     Set_Font_Style(3, 15, ST_NULL, ST_NULL);
     if(auto_input_field_idx != newgame_difficulty_button_field)
@@ -1892,50 +2006,57 @@ void Newgame_Screen_0_Draw(void)
     {
         Draw(251, 66, m_shared_pict_segs[1]);
         Set_Font_Colors_15(3, shadow_colors);
-        Print_Centered(283, 71, opponent_count_names[(magic_set.Opponents - 1)].name);
+        Print_Centered(283, 71, count_names[magic_set.Opponents].name);
         Set_Font_Colors_15(3, text_colors);
-        Print_Centered(282, 70, opponent_count_names[(magic_set.Opponents - 1)].name);
+        Print_Centered(282, 70, count_names[magic_set.Opponents].name);
     }
     else
     {
         Draw(252, 67, m_shared_pict_segs[1]);
         Set_Font_Colors_15(3, shadow_colors);
-        Print_Centered(284, 72, opponent_count_names[(magic_set.Opponents - 1)].name);
+        Print_Centered(284, 72, count_names[magic_set.Opponents].name);
         Set_Font_Colors_15(3, text_colors);
-        Print_Centered(283, 71, opponent_count_names[(magic_set.Opponents - 1)].name);
+        Print_Centered(283, 71, count_names[magic_set.Opponents].name);
     }
     if(auto_input_field_idx != newgame_landsize_button_field)
     {
-        Draw(251, 93, m_shared_pict_segs[2]);
+        Draw(251, 120, m_shared_pict_segs[2]);
         Set_Font_Colors_15(3, shadow_colors);
-        Print_Centered(283, 97, land_size_names[magic_set.LandSize].name);
+        Print_Centered(283, 124, land_size_names[magic_set.LandSize].name);
         Set_Font_Colors_15(3, text_colors);
-        Print_Centered(282, 96, land_size_names[magic_set.LandSize].name);
+        Print_Centered(282, 123, land_size_names[magic_set.LandSize].name);
     }
     else
     {
-        Draw(252, 94, m_shared_pict_segs[2]);
+        Draw(252, 121, m_shared_pict_segs[2]);
         Set_Font_Colors_15(3, shadow_colors);
-        Print_Centered(284, 98, land_size_names[magic_set.LandSize].name);
+        Print_Centered(284, 125, land_size_names[magic_set.LandSize].name);
         Set_Font_Colors_15(3, text_colors);
-        Print_Centered(283, 97, land_size_names[magic_set.LandSize].name);
+        Print_Centered(283, 124, land_size_names[magic_set.LandSize].name);
     }
     if(auto_input_field_idx != newgame_magic_button_field)
     {
-        Draw(251, 120, m_shared_pict_segs[3]);
+        Draw(251, 147, m_shared_pict_segs[3]);
         Set_Font_Colors_15(3, shadow_colors);
-        Print_Centered(283, 124, magic_strength_names[magic_set.MagicPower].name);
+        Print_Centered(283, 151, magic_strength_names[magic_set.MagicPower].name);
         Set_Font_Colors_15(3, text_colors);
-        Print_Centered(282, 123, magic_strength_names[magic_set.MagicPower].name);
+        Print_Centered(282, 150, magic_strength_names[magic_set.MagicPower].name);
     }
     else
     {
-        Draw(252, 121, m_shared_pict_segs[3]);
+        Draw(252, 148, m_shared_pict_segs[3]);
         Set_Font_Colors_15(3, shadow_colors);
-        Print_Centered(284, 125, magic_strength_names[magic_set.MagicPower].name);
+        Print_Centered(284, 152, magic_strength_names[magic_set.MagicPower].name);
         Set_Font_Colors_15(3, text_colors);
-        Print_Centered(283, 124, magic_strength_names[magic_set.MagicPower].name);
+        Print_Centered(283, 151, magic_strength_names[magic_set.MagicPower].name);
     }
+
+    const int16_t is_down = (auto_input_field_idx == newgame_persons_button_field) ? 1 : 0;
+    Draw((251 + is_down), (93 + is_down), m_shared_pict_segs[1]);
+    Set_Font_Colors_15(3, shadow_colors);
+    Print_Centered((283 + is_down), (97 + is_down), count_names[(newgame_person_count - 1)].name);
+    Set_Font_Colors_15(3, text_colors);
+    Print_Centered((282 + is_down), (96 + is_down), count_names[(newgame_person_count - 1)].name);
 }
 
 // MGC  o50p07

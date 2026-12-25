@@ -27,6 +27,7 @@
         ovr111  C:\STU\devel\mom131-source-map\src\wizards\COMBCAST.C
 */
 
+#include "Hotseat.h"
 #include "STU_DBG.h"
 #include "STU_GARB.h"
 #include "STU_LOG.h"
@@ -3167,6 +3168,7 @@ defender_player_idx
 */
 int16_t Combat(int16_t attacker_player_idx, int16_t defender_player_idx, int16_t troop_count, int16_t troops[])
 {
+    const FSeatGuard Seat(Is_Person(attacker_player_idx) ? attacker_player_idx : defender_player_idx);
     int16_t item_list[18] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     int16_t city_destroyed = 0;
     int16_t item_count = 0;

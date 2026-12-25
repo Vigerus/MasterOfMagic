@@ -18,6 +18,7 @@ MoO2  Module: LOADSAVE
 
 */
 
+#include "Hotseat.h"
 #include "stu_compat.h"
 
 #include "STU_DBG.h"
@@ -468,6 +469,7 @@ void Load_Screen(void)
             loadsave_settings_flag = ST_UNDEFINED;
             // TODO  s01p15_Empty_pFxn();
             Save_SAVE_GAM(8);
+            Save_Hotseat(8);
             /* EOG_HACK */  // DONT  Respawn("MAGIC.EXE", "JENNY", str_empty_string__ovr160, str_empty_string__ovr160);
             current_screen = scr_Main_Menu_Screen;
             leave_screen_flag = ST_TRUE;
@@ -502,6 +504,7 @@ void Load_Screen(void)
             MOUSE_LOG("SCR t=%llu LOAD loading_savegame slot=%d\n", (unsigned long long)Platform_Get_Millies(), selected_load_game_slot_idx);
 #endif
             Load_SAVE_GAM(selected_load_game_slot_idx);
+            Load_Hotseat(selected_load_game_slot_idx);
 #ifdef MOUSE_DEBUG
             MOUSE_LOG("SCR t=%llu LOAD savegame loaded\n", (unsigned long long)Platform_Get_Millies());
 #endif
@@ -556,6 +559,7 @@ void Load_Screen(void)
                 STU_GD_DO(STU_GD_Dump_Map_Square_Flags("913_Save_Map_Flags_M"));  /* CLAUDE */
             }
             Save_SAVE_GAM(selected_save_game_slot_idx);
+            Save_Hotseat(selected_save_game_slot_idx);
             leave_screen_flag = ST_TRUE;
         }
 

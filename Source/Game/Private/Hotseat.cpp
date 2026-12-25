@@ -1,0 +1,283 @@
+#include "Hotseat.h"
+
+#include <algorithm>
+#include <array>
+#include <cstdio>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "FLIC_Draw.h"
+#include "Fields.h"
+#include "Fonts.h"
+#include "Graphics.h"
+#include "Input.h"
+#include "LBX_Load.h"
+#include "MOM_DAT.h"
+#include "MOX_DAT.h"
+#include "MOX_T4.h"
+#include "STU_GRAF.h"
+#include "VideoPages.h"
+
+#include "Combat.h"
+#include "LOADER.h"
+#include "MainScr.h"
+#include "MainScr_Maps.h"
+#include "MOM_SCR.h"
+#include "NEXTTURN.h"
+#include "OverSpel.h"
+#include "UNITSTK.h"
+
+namespace
+{
+
+struct FSeat
+{
+    std::vector<uint8_t> Explored = std::vector<uint8_t>(NUM_PLANES * WORLD_SIZE, 0);
+    std::array<s_INACTV_HERO, NUM_HERO_TYPES> HeroNames = {};
+    uint16_t GrandVizier = ST_FALSE;
+    int16_t MapX = 0;
+    int16_t MapY = 0;
+    int16_t MapPlane = 0;
+    int16_t ActiveX = 0;
+    int16_t ActiveY = 0;
+};
+
+// Only those who are not at the screen are up to date.
+std::array<FSeat, NUM_PLAYERS> Seats;
+
+
+// The globals with the memory
+void Swap(FSeat & Seat)
+{
+    std::swap_ranges(Seat.Explored.begin(), Seat.Explored.end(), _square_explored);
+    std::swap_ranges(Seat.HeroNames.begin(), Seat.HeroNames.end(), hero_names_table);
+    std::swap(Seat.GrandVizier, grand_vizier);
+    std::swap(Seat.MapX, _map_x);
+    std::swap(Seat.MapY, _map_y);
+    std::swap(Seat.MapPlane, _map_plane);
+    std::swap(Seat.ActiveX, _active_world_x);
+    std::swap(Seat.ActiveY, _active_world_y);
+}
+
+
+bool IsStillPlaying(int player_idx)
+{
+    return (_FORTRESSES[player_idx].active == ST_TRUE) || (_players[player_idx].casting_spell_idx == ToIndex(ESpell::SpellOfReturn));
+}
+
+
+void Start_Turn(int16_t player_idx)
+{
+    Take_Seat(player_idx);
+    Hand_Over_Popup(player_idx);
+    _unit_stack_count = 0;
+    Set_Unit_Draw_Priority();
+    Reset_Stack_Draw_Priority();
+    Set_Entities_On_Map_Window(_map_x, _map_y, _map_plane);
+    Reset_Map_Draw();
+    Cache_Graphics_Overland();
+    all_units_moved = ST_FALSE;
+    WIZ_NextIdleStack(player_idx, &_map_x, &_map_y, &_map_plane);
+    Reset_Draw_Active_Stack();
+    current_screen = scr_Main_Screen;
+}
+
+
+std::string GetFileName(int16_t save_gam_idx)
+{
+    return "HOTSEAT" + std::to_string(save_gam_idx + 1) + ".DAT";
+}
+
+} // namespace
+
+
+void Take_Seat(int16_t player_idx)
+{
+    if(player_idx == _person_at_screen)
+    {
+        return;
+    }
+    Swap(Seats[static_cast<size_t>(_person_at_screen)]);
+    Swap(Seats[static_cast<size_t>(player_idx)]);
+    _person_at_screen = player_idx;
+    _current_player_idx = player_idx;
+}
+
+
+FSeatGuard::FSeatGuard(int player_idx)
+    : previous_seat(_person_at_screen)
+{
+    if(Is_Person(player_idx))
+    {
+        Take_Seat(static_cast<int16_t>(player_idx));
+    }
+}
+
+
+FSeatGuard::~FSeatGuard()
+{
+    Take_Seat(previous_seat);
+}
+
+
+void Start_Hotseat(int16_t person_count)
+{
+    _person_count = person_count;
+    for(int16_t player_idx = 1; player_idx < person_count; player_idx++)
+    {
+        FSeat & Seat = Seats[static_cast<size_t>(player_idx)];
+        Seat.HeroNames = {};
+        Seat.GrandVizier = ST_FALSE;
+        const s_FORTRESS & fortress = _FORTRESSES[player_idx];
+        Seat.MapPlane = fortress.wp;
+        Seat.ActiveX = fortress.wx;
+        Seat.ActiveY = fortress.wy;
+        Center_Map(&Seat.MapX, &Seat.MapY, fortress.wx, fortress.wy, fortress.wp);
+    }
+}
+
+
+bool Pass_Seat_To_Next_Person()
+{
+    for(int16_t player_idx = static_cast<int16_t>(_person_at_screen + 1); player_idx < _person_count; player_idx++)
+    {
+        if(IsStillPlaying(player_idx))
+        {
+            Start_Turn(player_idx);
+            // As at the end of Next_Turn_Proc() for the first person
+            if((_players[player_idx].casting_cost_remaining <= 0) && (_players[player_idx].casting_spell_idx > ToIndex(ESpell::None)))
+            {
+                Cast_Spell_Overland(player_idx);
+            }
+            return true;
+        }
+    }
+    Take_Seat(0);
+    return false;
+}
+
+
+void Start_Turn_Of_First_Person()
+{
+    if(_person_count < 2)
+    {
+        return;
+    }
+    if(!IsStillPlaying(0))
+    {
+        Pass_Seat_To_Next_Person();
+        return;
+    }
+    Start_Turn(0);
+}
+
+
+void Hand_Over_Popup(int16_t player_idx)
+{
+    char File[] = "WIZARDS";
+    char EnterText[] = "\r";
+    char EscapeText[] = "\x1B";
+    char Hotkey[] = "O";
+    char Button[] = "Ok";
+    std::string Text = std::string(static_cast<const char *>(_players[player_idx].name)) + "'s turn";
+
+    Clear_Fields();
+    Deactivate_Auto_Function();
+    Load_Palette(0, -1, 0);
+    Apply_Palette();
+    const SAMB_ptr Portrait = LBX_Reload(File, _players[player_idx].wizard_id, _screen_seg);
+    const auto Draw_Popup = [&]
+    {
+        Fill(SCREEN_XMIN, SCREEN_YMIN, SCREEN_XMAX, SCREEN_YMAX, 0);
+        Draw(106, 20, Portrait);
+        Set_Font_Style(4, 4, 4, 4);
+        Set_Outline_Color(0);
+        Print_Centered(160, 142, Text.data());
+    };
+    Set_Outline_Color(0);
+    Set_Font_Style(4, 4, 0, 0);
+    Set_Button_Down_Offsets(1, 1);
+    const int16_t OkButton = Add_Button_Field(133, 165, Button, red_button_seg, Hotkey, ST_UNDEFINED);
+    const int16_t EnterKey = Add_Hot_Key(EnterText);
+    const int16_t EscapeKey = Add_Hot_Key(EscapeText);
+    Set_Page_Off();
+    Draw_Popup();
+    Draw_Fields();
+    PageFlip_FX();
+    Set_Input_Delay(2);
+    int16_t Input = 0;
+    while((Input != OkButton) && (Input != EnterKey) && (Input != EscapeKey))
+    {
+        Input = Get_Input();
+        Set_Page_Off();
+        Draw_Popup();
+        PageFlip_FX();
+    }
+    Clear_Fields();
+}
+
+
+void Save_Hotseat(int16_t save_gam_idx)
+{
+    if(_person_count < 2)
+    {
+        FILE * old_file = STU_GRAF_Open_User(GetFileName(save_gam_idx).c_str(), "rb");
+        if(old_file == nullptr)
+        {
+            return;
+        }
+        fclose(old_file);
+    }
+    FILE * file = STU_GRAF_Open_User(GetFileName(save_gam_idx).c_str(), "wb");
+    if(file == nullptr)
+    {
+        return;
+    }
+    const int16_t head[2] = {_person_count, _person_at_screen};
+    fwrite(head, sizeof(head), 1, file);
+    for(int16_t player_idx = 0; player_idx < _person_count; player_idx++)
+    {
+        FSeat & Seat = Seats[static_cast<size_t>(player_idx)];
+        const int16_t Numbers[6] = {static_cast<int16_t>(Seat.GrandVizier), Seat.MapX, Seat.MapY, Seat.MapPlane, Seat.ActiveX, Seat.ActiveY};
+        fwrite(Seat.Explored.data(), Seat.Explored.size(), 1, file);
+        fwrite(Seat.HeroNames.data(), sizeof(Seat.HeroNames), 1, file);
+        fwrite(Numbers, sizeof(Numbers), 1, file);
+    }
+    fclose(file);
+}
+
+
+void Load_Hotseat(int16_t save_gam_idx)
+{
+    _person_count = 1;
+    _person_at_screen = 0;
+    _current_player_idx = 0;
+    FILE * file = STU_GRAF_Open_User(GetFileName(save_gam_idx).c_str(), "rb");
+    if(file == nullptr)
+    {
+        return;
+    }
+    int16_t head[2] = {1, 0};
+    bool bIsGood = (fread(head, sizeof(head), 1, file) == 1) && (head[0] >= 1) && (head[0] <= _num_players) && (head[1] >= 0) && (head[1] < head[0]);
+    for(int16_t player_idx = 0; bIsGood && (player_idx < head[0]); player_idx++)
+    {
+        FSeat & Seat = Seats[static_cast<size_t>(player_idx)];
+        int16_t Numbers[6] = {};
+        bIsGood = (fread(Seat.Explored.data(), Seat.Explored.size(), 1, file) == 1) && (fread(Seat.HeroNames.data(), sizeof(Seat.HeroNames), 1, file) == 1)
+            && (fread(Numbers, sizeof(Numbers), 1, file) == 1);
+        Seat.GrandVizier = static_cast<uint16_t>(Numbers[0]);
+        Seat.MapX = Numbers[1];
+        Seat.MapY = Numbers[2];
+        Seat.MapPlane = Numbers[3];
+        Seat.ActiveX = Numbers[4];
+        Seat.ActiveY = Numbers[5];
+    }
+    fclose(file);
+    if(bIsGood)
+    {
+        _person_count = head[0];
+        _person_at_screen = head[1];        // the save game has the globals of this one
+        _current_player_idx = head[1];
+    }
+}

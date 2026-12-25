@@ -180,6 +180,8 @@ void GAME_WizardsLaunch(int16_t save_gam_idx);
 // Load_Screen_Draw()
 
 // MGC  o50p05
+extern int16_t _person_races[];      // of all people
+
 int16_t Newgame_Screen_0(void);
 
 // MGC  o50p06

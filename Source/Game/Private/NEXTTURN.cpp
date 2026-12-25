@@ -16,6 +16,7 @@
         ovr141
 */
 
+#include "Hotseat.h"
 #include "STU_DBG.h"
 #include "STU_LOG.h"
 #include "STU_GD_MoM.h"  /* STU_GD_ONCE(), STU_GD_DO(), STU_GD_Dump_*() */  /* CLAUDE */
@@ -812,7 +813,7 @@ void Next_Turn_Calc(void)
         // Diplomacy_Growth();
 /* CLAUDE */ PERF_CALL(Diplomacy_Growth());
 
-        // Determine_First_Contacts();
+        // for(int16_t person = 0; person < _person_count; person++) { const FSeatGuard Seat(person); Determine_First_Contacts(); }
 /* CLAUDE */ PERF_CALL(Determine_First_Contacts());
 
         Set_Mouse_List(1, mouse_list_hourglass);
@@ -822,7 +823,7 @@ void Next_Turn_Calc(void)
         /* OGBUG  sets the hourglass cursor right before NPC_To_Human_Diplomacy(), whose conversations with the human are interactive: the mouse shows the hourglass while an AI wizard talks to you */
         Set_Mouse_List(1, mouse_list_hourglass);
 
-        // NPC_To_Human_Diplomacy();
+        // for(int16_t person = 0; person < _person_count; person++) { const FSeatGuard Seat(person); NPC_To_Human_Diplomacy(); }
 /* CLAUDE */ PERF_CALL(NPC_To_Human_Diplomacy());
 
         // Resolve_Delayed_Diplomacy_Orders();
@@ -1660,6 +1661,7 @@ void Players_Apply_Upkeeps(void)
 
     for(itr = 0; itr < _num_players; itr++)
     {
+        const FSeatGuard Seat(itr);
 
         food_upkeep = OldGameBridge::GetArmyFoodUpkeep(itr);
 
@@ -2350,6 +2352,7 @@ void All_Players_Apply_Spell_Casting(void)
 
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
+        const FSeatGuard Seat(itr_players);
 
         if(
             (g_timestop_player_num == 0)
@@ -2621,6 +2624,7 @@ void Determine_Offer(void)
     int16_t offer_chance_pct = 0;
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
+        const FSeatGuard Seat(itr_players);
         if(_players[itr_players].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
         {
             continue;
@@ -2758,6 +2762,7 @@ void Players_Check_Spell_Research(void)
 #endif
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
+        const FSeatGuard Seat(itr_players);
 #ifdef STU_DEBUG
         if(DBG_trigger_research == ST_TRUE)
         {
@@ -2986,6 +2991,7 @@ void Diplomacy_Growth_For_Enchantments(void)
     int16_t itr_players = 0;
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
+        const FSeatGuard Seat(itr_players);
         if(_players[itr_players].casting_spell_idx == ToIndex(ESpell::None))
         {
             _players[itr_players].casting_cost_original = 0;
@@ -3414,6 +3420,7 @@ void Do_Autosave(void)
     mouse_list[0].y2 = SCREEN_YMAX;
     Set_Mouse_List(1, mouse_list);
     Save_SAVE_GAM(8);
+    Save_Hotseat(8);
     Set_Mouse_List(1, mouse_list_default);
     IDK_autosave = ST_FALSE;
 }

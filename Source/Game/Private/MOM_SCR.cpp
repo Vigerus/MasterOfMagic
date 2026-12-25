@@ -1,5 +1,6 @@
 
 // #ifdef STU_DEBUG
+#include "Hotseat.h"
 #include "STU_DBG.h"
 #include "STU_LOG.h"
 #include "STU_GD_MoM.h"  /* STU_GD_ONCE(), STU_GD_DO(), STU_GD_Dump_*() */  /* CLAUDE */
@@ -262,6 +263,7 @@ void Screen_Control(void)
                 Enable_Cancel();
 
                 Load_SAVE_GAM(8);
+                Load_Hotseat(8);
 
                 /* 300-series: snapshot every save-loaded array right after Load_SAVE_GAM
                  * (matches OG's gd_wzd_landmark_probe @ Load_SAVE_GAM on-return). Numbered
@@ -295,6 +297,10 @@ void Screen_Control(void)
                 _players[NEUTRAL_PLAYER_IDX].banner_id = BNR_Brown;
                 Clear_Fields();
                 Loaded_Game_Update();
+                if(_person_count > 1)
+                {
+                    Hand_Over_Popup(_person_at_screen);
+                }
                 m_magic_winner_idx = ST_UNDEFINED;
                 /* EOG_HACK */  g_conquest_winner_idx = ST_UNDEFINED;
 #ifdef MOUSE_DEBUG
@@ -503,6 +509,10 @@ void Screen_Control(void)
             // scr_NextTurn = 110,
             case scr_NextTurn:
             {
+                if(Pass_Seat_To_Next_Person())
+                {
+                    break;
+                }
 #ifdef STU_DEBUG
                 {
                     uint64_t nt_start_ms = Platform_Get_Millies();
@@ -521,6 +531,10 @@ void Screen_Control(void)
 #else
                 Next_Turn_Proc();
 #endif
+                if(current_screen == scr_Main_Screen)
+                {
+                    Start_Turn_Of_First_Person();
+                }
 
             } break;
             // /* ?default? */

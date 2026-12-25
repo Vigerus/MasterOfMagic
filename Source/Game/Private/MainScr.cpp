@@ -13,6 +13,7 @@
 
 */
 
+#include "Hotseat.h"
 #include "STU_DBG.h"    /* DBG_debug_flag, DBG_TST_* */
 #include "STU_LOG.h"
 
@@ -1252,6 +1253,7 @@ g_clog_fields_trace = 1;
         if(input_field_idx == hotkey_idx_F10)
         {
             Save_SAVE_GAM(8);
+            Save_Hotseat(8);
         }
 
         // empty MACRO / null-function-pointer

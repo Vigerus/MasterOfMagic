@@ -1,0 +1,41 @@
+// Test version of hotseat: several people on one computer, one after another. Players 0 to _person_count - 1 are people.
+//
+// The old code knows one person. HUMAN_PLAYER_IDX is the one at the screen, who changes with the turn, and also while the turn is calculated.
+// Everything that exists once and belongs to that person is swapped when the seat changes. FPlayerView will replace that.
+
+#ifndef GAME_HOTSEAT_H
+#define GAME_HOTSEAT_H
+
+#include <cstdint>
+
+// All take their first turn. The world must be there.
+void Start_Hotseat(int16_t person_count);
+
+void Take_Seat(int16_t player_idx);
+
+// For the time it exists. Does nothing for players that are no people.
+class FSeatGuard
+{
+public:
+    explicit FSeatGuard(int player_idx);
+    ~FSeatGuard();
+    FSeatGuard(const FSeatGuard &) = delete;
+    FSeatGuard & operator=(const FSeatGuard &) = delete;
+
+private:
+    int16_t previous_seat;
+};
+
+// The person at the screen has ended the turn. True: the next one plays now. False: all people have played.
+bool Pass_Seat_To_Next_Person();
+// After the turn was calculated
+void Start_Turn_Of_First_Person();
+
+// Black screen, wizard, whose turn it is, OK
+void Hand_Over_Popup(int16_t player_idx);
+
+// Next to the save game, because its format has no room for a second person
+void Save_Hotseat(int16_t save_gam_idx);
+void Load_Hotseat(int16_t save_gam_idx);
+
+#endif // GAME_HOTSEAT_H
