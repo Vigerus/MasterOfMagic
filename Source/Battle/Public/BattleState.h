@@ -12,6 +12,7 @@
 #include "BattleDefs.h"
 #include "BattleSquare.h"
 #include "GameIds.h"
+#include "IBattlePathfinder.h"
 #include "HeroDefs.h"
 #include "ItemData.h"
 #include "OverlandEnchantmentSet.h"
@@ -182,9 +183,15 @@ enum class EBattleSide
     Defender
 };
 
+constexpr EBattleSide GetOther(EBattleSide Side)
+{
+    return (Side == EBattleSide::Attacker) ? EBattleSide::Defender : EBattleSide::Attacker;
+}
+
 struct FBattleSide
 {
     FWizardId Wizard;                   // none: monsters, or an independent town
+    int ManaLost = 0;                   // from Mana Leak. Up to the caller, who takes it from the wizard.
 
     // 0: not active, 1: cast in this battle, 2: from the town, 3: from Eternal Night. Counter Magic: its strength
     std::array<int, static_cast<size_t>(EBattleEnchantment::Count)> Enchantments = {};
@@ -215,8 +222,21 @@ constexpr int BattleTownX = 5;
 constexpr int BattleTownY = 10;
 constexpr int BattleTownSize = 4;
 
+// What it costs to enter each square, without units, walls and the building in the middle
+struct FBattleTerrain
+{
+    FBattleMoveCosts Ground = {};
+    FBattleMoveCosts Air = {};          // also for units that teleport or merge with the ground
+    FBattleMoveCosts Water = {};
+
+    bool operator==(const FBattleTerrain &) const = default;
+};
+
 struct FBattleField
 {
+    FBattleTerrain Terrain;
+    bool bHasBuildingInMiddle = false;  // a town, a node, a lair ... Nobody can enter its square.
+    bool bHasFlyingFortress = false;
     bool bIsTown = false;
     int Node = cnt_UNDEFINED;           // cnt_
 
@@ -244,6 +264,10 @@ struct FBattleWorld
 
 struct FBattleState
 {
+    int Round = 0;
+    EBattleSide ActiveSide = EBattleSide::Defender;
+    std::optional<EBattleSide> FledSide;
+    int TownDamage = 0;                 // one for each attacker in the town at the start of a round
     FBattleWorld World;
     FBattleField Field;
     std::array<FBattleSide, 2> Sides;   // index: EBattleSide

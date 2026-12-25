@@ -3,15 +3,16 @@
 
 #include <array>
 #include <cstddef>
+#include <memory>
 #include <optional>
 #include <span>
-#include <variant>
 #include <vector>
 
-#include "BattleAttack.h"
+#include "BattleEvents.h"
 #include "BattleSquare.h"
 #include "BattleState.h"
 #include "GameActions.h"
+#include "IBattlePathfinder.h"
 #include "StaticData.h"
 
 class IRandom;
@@ -30,23 +31,6 @@ struct FBattleSetup
     std::vector<FBattleParticipant> Units;
 };
 
-// What the screen shows. The units are as they were after it.
-struct FUnitAttacked
-{
-    FAttackOutcome Outcome;
-    FBattleUnit Attacker;
-    FBattleUnit Defender;
-};
-
-struct FWallAttacked
-{
-    FBattleUnit Attacker;
-    FBattleSquare Square;
-    bool bBroke = false;
-};
-
-using FBattleEvent = std::variant<FUnitAttacked, FWallAttacked>;
-
 // One battle, on the server. Nobody else can change its state.
 class UBattle
 {
@@ -59,21 +43,35 @@ public:
     const FBattleSide & GetSide(EBattleSide Side) const { return State.GetSide(Side); }
     const FBattleField & GetField() const { return State.Field; }
 
+    EBattleSide GetActiveSide() const { return State.ActiveSide; }              // whose turn it is
+    int GetRound() const { return State.Round; }
+    std::vector<FBattleSquare> GetReachable(FBattleUnitId Unit) const;
+    std::optional<FBattleResult> GetResult() const;                             // none: it goes on
+
+    // The defender begins each round. A side can use its units in any order.
+    EActionResult Move(FBattleUnitId Unit, FBattleSquare Target);
     EActionResult Attack(FBattleUnitId Attacker, FBattleUnitId Defender);       // shoots or strikes, whatever is better
     EActionResult AttackWall(FBattleUnitId Attacker, FBattleSquare Square);
+
+    EActionResult EndTurn(EBattleSide Side);
+    EActionResult Flee(EBattleSide Side);
 
     // Everything that has happened since the last call, in order
     std::vector<FBattleEvent> TakeEvents();
 
 private:
-    // None when it is not there or can not act
     std::optional<size_t> FindActive(FBattleUnitId Unit) const;
+    // Done: it can act now
+    EActionResult CheckActor(FBattleUnitId Unit) const;
+    void StartRound();
+    void ReportResult();
 
     const FUnitTypeTable & UnitTypes;
     const FSpellTable & Spells;
     IRandom & Random;
     FBattleState State;
     std::vector<FBattleEvent> Events;
+    std::unique_ptr<IBattlePathfinder> Pathfinder = CreateBattlePathfinder();
 };
 
 #endif // BATTLE_BATTLE_H

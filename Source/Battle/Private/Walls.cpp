@@ -38,11 +38,14 @@ bool CanCrushWall(const FBattleState & State, const FBattleUnit & Unit, FBattleS
 }
 
 
-void RollWallOfFire(const FBattleField & Field, FBattleUnit & Unit, const FBattleTables & Tables, IRandom & Random)
+FDamage RollWallOfFire(const FBattleField & Field, FBattleUnit & Unit, const FBattleTables & Tables, IRandom & Random)
 {
     const bool bAvoidsIt = Has(Unit.Values.MoveFlags, MV_FLYING | MV_TELEPORT | MV_MERGING);
     if(Field.bHasWallOfFire && !bAvoidsIt && !FBattleField::IsInTown(Unit.Square) && FBattleField::IsInTown(Unit.Target))
     {
-        DamageRules::Apply(Unit, FDamage{DamageRules::RollSpell(Unit, ESpell::Fireball, 0, Tables, Random)});
+        const FDamage Damage{DamageRules::RollSpell(Unit, ESpell::Fireball, 0, Tables, Random)};
+        DamageRules::Apply(Unit, Damage);
+        return Damage;
     }
+    return FDamage();
 }

@@ -49,7 +49,7 @@ EActionResult CastSpell(FBattleUnitId Caster, ESpell Spell, FSpellTarget Target)
 
 The data is in `BattleState.h`.
 
-Not here: drawing, sounds, messages, `Strategic_Combat` and its helpers, the AI (`AITP_...`, `AI_...`, `CMBTAI`), spells other than their damage, who has won, moving.
+Not here: drawing, sounds, messages, `Strategic_Combat` and its helpers, the AI (`AITP_...`, `AI_...`, `CMBTAI`), spells other than their damage, vortices.
 
 **Replaces**
 
@@ -57,6 +57,9 @@ Not here: drawing, sounds, messages, `Strategic_Combat` and its helpers, the AI 
 |---|---|
 | `MakeUnit` | `COMBINIT.cpp`: `Load_Battle_Unit` with `Battle_Unit_Regular_Stats`, `Battle_Unit_Level_Stats`, `Battle_Unit_Hero_Skill_Stats`, `Battle_Unit_Item_Stats`, `Item_Powers_To_Unit_Enchantments`, `Item_Powers_To_Attack_Attributes`, `Apply_Enchantment_And_Mutation_Effects`, `Unit_Hit_Points`; `UnitView.cpp`: `Prod_Load_Battle_Unit` |
 | `UpdateSides` | `Combat.cpp`: `Calc_Battlefield_Bonuses` |
+| `RoundRules::Start` | `Combat.cpp`: `Begin_Combat_Turn` without vortices. Once per round, the old code does it twice at the start when a computer player defends. The mana the wizard loses is in `FBattleSide::ManaLost`. |
+| `RoundRules::GetResult` | `Combat.cpp`: `Check_For_Winner`, and the limit of 50 rounds |
+| `MovementRules::GetCosts`, `GetReachable`, `Move` | `Combat.cpp`: `Set_Movement_Cost_Map`, `Update_Move_Map_City_Area_Restrictions`, `Assign_Combat_Grids`, `Move_Battle_Unit` |
 | `UpdateUnit` | `COMBINIT.cpp`: `Battle_Unit_Regular_Stats` and `Battle_Unit_Special_Stats` one after the other, with `Battle_Unit_Hit_Points` |
 | `GetMoves` | `Combat.cpp`: `Battle_Unit_Moves2` |
 | `GetResistance`, `RollResistance` | `Combat.cpp`: `Combat_Effective_Resistance`, `Combat_Resistance_Check` |

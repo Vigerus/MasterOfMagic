@@ -12,7 +12,7 @@ void BreakWall(FBattleField & Field, FBattleSquare Square);
 // Units of the attacker with Wall Crusher, and only an intact wall
 bool CanCrushWall(const FBattleState & State, const FBattleUnit & Unit, FBattleSquare Square);
 
-// Burns a unit outside of the town whose target is inside. It may die.
-void RollWallOfFire(const FBattleField & Field, FBattleUnit & Unit, const FBattleTables & Tables, IRandom & Random);
+// Burns a unit outside of the town whose target is inside, and gives the damage. It may die.
+FDamage RollWallOfFire(const FBattleField & Field, FBattleUnit & Unit, const FBattleTables & Tables, IRandom & Random);
 
 #endif // BATTLE_WALLS_H

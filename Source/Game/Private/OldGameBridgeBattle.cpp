@@ -229,6 +229,11 @@ FBattleState OldGameBridge::ReadBattle()
     State.World = ReadBattleWorld();
 
     FBattleField & Field = State.Field;
+    std::copy(std::begin(battlefield->MoveCost_Ground), std::end(battlefield->MoveCost_Ground), Field.Terrain.Ground.begin());
+    std::copy(std::begin(battlefield->MoveCost_Teleport), std::end(battlefield->MoveCost_Teleport), Field.Terrain.Air.begin());
+    std::copy(std::begin(battlefield->MoveCost_Sailing), std::end(battlefield->MoveCost_Sailing), Field.Terrain.Water.begin());
+    Field.bHasBuildingInMiddle = (battlefield->center_square_structure != CS_None);
+    Field.bHasFlyingFortress = (battlefield->city_enchantments[ToIndex(ECityEnchantment::FlyingFortress)] > 0);
     Field.bIsTown = (_combat_structure == cs_City);
     Field.Node = _combat_node_type;
     Field.bHasWalls = (battlefield->walled != ST_FALSE);

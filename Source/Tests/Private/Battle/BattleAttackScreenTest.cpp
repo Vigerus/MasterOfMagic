@@ -1,6 +1,7 @@
 // Whole attacks against Battle_Unit_Attack(), which draws them, so on the real battle screen. That is slow, about 0.1 seconds for each picture.
 
 #include <algorithm>
+#include <utility>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -13,10 +14,13 @@
 #include "AttackRules.h"
 #include "BattleValues.h"
 #include "DamageRules.h"
+#include "MovementRules.h"
+#include "RoundRules.h"
 #include "OldGameBridge.h"
 #include "RandomGenerator.h"
 
 #include "MOM_DAT.h"
+#include "Allocate.h"
 #include "MOX_DAT.h"
 #include "STU_GARB.h"
 #include "random.h"
@@ -250,4 +254,103 @@ TEST_F(FBattleAttackScreenTest, UnitsAttackWalls)
     EXPECT_GT(NearCount, 10);
     EXPECT_GT(FarCount, 10);
     EXPECT_GT(BrokenWallCount, 5);
+}
+
+
+TEST_F(FBattleAttackScreenTest, UnitsMove)
+{
+    // The sound of the steps goes there. The game has room for it, because it empties the world before a battle.
+    const SAMB_ptr WorldData = std::exchange(World_Data, Allocate_Space(2000));
+    const std::unique_ptr<IBattlePathfinder> Pathfinder = CreateBattlePathfinder();
+    int MoveCount = 0;
+    int TeleportCount = 0;
+    int FireCount = 0;
+    int TownCount = 0;
+    for(int Count = 0; Count < 400; Count++)
+    {
+        StartRandomBattle();
+        _vortex_count = 0;
+        const bool bHasWalls = Battle.OneIn(2);
+        battlefield->walled = bHasWalls ? ST_TRUE : ST_FALSE;
+        battlefield->wall_of_fire = Battle.OneIn(8) ? ST_FALSE : ST_TRUE;
+        battlefield->city_enchantments[ToIndex(ECityEnchantment::FlyingFortress)] = Battle.OneIn(6) ? 1 : 0;
+        for(int Index = 0; Index < UnitCount; Index++)
+        {
+            battle_units[Index].cgx = static_cast<int16_t>(Battle.From(3, 10));
+            battle_units[Index].cgy = static_cast<int16_t>(Battle.From(8, 15));
+        }
+        battle_units[0].movement_points = static_cast<int8_t>(Battle.From(1, 14));
+        if(!Battle.OneIn(4))
+        {
+            battle_units[0].Move_Flags &= ~(MV_TELEPORT | MV_MERGING | MV_FLYING);
+        }
+        _active_battle_unit = 0;
+        FBattleState New = OldGameBridge::ReadBattle();
+
+        Assign_Combat_Grids();
+        const std::array<bool, BattleSize> Reachable = MovementRules::GetReachable(New, 0, *Pathfinder);
+        std::vector<FBattleSquare> Squares;
+        for(size_t Index = 0; Index < Reachable.size(); Index++)
+        {
+            const FBattleSquare Square = FBattleSquare::FromIndex(Index);
+            const bool bIsStart = (Square == New.Units[0].Square);
+            ASSERT_EQ(Reachable[Index], (g_combat_grid_action_map[Square.Y][Square.X] == -1) && !bIsStart) << "battle " << Count << ", " << Square.X << " " << Square.Y;
+            if(Reachable[Index])
+            {
+                Squares.push_back(Square);
+            }
+        }
+        if(Squares.empty())
+        {
+            continue;
+        }
+
+        const FBattleSquare Target = Battle.PickOne(Squares);
+        Generator.SetState(Get_Random_Seed());
+        const FBattleMove Move = MovementRules::Move(New, 0, Target, *Pathfinder, Tables, Generator);
+        Move_Battle_Unit(0, Target.X, Target.Y);
+        ASSERT_EQ(DescribeDifference(New, OldGameBridge::ReadBattle()), "") << "battle " << Count;
+        ASSERT_EQ(Generator.GetState(), Get_Random_Seed()) << "battle " << Count;
+        MoveCount++;
+        TeleportCount += Move.bTeleported ? 1 : 0;
+        FireCount += (Move.FireDamage.GetTotal() > 0) ? 1 : 0;
+        TownCount += FBattleField::IsInTown(Target) ? 1 : 0;
+    }
+    World_Data = WorldData;
+    EXPECT_GT(MoveCount, 250);
+    EXPECT_GT(TeleportCount, 5);
+    EXPECT_GT(FireCount, 5);
+    EXPECT_GT(TownCount, 30);
+}
+
+
+// Without lightning, which takes random numbers for its picture.
+TEST_F(FBattleAttackScreenTest, RoundsStart)
+{
+    int WrackCount = 0;
+    int ConfusedCount = 0;
+    for(int Count = 0; Count < 200; Count++)
+    {
+        StartRandomBattle();
+        _vortex_count = 0;
+        for(const EBattleEnchantment Enchantment : {EBattleEnchantment::Wrack, EBattleEnchantment::Terror, EBattleEnchantment::Entangle, EBattleEnchantment::ManaLeak,
+            EBattleEnchantment::CallLightning})
+        {
+            for(int Side = 0; Side < 2; Side++)
+            {
+                const bool bIsActive = (Enchantment != EBattleEnchantment::CallLightning) && Battle.OneIn(4);
+                combat_enchantments[(static_cast<int>(Enchantment) * 2) + Side] = bIsActive ? 1 : 0;
+            }
+        }
+        FBattleState New = OldGameBridge::ReadBattle();
+        Generator.SetState(Get_Random_Seed());
+        const std::vector<FUnitHitBySpell> Hits = RoundRules::Start(New, Tables, Generator);
+        Begin_Combat_Turn();
+        ASSERT_EQ(DescribeDifference(New, OldGameBridge::ReadBattle()), "") << "battle " << Count;
+        ASSERT_EQ(Generator.GetState(), Get_Random_Seed()) << "battle " << Count;
+        WrackCount += Hits.empty() ? 0 : 1;
+        ConfusedCount += (New.Units[0].Confusion != 0) ? 1 : 0;
+    }
+    EXPECT_GT(WrackCount, 10);
+    EXPECT_GT(ConfusedCount, 5);
 }
