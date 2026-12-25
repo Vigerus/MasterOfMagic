@@ -135,6 +135,21 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate for a fix.
 
+**Decided by Łukasz on 2026-12-25: these are to be fixed.** Each in a commit of its own, with a test. Details in the list below.
+
+- **At once, because they end the game or damage its memory:** the window for a hero's name (`HIRE.cpp`), no room for the item of the merchant, more than 30 steps of a path in a battle, 30 of 26 enchantments when a battlefield is set up, 7 or more Nightshade squares, the Spell of Return that never ends, the cost of spell charges from spell 128 on.
+- **Next, with the module they belong to, or before:**
+    - Too many units: a hero always gets in, and does not count for the limits of 950 and 980. Nobody else becomes the hero. Only when the table itself is full nobody comes.
+    - Fame stops at 0. Cruel Unminding takes up to 10 %. Resurrection finds dead heroes, and they do not offer themselves. `Raze_Check` gets the right town and player.
+    - The last people of a town with a fortress never leave as settlers. Other towns can still be emptied.
+    - Outposts count the minerals around them (task 10c).
+    - The 3 power belong to the Alchemists' Guild, not to the Animists' Guild (also in the wiki of the game).
+    - Random items: 3 or 4 powers by a real roll of the dice.
+    - Legendary heroes give fame. The mana upkeep of The Chosen is only for The Chosen. Ghosts and units in Wraith Form need no ship. Spells that take the items of a hero write -1 into the slots.
+    - Computer players: war because of the Spell of Mastery, spell scores of 200 and 250, dead guards of lairs, heroes in slot 19 cast their own spells, The Chosen is not a spearman.
+    - Lairs: guards 2 of 5 Death, 2 of 5 Chaos, 1 of 5 Nature. The value of an item limits what is found, and a spell in a tower lowers the budget. The book of a tower is of any realm. Famous gives its fame at once, Infernal and Divine Power look at the books of the opposite realm.
+    - Swimmers with one forester or mountaineer. The power of banished wizards. Chaos Rift and outposts. The owner of an enchantment on a town.
+
 **Known bugs, not fixed:**
 
 - **Serious, ends the program:** `HIRE.cpp`, `Hire_Hero_Popup_Draw`: while the window for a new hero's name is open, every frame loads its background once more behind the last picture (`BACKGRND` 33). After some seconds the memory is used up and the program stops. Seen in a test, not yet tried in the program.
