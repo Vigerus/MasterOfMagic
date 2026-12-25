@@ -22024,8 +22024,7 @@ void Build_Battlefield(int16_t wx, int16_t wy, int16_t wp)
     _wall_rise_on = 0;  // ; set to 0 at the beginning of combat map creation; 1 branches wall entity creation (unknown IMG array)
     magic_wall_flags = 0;
     enchantments_ptr1 = &battlefield->city_enchantments[0];
-    /* OGBUG: clears 30 instead of 26 - NUM_CITY_ENCHANTMENTS */
-    for(itr = 0; itr < 30; itr++)
+    for(itr = 0; itr < NUM_CITY_ENCHANTMENTS; itr++)
     {
         enchantments_ptr1[itr] = 0;
     }
