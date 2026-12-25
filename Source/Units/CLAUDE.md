@@ -152,10 +152,10 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 |---|---|
 | `CreateUnit` | everything on the map: monsters, raiders, mercenaries, heroes, summoned with an overland spell |
 | `CreateUnitWithoutLimit` | the guards of a lair, and what is summoned in a battle (plane 9, not in the module) |
-| `CreateUnitFromTown` | what a town has finished, with Alchemy, Chaos Surge and Warlord |
+| `CreateUnit` with `FNewUnit` | what a town has finished, with Alchemy, Chaos Surge and Warlord. Towns asks through `IUnits::Create` |
 
 - The limits count slots, also the dead ones, which the module does not have. So the bridge asks `HasRoomForUnit()` and then uses `Make()`, not `Create()`.
-- What a new unit costs the town is in `FinishUnit()` in `NEXTTURN.cpp`, until Towns is connected. The town pays only when there is room, and settlers can empty it: then its index is another town.
+- What a new unit costs the town is in Towns (`TownTurn.cpp`). The town pays only when there is room, and settlers can empty it.
 - The start of a road stays from an earlier unit in the slot, because it goes into the save.
 
 **Done:** hiring. Old code calls `FindFreeHeroSlot(Player)`, `HireHero(Player, Type)` and `ResurrectHero(Player, Type)` in `OldGameHeroes.h`. Afterwards the hero is in the slot `_units - 1`. After the module the bridge does this:

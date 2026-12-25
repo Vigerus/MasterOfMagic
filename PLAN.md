@@ -53,6 +53,7 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 | `e9ae41e8` | Stream of Life and Gaia's Blessing did not calm unrest |
 | `3689bb7d` | Sorcery, Chaos and Life Ward were always dispelled |
 | `585d0772` | A roll meant to clear an AI wizard's retorts now gives it one extra retort instead (Normal and up) |
+| `42094e0f` | With too many units, a town's new one sent somebody away where the last unit of all stood, and a person was told only from 999 units on |
 
 ## Next
 
@@ -62,14 +63,13 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 |---|---|
 | [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md), [World](Source/World/CLAUDE.md) (lairs) | connected |
 | [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, lost units, hiring heroes, mercenaries and Chaos Channels come from the module, the rest is still calculated by the old code |
-| [Towns](Source/Towns/CLAUDE.md) | connected: owns `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race`, which are windows now. What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, its queue, buying and selling, what is forgotten at the end of a turn, and what a wizard gets from his towns, come from the module, the other rules still from the old functions. Tasks 10b and 11 replace them |
+| [Towns](Source/Towns/CLAUDE.md) | connected: owns `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race`, which are windows now. What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, its queue, buying and selling, its turn (growth and finished products), what is forgotten at the end of a turn, and what a wizard gets from his towns, come from the module, the other rules still from the old functions. Tasks 10c and 11 replace them |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
 **The next tasks, in this order.** One is started when the one before is merged. The later ones may be cut again. For all of them: the tests pass with gcc and clang, the recorded games, the 40-turn games and the tactical battles are the same as before, no new warnings, documents up to date.
 
 | # | Task | Done when |
 |---|---|---|
-| 10b | **Towns: growth and finished products** | `ITowns::Grow` is connected, `Apply_City_Changes` keeps only the enchantments, `City_Apply_Production`, `CityQueue.cpp` and what only they use are gone |
 | 10c | **Towns: outposts.** Waits for Łukasz (below) | `All_Outpost_Population_Growth` is gone |
 | 11 | **Towns: founding, conquering, destroying** | `Create_Outpost`, `Change_City_Ownership`, `Destroy_City` and `Apply_Damage_To_City` keep only what is not about the town |
 | 12 | **Battle part 1: finish and merge.** Unit tests, mistakes on purpose, speed | the "done when" of its `CLAUDE.md`, and `module/battle` is in `modules` |
@@ -79,10 +79,10 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 **Decided for Towns** (tasks 8 to 11)
 
-- A town that is too full: `Grow` calls `HasNoRoom` with the unit that has to go, and the caller moves or removes it. Until World knows the land around, that caller is the old `Evict_Weakest_Unit`.
+- A town that is too full: `Grow` calls `HasNoRoom` with the unit that has to go, and the caller moves or removes it. Until World knows the land around, that caller is the old `Send_Unit_Away`.
 - Not decided: `All_Outpost_Population_Growth` looks at the square with the number of the town. From town 25 on that is behind its list, so the original read any memory, and ReMoM takes numbers from `Stack_Garbage_Range()`. The module takes the squares of the outpost there, as it was meant. That changes the games, also the recorded ones. Until Łukasz has answered, the whole function stays old. The suggestion is to connect it then with the numbers of ReMoM first, to prove that all the rest is the same, and to take the clean way in a commit of its own.
 - Too many units (over 950 for a computer player, over 980 for a person): what a town finishes is lost, nobody has to leave for it, and a person gets the message "Maximum number of units exceeded" (Łukasz, 2026-12-25).
-- Not decided: 9 units on the square already. Until then the weakest one moves to a square beside the town, or is lost, as in the original.
+- 9 units on the square already: the weakest one moves to a square beside the town, or is lost, as in the original (Łukasz, 2026-12-25).
 - After every change through the module comes `RefreshTowns()`, before old code runs on.
 - The entry of a wizard without a fortress stays in the capitals.
 - The old functions change farmers when they are only asked. The module follows, but its own functions that only answer do not change the town.
@@ -136,8 +136,8 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 **Known bugs, not fixed:**
 
 - **Serious, ends the program:** `HIRE.cpp`, `Hire_Hero_Popup_Draw`: while the window for a new hero's name is open, every frame loads its background once more behind the last picture (`BACKGRND` 33). After some seconds the memory is used up and the program stops. Seen in a test, not yet tried in the program.
-- `NEXTTURN.cpp`, `City_Apply_Production`: when the last people of a town leave as settlers, it goes on with the same index. That is the next town then, which loses its production, or its queue moves on.
-- `NEXTTURN.cpp`, `TakeSettlersFromTown`: the last people may not leave a fortress, but it only looks at towns that belong to nobody. So a wizard's town can be lost although the fortress is there.
+- `TownTurn.cpp`, `FinishUnit`: when the last people of a town leave as settlers, it goes on with the same index. That is the next town then, which loses its production, or its queue moves on.
+- `TownTurn.cpp`, `HaveSettlersToStay`: the last people may not leave a capital, but it only looks at towns that belong to nobody. So a wizard's town can be lost although the fortress is there.
 - `Combat.cpp`, setting up the battlefield: clears 30 city enchantments, the array has 26.
 - `DIPLOMAC.cpp`, `Change_Relations`: the war roll for the Spell of Mastery tests `ESpell::EarthLore`.
 - `AISPELL.cpp`: `have_the_chosen` tests for Barbarian Spearmen, not The Chosen.
@@ -160,7 +160,7 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `Spells132.cpp`, `Cast_Resurrection`: when nobody can be brought back, the Dwarf is marked as gone. Its limit for a person (950 units) never matters, because 980 is tested first.
 - `UnitSubsystem.cpp`, `ApplyChaosChannels`: a unit with a ranged attack can not get the armor. Probably meant for the breath.
 - `Combat.cpp`, end of a battle: a recalled unit that finds no room and dies gets the owner 100 all the same, and later its wizard again, on plane -1. From reading the code.
-- `NEXTTURN.cpp`, `City_Apply_Production`: calls `Evict_Weakest_Unit` for the last unit in the list also when no unit was created, because there are too many. So somebody may have to go from a full square anywhere. Decided by Łukasz on 2026-12-25: the new unit is lost, nobody else has to go, and a person is told with the message that exists already (today only from 999 units on, between 981 and 998 the unit is lost without a word). Task 10b connects the old behaviour first and changes it in a commit of its own.
+- `Spells132.cpp`, `Apply_Chaos_Rift`: destroys an outpost at once, whatever its chance is, because `Apply_Damage_To_City` takes a town without people for a destroyed one. The next town then loses its turn.
 - `City_ovr55.cpp`, `City_Check_Production`: when a town has no product yet (-4), it reads the needed buildings from memory before the table. If it then finds one missing in a town of a person, `City_Cancel_Production` notes the product as -(-4), so the message would say that building 4 is finished. From reading the code. Goes with task 11, where the module takes over.
 - `Spells132.cpp`, `Apply_Nightshade_Dispel`: looks at all enchantments of the town, and with them at the number of Nightshade squares, which it takes for a player + 1. So the number may be dispelled (it is counted again later in the turn). With 7 or more squares it reads the skill of a player that does not exist, from the memory behind `_players`. The land of a town has 21 squares, so it can happen in a game, but was only seen in a test. `TownsGrowthTest` limits the number to 6 for that reason. Goes with Spells.
 - `TownValues.cpp`, `CalculatePower`: a town gets 3 power for an Animists' Guild and none for an Alchemists' Guild. Probably a mistake of ReMoM, which has it so since its first version (`3ff36747`, 2023-11-15), long before Magic: the building table of the game gives the 3 to the Alchemists' Guild, and the window with the details shows it there. The table is only a hint, it also has numbers that the game does not use. Certain only with a look into the original program (`WIZARDS.EXE`), which is not in `Original`.

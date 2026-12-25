@@ -4,7 +4,7 @@ Towns and outposts: buildings, production and its queue, population, food, unres
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**State:** connected: the module of the session owns the towns, the capitals and who leads them. `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race` are windows onto it ([Game](../Game/CLAUDE.md)). What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, its queue, buying and selling, and what is forgotten at the end of a turn come from here; the old code asks through `OldGameTowns.h`. The other rules still come from the old functions in the table below, which are replaced next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
+**State:** connected: the module of the session owns the towns, the capitals and who leads them. `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race` are windows onto it ([Game](../Game/CLAUDE.md)). What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, its queue, buying and selling, its turn (`Grow`), and what is forgotten at the end of a turn come from here; the old code asks through `OldGameTowns.h`. The other rules still come from the old functions in the table below, which are replaced next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -28,7 +28,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 
 ## Comes from the old code
 
-`CITYCALC`, `CityQueue`, `RACETYPE`, `Outpost` (rules), `City_ovr55` (rules), `AIBUILD` stays with the AI.
+`CITYCALC`, `RACETYPE`, `Outpost` (rules), `City_ovr55` (rules), `AIBUILD` stays with the AI.
 
 Not here: drawing the town (`CITYSCAP`), its windows, what a computer player builds (`AIBUILD`), what town enchantments do at the end of a turn (Spells), roads and the map (World), conquering (Session).
 
@@ -52,11 +52,11 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 | `Buy` | done |
 | `CanSell`, `Sell` | done |
 | `RemoveBuilding` | `City_ovr55.cpp`: `City_Remove_Building`, for damage by spells and battles, and for what the module refuses to sell |
-| `SetQueue`, `SynchronizeQueue`, `DropImpossibleProducts`, and `TownQueue.h`, with which a person edits a copy | done (new, not from the original). What is left is only for the turn: `CityQueue.cpp`: `City_Queue_Next`, `City_Queue_Skip` |
+| `SetQueue`, `SynchronizeQueue`, `DropImpossibleProducts`, and `TownQueue.h`, with which a person edits a copy | done (new, not from the original) |
 | `Found` | `City_ovr55.cpp`: `Init_Outpost`; `Outpost.cpp`: `Create_Outpost`, only the rules for the town. The name stays empty, the caller sets it |
 | `Destroy`, `SetOwner`, `Damage` | `City_ovr55.cpp`: `Destroy_City`, `Change_City_Ownership`, `Apply_Damage_To_City`, `City_Check_Production`, `City_Cancel_Production`, without wizards, roads and exploring |
 | `GrowOutposts` | `CITYCALC.cpp`: `All_Outpost_Population_Growth` |
-| `Grow` | `NEXTTURN.cpp`: `Apply_City_Changes`, `City_Apply_Production`, without the enchantments, volcanoes and `Player_Colony_Autobuild_HP`; the town in `FinishUnit` and `TakeSettlersFromTown`; `Terrain.cpp`: `City_Best_Weapon` |
+| `Grow` | done: `OldGameBridge::GrowTowns()` gives it the messages, the enchantments, the roads and the Grand Vizier |
 | `ForgetRemovedBuildings`, `AllowSelling` | done |
 
 **Traps**
@@ -77,8 +77,8 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 - A building finished while `Removed` becomes 3 in the old code, which means nothing to anyone. Here it stays `Removed`; `CanProduce` allows it, as the old code does. The old code never forgets a 3, so the bridge hides it from `ForgetRemovedBuildings`.
 - `Pestilence` rolls for every town that has it, also with 1 citizen: `Population > Random(10)`.
 - A unit: `Create` first, then, as with `Evict_Weakest_Unit`, at most one unit has to go for each new one: `HasNoRoom`, at once, before `AfterTown` and the next town. Not when no unit was created. When the caller does nothing, the square stays too full. `Create` gets `bIsFromTown`, `Weapons` from Alchemists' Guild, mithril and adamantium, `Experience` for level 1 (Fighters' Guild), 2 (War College) or 3 (Altar of Battle). The message about a lost unit belongs to the caller.
-- Settlers take 1 population. The last people of a fortress stay: the test in the old code only runs for independent towns, so it never helps. Without people the town is destroyed, also a capital.
-- `TooManyUnits`: the old code tests `_units + 1 < 1000`, while no unit is created with more than 980 (950 for a computer player). In between the product is lost without a message. `_units` also counts the units that died in this turn, so `Grow` asks `IUnits::GetCount()`.
+- Settlers take 1 population. The last people stay only in an independent town at the place of a capital: no unit, and `Growth` is 3. Any other town without people is destroyed, also the capital of a wizard, and has `Growth` 3 at its end.
+- `TooManyUnits`: over 980 units (950 for a computer player) `Create` refuses, and the work is lost. A person is told each time (the original told only from 999 on). From 999 on the unit also leaves the queue, below it a repeated one is tried again, as in the original. `GetCount()` and the limits also count the units that died in this turn.
 - A person's town takes the next product from the queue. With the Grand Vizier it gets `Undecided` when nothing real is left in the queue, but not when damage has emptied it, as in the old code. A town of a person without a queue gets one from its product, also with the vizier. A computer player gets `Undecided` after every product; one that has given a queue, at its end, or when the product lost its buildings: then the queue is empty.
 - A computer player has no units above 950, a person above 980, also with the Grand Vizier.
 - `DropImpossibleProducts` always cleans the queue, whoever leads. `Sell` does that only for a person, a computer player becomes `Undecided`.
