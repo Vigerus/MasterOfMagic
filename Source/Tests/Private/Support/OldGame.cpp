@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <array>
-#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -11,7 +10,11 @@
 #include <memory>
 #include <set>
 #include <sstream>
+#include <string>
+#include <system_error>
 #include <vector>
+
+#include <gtest/gtest.h>
 
 #include "stu_compat.h"
 #include "STU_GRAF.h"
@@ -91,9 +94,9 @@ size_t WindowInputCount = 0;
 std::ostringstream WindowText;
 uint64_t LastPicture = 0;
 std::set<uint64_t> MovingPictures;
-std::chrono::steady_clock::time_point LastChange;
-std::chrono::steady_clock::time_point LastNewPicture;
-std::chrono::steady_clock::time_point LastInput;
+uint64_t LastChange = 0;         // milliseconds of the virtual clock
+uint64_t LastNewPicture = 0;
+uint64_t LastInput = 0;
 int FramesPerPicture = 0;       // 0 waits until the picture stands still
 int FramesSincePicture = 0;
 int SavedPictureCount = 0;
@@ -202,12 +205,12 @@ void UseNextMovingWindow()
 
 void UseNextWindow()
 {
-    constexpr std::chrono::milliseconds StandsStill(400);
-    constexpr std::chrono::milliseconds AfterFading(1000);
-    constexpr std::chrono::milliseconds NothingNew(1500);
+    constexpr uint64_t StandsStill = 400;
+    constexpr uint64_t AfterFading = 1000;
+    constexpr uint64_t NothingNew = 1500;
 
     const uint64_t Picture = HashPicture();
-    const auto Now = std::chrono::steady_clock::now();
+    const uint64_t Now = Platform_Get_Millies();
     if(Picture != LastPicture)
     {
         LastPicture = Picture;
@@ -242,6 +245,7 @@ void UseNextWindow()
 // Some windows close on "cancelled", others on their field with the hotkey Esc, so it alternates between the two.
 void OnFrame()
 {
+    Platform_Sleep_Millies(10);     // some windows draw without waiting
     if(bUsesWindows)
     {
         if(FramesPerPicture > 0)
@@ -272,9 +276,19 @@ void OnFrame()
     Platform_Keyboard_Buffer_Add_Key_Press(MOX_KEY_ESCAPE, 0, 27);
 }
 
-std::filesystem::path UserDir()
+std::filesystem::path MakeUserDir()
 {
-    return std::filesystem::path("TestData");
+    // One for each test, so that several can run at once. The names of parameters have a slash.
+    const testing::TestInfo * Test = testing::UnitTest::GetInstance()->current_test_info();
+    std::string Name = (Test != nullptr) ? (std::string(Test->test_suite_name()) + "." + Test->name()) : "Other";
+    std::replace(Name.begin(), Name.end(), '/', '_');
+    return std::filesystem::path("TestData") / Name;
+}
+
+const std::filesystem::path & UserDir()
+{
+    static const std::filesystem::path Folder = MakeUserDir();      // still needed when the test is over
+    return Folder;
 }
 
 void Startup()
@@ -296,6 +310,7 @@ void Startup()
     stu_putenv(VideoDriver);
     stu_putenv(AudioDriver);
 
+    Platform_Use_Virtual_Clock();
     Startup_Platform();
     // In the order of the program (FGameInstance)
     Init_Engine();
@@ -489,7 +504,7 @@ std::string FOldGame::UseWindows(const std::function<void()> & Run, const std::v
     WindowText.str({});
     LastPicture = 0;
     MovingPictures.clear();
-    LastChange = std::chrono::steady_clock::now();
+    LastChange = Platform_Get_Millies();
     LastNewPicture = LastChange;
     LastInput = LastChange;
     mouse_cancel_disabled = ST_TRUE;
@@ -508,5 +523,10 @@ void FOldGame::Shutdown()
         Shutdown_Platform();
         STU_Log_Shutdown();
         bIsStarted = false;
+        if(testing::UnitTest::GetInstance()->Passed())
+        {
+            std::error_code Ignored;
+            std::filesystem::remove_all(UserDir(), Ignored);
+        }
     }
 }

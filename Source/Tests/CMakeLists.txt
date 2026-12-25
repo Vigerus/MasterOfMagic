@@ -18,6 +18,7 @@ set_target_properties(Tests PROPERTIES
     VS_DEBUGGER_WORKING_DIRECTORY "$<TARGET_FILE_DIR:Tests>"
 )
 
-# Every test in a process of its own, as the old code keeps its state in globals.
+# Every test in a process of its own, as the old code keeps its state in globals. Each has its own folder, so they can run at the same time.
+set(MAGIC_TEST_TIMEOUT 120 CACHE STRING "Seconds for one test. More with AddressSanitizer")
 include(GoogleTest)
-gtest_discover_tests(Tests DISCOVERY_MODE PRE_TEST WORKING_DIRECTORY "$<TARGET_FILE_DIR:Tests>" PROPERTIES TIMEOUT 120 RESOURCE_LOCK TestData)
+gtest_discover_tests(Tests DISCOVERY_MODE PRE_TEST WORKING_DIRECTORY "$<TARGET_FILE_DIR:Tests>" PROPERTIES TIMEOUT ${MAGIC_TEST_TIMEOUT})

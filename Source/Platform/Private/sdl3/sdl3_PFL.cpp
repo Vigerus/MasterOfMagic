@@ -89,8 +89,17 @@ int Platform_Get_Scale(void)
     return sdl3_viewport.scale;  /* CLAUDE: the viewport's whole-number scale (PLAN-Fullscreen.md phase 7) */
 }
 
+static bool pfl_has_virtual_clock = false;
+static uint64_t pfl_virtual_micros = 0;
+
+void Platform_Use_Virtual_Clock(void)
+{
+    pfl_has_virtual_clock = true;
+}
+
 uint64_t Platform_Get_Millies(void)
 {
+    if(pfl_has_virtual_clock) { return pfl_virtual_micros / 1000u; }
     return SDL_GetTicks();
 }
 
@@ -102,6 +111,7 @@ uint64_t Platform_Get_Micros(void)
     uint64_t freq = (uint64_t)SDL_GetPerformanceFrequency();
     uint64_t now;
 
+    if(pfl_has_virtual_clock) { return ++pfl_virtual_micros; }  /* for loops that wait without sleeping */
     if(freq == 0) { return SDL_GetTicks() * 1000u; }  /* no perf counter: fall back, coarse but monotonic */
 
     now = (uint64_t)SDL_GetPerformanceCounter();
@@ -124,6 +134,7 @@ void Platform_Set_Window_Title(const char * title)
 
 void Platform_Sleep_Millies(uint64_t millies)
 {
+    if(pfl_has_virtual_clock) { pfl_virtual_micros += millies * 1000u; return; }
     SDL_Delay((uint32_t)millies);
 }
 

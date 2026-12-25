@@ -4,9 +4,20 @@ All automatic tests, with GoogleTest.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Running them:** `ctest -C Debug` in the build folder, or `RUN_TESTS` in Visual Studio. Each test gets a process of its own. `bin/Debug/Tests` runs them all in one process, but then only the first one that plays the old game, the rest is skipped.
+**Running them:** `ctest -C Debug -j 4` in the build folder, or `RUN_TESTS` in Visual Studio. Each test gets a process of its own. `bin/Debug/Tests` runs them all in one process, but then only the first one that plays the old game, the rest is skipped.
 
-**Where they run:** with gcc and clang on Linux, with AddressSanitizer (gcc) for every task, and with Visual Studio after every merge into `modules`. There, an error that the debug runtime finds makes the test fail.
+Tests can run at the same time: each has its own folder in `bin/Debug/TestData`, which stays only when the test fails. Nobody waits: `Platform_Use_Virtual_Clock()` gives them a clock that only sleeping moves on. So a test must not use the real time (`std::chrono`, `SDL_GetTicks()`), but `Platform_Get_Millies()`.
+
+**Which checks, and when** (decided on 2026-12-25, to keep them short without losing one)
+
+| When | What |
+|---|---|
+| while working | the tests of the changed module: `ctest -C Debug -j 4 -R <name>` |
+| before each commit | all tests with gcc, `-j 4`. About a minute |
+| once, at the end of a task | the 40 turns (`check.sh`), AddressSanitizer with all tests, text output and lint. The tactical battles only when the change can reach a battle: Units, Wizards, items, combat, or a value that a battle reads |
+| once, at the merge, by the architect | a clean clone with clang and all tests (`verify.sh`), and Visual Studio |
+
+**Where they run:** with gcc and clang on Linux, and with Visual Studio after the merge into `modules`. There, an error that the debug runtime finds makes the test fail.
 
 **Starting:** `Startup()` in `Support/OldGame.cpp` does the same as `FGameInstance`, in the same order: `Init_Engine()`, static data, session, and only then the resources. Keep it that way, or the tests hide mistakes of the program.
 
@@ -29,7 +40,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 1. `FOldGame::StartNewWorld(Seed)`, and some `PlayTurn()` for a richer world.
 2. `FOldGame::TakeSnapshot()`, run the old function, keep its result (`OldGameBridge::ReadLairs()` and so on) and `Get_Random_Seed()`.
 3. `FOldGame::RestoreSnapshot()`, create the new module with the interfaces from `OldGameBridge` and `OldGameBridge::CreateRandom()`, run it, write its data back.
-4. The data and the state of the generator must be the same. If they are not, the log in `bin/Debug/TestData` helps: with `_cmd_line_seed` set, every random call of the old code is in it.
+4. The data and the state of the generator must be the same. If they are not, the log in the folder of the test in `bin/Debug/TestData` helps: with `_cmd_line_seed` set, every random call of the old code is in it.
 
 `Bridge/OldGameBridgeTest.cpp` has an example. Old functions that open windows need a person: `FOldGame::UseWindows()` gives them keys and clicks and notes down every picture (`World/LairWindowsTest.cpp`). `random.h` turns `Random(...)` into a macro, so do not call a variable `Random` in a test that includes it.
 

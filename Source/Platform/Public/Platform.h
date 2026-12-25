@@ -491,6 +491,11 @@ uint64_t Platform_Get_Micros(void);
 void Platform_Sleep_Millies(uint64_t ms);
 
 /**
+ * For the tests: a clock that starts at 0 and that only sleeping moves on. Nobody waits any more, and time does not depend on how busy the computer is.
+ */
+void Platform_Use_Virtual_Clock(void);
+
+/**
  * Read the system clock timer as a BIOS-style tick count (~18.2 Hz).
  * Used by Randomize() and the timing system.
  */
