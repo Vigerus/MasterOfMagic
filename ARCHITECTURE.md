@@ -206,6 +206,8 @@ private:
 - Client and server must be the same version, otherwise joining is refused with a clear message.
 - **A player is known by name only.** There is no password, so it is meant for people who trust each other. A name is unique within a game, and a seat can only be taken while its player is not connected.
 - When a player loses the connection, the game waits (Łukasz, 2026-12-25): one minute for them to come back, then the host is asked whether to drop them. No: another minute. Yes: an AI plays for them and also answers the open question. They get their seat back whenever they return, and an open question is sent again.
+- **When the host is lost,** the same minute to come back comes first. Then another person in the game becomes the host. When no person is left, the server saves the game and ends the session, and it can be continued from that save later.
+- The minute is a setting in the text file `Magic.ini`, as `reconnect_seconds` in a section `[Network]`, 60 when it is missing. The server reads its own file.
 - A lost connection is not always reported by TCP, for example when a cable is pulled. So both sides send a sign of life every few seconds, and silence counts as lost.
 - Later the computer players get the same offers as people, the merchant too, and their AI decides about each. Until then they get what the original gives them: mercenaries and heroes, but no items.
 
