@@ -6,6 +6,7 @@
 #include <functional>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -33,6 +34,7 @@
 #include "City_ovr55.h"
 #include "MainScr_Maps.h"
 #include "MOM_SCR.h"
+#include "NEXTTURN.h"
 #include "Outpost.h"
 #include "ProdScr.h"
 #include "UNITTYPE.h"
@@ -775,4 +777,93 @@ TEST(FTownWindows, List)
             City_Screen();
         }
     });
+}
+
+
+namespace
+{
+
+constexpr int Finished = ToIndex(EBuilding::Granary);
+constexpr int Other = 1;
+constexpr int MostMessages = 20;
+
+// As a turn leaves them. A town that can no longer produce something has the negative number of the product.
+void SetMessages(const std::vector<std::pair<int, int>> & Messages)
+{
+    g_bldg_msg_ctr = static_cast<int8_t>(Messages.size());
+    for(size_t Index = 0; Index < Messages.size(); Index++)
+    {
+        MSG_Building_Complete[Index].city_idx = static_cast<int8_t>(Messages[Index].first);
+        MSG_Building_Complete[Index].bldg_type_idx = static_cast<int16_t>(Messages[Index].second);
+    }
+}
+
+} // namespace
+
+
+// What Next_Turn_Proc() shows after a turn. The window of the town opens only when it needs a person.
+TEST(FTownWindows, MessagesAfterTheTurn)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    constexpr FInput Close = Escape;
+    CheckVisits("TownWindowsMessages",
+    {
+        {"none", {}, [] { SetMessages({}); }, {}},
+        {"finished, and the queue goes on", {Close},
+            [] { SetQueue({ToIndex(EBuilding::Library), ToIndex(EBuilding::Housing)}); SetMessages({{Town, Finished}}); },
+            [] { EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Library)); }},
+        {"finished, and nothing is left", {Close, Escape}, [] { SetQueue({ToIndex(EBuilding::Housing)}); SetMessages({{Town, Finished}}); }, {}},
+        {"can no longer produce a building", {Close, Escape},
+            []
+            {
+                SetBuilding(EBuilding::Barracks, bs_Removed);
+                SetQueue({ToIndex(EBuilding::Armory), ToIndex(EBuilding::Library), ToIndex(EBuilding::Housing)});
+                SetMessages({{Town, -ToIndex(EBuilding::Armory)}});
+            },
+            [] { EXPECT_EQ(GetQueue(), MakeQueue({EBuilding::Library, EBuilding::Housing})); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Library)); }},
+        {"can no longer produce a unit", {Close, Escape},
+            []
+            {
+                SetBuilding(EBuilding::Barracks, bs_Removed);
+                SetQueue({FindUnitOfTown("Swordsmen"), ToIndex(EBuilding::Repeat)});
+                SetMessages({{Town, -GetProduct()}});
+            },
+            [] { EXPECT_EQ(GetProduct(), ToIndex(EBuilding::TradeGoods)); }},
+        {"can no longer produce, and nothing is chosen", {Escape},
+            [] { LeaveWithoutQueue(ToIndex(EBuilding::Auto)); SetMessages({{Town, -ToIndex(EBuilding::Armory)}}); },
+            [] { EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Housing)); }},
+        {"two towns", {Close, Escape, Close, Escape},
+            []
+            {
+                SetQueue({ToIndex(EBuilding::Housing)});
+                _CITIES[Other].owner_idx = Person;
+                _CITIES[Other].construction = ToIndex(EBuilding::Housing);
+                SetMessages({{Town, Finished}, {Other, ToIndex(EBuilding::Smithy)}});
+            },
+            [] { EXPECT_EQ(_city_idx, Other); }},
+        // There is room for 20. The town with the next one drops at once what it can not produce.
+        {"more than 20", std::vector<FInput>(MostMessages, Close),
+            []
+            {
+                SetMessages(std::vector<std::pair<int, int>>(MostMessages, {Town, Finished}));
+                SetBuilding(EBuilding::Barracks, bs_Removed);
+                SetQueue({ToIndex(EBuilding::Armory), ToIndex(EBuilding::Library), ToIndex(EBuilding::Housing)});
+                City_Cancel_Production(Town);
+                EXPECT_EQ(static_cast<int>(g_bldg_msg_ctr), MostMessages);
+            },
+            [] { EXPECT_EQ(GetQueue(), MakeQueue({EBuilding::Library, EBuilding::Housing})); }},
+        // When a town is destroyed, City_Delete_Building_Complete_Messages() can leave a number that is too high.
+        {"the town behind the last one", {Close, Escape},
+            [] { _CITIES[_cities - 1].construction = ToIndex(EBuilding::Housing); SetMessages({{_cities, Finished}}); },
+            [] { EXPECT_EQ(_city_idx, _cities - 1); }},
+        {"an outpost", {Close, Escape},
+            []
+            {
+                _CITIES[Town].size = 0;
+                _CITIES[Town].population = 0;
+                _CITIES[Town].farmer_count = 0;
+                SetQueue({ToIndex(EBuilding::Housing)});
+                SetMessages({{Town, Finished}});
+            }, {}},
+    }, Show_Town_Messages);
 }

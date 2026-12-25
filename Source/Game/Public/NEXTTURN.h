@@ -41,6 +41,8 @@ int16_t Player_Units_Max_Range(int16_t player_idx, int16_t wx, int16_t wy, int16
 // WZD o60p03
 // static void o060p03_empty_function(void);
 
+void Show_Town_Messages(void);
+
 // WZD o60p04
 void Next_Turn_Proc(void);
 
