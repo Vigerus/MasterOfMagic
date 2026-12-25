@@ -909,7 +909,7 @@ static int16_t Get_Item_Cost(int16_t item_idx)
         {
             if(m_itemmake_item_powers_array[itr] == 65)
             {
-                item_cost += (spell_data_table[_ITEMS[item_idx].embed_spell_idx].casting_cost * _ITEMS[item_idx].embed_spell_cnt * 20);
+                item_cost += (spell_data_table[(uint8_t)_ITEMS[item_idx].embed_spell_idx].casting_cost * _ITEMS[item_idx].embed_spell_cnt * 20);
             }
             else
             {
