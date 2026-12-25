@@ -237,7 +237,7 @@ void Cast_Disenchant(int16_t wx, int16_t wy, int16_t wp, int16_t player_idx, int
     SAMB_ptr dispell1_notify_background_seg = 0 ;
     int16_t notify_count = 0;
     int16_t threshold = 0 ;
-    uint8_t * ptr_enchantments = 0 ;
+    TOldTownField<int8_t> * city_enchantments = 0;
     int16_t spell_idx = 0;
     int16_t city_enchantment_idx = 0 ;
     int16_t itr = 0;  // _DI_
@@ -323,28 +323,28 @@ void Cast_Disenchant(int16_t wx, int16_t wy, int16_t wp, int16_t player_idx, int
         )
         {
 
-            ptr_enchantments = (uint8_t *)&_CITIES[itr].enchantments[0];
+            city_enchantments = &_CITIES[itr].enchantments[0];
 
             for(city_enchantment_idx = 0; city_enchantment_idx < 26; city_enchantment_idx++)
             {
 
                 if(
-                    (ptr_enchantments[city_enchantment_idx] > 0)
+                    (city_enchantments[city_enchantment_idx] > 0)
                     &&
-                    (ptr_enchantments[city_enchantment_idx] != (player_idx + 1))
+                    (city_enchantments[city_enchantment_idx] != (player_idx + 1))
                 )
                 {
 
                     spell_idx = Get_Spell_For_City_Enchantment(city_enchantment_idx);
 
-                    threshold = (strength + Calculate_Dispel_Difficulty(spell_data_table[spell_idx].casting_cost, (ptr_enchantments[city_enchantment_idx] - 1), spell_data_table[spell_idx].magic_realm));
+                    threshold = (strength + Calculate_Dispel_Difficulty(spell_data_table[spell_idx].casting_cost, (city_enchantments[city_enchantment_idx] - 1), spell_data_table[spell_idx].magic_realm));
 
                     threshold = ((strength * 250) / threshold);
 
                     if(Random(250) <= threshold)
                     {
 
-                        ptr_enchantments[city_enchantment_idx] = 0;
+                        city_enchantments[city_enchantment_idx] = 0;
 
                         if(player_idx == HUMAN_PLAYER_IDX)
                         {
@@ -649,7 +649,8 @@ void Cast_Spell_Overland(int16_t player_idx)
     int16_t itr_units = 0;  // DNE in Dasm, reuses itr
     int16_t threshold = 0;
     int16_t enchantments_idx = 0;  // DNE in Dasm, uses Dispel_Chance
-    uint8_t * ptr_enchantments = 0;  // (uint8_t *)&_CITIES[].enchantments[0]
+    uint8_t * ptr_enchantments = 0;
+    TOldTownField<int8_t> * city_enchantments = 0;
     int16_t spell_idx = 0;
 
 
@@ -1269,8 +1270,8 @@ void Cast_Spell_Overland(int16_t player_idx)
                                 }
                                 else
                                 {
-                                    ptr_enchantments = (uint8_t *)&_CITIES[spell_target_idx].enchantments[0];
-                                    if(ptr_enchantments[spell_data_table[spell_idx].ce_idx] > 0)
+                                    city_enchantments = &_CITIES[spell_target_idx].enchantments[0];
+                                    if(city_enchantments[spell_data_table[spell_idx].ce_idx] > 0)
                                     {
                                         MultiPurpose_Local_Var = ST_FALSE;
                                         Full_Draw_Main_Screen();
@@ -1315,9 +1316,9 @@ void Cast_Spell_Overland(int16_t player_idx)
                         }
                         else
                         {
-                            ptr_enchantments = (uint8_t *)&_CITIES[spell_target_idx].enchantments[0];
+                            city_enchantments = &_CITIES[spell_target_idx].enchantments[0];
                             enchantments_idx = spell_data_table[spell_idx].ce_idx;
-                            ptr_enchantments[enchantments_idx] = (player_idx + 1);
+                            city_enchantments[enchantments_idx] = (player_idx + 1);
                         }
                         if(
                             (player_idx == HUMAN_PLAYER_IDX)
@@ -1396,8 +1397,8 @@ void Cast_Spell_Overland(int16_t player_idx)
                             cast_can_continue = Spell_Casting_Screen(stt_Enemy_City, &spell_target_idx, &wy, &wp, &target_wy, &target_wp, (char *)&spell_name[0]);
                             if(cast_can_continue == ST_TRUE)
                             {
-                                ptr_enchantments = (uint8_t *)&_CITIES[spell_target_idx].enchantments[0];
-                                if(ptr_enchantments[spell_data_table[spell_idx].ce_idx] > 0)
+                                city_enchantments = &_CITIES[spell_target_idx].enchantments[0];
+                                if(city_enchantments[spell_data_table[spell_idx].ce_idx] > 0)
                                 {
                                     Full_Draw_Main_Screen();
                                     stu_strcpy(GUI_NearMsgString, aThatCityAlread);  // "That city already has "
@@ -1457,9 +1458,9 @@ void Cast_Spell_Overland(int16_t player_idx)
                             Mark_Block(_screen_seg);
                             City_Enchantment_Anim_1(spell_target_idx, spell_idx, player_idx);
                         }
-                        ptr_enchantments = (uint8_t *)&_CITIES[spell_target_idx].enchantments[0];
+                        city_enchantments = &_CITIES[spell_target_idx].enchantments[0];
                         enchantments_idx = spell_data_table[spell_idx].ce_idx;
-                        ptr_enchantments[enchantments_idx] = (player_idx + 1);  // PLAYER_NUM();
+                        city_enchantments[enchantments_idx] = (player_idx + 1);  // PLAYER_NUM();
                         if(
                             (player_idx == HUMAN_PLAYER_IDX)
                             ||

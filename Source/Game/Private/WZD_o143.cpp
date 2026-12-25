@@ -706,7 +706,7 @@ void Random_City_Name_By_Race(int16_t race_idx, char * name)
 
         for(itr_cities = 0; itr_cities < _cities; itr_cities++)
         {
-            stu_strcpy((char *)Local_Name_String, (char *)&_CITIES[itr_cities]);
+            stu_strcpy((char *)Local_Name_String, _CITIES[itr_cities].name);
             if(stu_stricmp(Local_Name_String, (char *)(city_names_buffer + city_name_idx * LEN_CITY_NAME)) == 0)
             {
                 if(attempts >= 200)

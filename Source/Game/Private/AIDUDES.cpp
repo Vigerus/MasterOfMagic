@@ -149,7 +149,7 @@ static void AI_Log_Metrics(void)
             city_counts[player_idx],
             (int)_players[player_idx].gold_reserve,
             (int)_players[player_idx].mana_reserve,
-            _FORTRESSES[player_idx].active);
+            static_cast<int>(_FORTRESSES[player_idx].active));
     }
 
     LOG_DEBUG(LOG_CAT_AIMOVE, "AI_METRICS: NPC %-19s units=%-4d cities=%-3d raider_acc=%-3d monster_acc=%-3d",
