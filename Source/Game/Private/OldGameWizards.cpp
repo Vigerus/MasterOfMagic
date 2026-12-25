@@ -4,9 +4,14 @@
 #include <cstdint>
 
 #include "OldGameBridge.h"
+#include "OldGameBridgeHelpers.h"
+#include "OldGameUnits.h"
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
+#include "MOX_DEF.h"
+
+#include "CITYCALC.h"
 
 using namespace OldGameBridge;
 
@@ -16,6 +21,14 @@ namespace
 FOldMagicIncome ToOld(const FMagicIncome & Income)
 {
     return FOldMagicIncome{Income.Mana, Income.Research, Income.Skill};
+}
+
+
+// Computer players pay less, and each kind of upkeep is rounded down alone.
+int16_t ApplyDifficulty(int Player, int Upkeep)
+{
+    const int Percent = (Player == HUMAN_PLAYER_IDX) ? 100 : static_cast<int>(difficulty_modifiers_table[_difficulty].maintenance);
+    return static_cast<int16_t>((Percent * Upkeep) / 100);
 }
 
 } // namespace
@@ -81,6 +94,51 @@ int OldGameBridge::GetResearchPoints(int Player)
     FMagicIncomeInput Input = ReadMagicIncomeInput(ToWizardId(Player));
     Input.bIsBanished = false;
     return GetWizards().GetResearchPoints(ToWizardId(Player), Input);
+}
+
+
+FOldIncome OldGameBridge::GetIncome(int Player)
+{
+    const FWizardId Wizard = ToWizardId(Player);
+    if(!Wizard.IsValid())
+    {
+        return {};
+    }
+    if((g_timestop_player_num - 1) == Player)
+    {
+        return {0, 0, -200};
+    }
+    constexpr int GoldPerNoble = 10;
+    const FTownTotals Towns = GetSession().GetTowns().GetTotals(Wizard);
+    const FArmyTotals Army = CreateUnits()->GetTotals(Wizard);
+
+    // The original has 16 bits for each sum, also on the way.
+    FOldIncome Income;
+    Income.Food = static_cast<int16_t>(Towns.SpareFood - ApplyDifficulty(Player, Army.NormalUnits));
+    const int Gold = Towns.Gold + (Army.NobleHeroes * GoldPerNoble) + (std::max<int>(Income.Food, 0) / 2);
+    Income.Gold = static_cast<int16_t>(Gold - ApplyDifficulty(Player, GetArmyGoldUpkeep(Player)));
+    Income.Mana = static_cast<int16_t>(GetMagicIncome(Player).Mana - ApplyDifficulty(Player, GetManaUpkeep(Player)));
+    return Income;
+}
+
+
+int16_t OldGameBridge::GetManaUpkeep(int Player)
+{
+    const FWizardId Wizard = ToWizardId(Player);
+    if(!Wizard.IsValid())
+    {
+        return 0;
+    }
+    const int Mana = GetArmyManaUpkeep(Player) + GetSession().GetTowns().GetEnchantmentUpkeep(Wizard)
+        + Player_Overland_Enchantments_Upkeep(static_cast<int16_t>(Player));
+    const bool bIsChanneler = (_players[Player].channeler > 0);
+    return static_cast<int16_t>(static_cast<int16_t>(Mana) / (bIsChanneler ? 2 : 1));
+}
+
+
+int16_t OldGameBridge::GetTownEnchantmentUpkeep(int Slot, int Player)
+{
+    return static_cast<int16_t>(GetSession().GetTowns().GetEnchantmentUpkeep(ToTownId(Slot), ToWizardId(Player)));
 }
 
 

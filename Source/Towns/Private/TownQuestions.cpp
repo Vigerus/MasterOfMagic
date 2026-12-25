@@ -39,6 +39,18 @@ constexpr std::array EnchantmentUpkeeps =
 };
 
 
+int SumEnchantmentUpkeep(const FTown & Town, FWizardId Wizard)
+{
+    int Mana = 0;
+    for(const FEnchantmentUpkeep & Upkeep : EnchantmentUpkeeps)
+    {
+        const FWizardId Caster = Town.Enchantments[static_cast<size_t>(ToIndex(Upkeep.Enchantment))];
+        Mana += (Caster.IsValid() && (Caster == Wizard)) ? Upkeep.Mana : 0;
+    }
+    return Mana;
+}
+
+
 bool IsOtherWizardCasting(const FOverlandEnchantmentSet & Enchantments, EOverlandEnchantment Enchantment, FWizardId Owner)
 {
     return Enchantments.Count(Enchantment) > (Enchantments.Has(Owner, Enchantment) ? 1 : 0);
@@ -199,13 +211,15 @@ int FTownSubsystem::GetEnchantmentUpkeep(FWizardId Wizard) const
     int Mana = 0;
     for(const FTown & Town : Towns)
     {
-        for(const FEnchantmentUpkeep & Upkeep : EnchantmentUpkeeps)
-        {
-            const FWizardId Caster = Town.Enchantments[static_cast<size_t>(ToIndex(Upkeep.Enchantment))];
-            Mana += (Caster.IsValid() && (Caster == Wizard)) ? Upkeep.Mana : 0;
-        }
+        Mana += SumEnchantmentUpkeep(Town, Wizard);
     }
     return Mana;
+}
+
+
+int FTownSubsystem::GetEnchantmentUpkeep(FCityId Town, FWizardId Wizard) const
+{
+    return SumEnchantmentUpkeep(Get(Town), Wizard);
 }
 
 

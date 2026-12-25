@@ -511,10 +511,7 @@ FPowerInput OldGameBridge::ReadPowerInput()
     {
         FWizardPowerInput Wizard;
         Wizard.Wizard = ToWizardId(Player);
-        for(int City = 0; City < _cities; City++)
-        {
-            Wizard.TownPower += (_CITIES[City].owner_idx == Player) ? static_cast<int>(_CITIES[City].mana_units) : 0;
-        }
+        Wizard.TownPower = GetSession().GetTowns().GetTotals(Wizard.Wizard).Power;
         Wizard.bIsBanished = (_players[Player].casting_spell_idx == ToIndex(ESpell::SpellOfReturn));
         Wizard.NodePercent = (Player == HUMAN_PLAYER_IDX) ? 100 : difficulty_modifiers_table[_difficulty].mana;
         Input.Wizards.push_back(Wizard);
@@ -525,35 +522,22 @@ FPowerInput OldGameBridge::ReadPowerInput()
 
 FGoldIncomeInput OldGameBridge::ReadGoldIncomeInput(FWizardId Wizard)
 {
-    const int Player = ToPlayerIndex(Wizard);
     const FArmyTotals Army = CreateUnits()->GetTotals(Wizard);
+    const FTownTotals Towns = GetSession().GetTowns().GetTotals(Wizard);
 
     FGoldIncomeInput Input;
     Input.NormalUnits = Army.NormalUnits;
     Input.NobleHeroes = Army.NobleHeroes;
-    for(int Index = 0; Index < _cities; Index++)
-    {
-        const s_CITY & City = _CITIES[Index];
-        if(City.owner_idx == Player)
-        {
-            Input.TownGold += City.gold_units - City.building_maintenance;
-            Input.TownFood += std::max(City.food_units - City.population, 0) / 2;
-        }
-    }
+    Input.TownGold = Towns.Gold;
+    Input.TownFood = Towns.SpareFoodHalves;
     return Input;
 }
 
 
 FMagicIncomeInput OldGameBridge::ReadMagicIncomeInput(FWizardId Wizard)
 {
-    const int Player = ToPlayerIndex(Wizard);
-
     FMagicIncomeInput Input;
-    Input.ExtraResearch = CreateUnits()->GetTotals(Wizard).SageResearch;
-    for(int Index = 0; Index < _cities; Index++)
-    {
-        Input.ExtraResearch += (_CITIES[Index].owner_idx == Player) ? static_cast<int>(_CITIES[Index].research_units) : 0;
-    }
+    Input.ExtraResearch = CreateUnits()->GetTotals(Wizard).SageResearch + GetSession().GetTowns().GetTotals(Wizard).Research;
     Input.Research = FOldSpells().GetResearch(Wizard);
     Input.bIsBanished = FOldSpells().IsBanished(Wizard);
     return Input;
