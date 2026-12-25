@@ -78,6 +78,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <algorithm>
 #include <optional>
 
 #include "Spells132.h"
@@ -2395,9 +2396,7 @@ void All_Players_Apply_Spell_Casting(void)
                         (_players[itr_players].casting_spell_idx == ESpell::SpellOfReturn)
                     */
 
-                    _players[itr_players].casting_cost_remaining -= _players[itr_players].Nominal_Skill;
-
-                    SETMIN(_players[itr_players].casting_cost_remaining, 0);
+                    _players[itr_players].casting_cost_remaining = static_cast<uint16_t>(std::max(_players[itr_players].casting_cost_remaining - _players[itr_players].Nominal_Skill, 0));
 
                     _players[itr_players].mana_reserve -= _players[itr_players].Nominal_Skill;
 
