@@ -198,7 +198,12 @@ void FLairSubsystem::GiveReward(FLair & Lair, FWizardId Wizard, IDecisionMaker &
     Wizards.AddMana(Wizard, Reward.Mana);
     if(Reward.Prisoner && Decisions.AcceptPrisoner(FPrisonerQuestion{*Reward.Prisoner, Lair.Position}))
     {
-        Units.AddPrisoner(Wizard, *Reward.Prisoner, Lair.Position);
+        const std::optional<FUnitId> Hero = Units.AddPrisoner(Wizard, *Reward.Prisoner, Lair.Position);
+        const FUnit * Joined = Hero ? Units.Find(*Hero) : nullptr;
+        if((Joined != nullptr) && Joined->Hero)
+        {
+            Units.SetHeroName(*Hero, Decisions.NameHero({*Reward.Prisoner, Joined->Hero->Name}));
+        }
     }
     if(!Reward.Items.empty())
     {

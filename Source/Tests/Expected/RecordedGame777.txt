@@ -32,7 +32,7 @@ wizard 3 gold 23 mana 0 fame 0 skill 643
 wizard 4 gold 145 mana 0 fame 0 skill 523
 heroes 279a5733e2b2a185
 counts d78b3058a8caafb0
-wizards f4d9cccb18c63d13
+wizards 6cc7bc74bb397e7b
 terrain 2134d363612bc57c
 connections e80ed0a7b8b55358
 landmasses 48b2ba3831ae18b4
@@ -58,7 +58,7 @@ wizard 3 gold 40 mana 0 fame 0 skill 733
 wizard 4 gold 39 mana 2 fame 0 skill 583
 heroes 279a5733e2b2a185
 counts 5770d9477c1d4dd3
-wizards 7d8152a498d635e3
+wizards 4b49fb847138725b
 terrain 2134d363612bc57c
 connections e80ed0a7b8b55358
 landmasses 48b2ba3831ae18b4
@@ -84,7 +84,7 @@ wizard 3 gold 27 mana 0 fame 0 skill 823
 wizard 4 gold 54 mana 0 fame 0 skill 643
 heroes 279a5733e2b2a185
 counts da4b5b3701e206ac
-wizards 8483ab2ee9dd3425
+wizards e44c76828f1b27fd
 terrain 2134d363612bc57c
 connections e80ed0a7b8b55358
 landmasses 48b2ba3831ae18b4
@@ -110,7 +110,7 @@ wizard 3 gold 27 mana 0 fame 0 skill 889
 wizard 4 gold 55 mana 11 fame 0 skill 691
 heroes 50cb2d3a94fc67cc
 counts 8d7194a73421b7c2
-wizards 8d6c51055001bb4d
+wizards 1b92c25209ed2825
 terrain 2134d363612bc57c
 connections e80ed0a7b8b55358
 landmasses 48b2ba3831ae18b4
@@ -136,7 +136,7 @@ wizard 3 gold 49 mana 0 fame 0 skill 919
 wizard 4 gold 56 mana 0 fame 0 skill 711
 heroes 279a5733e2b2a185
 counts a4bcf19229cd6738
-wizards 3bea24360b538993
+wizards d0a1c3be1653ae0b
 terrain 2134d363612bc57c
 connections e80ed0a7b8b55358
 landmasses 48b2ba3831ae18b4
@@ -162,7 +162,7 @@ wizard 3 gold 120 mana 0 fame 0 skill 949
 wizard 4 gold 151 mana 17 fame 0 skill 731
 heroes d99cb4dd2000e3f9
 counts 0eedc913e7431749
-wizards a8b8b42099982685
+wizards 3c2a69748ec8a97d
 terrain 2134d363612bc57c
 connections e80ed0a7b8b55358
 landmasses 48b2ba3831ae18b4

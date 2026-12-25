@@ -49,11 +49,10 @@ public:
         return bEnters;
     }
 
-    // The window also hires the hero, because it shows the unit. FOldUnits::AddPrisoner() only moves it to the lair.
     bool AcceptPrisoner(const FPrisonerQuestion & Question) override
     {
         Set_Draw_Active_Stack_Always();
-        const bool bAccepts = (Hire_Hero_Popup(FindFreeHeroSlot(_current_player_idx), static_cast<int16_t>(ToIndex(Question.Hero)), 2) == ST_TRUE);
+        const bool bAccepts = (Hire_Hero_Popup(static_cast<int16_t>(ToIndex(Question.Hero)), 2, 0) == ST_TRUE);
         Reset_Draw_Active_Stack();
         return bAccepts;
     }
@@ -70,6 +69,19 @@ public:
             return Hire_Merc_Popup(static_cast<int16_t>(ToIndex(Offer.Type)), static_cast<int16_t>(Offer.Count), static_cast<int16_t>(Offer.Level),
                 static_cast<int16_t>(Offer.Cost));
         });
+    }
+
+    bool HireHero(const FHeroOffer & Offer) override
+    {
+        return AskWithWindow([&Offer] { return Hire_Hero_Popup(static_cast<int16_t>(ToIndex(Offer.Hero)), 0, static_cast<int16_t>(Offer.Cost)); });
+    }
+
+    std::string NameHero(const FHeroNameQuestion & Question) override
+    {
+        char Name[LEN_HERO_NAME] = "";
+        stu_strcpy(Name, Question.Name.c_str());
+        Name_Hero_Popup(Name);
+        return Name;
     }
 
 private:
@@ -98,6 +110,11 @@ public:
     {
         return AI_Accept_Mercenaries(static_cast<int16_t>(Player), static_cast<int16_t>(Offer.Cost)) == ST_TRUE;
     }
+    bool HireHero(const FHeroOffer & Offer) override
+    {
+        return AI_Accept_Hero(static_cast<int16_t>(Player), static_cast<int16_t>(Offer.Cost)) == ST_TRUE;
+    }
+    std::string NameHero(const FHeroNameQuestion & Question) override { return Question.Name; }
 
 private:
     int Player;

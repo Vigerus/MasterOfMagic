@@ -162,7 +162,7 @@ wizard 3 gold 138 mana 8 fame 0 skill 777
 wizard 4 gold 126 mana 27 fame 0 skill 538
 heroes a5ef8fbc1198ac16
 counts 4a003af0304945b1
-wizards 7d967ec3bef80580
+wizards 89636569f1529fe8
 terrain 2304ede110ee727a
 connections 35cc60d0955f1f7a
 landmasses f8e7c72ed6f5c4a0

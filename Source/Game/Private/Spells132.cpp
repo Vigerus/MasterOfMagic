@@ -56,6 +56,7 @@
 #include <stdlib.h>
 
 #include "Spells132.h"
+#include "OldGameDecisions.h"
 #include "OldGameHeroes.h"
 #include "OldGameUnits.h"
 
@@ -80,6 +81,26 @@ char aSpellOfReturn[] = "Spell of Return";
 
 // WZD dseg:68BA                                                 ¿ END:  ovr132 - Strings ?
 
+
+
+// 1: hero, 3: champion or The Chosen. He comes to the summoning circle.
+static int16_t Summon_Hero_For_Person(int16_t hero_slot_idx, int16_t unit_type, int16_t hire_type)
+{
+    if(Hire_Hero_Popup(unit_type, hire_type, 0) == ST_FALSE)
+    {
+        return ST_FALSE;
+    }
+    const s_WIZARD & player = _players[HUMAN_PLAYER_IDX];
+    OldGameBridge::HireHero(HUMAN_PLAYER_IDX, unit_type);
+    OldGameBridge::SetHeroGone(HUMAN_PLAYER_IDX, unit_type);
+    s_UNIT & hero = _UNITS[(_units - 1)];
+    hero.wx = (int8_t)player.summon_wx;
+    hero.wy = (int8_t)player.summon_wy;
+    hero.wp = (int8_t)player.summon_wp;
+    Evict_Weakest_Unit((_units - 1));
+    OldGameBridge::NameNewHero(*OldGameBridge::MakeDecisionMaker(HUMAN_PLAYER_IDX), HUMAN_PLAYER_IDX, hero_slot_idx, unit_type);
+    return ST_TRUE;
+}
 
 
 /*
@@ -183,13 +204,13 @@ void Cast_Summon_Hero(int16_t player_idx, int16_t type)
                 if(type == 1)
                 {
 
-                    hired = Hire_Hero_Popup(hero_slot_idx, unit_type, 1);
+                    hired = Summon_Hero_For_Person(hero_slot_idx, unit_type, 1);
 
                 }
                 else  /* type == 2 */
                 {
 
-                    hired = Hire_Hero_Popup(hero_slot_idx, unit_type, 3);
+                    hired = Summon_Hero_For_Person(hero_slot_idx, unit_type, 3);
 
                 }
 
@@ -338,7 +359,7 @@ void Cast_Incarnation(int16_t player_idx)
 
                     Allocate_Reduced_Map();
 
-                    hired = Hire_Hero_Popup(hero_slot_idx, unit_type, 1);
+                    hired = Summon_Hero_For_Person(hero_slot_idx, unit_type, 1);
 
                     if(hired == ST_TRUE)
                     {

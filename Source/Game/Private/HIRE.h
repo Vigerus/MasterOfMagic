@@ -43,7 +43,8 @@ void Hire_Hero_Load(int16_t unit_type);
 void Hire_Hero_Popup_Draw(void);
 
 // WZD o127p06
-int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hire_type);
+int16_t Hire_Hero_Popup(int16_t unit_type_idx, int16_t hire_type, int16_t cost);
+void Name_Hero_Popup(char * name);
 
 // WZD o127p07
 void Hire_Merc_Popup_Draw(void);
@@ -52,7 +53,7 @@ void Hire_Merc_Popup_Draw(void);
 int16_t Hire_Merc_Popup(int16_t type, int16_t count, int16_t level, int16_t cost);
 
 // WZD o127p09
-void AI_Accept_Hero(int16_t player_idx, int16_t unit_type_idx);
+int16_t AI_Accept_Hero(int16_t player_idx, int16_t cost);
 
 
 

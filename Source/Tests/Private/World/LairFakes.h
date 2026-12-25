@@ -111,10 +111,11 @@ public:
         Log.push_back("pick prisoner");
         return Prisoner;
     }
-    void AddPrisoner(FWizardId, EUnitType Hero, FMapPosition Position) override
+    std::optional<FUnitId> AddPrisoner(FWizardId, EUnitType Hero, FMapPosition Position) override
     {
         Log.push_back("prisoner " + std::to_string(ToIndex(Hero)));
         PrisonerPosition = Position;
+        return std::nullopt;
     }
 
 private:
@@ -199,6 +200,8 @@ public:
     }
     bool BuyItem(const FItemOffer &) override { return false; }
     bool HireMercenaries(const FMercenaryOffer &) override { return false; }
+    bool HireHero(const FHeroOffer &) override { return false; }
+    std::string NameHero(const FHeroNameQuestion & Question) override { return Question.Name; }
 
 private:
     FCallLog & Log;

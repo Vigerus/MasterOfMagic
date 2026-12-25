@@ -2534,6 +2534,37 @@ void OfferMercenaries(int16_t player_idx)
     }
 }
 
+
+void OfferHero(int16_t player_idx)
+{
+    const int16_t hero_slot = OldGameBridge::FindFreeHeroSlot(player_idx);
+    const int16_t unit_type = OldGameBridge::PickRandomHero(player_idx, false, 0);
+    if((hero_slot == ST_UNDEFINED) || (unit_type == ST_UNDEFINED))
+    {
+        return;
+    }
+    s_WIZARD & player = _players[player_idx];
+    const bool bIsPerson = (player_idx == HUMAN_PLAYER_IDX);
+    // Original bugs: a computer player does not pay for the level, and a person has to have the full price, also when he only pays half of it.
+    const int BaseCost = _unit_type_table[unit_type].cost;
+    const int FullCost = bIsPerson ? (BaseCost + ((OldGameBridge::GetLevelOfNewHero(player_idx, unit_type) * BaseCost) / 4)) : BaseCost;
+    const int Cost = (player.charismatic > 0) ? (FullCost / 2) : FullCost;
+    const bool bCanPay = (player.gold_reserve >= (bIsPerson ? FullCost : Cost));
+
+    const std::unique_ptr<IDecisionMaker> Decisions = OldGameBridge::MakeDecisionMaker(player_idx);
+    if(!bCanPay || !Decisions->HireHero({static_cast<EUnitType>(unit_type), Cost}))
+    {
+        if(bIsPerson)
+        {
+            OldGameBridge::RefuseHero(player_idx, unit_type);
+        }
+        return;
+    }
+    player.gold_reserve -= Cost;
+    OldGameBridge::AddAcceptedHero(player_idx, unit_type);
+    OldGameBridge::NameNewHero(*Decisions, player_idx, hero_slot, unit_type);
+}
+
 } // namespace
 
 
@@ -2585,8 +2616,6 @@ void OfferMercenaries(int16_t player_idx)
  */
 void Determine_Offer(void)
 {
-    int16_t hero_slot = 0;
-    int16_t unit_type = 0;  // used for PickRandomHero()
     int16_t player_fame = 0;
     int16_t itr_players = 0;
     int16_t offer_chance_pct = 0;
@@ -2676,25 +2705,7 @@ void Determine_Offer(void)
             ((_units + 1) < MAX_UNIT_COUNT)
         )
         {
-            hero_slot = OldGameBridge::FindFreeHeroSlot(itr_players);
-            unit_type = OldGameBridge::PickRandomHero(itr_players, false, 0);
-            if(
-                (hero_slot > ST_UNDEFINED)
-                &&
-                (unit_type > ST_UNDEFINED)
-            )
-            {
-                if(itr_players == HUMAN_PLAYER_IDX)
-                {
-                    Set_Mouse_List(1, mouse_list_default);
-                    Hire_Hero_Popup(hero_slot, unit_type, 0);
-                    Set_Mouse_List(1, mouse_list_hourglass);
-                }
-                else
-                {
-                    AI_Accept_Hero(itr_players, unit_type);
-                }
-            }
+            OfferHero(itr_players);
         }
     }
 }

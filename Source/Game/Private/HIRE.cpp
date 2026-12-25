@@ -425,6 +425,33 @@ void Hire_Hero_Popup_Draw(void)
 }
 
 
+static void Close_Hire_Hero_Popup(void)
+{
+    Clear_Fields();
+    Deactivate_Auto_Function();
+    Cache_Graphics_Overland();
+    Full_Draw_Main_Screen();
+    Main_Screen_Enable_Income_Warning();
+    Deactivate_Help_List();
+}
+
+
+// On top of Hire_Hero_Popup() after a yes. The hero has to be the last unit by then.
+void Name_Hero_Popup(char * name)
+{
+    const int16_t window_x = 25;
+    const int16_t window_y = 17;
+    uint8_t colors[20];
+    for(int itr = 0; itr < 20; itr++)
+    {
+        colors[itr] = static_cast<uint8_t>(176 + (itr % 10));
+    }
+    Set_Font_Style(4, 4, 4, 4);
+    Setup_Input_Box_Popup((window_x + 45), (window_y + 75), 120, name, (LEN_HERO_NAME - 1), 0, 0, 0, &colors[0], 25864);
+    Close_Hire_Hero_Popup();
+}
+
+
 // WZD o127p06
 /*
 
@@ -437,9 +464,8 @@ void Hire_Hero_Popup_Draw(void)
 ;  completely through its own functions - RE-EXPLORE!
 
 */
-int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hire_type)
+int16_t Hire_Hero_Popup(int16_t unit_type_idx, int16_t hire_type, int16_t cost)
 {
-    uint8_t Name_Edit_Colors[20] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     int16_t Hero_Hired = 0;
     int16_t window_y = 0;
     int16_t hire_button_field = 0;
@@ -448,13 +474,6 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
     int16_t leave_screen = 0;
     int16_t input_field_idx = 0;
     int16_t window_x = 0;  // _DI_
-
-    for(itr = 0; itr < 20; itr++)
-    {
-
-        Name_Edit_Colors[itr] = (176 + (itr % 10));
-
-    }
 
     Hero_Hired = ST_FALSE;
 
@@ -489,45 +508,9 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
     window_x = 25;
     window_y = 17;
 
-    _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name.Set(hirehero_unit_type_name);
+    OldGameBridge::HireHero(HUMAN_PLAYER_IDX, unit_type_idx);  // only to show him
 
-    OldGameBridge::HireHero(HUMAN_PLAYER_IDX, unit_type_idx);
-
-    GAME_AssetCost = (_unit_type_table[unit_type_idx].cost + ((_UNITS[(_units - 1)].Level * _unit_type_table[unit_type_idx].cost) / 4));
-
-    /* OGBUG  the offer is tested against the FULL price (cost + level x cost / 4) and only afterwards halved for Charismatic, so a Charismatic wizard who could pay the halved price is never offered the hero; an unaffordable paid offer raises the hero's level by 1 (below 4) before it is dismissed */
-    if(
-        // (_players[HUMAN_PLAYER_IDX].gold_reserve < GAME_AssetCost)
-        /* CLAUDE */  /* REBUG */  /* asm: mov ax, [_players.gold_reserve] / cmp ax, [GAME_AssetCost] / jl (signed) */
-        (_players[HUMAN_PLAYER_IDX].gold_reserve < GAME_AssetCost)
-        &&
-        (hire_type == 0)
-    )
-    {
-
-        if(_UNITS[(_units - 1)].Level < 4)
-        {
-
-            _UNITS[(_units - 1)].Level += 1;
-
-            _UNITS[(_units - 1)].XP = TBL_Experience[_UNITS[(_units - 1)].Level];
-
-        }
-
-        OldGameBridge::KillUnit(_units - 1, EUnitLoss::Dismissed);
-
-        Cache_Graphics_Overland();
-
-        return ST_FALSE;
-
-    }
-
-    if(_players[HUMAN_PLAYER_IDX].charismatic > 0)
-    {
-
-        GAME_AssetCost /= 2;  // 50%
-
-    }
+    GAME_AssetCost = cost;
 
     Load_Battle_Unit((_units - 1), global_battle_unit);
 
@@ -600,24 +583,6 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
             leave_screen = ST_TRUE;
 
             Play_Left_Click__DUPE();
-
-            // if(_UNITS[(_units - 1)].Level < 4)
-            /* CLAUDE */  /* REBUG */  /* asm: cmp [es:bx+s_UNIT.Level], 4 / jge / cmp [bp+hire_type], 0 / jnz (the level-up is for paid offers only) */
-            if(
-                (_UNITS[(_units - 1)].Level < 4)
-                &&
-                (hire_type == 0)
-            )
-            {
-
-                _UNITS[(_units - 1)].Level += 1;
-
-                _UNITS[(_units - 1)].XP = TBL_Experience[_UNITS[(_units - 1)].Level];
-
-            }
-            
-            OldGameBridge::KillUnit(_units - 1, EUnitLoss::Dismissed);
-
         }
         /*
             END:  Left-Click Reject Button
@@ -635,32 +600,6 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
 
             // BACKGRND.LBX, 33  OUTNAME  outpost name backg
             outpost_name_background_seg = LBX_Reload_Next("BACKGRND", 33, g_graphics_cache_seg);
-
-            OldGameBridge::SetHeroGone(HUMAN_PLAYER_IDX, unit_type_idx);
-
-            if(GAME_HeroHireType == 0)
-            {
-
-                _players[HUMAN_PLAYER_IDX].gold_reserve -= GAME_AssetCost;
-
-            }
-            
-            // DEDU  Is this for real? Who would ever and/or why?
-            // if((GAME_HeroHireType % 2) != 0)  // ~== 1 or 3  Summon Hero or Champion
-            /* CLAUDE */  /* REBUG */  /* asm: mov bx, 2 / cwd / idiv bx / cmp dx, 1 / jnz */
-            if((GAME_HeroHireType % 2) == 1)  // ~== 1 or 3  Summon Hero or Champion
-            {
-
-                _UNITS[(_units - 1)].wx = (int8_t)_players[HUMAN_PLAYER_IDX].summon_wx;
-
-                _UNITS[(_units - 1)].wy = (int8_t)_players[HUMAN_PLAYER_IDX].summon_wy;
-
-                _UNITS[(_units - 1)].wp = (int8_t)_players[HUMAN_PLAYER_IDX].summon_wp;
-
-            }
-
-            // ; BUG: can push a unit out of the capital when finding a prisoner
-            Evict_Weakest_Unit((_units - 1));
 
             Hero_Hired = ST_TRUE;
 
@@ -690,39 +629,13 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
 
     }
 
-    if(Hero_Hired == ST_TRUE)
+    OldGameBridge::ForgetShownHero();
+    // After a yes it stays open for Name_Hero_Popup().
+    if(Hero_Hired == ST_FALSE)
     {
-
-        Set_Font_Style(4, 4, 4, 4);
-
-        // // int16_t Setup_Input_Box_Popup(int16_t x_start, int16_t y_start, int16_t width, char * string, int16_t max_characters, int16_t fill_color, int16_t justification, int16_t cursor_type, uint8_t colors[], int16_t help)
-        // Setup_Input_Box_Popup((window_x + 45), (window_y + 75), 120, _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name, (LEN_HERO_NAME - 1), 0, 0, 0, &Name_Edit_Colors[0], empty_string__ovr127[0], ST_UNDEFINED);
-        // Setup_Input_Box_Popup((window_x + 45), (window_y + 75), 120, _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name, (LEN_HERO_NAME - 1), 0, 0, 0, &Name_Edit_Colors[0], empty_string__ovr127[0]);
-        /* OGBUG  the asm pushes 11 arguments to the 10-parameter Setup_Input_Box_Popup(): help receives the offset of empty_string__ovr127 (dseg:6508), and the trailing ST_UNDEFINED is never read */
-        /* CLAUDE */  /* REBUG */  /* asm: mov ax, offset empty_string__ovr127 / push ax (the help parameter) - not the string's first byte */
-        char new_name[LEN_HERO_NAME] = "";
-        stu_strcpy(new_name, _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name);
-        Setup_Input_Box_Popup((window_x + 45), (window_y + 75), 120, new_name, (LEN_HERO_NAME - 1), 0, 0, 0, &Name_Edit_Colors[0], 25864);  /* HACK  25864 = 6508h, the dseg offset of empty_string__ovr127 the OG passes as help */
-
-        _players[HUMAN_PLAYER_IDX].Heroes[hero_slot_idx].name.Set(new_name);
-        OldGameBridge::SetHeroName(unit_type_idx, new_name);
-
+        Close_Hire_Hero_Popup();
     }
-
-    Clear_Fields();
-
-    Deactivate_Auto_Function();
-
-    Cache_Graphics_Overland();
-
-    Full_Draw_Main_Screen();
-
-    Main_Screen_Enable_Income_Warning();
-
-    Deactivate_Help_List();
-
     return Hero_Hired;
-
 }
 
 
@@ -910,42 +823,8 @@ int16_t Hire_Merc_Popup(int16_t type, int16_t count, int16_t level, int16_t cost
 }
 
 
-// WZD o127p09
-// drake178: AI_OfferHero()
-/*
-; checks whether the player can afford the hero (cost
-; less than 90% gold reserves), and if so, hires the
-; hero to the specified slot
-*/
-/*
-
-*/
-void AI_Accept_Hero(int16_t player_idx, int16_t unit_type_idx)
+// A computer player spends at most 90% of its gold.
+int16_t AI_Accept_Hero(int16_t player_idx, int16_t cost)
 {
-    int16_t allowance;
-    int16_t unit_cost;  // _DI_
-
-    unit_cost = _unit_type_table[unit_type_idx].cost;
-
-    /* OGBUG  the AI pays the base UnitType cost only, with no level surcharge (the human pays cost + level x cost / 4), halved for Charismatic, and hires when that is at most 90% of its gold */
-    if(_players[player_idx].charismatic > 0)
-    {
-        unit_cost /= 2;  // 50%  half price
-    }
-
-    // allowance = ((_players[player_idx].gold_reserve * 100) / 90);
-    /* CLAUDE */  /* REBUG */  allowance = (int16_t)(((int32_t)_players[player_idx].gold_reserve * 90) / 100);  /* asm: cwd (signed), LXMUL@ (gold_reserve, 90) / LDIV@ (product, 100) - 90% of the gold */
-
-    if(allowance >= unit_cost)
-    {
-        OldGameBridge::HireHero(player_idx, unit_type_idx);
-
-        Evict_Weakest_Unit((_units - 1));
-
-        _players[player_idx].gold_reserve -= unit_cost;
-
-        OldGameBridge::SetHeroGone(player_idx, unit_type_idx);  // DEDU  What's with the `-20`? Didn't I see that somewhere else - Kill_Units(), Remove_Dead_Units()?
-
-    }
-
+    return (((static_cast<int32_t>(_players[player_idx].gold_reserve) * 90) / 100) >= cost) ? ST_TRUE : ST_FALSE;
 }

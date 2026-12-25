@@ -1,4 +1,9 @@
 #include "OldGameHeroes.h"
+#include <algorithm>
+#include <string>
+
+#include "IDecisionMaker.h"
+
 
 #include <algorithm>
 #include <cstdint>
@@ -211,6 +216,51 @@ void SetHeroLost(int Player, int UnitType, int Level, int Experience, const char
         stu_strcpy(hero_names_table[UnitType].name, Name);
     }
     TakeOverHeroes(ToWizardId(Player));
+}
+
+
+void ForgetShownHero()
+{
+    const s_UNIT & Unit = _UNITS[_units - 1];
+    _players[Unit.owner_idx].Heroes[Unit.Hero_Slot].unit_idx = ST_UNDEFINED;
+    DropLastUnitSlot();
+}
+
+
+int GetLevelOfNewHero(int Player, int UnitType)
+{
+    return std::clamp<int>(GetOldHero(Player, UnitType).Level, 0, HL_GRANDLORD);
+}
+
+
+void RefuseHero(int Player, int UnitType)
+{
+    constexpr int MaxLevel = 4;
+    const int OldLevel = GetLevelOfNewHero(Player, UnitType);
+    const int Level = (OldLevel < MaxLevel) ? (OldLevel + 1) : OldLevel;
+    const int Slot = FindFreeHeroSlot(Player);
+    LoadHeroName(Player, UnitType, Slot);
+    SetHeroLost(Player, UnitType, Level, TBL_Experience[Level], _players[Player].Heroes[Slot].name);
+}
+
+
+void AddAcceptedHero(int Player, int UnitType)
+{
+    HireHero(Player, UnitType);
+    SetHeroGone(Player, UnitType);
+    Evict_Weakest_Unit(static_cast<int16_t>(_units - 1));
+}
+
+
+void NameNewHero(IDecisionMaker & Decisions, int Player, int Slot, int UnitType)
+{
+    auto & Hero = _players[Player].Heroes[Slot];
+    const std::string Name = Decisions.NameHero({static_cast<EUnitType>(UnitType), static_cast<const char *>(Hero.name)});
+    if(Player == HUMAN_PLAYER_IDX)
+    {
+        Hero.name.Set(Name.c_str());
+        SetHeroName(UnitType, Name.c_str());
+    }
 }
 
 

@@ -2,6 +2,7 @@
 #define GAMEAPI_I_DECISION_MAKER_H
 
 #include <optional>
+#include <string>
 
 #include "GameIds.h"
 #include "ItemData.h"
@@ -39,6 +40,18 @@ struct FMercenaryOffer
     bool operator==(const FMercenaryOffer &) const = default;
 };
 
+struct FHeroOffer
+{
+    EUnitType Hero = EUnitType::HeroDwarf;
+    int Cost = 0;                                   // gold
+};
+
+struct FHeroNameQuestion
+{
+    EUnitType Hero = EUnitType::HeroDwarf;
+    std::string Name;                               // what he is called so far
+};
+
 // Every question the rules can ask a player. The rules wait for the answer. Who answers (a person, an AI) they do not know.
 class IDecisionMaker
 {
@@ -54,6 +67,10 @@ public:
     // Offers at the end of a turn. The wizard has enough gold, and pays after a yes.
     virtual bool BuyItem(const FItemOffer & Offer) = 0;
     virtual bool HireMercenaries(const FMercenaryOffer & Offer) = 0;
+    virtual bool HireHero(const FHeroOffer & Offer) = 0;
+
+    // Always right after a hero has joined.
+    virtual std::string NameHero(const FHeroNameQuestion & Question) = 0;
 };
 
 #endif // GAMEAPI_I_DECISION_MAKER_H

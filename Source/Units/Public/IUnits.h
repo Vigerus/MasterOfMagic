@@ -234,7 +234,7 @@ public:
     virtual void SetHeroItem(FUnitId Hero, int Slot, FItemId Item) = 0;             // no ID: empties the slot
     // A prisoner costs nothing.
     virtual std::optional<EUnitType> PickPrisoner(FWizardId Wizard) = 0;
-    virtual void AddPrisoner(FWizardId Wizard, EUnitType Hero, FMapPosition Position) = 0;
+    virtual std::optional<FUnitId> AddPrisoner(FWizardId Wizard, EUnitType Hero, FMapPosition Position) = 0;
 
     virtual std::optional<FMercenaryOffer> RollMercenaries(const FMercenaryInput & Input) = 0;
 

@@ -34,16 +34,15 @@ rest d0b1e2137e800646
 == hero rejected
 moving, 15 pictures 5f437e75dd0bb7c3
 picture 6d41fdadd857bc28
-unit type 3 level 0 experience 0 moves 4 finished 1 hero slot 0
 view 45 14 garbage 4711
-turn 3 random 3472883721 units 20 cities 11
+turn 3 random 3472883721 units 19 cities 11
 wizard 0 gold 8 mana 9 fame 0 skill 390
 wizard 1 gold 105 mana 21 fame 0 skill 396
 wizard 2 gold 17 mana 11 fame 0 skill 571
 wizard 3 gold 102 mana 27 fame 0 skill 405
 wizard 4 gold 105 mana 20 fame 0 skill 481
 heroes 325b42b120ef3ee6
-counts 09cbd04bd988d5a2
+counts 6d775fe6e671839d
 wizards 327c90e8e9aaa920
 terrain c936abbbfa09d3db
 connections f4d763c9ec8478ee
@@ -54,13 +53,13 @@ towers 1b09ab2a58837809
 lairs 247e6fb744a7eefb
 items 3524e52e7bef6267
 cities adc70974d9fceaea
-units 5dba0e77d3350181
+units e30041fa2c118acc
 specials 2e30549181627332
 explored 1a2dd07b26bb9c79
 movecosts c1f731a9dff9e2d8
 events 07ea967dfdcca343
 squareflags f7f63fdd345ef79d
-rest 70d50e61f907999e
+rest 52c3ed6079e1f141
 == champion accepted
 moving, 15 pictures 4bcc68e40f074c6c
 picture 970b8a504786ed2e

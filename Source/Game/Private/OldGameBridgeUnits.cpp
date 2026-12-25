@@ -148,7 +148,15 @@ public:
         RefreshHeroes(Wizard);
         return Brought;
     }
-    void SetHeroName(FUnitId Hero, const std::string & Name) override { Change([&](IUnits & It) { It.SetHeroName(Hero, Name); }); }
+    void SetHeroName(FUnitId Hero, const std::string & Name) override
+    {
+        Change([&](IUnits & It) { It.SetHeroName(Hero, Name); });
+        const FUnit & Named = *Module().Find(Hero);
+        if(ToPlayerIndex(Named.Owner) == HUMAN_PLAYER_IDX)
+        {
+            OldGameBridge::SetHeroName(ToIndex(Named.Type), Name.c_str());      // for when he comes back
+        }
+    }
     void SetHeroItem(FUnitId Hero, int Slot, FItemId Item) override { Change([&](IUnits & It) { It.SetHeroItem(Hero, Slot, Item); }); }
     std::optional<EUnitType> PickPrisoner(FWizardId Wizard) override
     {
@@ -156,20 +164,16 @@ public:
         return (Hero > ST_UNDEFINED) ? std::optional(static_cast<EUnitType>(Hero)) : std::nullopt;
     }
 
-    // The window for a person has already hired the hero, as the last unit. The town may have been too full, then the hero is gone again.
-    void AddPrisoner(FWizardId Wizard, EUnitType Hero, FMapPosition Position) override
+    // Original bug: the weakest one of a full fortress leaves, although the hero is not there.
+    std::optional<FUnitId> AddPrisoner(FWizardId Wizard, EUnitType Hero, FMapPosition Position) override
     {
-        const int16_t Player = ToShortIndex(Wizard);
-        if((_units == 0) || (_UNITS[_units - 1].type != ToIndex(Hero)) || (_UNITS[_units - 1].Hero_Slot == ST_UNDEFINED))
-        {
-            HireHero(Player, ToIndex(Hero));
-            SetHeroGone(Player, ToIndex(Hero));
-            Evict_Weakest_Unit(static_cast<int16_t>(_units - 1));
-        }
+        AddAcceptedHero(ToPlayerIndex(Wizard), ToIndex(Hero));
         s_UNIT & Unit = _UNITS[_units - 1];
         Unit.wx = Position.Square.X;
         Unit.wy = Position.Square.Y;
         Unit.wp = static_cast<int>(Position.Plane);
+        const FUnitId Id = ToUnitId(_units - 1);
+        return Id.IsValid() ? std::optional(Id) : std::nullopt;
     }
 
     std::optional<FMercenaryOffer> RollMercenaries(const FMercenaryInput & Input) override { return Module().RollMercenaries(Input); }

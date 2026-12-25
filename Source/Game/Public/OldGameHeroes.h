@@ -7,6 +7,8 @@
 
 #include <cstdint>
 
+class IDecisionMaker;
+
 namespace OldGameBridge
 {
 
@@ -28,6 +30,15 @@ void ResurrectHero(int Player, int UnitType);
 void SetHeroGone(int Player, int UnitType);
 // He may come back
 void SetHeroLost(int Player, int UnitType, int Level, int Experience, const char * Name);
+// After HireHero(), when he was only shown: as if he had never been there
+void ForgetShownHero();
+// The level he would join with
+int GetLevelOfNewHero(int Player, int UnitType);
+// Sent away, or too expensive: he comes back with one level more, up to 4.
+void RefuseHero(int Player, int UnitType);
+// Hires him for good. When the fortress is full, the weakest one leaves.
+void AddAcceptedHero(int Player, int UnitType);
+void NameNewHero(IDecisionMaker & Decisions, int Player, int Slot, int UnitType);
 // Only for the person: the name he gets when he comes back
 void SetHeroName(int UnitType, const char * Name);
 

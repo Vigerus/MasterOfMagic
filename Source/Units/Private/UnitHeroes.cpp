@@ -215,9 +215,9 @@ std::optional<EUnitType> FUnitSubsystem::PickPrisoner(FWizardId Wizard)
 }
 
 
-void FUnitSubsystem::AddPrisoner(FWizardId Wizard, EUnitType Hero, FMapPosition Position)
+std::optional<FUnitId> FUnitSubsystem::AddPrisoner(FWizardId Wizard, EUnitType Hero, FMapPosition Position)
 {
-    Hire(Wizard, Hero, Position);
+    return Hire(Wizard, Hero, Position);
 }
 
 

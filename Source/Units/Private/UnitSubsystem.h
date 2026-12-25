@@ -68,7 +68,7 @@ public:
     void SetHeroName(FUnitId Hero, const std::string & Name) override;
     void SetHeroItem(FUnitId Hero, int Slot, FItemId Item) override;
     std::optional<EUnitType> PickPrisoner(FWizardId Wizard) override;
-    void AddPrisoner(FWizardId Wizard, EUnitType Hero, FMapPosition Position) override;
+    std::optional<FUnitId> AddPrisoner(FWizardId Wizard, EUnitType Hero, FMapPosition Position) override;
 
     std::optional<FMercenaryOffer> RollMercenaries(const FMercenaryInput & Input) override;
 

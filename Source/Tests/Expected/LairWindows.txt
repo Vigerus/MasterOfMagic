@@ -185,14 +185,14 @@ picture f2d8e674729c586a
 picture 1f9cbaf787814091
 picture 403072e3153fb7f8
 lair type 8 cleared, guards 0: 0 of 0, guards 0: 0 of 0, gold 30 mana 0 spell 0 specials 0 prisoner 1 items 0 found 1 fought 0
-turn 5 random 3472883721 units 24 cities 11
+turn 5 random 3472883721 units 23 cities 11
 wizard 0 gold 38 mana 15 fame 0 skill 396
 wizard 1 gold 24 mana 0 fame 0 skill 406
 wizard 2 gold 28 mana 6 fame 0 skill 583
 wizard 3 gold 65 mana 34 fame 0 skill 421
 wizard 4 gold 24 mana 0 fame 0 skill 493
 heroes 6f91ff92eecbd4e6
-counts f2b475f95e9f0418
+counts 9fdb98a1f1cd235f
 wizards 5ba68cc0a5485a12
 terrain c936abbbfa09d3db
 connections f4d763c9ec8478ee
@@ -202,13 +202,13 @@ fortresses 2279d767652a1c03
 towers 1b09ab2a58837809
 items 3524e52e7bef6267
 cities 9e45a8e4ab838449
-units c77c724d561770d3
+units 9636cb30f4f1663d
 specials 2e30549181627332
 explored 908ded8a31b07c69
 movecosts c1f731a9dff9e2d8
 events 07ea967dfdcca343
 squareflags f7f63fdd345ef79d
-rest 70d50e61f907999e
+rest 52c3ed6079e1f141
 == specials
 picture 4bf26b6cc898320d
 picture 8fa0c686acafa6dd
