@@ -17,6 +17,7 @@
 #include "MOX_DEF.h"
 #include "STU_DBG.h"
 #include "STU_GARB.h"
+#include "UNITTYPE.h"
 #include "random.h"
 
 #include "NEXTTURN.h"
@@ -42,6 +43,7 @@ struct FOffer
     std::vector<FInput> Inputs;
     bool bIsCharismatic = false;
     bool bIsFortressFull = false;
+    bool bIsTooExpensive = false;
 };
 
 // The first cost of mercenaries is compared with garbage. With this seed it is not in their way.
@@ -81,6 +83,11 @@ std::string PlayOffer(const FOffer & Offer)
     {
         FillFortress();
     }
+    const std::vector UnitTypes(_unit_type_table, _unit_type_table + NUM_UNIT_TYPES);
+    for(int Type = 0; Offer.bIsTooExpensive && (Type <= ToIndex(EUnitType::HeroChosen)); Type++)
+    {
+        _unit_type_table[Type].cost = 10000;
+    }
     Set_Random_Seed(4711);
     Set_Stack_Garbage_Seed(FindHarmlessGarbage());
     *Offer.Trigger = ST_TRUE;
@@ -88,6 +95,7 @@ std::string PlayOffer(const FOffer & Offer)
     const int UnitCount = _units;
     std::string Text = "== " + Offer.Name + "\n";
     Text += FOldGame::UseWindows([] { Determine_Offer(); }, Offer.Inputs);
+    std::copy(UnitTypes.begin(), UnitTypes.end(), _unit_type_table);
     Text += "gold " + std::to_string(static_cast<int>(_players[Person].gold_reserve)) + "\n";
     Text += DescribeNewUnits(UnitCount);
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
@@ -114,6 +122,8 @@ TEST(FHireWindows, SamePicturesAndWorldAsBefore)
         {"item bought", &DBG_trigger_offer_item, {Buy, FirstVaultSlot, FirstVaultSlot, Ok}},
         {"item bought, charismatic", &DBG_trigger_offer_item, {Buy, FirstVaultSlot, FirstVaultSlot, Ok}, true},
         {"item rejected", &DBG_trigger_offer_item, {RejectItem}},
+        {"hero hired, charismatic", &DBG_trigger_offer_hero, {Hire, Enter}, true},
+        {"hero too expensive", &DBG_trigger_offer_hero, {}, false, false, true},
     };
     FOldGame::TakeSnapshot();
     std::string Text;

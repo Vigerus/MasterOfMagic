@@ -267,3 +267,63 @@ movecosts c1f731a9dff9e2d8
 events 07ea967dfdcca343
 squareflags f7f63fdd345ef79d
 rest b1dea2ecfcdab10a
+== hero hired, charismatic
+picture 3ea9cfe47bf5c5c2
+moving, 18 pictures 7ae1749270265638
+moving, 18 pictures 7ae1749270265638
+gold 9949
+unit type 3 level 0 experience 0 moves 4 finished 0 hero slot 0
+hero B'Shan
+turn 100 random 2407530329 units 20 cities 11
+wizard 0 gold 9949 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 091985ad278da6b3
+counts ac1294f12a06d6e5
+wizards 4434a8a16c302762
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 124917406181f91b
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units e30041fa2c118acc
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest d0b1e2137e800646
+== hero too expensive
+gold 9999
+unit type 3 level 1 experience 20 moves 4 finished 1 hero slot 0
+turn 100 random 2407530329 units 20 cities 11
+wizard 0 gold 9999 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 2d04b97d2e1a154b
+counts ac1294f12a06d6e5
+wizards 09ac8c08a31f9bf3
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 124917406181f91b
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities adc70974d9fceaea
+units 209b71320390dec4
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 9f1b8d43a1d7953a
