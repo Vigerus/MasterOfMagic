@@ -2,9 +2,11 @@
 #include <array>
 #include <cassert>
 #include <cstddef>
+#include <span>
+#include <utility>
 
-#include "IHeroes.h"
 #include "IItems.h"
+#include "IWizards.h"
 #include "RandomGenerator.h"
 #include "UnitLevels.h"
 #include "UnitSubsystem.h"
@@ -19,6 +21,13 @@ constexpr int MercenaryAttempts = 19;
 bool IsItemSlot(int Slot)
 {
     return (Slot >= 0) && (Slot < NUM_HERO_ITEMS);
+}
+
+
+const FHero * FindIn(std::span<const FHero> Heroes, EUnitType Type)
+{
+    const auto Found = std::find_if(Heroes.begin(), Heroes.end(), [Type](const FHero & Hero) { return Hero.Type == Type; });
+    return (Found != Heroes.end()) ? &*Found : nullptr;
 }
 
 
@@ -43,7 +52,35 @@ int RollMercenaryQuality(IRandom & Random, int Fame)
 } // namespace
 
 
-// What happens to the hero in IHeroes when the unit goes
+const FHeroRoster & FUnitSubsystem::GetHeroes(FWizardId Wizard) const
+{
+    static const FHeroRoster NoHeroes;
+    const auto Found = std::find_if(AllHeroes.begin(), AllHeroes.end(), [Wizard](const FHeroesOfWizard & Heroes) { return Heroes.Wizard == Wizard; });
+    return (Found != AllHeroes.end()) ? Found->Roster : NoHeroes;
+}
+
+
+FHeroRoster & FUnitSubsystem::ChangeHeroes(FWizardId Wizard)
+{
+    const auto Found = std::find_if(AllHeroes.begin(), AllHeroes.end(), [Wizard](const FHeroesOfWizard & Heroes) { return Heroes.Wizard == Wizard; });
+    return (Found != AllHeroes.end()) ? Found->Roster : AllHeroes.emplace_back(FHeroesOfWizard{Wizard, {}}).Roster;
+}
+
+
+void FUnitSubsystem::SetHeroes(FWizardId Wizard, FHeroRoster Heroes)
+{
+    assert(Wizard.IsValid());
+    ChangeHeroes(Wizard) = std::move(Heroes);
+}
+
+
+std::optional<EUnitType> FUnitSubsystem::PickHero(FWizardId Wizard, EHeroClass Class, std::optional<int> Fame)
+{
+    return HeroUtils::PickRandom(GetHeroes(Wizard).GetCandidates(), Class, Wizards.Get(Wizard), Fame, UnitTypes, Random);
+}
+
+
+// What happens to the hero when the unit goes
 void FUnitSubsystem::ReleaseHero(FUnit & Unit, EUnitLoss Loss)
 {
     if(!Unit.Hero)
@@ -62,21 +99,16 @@ void FUnitSubsystem::ReleaseHero(FUnit & Unit, EUnitLoss Loss)
         }
     }
 
-    FHero Hero = Heroes.Get(Unit.Owner, Unit.Type);
     if((Loss == EUnitLoss::Destroyed) && !bIsChosen)
     {
-        Hero.State = EHeroState::Gone;
+        ChangeHeroes(Unit.Owner).Lose(Unit.Type);
     }
     else
     {
-        // Original bug: one who was killed should be Dead. So he can come back, but not with Resurrection.
-        Hero.State = EHeroState::Free;
+        // Original bug: one who was killed should be dead. So he can come back, but not with Resurrection.
         UpdateBaseLevel(Unit);
-        Hero.Level = Unit.Level;
-        Hero.Experience = Unit.Experience;
-        Hero.Name = Unit.Hero->Name;
+        ChangeHeroes(Unit.Owner).Dismiss(Unit.Type, Unit.Hero->Name, Unit.Level, Unit.Experience);
     }
-    Heroes.Set(Unit.Owner, Unit.Type, Hero);
 }
 
 
@@ -101,8 +133,8 @@ bool FUnitSubsystem::HasFreeHeroSlot(FWizardId Wizard) const
 }
 
 
-// What hiring and resurrecting have in common. The level is still missing.
-std::optional<FUnitId> FUnitSubsystem::AddHero(FWizardId Wizard, EUnitType Hero, FMapPosition Position)
+// What hiring and resurrecting have in common. The level is still missing, and the roster does not know him yet.
+std::optional<FUnitId> FUnitSubsystem::AddHero(FWizardId Wizard, const FHero & Hero, FMapPosition Position)
 {
     const std::optional<int> Slot = FindFreeHeroSlot(Wizard);
     if(!Slot)
@@ -110,18 +142,14 @@ std::optional<FUnitId> FUnitSubsystem::AddHero(FWizardId Wizard, EUnitType Hero,
         return std::nullopt;
     }
     FNewUnit NewUnit;
-    NewUnit.Type = Hero;
+    NewUnit.Type = Hero.Type;
     NewUnit.Owner = Wizard;
     NewUnit.Position = Position;
     const std::optional<FUnitId> Id = Create(NewUnit, FOverlandEnchantmentSet());
     if(Id)
     {
-        FHero InService = Heroes.Get(Wizard, Hero);
-        InService.State = EHeroState::Gone;
-        Heroes.Set(Wizard, Hero, InService);
-
         FUnit & Unit = Units.back();
-        Unit.Hero = FHeroGear{*Slot, InService.Name, {}};
+        Unit.Hero = FHeroGear{*Slot, Hero.Name, {}};
         Unit.bIsFinished = false;
         Unit.MovesLeft = Unit.Moves;
     }
@@ -131,12 +159,14 @@ std::optional<FUnitId> FUnitSubsystem::AddHero(FWizardId Wizard, EUnitType Hero,
 
 std::optional<FUnitId> FUnitSubsystem::Hire(FWizardId Wizard, EUnitType Hero, FMapPosition Position)
 {
-    const std::optional<FUnitId> Id = AddHero(Wizard, Hero, Position);
+    const FHero * Candidate = FindIn(GetHeroes(Wizard).GetCandidates(), Hero);
+    const std::optional<FUnitId> Id = (Candidate != nullptr) ? AddHero(Wizard, *Candidate, Position) : std::nullopt;
     if(Id)
     {
         FUnit & Unit = Units.back();
-        Unit.Level = std::min(Heroes.Get(Wizard, Hero).Level, HL_GRANDLORD);
+        Unit.Level = std::min(Candidate->Level, HL_GRANDLORD);
         Unit.Experience = GetExperienceForLevel(Unit.Level);
+        ChangeHeroes(Wizard).Hire(Hero, *Id);
     }
     return Id;
 }
@@ -144,12 +174,14 @@ std::optional<FUnitId> FUnitSubsystem::Hire(FWizardId Wizard, EUnitType Hero, FM
 
 std::optional<FUnitId> FUnitSubsystem::Resurrect(FWizardId Wizard, EUnitType Hero, FMapPosition Position, const FOverlandEnchantmentSet & Enchantments)
 {
-    const std::optional<FUnitId> Id = AddHero(Wizard, Hero, Position);
+    const FHero * Dead = FindIn(GetHeroes(Wizard).GetDead(), Hero);
+    const std::optional<FUnitId> Id = (Dead != nullptr) ? AddHero(Wizard, *Dead, Position) : std::nullopt;
     if(Id)
     {
         FUnit & Unit = Units.back();
-        Unit.Experience = Heroes.Get(Wizard, Hero).Experience;
+        Unit.Experience = Dead->Experience;
         UpdateLevel(Unit, Enchantments);
+        ChangeHeroes(Wizard).Resurrect(Hero, *Id);
     }
     return Id;
 }
@@ -179,7 +211,7 @@ void FUnitSubsystem::SetHeroItem(FUnitId Hero, int Slot, FItemId Item)
 
 std::optional<EUnitType> FUnitSubsystem::PickPrisoner(FWizardId Wizard)
 {
-    return Heroes.PickRandom(Wizard, IHeroes::EClass::Hero, true, 0);      // fame does not matter when he is free
+    return PickHero(Wizard, EHeroClass::Hero, std::nullopt);
 }
 
 

@@ -56,7 +56,6 @@ struct FNewTowns
     const FGameSettings Settings = OldGameBridge::ReadSettings();
     const std::unique_ptr<IWizards> Wizards = OldGameBridge::CreateWizards();
     const std::unique_ptr<IRandom> Generator = OldGameBridge::CreateRandom();
-    FEmptyHeroes Heroes;
     FEmptyItems Items;
     FIdGenerator Ids;
     FGameEvents Events;

@@ -13,6 +13,8 @@
 #include "GameEvents.h"
 #include "GameIds.h"
 #include "HeroDefs.h"
+#include "HeroRoster.h"
+#include "HeroUtils.h"
 #include "IMapPathfinder.h"
 #include "MapPosition.h"
 #include "OverlandEnchantmentSet.h"
@@ -20,7 +22,6 @@
 #include "UnitDefs.h"
 #include "UnitTypes.h"
 
-class IHeroes;
 class IItems;
 class IRandom;
 class IWizards;
@@ -225,10 +226,16 @@ public:
     // The position of the weakest, however many there are. The last one when several are worth the same. Not for an empty stack.
     virtual size_t FindWeakest(const std::vector<FUnit> & Stack) const = 0;
 
+    // An empty one for a wizard who is not known
+    virtual const FHeroRoster & GetHeroes(FWizardId Wizard) const = 0;
+    // For a new game, and for the old code
+    virtual void SetHeroes(FWizardId Wizard, FHeroRoster Heroes) = 0;
+    virtual std::optional<EUnitType> PickHero(FWizardId Wizard, EHeroClass Class, std::optional<int> Fame) = 0;     // see HeroUtils::PickRandom()
+
     // Heroes in service. Position: the fortress, or where the hero was found.
     virtual bool HasFreeHeroSlot(FWizardId Wizard) const = 0;
     virtual std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const = 0;        // the first one, which the next hero gets
-    // They can move at once. Hire() takes level, abilities and name from IHeroes, Resurrect() also the experience.
+    // They can move at once. Hire() needs a candidate and takes his level, Resurrect() needs a dead one and takes his experience.
     // None when there is no free slot or there are too many units.
     virtual std::optional<FUnitId> Hire(FWizardId Wizard, EUnitType Hero, FMapPosition Position) = 0;
     virtual std::optional<FUnitId> Resurrect(FWizardId Wizard, EUnitType Hero, FMapPosition Position, const FOverlandEnchantmentSet & Enchantments) = 0;
@@ -259,7 +266,7 @@ public:
 };
 
 // The tables must live as long as the result. Units: to start with, for games of the old code and for tests.
-std::unique_ptr<IUnits> CreateUnits(const FUnitTypeTable & UnitTypes, IWizards & Wizards, IHeroes & Heroes, IItems & Items, IRandom & Random,
+std::unique_ptr<IUnits> CreateUnits(const FUnitTypeTable & UnitTypes, IWizards & Wizards, IItems & Items, IRandom & Random,
     FIdGenerator & Ids, FGameEvents & Events, std::vector<FUnit> Units = {});
 
 #endif // UNITS_I_UNITS_H

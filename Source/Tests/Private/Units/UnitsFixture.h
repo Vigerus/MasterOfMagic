@@ -3,11 +3,12 @@
 #ifndef TESTS_UNITS_FIXTURE_H
 #define TESTS_UNITS_FIXTURE_H
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <map>
 #include <memory>
 #include <optional>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -39,22 +40,6 @@ public:
 
     std::vector<int> Rolls;
     std::vector<int> AskedSides;
-};
-
-
-class FFakeHeroes final : public FEmptyHeroes
-{
-public:
-    const FHero & Get(FWizardId Wizard, EUnitType Type) const override { return Heroes[{Wizard, Type}]; }
-    void Set(FWizardId Wizard, EUnitType Type, const FHero & Hero) override { Heroes[{Wizard, Type}] = Hero; }
-
-    std::optional<EUnitType> PickRandom(FWizardId, EClass Class, bool bIsFree, int) override
-    {
-        return ((Class == EClass::Hero) && bIsFree) ? std::optional(EUnitType::HeroBard) : std::nullopt;
-    }
-
-private:
-    mutable std::map<std::pair<FWizardId, EUnitType>, FHero> Heroes;
 };
 
 
@@ -156,13 +141,29 @@ protected:
     FUnitId AddHero(FWizardId Owner, EUnitType Type = Bard, uint32_t Abilities = 0, int Level = 0)
     {
         FHero Hero;
+        Hero.Type = Type;
         Hero.Name = "Serena";
         Hero.Abilities = Abilities;
         Hero.Level = Level;
-        Heroes.Set(Owner, Type, Hero);
+        AddCandidate(Owner, Hero);
         const std::optional<FUnitId> Id = Units->Hire(Owner, Type, Home);
         EXPECT_TRUE(Id.has_value());
         return Id.value_or(FUnitId());
+    }
+
+    // Instead of the one who was there
+    void AddCandidate(FWizardId Owner, const FHero & Hero)
+    {
+        FHeroRoster Roster = Units->GetHeroes(Owner);
+        Roster.Lose(Hero.Type);
+        std::vector<FHero> Candidates(Roster.GetCandidates().begin(), Roster.GetCandidates().end());
+        Candidates.push_back(Hero);
+        Units->SetHeroes(Owner, FHeroRoster(Candidates, {Roster.GetHeroes().begin(), Roster.GetHeroes().end()}, {Roster.GetDead().begin(), Roster.GetDead().end()}));
+    }
+
+    static bool Has(std::span<const FHero> Heroes, EUnitType Type)
+    {
+        return std::any_of(Heroes.begin(), Heroes.end(), [Type](const FHero & Hero) { return Hero.Type == Type; });
     }
 
     FItemId GiveItem(FUnitId Hero, uint32_t Powers, int Moves = 0, int Slot = 0)
@@ -188,12 +189,17 @@ protected:
                 Change(All.back());
             }
         }
-        Units = Make(All);
+        std::unique_ptr<IUnits> Changed = Make(All);
+        for(const FWizardId Wizard : {Merlin, Raven})
+        {
+            Changed->SetHeroes(Wizard, Units->GetHeroes(Wizard));
+        }
+        Units = std::move(Changed);
     }
 
     std::unique_ptr<IUnits> Make(std::vector<FUnit> All = {})
     {
-        return CreateUnits(UnitTypes, *Wizards, Heroes, Items, Random, Ids, Events, std::move(All));
+        return CreateUnits(UnitTypes, *Wizards, Items, Random, Ids, Events, std::move(All));
     }
 
     FUnit Get(FUnitId Id) const
@@ -216,7 +222,6 @@ protected:
     FIdGenerator Ids;
     FGameEvents Events;
     UnitFakes::FScriptedRandom Random;
-    UnitFakes::FFakeHeroes Heroes;
     UnitFakes::FFakeItems Items;
     std::unique_ptr<IWizards> Wizards = CreateWizards(Spells, Ids);
     const FWizardId Merlin = Wizards->Add(FWizard());

@@ -10,7 +10,7 @@
 class FUnitSubsystem final : public IUnits
 {
 public:
-    FUnitSubsystem(const FUnitTypeTable & InUnitTypes, const IWizards & InWizards, IHeroes & InHeroes, IItems & InItems, IRandom & InRandom,
+    FUnitSubsystem(const FUnitTypeTable & InUnitTypes, const IWizards & InWizards, IItems & InItems, IRandom & InRandom,
         FIdGenerator & InIds, FGameEvents & InEvents, std::vector<FUnit> InUnits);
 
     std::optional<FUnitId> Create(const FNewUnit & NewUnit, const FOverlandEnchantmentSet & Enchantments) override;
@@ -58,6 +58,9 @@ public:
     std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition Position) const override;
     size_t FindWeakest(const std::vector<FUnit> & Stack) const override;
 
+    const FHeroRoster & GetHeroes(FWizardId Wizard) const override;
+    void SetHeroes(FWizardId Wizard, FHeroRoster Heroes) override;
+    std::optional<EUnitType> PickHero(FWizardId Wizard, EHeroClass Class, std::optional<int> Fame) override;
     bool HasFreeHeroSlot(FWizardId Wizard) const override;
     std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const override;
     std::optional<FUnitId> Hire(FWizardId Wizard, EUnitType Hero, FMapPosition Position) override;
@@ -83,6 +86,14 @@ public:
     void Serialize(FArchive & Archive) override;
 
 private:
+    struct FHeroesOfWizard
+    {
+        FWizardId Wizard;
+        FHeroRoster Roster;
+
+        void Serialize(FArchive & Archive) { Archive << Wizard << Roster; }
+    };
+
     struct FUpkeepPercent
     {
         FWizardId Wizard;
@@ -107,28 +118,29 @@ private:
     int GetUpkeepPercent(FWizardId Wizard) const;
 
     void AddTownBonuses(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments);
+    FHeroRoster & ChangeHeroes(FWizardId Wizard);
     void ReleaseHero(FUnit & Unit, EUnitLoss Loss);
 
-    std::optional<FUnitId> AddHero(FWizardId Wizard, EUnitType Hero, FMapPosition Position);
+    std::optional<FUnitId> AddHero(FWizardId Wizard, const FHero & Hero, FMapPosition Position);
     bool IsMercenary(EUnitType Type, const std::array<bool, NUM_PLANES> & bHasPlace) const;
 
     bool CanHeal(const FUnit & Unit) const;
     void TrainOne(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments);
     void TrainWithArmsmasters(FWizardId Wizard, const FOverlandEnchantmentSet & Enchantments);
-    int GetArmsmasterExperience(FWizardId Wizard, const std::vector<size_t> & Stack) const;
+    int GetArmsmasterExperience(const std::vector<size_t> & Stack) const;
     std::vector<int> GetHealRates(const std::vector<FGarrisonedTown> & Towns) const;
 
     bool IsValid() const;
 
     const FUnitTypeTable & UnitTypes;
     const IWizards & Wizards;
-    IHeroes & Heroes;
     IItems & Items;
     IRandom & Random;
     FIdGenerator & Ids;
     FGameEvents & Events;
 
     std::vector<FUnit> Units;                       // in the order they were created
+    std::vector<FHeroesOfWizard> AllHeroes;
     std::vector<FUpkeepPercent> UpkeepPercents;     // 100 for those who are not in it
     FUnit Nobody;
 };

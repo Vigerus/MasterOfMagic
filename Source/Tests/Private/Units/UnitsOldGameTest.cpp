@@ -13,7 +13,6 @@
 
 #include <gtest/gtest.h>
 
-#include "IHeroes.h"
 #include "IItems.h"
 #include "IUnits.h"
 #include "IWizards.h"
@@ -57,12 +56,11 @@ struct FNewUnits
     }
 
     const std::unique_ptr<IWizards> Wizards = OldGameBridge::CreateWizards();
-    const std::unique_ptr<IHeroes> Heroes = OldGameBridge::CreateHeroes();
     const std::unique_ptr<IItems> Items = OldGameBridge::CreateItems();
     const std::unique_ptr<IRandom> Generator = OldGameBridge::CreateRandom();
     FIdGenerator Ids;
     FGameEvents Events;
-    const std::unique_ptr<IUnits> Units = CreateUnits(GetUnitTypes(), *Wizards, *Heroes, *Items, *Generator, Ids, Events, OldGameBridge::ReadUnits());
+    const std::unique_ptr<IUnits> Units = CreateUnits(GetUnitTypes(), *Wizards, *Items, *Generator, Ids, Events, OldGameBridge::ReadUnits());
 };
 
 

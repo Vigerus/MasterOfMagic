@@ -2,7 +2,6 @@
 #include <array>
 #include <cstddef>
 
-#include "IHeroes.h"
 #include "IWizards.h"
 #include "RandomGenerator.h"
 #include "UnitSubsystem.h"
@@ -128,7 +127,7 @@ void FUnitSubsystem::TrainWithArmsmasters(FWizardId Wizard, const FOverlandEncha
             continue;
         }
         const std::vector<size_t> Stack = FindOnSquareOfPlane(Hero->Position);
-        const int Experience = GetArmsmasterExperience(Wizard, Stack);
+        const int Experience = GetArmsmasterExperience(Stack);
         for(const size_t Index : Stack)
         {
             FUnit & Unit = Units[Index];
@@ -147,7 +146,7 @@ void FUnitSubsystem::TrainWithArmsmasters(FWizardId Wizard, const FOverlandEncha
 
 
 // Only the best armsmaster counts.
-int FUnitSubsystem::GetArmsmasterExperience(FWizardId Wizard, const std::vector<size_t> & Stack) const
+int FUnitSubsystem::GetArmsmasterExperience(const std::vector<size_t> & Stack) const
 {
     int Best = 0;
     for(const size_t Index : Stack)
@@ -155,7 +154,7 @@ int FUnitSubsystem::GetArmsmasterExperience(FWizardId Wizard, const std::vector<
         const FUnit & Unit = Units[Index];
         if(Unit.Hero)
         {
-            const uint32_t Abilities = Heroes.Get(Wizard, Unit.Type).Abilities;
+            const uint32_t Abilities = GetHeroAbilities(Unit);
             if((Abilities & HSA_ARMSMASTER) != 0)
             {
                 Best = std::max(Best, (Unit.Level + 1) * 2);

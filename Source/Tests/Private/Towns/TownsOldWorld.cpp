@@ -113,7 +113,7 @@ FNewTowns::FNewTowns()
             Reports.push_back(*Report);
         }
     }))
-    , Units(CreateUnits(GetUnitTypes(), *Wizards, Heroes, Items, *Generator, Ids, Events, OldGameBridge::ReadUnits()))
+    , Units(CreateUnits(GetUnitTypes(), *Wizards, Items, *Generator, Ids, Events, OldGameBridge::ReadUnits()))
     , Towns(CreateTowns(GetTownTables(), GetUnitTypes(), Settings, *Wizards, *Units, *Generator, Ids, Events))
 {
     Towns->TakeOver(OldGameBridge::ReadTowns(), OldGameBridge::ReadCapitals());

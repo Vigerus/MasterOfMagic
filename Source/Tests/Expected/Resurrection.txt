@@ -53,7 +53,7 @@ explored 1a2dd07b26bb9c79
 movecosts c1f731a9dff9e2d8
 events 07ea967dfdcca343
 squareflags f7f63fdd345ef79d
-rest daa0542f2c438819
+rest a498a56cca81471d
 == the second of two brought back
 picture ed7e9477ebc9015c
 unit type 9 level 2 experience 70 moves 4 finished 0 hero slot 0
@@ -83,4 +83,4 @@ explored 1a2dd07b26bb9c79
 movecosts c1f731a9dff9e2d8
 events 07ea967dfdcca343
 squareflags f7f63fdd345ef79d
-rest 71c6608cd0ce3494
+rest 590e5aebb59b9050

@@ -114,8 +114,9 @@ TEST_F(FUnitsTest, ThereIsALimitForUnits)
     }
     EXPECT_EQ(Units->GetCount(), 1000);
     EXPECT_FALSE(Units->Create(NewUnit, None).has_value());
+    AddCandidate(Merlin, FHero{.Type = Bard});
     EXPECT_FALSE(Units->Hire(Merlin, Bard, Home).has_value());
-    EXPECT_EQ(Heroes.Get(Merlin, Bard).State, EHeroState::Free);
+    EXPECT_TRUE(Has(Units->GetHeroes(Merlin).GetCandidates(), Bard));
 }
 
 
@@ -295,15 +296,13 @@ TEST_F(FUnitsTest, TheBaseLevelHasNoBonuses)
 }
 
 
-// In the original a hero is still free while he offers himself.
-TEST_F(FUnitsTest, AFreeHeroCanBeGone)
+// In the original a hero is still a candidate while he offers himself.
+TEST_F(FUnitsTest, ACandidateCanBeLost)
 {
     const FUnitId Id = AddHero(Merlin);
-    FHero Hero = Heroes.Get(Merlin, Bard);
-    Hero.State = EHeroState::Free;
-    Heroes.Set(Merlin, Bard, Hero);
+    AddCandidate(Merlin, FHero{.Type = Bard});
     Units->Remove(Id, EUnitLoss::Destroyed);
-    EXPECT_EQ(Heroes.Get(Merlin, Bard).State, EHeroState::Gone);
+    EXPECT_EQ(Units->GetHeroes(Merlin).Find(Bard), nullptr);
 }
 
 
@@ -469,8 +468,9 @@ TEST_F(FUnitsTest, HeroesTakeTheFirstFreeSlot)
     EXPECT_FALSE(Units->HasFreeHeroSlot(Merlin));
     EXPECT_FALSE(Units->FindFreeHeroSlot(Merlin).has_value());
     EXPECT_TRUE(Units->HasFreeHeroSlot(Raven));
+    AddCandidate(Merlin, FHero{.Type = EUnitType::HeroRogue});
     EXPECT_FALSE(Units->Hire(Merlin, EUnitType::HeroRogue, Home).has_value());
-    EXPECT_EQ(Heroes.Get(Merlin, EUnitType::HeroRogue).State, EHeroState::Free);
+    EXPECT_TRUE(Has(Units->GetHeroes(Merlin).GetCandidates(), EUnitType::HeroRogue));
     EXPECT_EQ(Units->GetAll().size(), 6u);
 
     Units->Remove(Hired[2], EUnitLoss::Killed);
@@ -488,7 +488,8 @@ TEST_F(FUnitsTest, AHiredHeroCanMoveAtOnce)
     EXPECT_EQ(Hero.MovesLeft, 4);
     EXPECT_EQ(Hero.Level, 3);       // without Warlord until the next turn
     EXPECT_EQ(Hero.Experience, 120);
-    EXPECT_EQ(Heroes.Get(Merlin, Bard).State, EHeroState::Gone);
+    ASSERT_EQ(Units->GetHeroes(Merlin).GetHeroes().size(), 1u);
+    EXPECT_EQ(Units->GetHeroes(Merlin).GetHeroes()[0].Unit, Hero.Id);
 
     const FUnit Best = Get(AddHero(Raven, Bard, 0, 8));
     EXPECT_EQ(Best.Level, 6);
@@ -500,11 +501,11 @@ TEST_F(FUnitsTest, ResurrectionBringsBackTheExperience)
 {
     Wizards->AddRetort(Merlin, ERetort::Warlord);
     FHero Dead;
-    Dead.State = EHeroState::Dead;
+    Dead.Type = Bard;
     Dead.Name = "Serena";
     Dead.Level = 2;
     Dead.Experience = 250;
-    Heroes.Set(Merlin, Bard, Dead);
+    Units->SetHeroes(Merlin, FHeroRoster({}, {}, {Dead}));
 
     const std::optional<FUnitId> Id = Units->Resurrect(Merlin, Bard, BelowHome, With(Merlin, EOverlandEnchantment::Crusade));
     ASSERT_TRUE(Id.has_value());
@@ -515,12 +516,14 @@ TEST_F(FUnitsTest, ResurrectionBringsBackTheExperience)
     EXPECT_EQ(Hero.Hero->Name, "Serena");
     EXPECT_FALSE(Hero.bIsFinished);
     EXPECT_EQ(Hero.MovesLeft, 4);
-    EXPECT_EQ(Heroes.Get(Merlin, Bard).State, EHeroState::Gone);
+    EXPECT_TRUE(Has(Units->GetHeroes(Merlin).GetHeroes(), Bard));
 }
 
 
 TEST_F(FUnitsTest, APrisonerIsAHeroForFree)
 {
+    AddCandidate(Merlin, FHero{.Type = Bard});
+    Random.Rolls = {1, ToIndex(Bard) + 1};
     EXPECT_EQ(Units->PickPrisoner(Merlin), Bard);
     Units->AddPrisoner(Merlin, Bard, Elsewhere);
     ASSERT_EQ(Units->GetAt(Elsewhere).size(), 1u);
@@ -545,17 +548,17 @@ TEST_F(FUnitsTest, WhatHappensToALostHero)
     {
         EUnitType Type;
         EUnitLoss Loss;
-        EHeroState State;
+        bool bComesBack;
         bool bLosesItem;
     };
     const std::vector<FCase> Cases =
     {
-        {Bard, EUnitLoss::Killed, EHeroState::Free, false},
-        {Bard, EUnitLoss::Dismissed, EHeroState::Free, true},
-        {Bard, EUnitLoss::Destroyed, EHeroState::Gone, false},
-        {EUnitType::HeroChosen, EUnitLoss::Killed, EHeroState::Free, true},
-        {EUnitType::HeroChosen, EUnitLoss::Dismissed, EHeroState::Free, true},
-        {EUnitType::HeroChosen, EUnitLoss::Destroyed, EHeroState::Free, true}
+        {Bard, EUnitLoss::Killed, true, false},
+        {Bard, EUnitLoss::Dismissed, true, true},
+        {Bard, EUnitLoss::Destroyed, false, false},
+        {EUnitType::HeroChosen, EUnitLoss::Killed, true, true},
+        {EUnitType::HeroChosen, EUnitLoss::Dismissed, true, true},
+        {EUnitType::HeroChosen, EUnitLoss::Destroyed, true, true}
     };
     Wizards->AddRetort(Merlin, ERetort::Warlord);
     for(const FCase & Case : Cases)
@@ -568,14 +571,18 @@ TEST_F(FUnitsTest, WhatHappensToALostHero)
         Items.Removed.clear();
         Units->Remove(Id, Case.Loss);
 
-        const FHero & Hero = Heroes.Get(Merlin, Case.Type);
-        const bool bComesBack = (Case.State == EHeroState::Free);
         EXPECT_EQ(Units->Find(Id), nullptr);
-        EXPECT_EQ(Hero.State, Case.State);
-        EXPECT_EQ(Hero.Level, bComesBack ? 3 : 0);     // without Warlord
-        EXPECT_EQ(Hero.Experience, bComesBack ? 130 : 0);
-        EXPECT_EQ(Hero.Name, bComesBack ? "Torin" : "Serena");
-        EXPECT_EQ(Hero.Abilities, static_cast<uint32_t>(HSA_LUCKY));
+        const FHero * Hero = Units->GetHeroes(Merlin).Find(Case.Type);
+        ASSERT_EQ(Hero != nullptr, Case.bComesBack);
+        if(Hero != nullptr)
+        {
+            EXPECT_TRUE(Has(Units->GetHeroes(Merlin).GetCandidates(), Case.Type));
+            EXPECT_EQ(Hero->Level, 3);     // without Warlord
+            EXPECT_EQ(Hero->Experience, 130);
+            EXPECT_EQ(Hero->Name, "Torin");
+            EXPECT_EQ(Hero->Abilities, static_cast<uint32_t>(HSA_LUCKY));
+            EXPECT_FALSE(Hero->Unit.IsValid());
+        }
         EXPECT_EQ(Items.Removed, Case.bLosesItem ? std::vector<FItemId>{Item} : std::vector<FItemId>());
     }
 }

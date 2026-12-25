@@ -9,7 +9,6 @@
 #include "StaticData.h"
 
 class IBattlePathfinder;
-class IHeroes;
 class IItems;
 class ILairs;
 class IMapPathfinder;
@@ -27,7 +26,6 @@ public:
     // For connecting the old code, until it goes through actions and views.
     virtual IWizards & GetWizards() = 0;
     virtual IItems & GetItems() = 0;
-    virtual IHeroes & GetHeroes() = 0;
     virtual IUnits & GetUnits() = 0;
     virtual ITowns & GetTowns() = 0;
     virtual ILairs & GetLairs() = 0;

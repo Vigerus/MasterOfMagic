@@ -11,7 +11,8 @@
 
 #include <gtest/gtest.h>
 
-#include "IHeroes.h"
+#include "HeroCreation.h"
+#include "HeroUtils.h"
 #include "OldGameBridge.h"
 
 #include "MOM_DAT.h"
@@ -40,13 +41,11 @@ protected:
         FOldGame::PlayTurn();
         UnitTypes = OldGameBridge::MakeUnitTypeTable();
         HeroTypes = OldGameBridge::MakeHeroTypeTable();
-        Heroes = CreateHeroes(UnitTypes, HeroTypes, OldGameBridge::GetWizards(), *Dice);
     }
 
     FUnitTypeTable UnitTypes;
     FHeroTypeTable HeroTypes;
     const std::unique_ptr<IRandom> Dice = OldGameBridge::CreateRandom();
-    std::unique_ptr<IHeroes> Heroes;
 };
 
 } // namespace
@@ -63,16 +62,20 @@ TEST_F(FHeroesOldGameTest, RollsTheSameHeroes)
         const uint32_t OldState = Get_Random_Seed();
 
         Set_Random_Seed(Seed * 104729);
-        Heroes->Roll();
+        const std::vector<FWizardId> Wizards = OldGameBridge::GetWizards().GetAll();
+        const std::vector<FHeroRoster> Rosters = RollHeroes(Wizards.size(), UnitTypes, HeroTypes, *Dice);
         ASSERT_EQ(Get_Random_Seed(), OldState) << Seed;
-        for(const FWizardId Wizard : OldGameBridge::GetWizards().GetAll())
+        for(size_t Index = 0; Index < Wizards.size(); Index++)
         {
-            for(int Index = 0; Index < NUM_HERO_TYPES; Index++)
+            const FHeroRoster Old = OldGameBridge::ReadHeroes(Wizards[Index]);
+            ASSERT_EQ(Rosters[Index].GetCandidates().size(), static_cast<size_t>(NUM_HERO_TYPES));
+            ASSERT_EQ(Old.GetCandidates().size(), static_cast<size_t>(NUM_HERO_TYPES));
+            for(size_t Type = 0; Type < NUM_HERO_TYPES; Type++)
             {
-                const EUnitType Type = static_cast<EUnitType>(Index);
-                FHero Expected = OldGameBridge::ReadHero(Wizard, Type);
-                Expected.Name = HeroTypes[static_cast<size_t>(Index)].Names[Wizard.GetValue() - 1];
-                ASSERT_EQ(Heroes->Get(Wizard, Type), Expected) << Seed << ", hero " << Index;
+                FHero Expected = Old.GetCandidates()[Type];
+                Expected.Name = HeroTypes[Type].Names[Wizards[Index].GetValue() - 1];
+                Expected.Experience = 0;
+                ASSERT_EQ(Rosters[Index].GetCandidates()[Type], Expected) << Seed << ", hero " << Type;
             }
         }
     }
@@ -87,7 +90,7 @@ TEST_F(FHeroesOldGameTest, HaveTheSameSlots)
     {
         int16_t OldSlots[NUM_HERO_ITEM_SLOTS] = {};
         Hero_Slot_Types(Type, OldSlots);
-        const std::array<int, NUM_HERO_ITEM_SLOTS> Slots = GetItemSlots(UnitTypes[static_cast<size_t>(Type)].HeroType);
+        const std::array<int, NUM_HERO_ITEM_SLOTS> Slots = HeroUtils::GetItemSlots(UnitTypes[static_cast<size_t>(Type)].HeroType);
         EXPECT_TRUE(std::equal(Slots.begin(), Slots.end(), std::begin(OldSlots))) << Type;
     }
 }

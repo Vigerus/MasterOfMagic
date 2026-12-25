@@ -86,20 +86,11 @@ TEST(FOldGameBridgeUnits, KeepsHeroesAndItems)
     Start();
     _HEROES2_writable[0]->heroes[5].Level = -3;      // dead, level 2
 
-    for(int Player = 0; Player < _num_players; Player++)
-    {
-        const std::vector<char> Before = CopyBytes(_HEROES2[Player], 1);
-        for(int Type = 0; Type < NUM_HERO_TYPES; Type++)
-        {
-            const FWizardId Wizard = OldGameBridge::ToWizardId(Player);
-            const FHero Hero = OldGameBridge::ReadHero(Wizard, static_cast<EUnitType>(Type));
-            OldGameBridge::WriteHero(Wizard, static_cast<EUnitType>(Type), Hero);
-            EXPECT_EQ(OldGameBridge::ReadHero(Wizard, static_cast<EUnitType>(Type)), Hero);
-        }
-        EXPECT_EQ(CopyBytes(_HEROES2[Player], 1), Before);
-    }
-    EXPECT_EQ(OldGameBridge::ReadHero(OldGameBridge::ToWizardId(0), static_cast<EUnitType>(5)).State, EHeroState::Dead);
-    EXPECT_EQ(OldGameBridge::ReadHero(OldGameBridge::ToWizardId(0), static_cast<EUnitType>(5)).Level, 2);
+    const FHeroRoster Heroes = OldGameBridge::ReadHeroes(OldGameBridge::ToWizardId(0));
+    ASSERT_EQ(Heroes.GetDead().size(), 1u);
+    EXPECT_EQ(Heroes.GetDead()[0].Type, static_cast<EUnitType>(5));
+    EXPECT_EQ(Heroes.GetDead()[0].Level, 2);
+    EXPECT_FALSE(Heroes.GetHeroes().empty());
 
     const std::vector<char> ItemsBefore = CopyBytes(_ITEMS, LAST_ACTIVE_ITEM_IDX);
     const std::vector<FItem> Items = OldGameBridge::ReadItems();

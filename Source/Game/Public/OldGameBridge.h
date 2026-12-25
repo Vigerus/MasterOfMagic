@@ -13,7 +13,7 @@
 
 #include "BattleState.h"
 #include "IBattles.h"
-#include "IHeroes.h"
+#include "HeroRoster.h"
 #include "IItems.h"
 #include "ILairs.h"
 #include "IMapPathfinder.h"
@@ -59,9 +59,8 @@ std::vector<FGarrisonedTown> ReadGarrisonedTowns();
 FOverlandEnchantmentSet ReadOverlandEnchantments();
 FWizardId ReadTimeStop();
 
-// _HEROES2. Name and experience are only right for heroes in EHeroState::Dead, and only those of player 0 are written.
-FHero ReadHero(FWizardId Wizard, EUnitType Type);
-void WriteHero(FWizardId Wizard, EUnitType Type, const FHero & Hero);
+// _HEROES2. It knows name and experience only for the dead of player 0, the others keep those of the module.
+FHeroRoster ReadHeroes(FWizardId Wizard);
 
 // _ITEMS, without the slots that only serve as a buffer
 std::vector<FItem> ReadItems();
@@ -99,7 +98,6 @@ std::unique_ptr<IRandom> CreateRandom();
 // The old functions behind the new interfaces. They change the globals. What only a person needs (UI) stops with an assert.
 std::unique_ptr<IWizards> CreateWizards();      // as GetWizards()
 std::unique_ptr<IUnits> CreateUnits();
-std::unique_ptr<IHeroes> CreateHeroes();
 std::unique_ptr<IItems> CreateItems();
 std::unique_ptr<ISpells> CreateSpells();
 std::unique_ptr<IBattles> CreateBattles();      // only for lairs: the monsters must be the guards of the lair at the position

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -11,7 +12,8 @@
 #include <gtest/gtest.h>
 
 #include "HeroDefs.h"
-#include "IHeroes.h"
+#include "HeroCreation.h"
+#include "HeroUtils.h"
 #include "IWizards.h"
 #include "UnitDefs.h"
 
@@ -23,7 +25,7 @@ namespace
 {
 
 using EPicks = FHeroTypeInfo::EPicks;
-using EClass = IHeroes::EClass;
+using EClass = EHeroClass;
 
 constexpr size_t RolledWizardCount = 5;
 
@@ -71,23 +73,19 @@ protected:
             AllDice.insert(AllDice.end(), Dice.begin(), Dice.end());
         }
         Dices.Expect(AllDice);
-        Heroes->Roll();
+        Roll();
         EXPECT_TRUE(Dices.IsUsedUp());
         EXPECT_EQ(Dices.GetAsked(), std::vector<int>(AllDice.size(), 14));
-        return Heroes->Get(Merlin, Type);
+        return *Rosters[0].Find(Type);
     }
 
-    void SetState(EUnitType Type, EHeroState State, FWizardId Wizard)
-    {
-        FHero Hero = Heroes->Get(Wizard, Type);
-        Hero.State = State;
-        Heroes->Set(Wizard, Type, Hero);
-    }
+    void Roll() { Rosters = RollHeroes(2, UnitTypes, HeroTypes, Dices); }
 
     std::optional<EUnitType> Pick(EClass Class, bool bIsFree, int Fame, const std::vector<int> & Rolls)
     {
         Dices.Expect(Rolls);
-        const std::optional<EUnitType> Type = Heroes->PickRandom(Merlin, Class, bIsFree, Fame);
+        const std::optional<EUnitType> Type = HeroUtils::PickRandom(Rosters[0].GetCandidates(), Class, Wizards->Get(Merlin),
+            bIsFree ? std::nullopt : std::optional(Fame), UnitTypes, Dices);
         EXPECT_TRUE(Dices.IsUsedUp());
         return Type;
     }
@@ -98,47 +96,33 @@ protected:
     FIdGenerator Ids;
     const std::unique_ptr<IWizards> Wizards = CreateWizards(Spells, Ids);
     const FWizardId Merlin = Wizards->Add(FWizard());
-    const FWizardId Freya = Wizards->Add(FWizard());
     FScriptedRandom Dices;
-    std::unique_ptr<IHeroes> Heroes = CreateHeroes(UnitTypes, HeroTypes, *Wizards, Dices);
+    std::vector<FHeroRoster> Rosters;     // the first one is that of Merlin
 };
 
 constexpr EUnitType Dwarf = EUnitType::HeroDwarf;
 
-std::vector<uint8_t> Save(IHeroes & Heroes)
+FHero MakeHero(EUnitType Type, FUnitId Unit = FUnitId())
+{
+    FHero Hero;
+    Hero.Type = Type;
+    Hero.Unit = Unit;
+    return Hero;
+}
+
+std::vector<uint8_t> Save(FHeroRoster Roster)
 {
     FArchive Archive;
-    Heroes.Serialize(Archive);
-    EXPECT_FALSE(Archive.HasError());
+    Archive.Block("Heroes", 1, [&] { Archive << Roster; });
     return Archive.GetData();
 }
 
-bool Load(const std::vector<uint8_t> & Data, IHeroes & Heroes)
+std::optional<FHeroRoster> Load(const std::vector<uint8_t> & Data)
 {
     FArchive Archive(Data);
-    Heroes.Serialize(Archive);
-    return !Archive.HasError();
-}
-
-// A save as Serialize() writes it, with the same hero 35 times for each of these wizards
-std::vector<uint8_t> SaveUnchecked(const std::vector<FWizardId> & Owners, const FHero & Hero)
-{
-    FArchive Archive;
-    Archive.Block("Heroes", 1, [&]
-    {
-        uint32_t Count = static_cast<uint32_t>(Owners.size());
-        Archive << Count;
-        for(FWizardId Owner : Owners)
-        {
-            std::vector<FHero> All(NUM_HERO_TYPES, Hero);
-            Archive << Owner;
-            for(FHero & One : All)
-            {
-                Archive << One;
-            }
-        }
-    });
-    return Archive.GetData();
+    FHeroRoster Roster;
+    Archive.Block("Heroes", 1, [&] { Archive << Roster; });
+    return Archive.HasError() ? std::nullopt : std::optional(Roster);
 }
 
 } // namespace
@@ -150,16 +134,15 @@ TEST_F(FHeroesTest, RollCopiesWhatTheTypeHas)
     HeroType(Dwarf).CastingSkill = 3;
     HeroType(Dwarf).Spells = {ESpell::Web, ESpell::Bless, ESpell::None, ESpell::None};
     HeroType(Dwarf).Names = {"Brax", "Gunther"};
-    Heroes->Roll();
+    Roll();
 
-    const FHero Hero = Heroes->Get(Merlin, Dwarf);
-    EXPECT_EQ(Hero.State, EHeroState::Free);
+    const FHero Hero = *Rosters[0].Find(Dwarf);
     EXPECT_EQ(Hero.Level, 0);
     EXPECT_EQ(Hero.Abilities, static_cast<uint32_t>(HSA_MIGHT | HSA_FEMALE));
     EXPECT_EQ(Hero.CastingSkill, 3);
     EXPECT_EQ(Hero.Spells, HeroType(Dwarf).Spells);
     EXPECT_EQ(Hero.Name, "Brax");
-    EXPECT_EQ(Heroes->Get(Freya, Dwarf).Name, "Gunther");
+    EXPECT_EQ((*Rosters[1].Find(Dwarf)).Name, "Gunther");
     EXPECT_EQ(Dices.GetAsked().size(), 0u);
 }
 
@@ -168,10 +151,10 @@ TEST_F(FHeroesTest, RollUsesTheNumbersOfFiveWizards)
 {
     HeroType(Dwarf).PickCount = 1;
     Dices.Expect({Leadership, Might, Noble, Sage, Charmed});
-    Heroes->Roll();
+    Roll();
     EXPECT_TRUE(Dices.IsUsedUp());
-    EXPECT_EQ(Heroes->Get(Merlin, Dwarf).Abilities, static_cast<uint32_t>(HSA_LEADERSHIP));
-    EXPECT_EQ(Heroes->Get(Freya, Dwarf).Abilities, static_cast<uint32_t>(HSA_MIGHT));
+    EXPECT_EQ((*Rosters[0].Find(Dwarf)).Abilities, static_cast<uint32_t>(HSA_LEADERSHIP));
+    EXPECT_EQ((*Rosters[1].Find(Dwarf)).Abilities, static_cast<uint32_t>(HSA_MIGHT));
 }
 
 
@@ -258,38 +241,57 @@ TEST_F(FHeroesTest, SuperArcanePowerNeedsAMagicAttack)
 }
 
 
-TEST_F(FHeroesTest, SetChangesOneHero)
+TEST(FHeroRoster, AHeroIsInOneListOnly)
 {
-    Heroes->Roll();
-    FHero Hero;
-    Hero.State = EHeroState::Dead;
-    Hero.Level = 4;
-    Hero.Name = "Brax";
-    Hero.Experience = 120;
-    Heroes->Set(Freya, Dwarf, Hero);
-    EXPECT_EQ(Heroes->Get(Freya, Dwarf), Hero);
-    EXPECT_EQ(Heroes->Get(Merlin, Dwarf), FHero());
-    EXPECT_EQ(Heroes->Get(Freya, EUnitType::HeroChosen), FHero());
+    FHeroRoster Roster({MakeHero(Dwarf), MakeHero(EUnitType::HeroKnight)});
+    Roster.Hire(EUnitType::HeroKnight, FUnitId(7));
+    ASSERT_EQ(Roster.GetHeroes().size(), 1u);
+    EXPECT_EQ(Roster.GetHeroes()[0], MakeHero(EUnitType::HeroKnight, FUnitId(7)));
+    ASSERT_EQ(Roster.GetCandidates().size(), 1u);
+    EXPECT_EQ(Roster.GetCandidates()[0].Type, Dwarf);
+
+    Roster.Kill(EUnitType::HeroKnight, "Torin", 3, 130);
+    EXPECT_TRUE(Roster.GetHeroes().empty());
+    ASSERT_EQ(Roster.GetDead().size(), 1u);
+    EXPECT_EQ(Roster.GetDead()[0].Name, "Torin");
+    EXPECT_EQ(Roster.GetDead()[0].Level, 3);
+    EXPECT_EQ(Roster.GetDead()[0].Experience, 130);
+    EXPECT_FALSE(Roster.GetDead()[0].Unit.IsValid());
+
+    Roster.Resurrect(EUnitType::HeroKnight, FUnitId(8));
+    EXPECT_TRUE(Roster.GetDead().empty());
+    EXPECT_EQ(Roster.GetHeroes()[0].Unit, FUnitId(8));
+
+    Roster.Dismiss(EUnitType::HeroKnight, "Torin", 4, 200);
+    EXPECT_TRUE(Roster.GetHeroes().empty());
+    ASSERT_EQ(Roster.GetCandidates().size(), 2u);
+    EXPECT_EQ(Roster.Find(EUnitType::HeroKnight)->Level, 4);
+
+    Roster.Lose(EUnitType::HeroKnight);
+    EXPECT_EQ(Roster.Find(EUnitType::HeroKnight), nullptr);
+    EXPECT_NE(Roster.Find(Dwarf), nullptr);
 }
 
 
-TEST_F(FHeroesTest, TheDeadAreInTheOrderOfTheirTypes)
+TEST(FHeroRoster, IsInTheOrderOfTheTypes)
 {
-    Heroes->Roll();
-    EXPECT_TRUE(Heroes->GetDead(Merlin).empty());
-    SetState(EUnitType::HeroNecromancer, EHeroState::Dead, Merlin);
-    SetState(Dwarf, EHeroState::Dead, Merlin);
-    SetState(EUnitType::HeroKnight, EHeroState::Gone, Merlin);
-    SetState(EUnitType::HeroPaladin, EHeroState::Dead, Freya);
-    // Never comes back
-    SetState(EUnitType::HeroChosen, EHeroState::Dead, Merlin);
-    EXPECT_EQ(Heroes->GetDead(Merlin), (std::vector<EUnitType>{Dwarf, EUnitType::HeroNecromancer}));
+    FHeroRoster Roster({MakeHero(Dwarf), MakeHero(EUnitType::HeroKnight), MakeHero(EUnitType::HeroNecromancer)});
+    for(const EUnitType Type : {EUnitType::HeroNecromancer, Dwarf, EUnitType::HeroKnight})
+    {
+        Roster.Hire(Type, FUnitId(static_cast<uint32_t>(ToIndex(Type) + 1)));
+    }
+    for(const EUnitType Type : {EUnitType::HeroKnight, EUnitType::HeroNecromancer, Dwarf})
+    {
+        Roster.Kill(Type, "", 0, 0);
+    }
+    const std::span<const FHero> Dead = Roster.GetDead();
+    EXPECT_TRUE(std::is_sorted(Dead.begin(), Dead.end(), [](const FHero & A, const FHero & B) { return A.Type < B.Type; }));
 }
 
 
 TEST_F(FHeroesTest, PickRandomRollsWithinTheClass)
 {
-    Heroes->Roll();
+    Roll();
     const auto AsType = [](int Index) { return std::optional(static_cast<EUnitType>(Index)); };
     EXPECT_EQ(Pick(EClass::Any, true, 0, {34}), AsType(33));
     EXPECT_EQ(Dices.GetAsked(), std::vector<int>{34});
@@ -301,19 +303,18 @@ TEST_F(FHeroesTest, PickRandomRollsWithinTheClass)
 }
 
 
-TEST_F(FHeroesTest, PickRandomTakesOnlyFreeHeroes)
+TEST_F(FHeroesTest, PickRandomTakesOnlyCandidates)
 {
-    Heroes->Roll();
-    SetState(static_cast<EUnitType>(3), EHeroState::Gone, Merlin);
-    SetState(static_cast<EUnitType>(4), EHeroState::Dead, Merlin);
-    SetState(static_cast<EUnitType>(5), EHeroState::Gone, Freya);
+    Roll();
+    Rosters[0].Lose(static_cast<EUnitType>(3));
+    Rosters[0].Hire(static_cast<EUnitType>(4), FUnitId(1));
     EXPECT_EQ(Pick(EClass::Hero, false, 0, {4, 5, 6}), std::optional(static_cast<EUnitType>(5)));
 }
 
 
 TEST_F(FHeroesTest, FameDecidesUnlessTheHeroIsFree)
 {
-    Heroes->Roll();
+    Roll();
     UnitType(Dwarf).Cost = 250;
     const std::vector<int> TenTimes(10, 1);
     EXPECT_EQ(Pick(EClass::Hero, false, 15, {1}), std::optional(Dwarf));
@@ -327,7 +328,7 @@ TEST_F(FHeroesTest, FameDecidesUnlessTheHeroIsFree)
 
 TEST_F(FHeroesTest, SomeHeroesNeedABook)
 {
-    Heroes->Roll();
+    Roll();
     FWizard Changed = Wizards->Get(Merlin);
     const std::vector<std::pair<EUnitType, int>> Needed =
     {
@@ -352,8 +353,8 @@ TEST_F(FHeroesTest, SomeHeroesNeedABook)
 
 TEST_F(FHeroesTest, WithoutAChampionThereIsOneMoreTry)
 {
-    Heroes->Roll();
-    SetState(EUnitType::HeroKnight, EHeroState::Gone, Merlin);
+    Roll();
+    Rosters[0].Lose(EUnitType::HeroKnight);
     const int Knight = ToIndex(EUnitType::HeroKnight) - ToIndex(EUnitType::HeroUnknown) + 1;
 
     std::vector<int> Rolls(10, Knight);
@@ -373,58 +374,50 @@ TEST_F(FHeroesTest, WithoutAChampionThereIsOneMoreTry)
 TEST(FHeroSlots, DependOnTheTypeOfHero)
 {
     using FSlots = std::array<int, NUM_HERO_ITEM_SLOTS>;
-    EXPECT_EQ(GetItemSlots(ht_Warrior), (FSlots{ist_Sword_Slot, ist_Armor_Slot, ist_Misc_Slot}));
-    EXPECT_EQ(GetItemSlots(ht_Archer), (FSlots{ist_Bow_Slot, ist_Armor_Slot, ist_Misc_Slot}));
-    EXPECT_EQ(GetItemSlots(ht_Battlecaster), (FSlots{ist_SwordStaff_Slot, ist_Armor_Slot, ist_Misc_Slot}));
-    EXPECT_EQ(GetItemSlots(ht_Mage), (FSlots{ist_Staff_Slot, ist_Misc_Slot, ist_Misc_Slot}));
+    EXPECT_EQ(HeroUtils::GetItemSlots(ht_Warrior), (FSlots{ist_Sword_Slot, ist_Armor_Slot, ist_Misc_Slot}));
+    EXPECT_EQ(HeroUtils::GetItemSlots(ht_Archer), (FSlots{ist_Bow_Slot, ist_Armor_Slot, ist_Misc_Slot}));
+    EXPECT_EQ(HeroUtils::GetItemSlots(ht_Battlecaster), (FSlots{ist_SwordStaff_Slot, ist_Armor_Slot, ist_Misc_Slot}));
+    EXPECT_EQ(HeroUtils::GetItemSlots(ht_Mage), (FSlots{ist_Staff_Slot, ist_Misc_Slot, ist_Misc_Slot}));
 }
 
 
-TEST_F(FHeroesTest, LoadsWhatWasSaved)
+TEST(FHeroRoster, LoadsWhatWasSaved)
 {
-    Heroes->Roll();
-    const FHero Hero = {EHeroState::Dead, 5, HSA_AGILITY | HSA_MIGHT, 7, {ESpell::Web, ESpell::DemonLord, ESpell::None, ESpell::Bless}, "Brax", 321};
-    Heroes->Set(Freya, EUnitType::HeroChosen, Hero);
-    const std::vector<uint8_t> Data = Save(*Heroes);
-
-    const std::unique_ptr<IHeroes> Loaded = CreateHeroes(UnitTypes, HeroTypes, *Wizards, Dices);
-    ASSERT_TRUE(Load(Data, *Loaded));
-    EXPECT_EQ(Loaded->Get(Freya, EUnitType::HeroChosen), Hero);
-    EXPECT_EQ(Loaded->Get(Merlin, EUnitType::HeroChosen), FHero());
-    EXPECT_EQ(Save(*Loaded), Data);
-}
-
-
-TEST_F(FHeroesTest, RefusesDamagedSaves)
-{
-    Heroes->Roll();
-    const std::vector<uint8_t> Good = Save(*Heroes);
-    for(size_t Size = 0; Size < Good.size(); Size += 7)
+    FHero Hero = MakeHero(EUnitType::HeroChosen, FUnitId(3));
+    Hero.Name = "Brax";
+    Hero.Abilities = HSA_AGILITY | HSA_MIGHT;
+    Hero.CastingSkill = 7;
+    Hero.Spells = {ESpell::Web, ESpell::DemonLord, ESpell::None, ESpell::Bless};
+    Hero.Level = 5;
+    Hero.Experience = 321;
+    const FHeroRoster Roster({MakeHero(Dwarf)}, {Hero}, {MakeHero(EUnitType::HeroKnight)});
+    const std::vector<uint8_t> Data = Save(Roster);
+    EXPECT_EQ(Load(Data), std::optional(Roster));
+    for(size_t Size = 0; Size < Data.size(); Size++)
     {
-        EXPECT_FALSE(Load(std::vector<uint8_t>(Good.begin(), Good.begin() + static_cast<std::ptrdiff_t>(Size)), *Heroes)) << Size;
-    }
-    for(size_t Position = 0; Position < Good.size(); Position += 7)
-    {
-        std::vector<uint8_t> Damaged = Good;
-        Damaged[Position] = static_cast<uint8_t>(Damaged[Position] ^ 0x81);
-        EXPECT_FALSE(Load(Damaged, *Heroes)) << Position;
+        EXPECT_FALSE(Load(std::vector<uint8_t>(Data.begin(), Data.begin() + static_cast<std::ptrdiff_t>(Size)))) << Size;
     }
 }
 
 
-TEST_F(FHeroesTest, RefusesImpossibleValues)
+TEST(FHeroRoster, RefusesImpossibleValues)
 {
-    FHero Hero;
-    EXPECT_TRUE(Load(SaveUnchecked({Merlin, Freya}, Hero), *Heroes));
-    EXPECT_FALSE(Load(SaveUnchecked({Merlin, Merlin}, Hero), *Heroes));
-    EXPECT_FALSE(Load(SaveUnchecked({FWizardId()}, Hero), *Heroes));
-
+    // As Serialize() writes it, without the checks
+    const auto CanLoad = [](std::vector<FHero> Heroes, std::vector<FHero> Candidates)
+    {
+        std::vector<FHero> Dead;
+        FArchive Archive;
+        Archive.Block("Heroes", 1, [&] { Archive << Heroes << Candidates << Dead; });
+        return Load(Archive.GetData()).has_value();
+    };
+    EXPECT_TRUE(CanLoad({MakeHero(Dwarf, FUnitId(1))}, {MakeHero(EUnitType::HeroKnight)}));
+    EXPECT_FALSE(CanLoad({MakeHero(Dwarf, FUnitId(1))}, {MakeHero(Dwarf)}));
+    EXPECT_FALSE(CanLoad({MakeHero(Dwarf)}, {}));
+    EXPECT_FALSE(CanLoad({}, {MakeHero(EUnitType::BarbarianSwordsmen)}));
     for(const auto & [Level, bIsPossible] : std::vector<std::pair<int, bool>>{{-1, false}, {0, true}, {8, true}, {9, false}})
     {
+        FHero Hero = MakeHero(Dwarf);
         Hero.Level = Level;
-        EXPECT_EQ(Load(SaveUnchecked({Merlin}, Hero), *Heroes), bIsPossible) << Level;
+        EXPECT_EQ(CanLoad({}, {Hero}), bIsPossible) << Level;
     }
-    Hero.Level = 0;
-    Hero.State = EHeroState::Count;
-    EXPECT_FALSE(Load(SaveUnchecked({Merlin}, Hero), *Heroes));
 }

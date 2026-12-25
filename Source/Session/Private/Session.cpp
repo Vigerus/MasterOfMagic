@@ -5,7 +5,6 @@
 #include "IBattlePathfinder.h"
 #include "IBattles.h"
 #include "IDiplomacy.h"
-#include "IHeroes.h"
 #include "IItems.h"
 #include "ILairs.h"
 #include "IMapPathfinder.h"
@@ -35,8 +34,7 @@ public:
         , Random(Seed)
         , Wizards(CreateWizards(Data.Spells, Ids))
         , Items(CreateItems(Data.Items, Data.Spells, *Wizards, Choose<IRandom>(OldModules.Random, Random), Ids, OldModules.RollFourPowers))
-        , Heroes(CreateHeroes(Data.UnitTypes, Data.HeroTypes, *Wizards, Choose<IRandom>(OldModules.Random, Random)))
-        , Units(CreateUnits(Data.UnitTypes, Choose(OldModules.Wizards, *Wizards), Choose(OldModules.Heroes, *Heroes), Choose(OldModules.Items, *Items),
+        , Units(CreateUnits(Data.UnitTypes, Choose(OldModules.Wizards, *Wizards), Choose(OldModules.Items, *Items),
             Choose<IRandom>(OldModules.Random, Random), Ids, Events))
         , Towns(CreateTowns(Data.Towns, Data.UnitTypes, Settings, Choose(OldModules.Wizards, *Wizards), Choose(OldModules.Units, *Units),
             Choose<IRandom>(OldModules.Random, Random), Ids, Events))
@@ -52,7 +50,6 @@ public:
 
     IWizards & GetWizards() override { return *Wizards; }
     IItems & GetItems() override { return *Items; }
-    IHeroes & GetHeroes() override { return *Heroes; }
     IUnits & GetUnits() override { return *Units; }
     ITowns & GetTowns() override { return *Towns; }
     ILairs & GetLairs() override { return *Lairs; }
@@ -66,7 +63,6 @@ public:
         Archive.Block("Session", 1, [&] { Archive << Settings << Random << Ids; });
         Wizards->Serialize(Archive);
         Items->Serialize(Archive);
-        Heroes->Serialize(Archive);
         Units->Serialize(Archive);
         Towns->Serialize(Archive);
         Diplomacy->Serialize(Archive);
@@ -85,7 +81,6 @@ private:
     // A module only depends on those above it.
     std::unique_ptr<IWizards> Wizards;
     std::unique_ptr<IItems> Items;
-    std::unique_ptr<IHeroes> Heroes;
     std::unique_ptr<IUnits> Units;
     std::unique_ptr<ITowns> Towns;
     std::unique_ptr<IDiplomacy> Diplomacy;

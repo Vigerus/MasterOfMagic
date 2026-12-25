@@ -35,12 +35,11 @@ using namespace OldGameBridge;
 extern struct S_HERO_TEMPLATE _hero_premade_table[NUM_HERO_TYPES];
 
 static_assert(static_cast<int>(FHeroTypeInfo::EPicks::Any) == 2);
-static_assert(static_cast<int>(IHeroes::EClass::Champion) == 2);
+static_assert(static_cast<int>(EHeroClass::Champion) == 2);
 
 namespace
 {
 
-constexpr int GoneLevel = -20;
 constexpr size_t HeroNameLength = 13;       // in NAMES.LBX
 
 s_HERO & OldHero(FWizardId Wizard, EUnitType Type)
@@ -76,7 +75,15 @@ public:
         return CreateUnit(Unit, Enchantments);
     }
     FUnit Make(const FNewUnit & Unit, const FOverlandEnchantmentSet & Enchantments) override { return Module().Make(Unit, Enchantments); }
-    void Remove(FUnitId Unit, EUnitLoss Loss) override { Change([&](IUnits & It) { It.Remove(Unit, Loss); }); }
+    void Remove(FUnitId Unit, EUnitLoss Loss) override
+    {
+        const FUnit Removed = *Module().Find(Unit);
+        Change([&](IUnits & It) { It.Remove(Unit, Loss); });
+        if(Removed.Hero)
+        {
+            RefreshHeroes(Removed.Owner);
+        }
+    }
 
     const FUnit * Find(FUnitId Unit) const override { return Module().Find(Unit); }
     std::vector<FUnitId> GetAll() const override { return Module().GetAll(); }
@@ -124,21 +131,28 @@ public:
     }
     size_t FindWeakest(const std::vector<FUnit> & Stack) const override { return Module().FindWeakest(Stack); }
 
+    const FHeroRoster & GetHeroes(FWizardId Wizard) const override { return Module().GetHeroes(Wizard); }
+    void SetHeroes(FWizardId, FHeroRoster) override { NotConnected(0); }
+    std::optional<EUnitType> PickHero(FWizardId Wizard, EHeroClass Class, std::optional<int> Fame) override { return Module().PickHero(Wizard, Class, Fame); }
     bool HasFreeHeroSlot(FWizardId Wizard) const override { return Module().HasFreeHeroSlot(Wizard); }
     std::optional<int> FindFreeHeroSlot(FWizardId Wizard) const override { return Module().FindFreeHeroSlot(Wizard); }
     std::optional<FUnitId> Hire(FWizardId Wizard, EUnitType Hero, FMapPosition Position) override
     {
-        return Change([&](IUnits & It) { return It.Hire(Wizard, Hero, Position); });
+        const std::optional<FUnitId> Hired = Change([&](IUnits & It) { return It.Hire(Wizard, Hero, Position); });
+        RefreshHeroes(Wizard);
+        return Hired;
     }
     std::optional<FUnitId> Resurrect(FWizardId Wizard, EUnitType Hero, FMapPosition Position, const FOverlandEnchantmentSet & Enchantments) override
     {
-        return Change([&](IUnits & It) { return It.Resurrect(Wizard, Hero, Position, Enchantments); });
+        const std::optional<FUnitId> Brought = Change([&](IUnits & It) { return It.Resurrect(Wizard, Hero, Position, Enchantments); });
+        RefreshHeroes(Wizard);
+        return Brought;
     }
     void SetHeroName(FUnitId Hero, const std::string & Name) override { Change([&](IUnits & It) { It.SetHeroName(Hero, Name); }); }
     void SetHeroItem(FUnitId Hero, int Slot, FItemId Item) override { Change([&](IUnits & It) { It.SetHeroItem(Hero, Slot, Item); }); }
     std::optional<EUnitType> PickPrisoner(FWizardId Wizard) override
     {
-        const int16_t Hero = PickRandomHero(ToPlayerIndex(Wizard), true, 1);
+        const int16_t Hero = PickRandomHero(ToPlayerIndex(Wizard), true, static_cast<int>(EHeroClass::Hero));
         return (Hero > ST_UNDEFINED) ? std::optional(static_cast<EUnitType>(Hero)) : std::nullopt;
     }
 
@@ -178,28 +192,6 @@ public:
     void Forget(FUnitId Unit) override { Change([&](IUnits & It) { It.Forget(Unit); }); }
     void Serialize(FArchive &) override { NotConnected(0); }
 };
-
-
-// The heroes of the connected session. _HEROES2 follows.
-class FLinkedHeroes final : public IHeroes
-{
-    static IHeroes & Module() { return OldGameBridge::GetSession().GetHeroes(); }
-
-public:
-    void Clear() override { NotConnected(0); }
-    void Roll() override { NotConnected(0); }
-
-    const FHero & Get(FWizardId Wizard, EUnitType Type) const override { return Module().Get(Wizard, Type); }
-    void Set(FWizardId Wizard, EUnitType Type, const FHero & Hero) override { ChangeHero(Wizard, Type, Hero); }
-    std::vector<EUnitType> GetDead(FWizardId Wizard) const override { return Module().GetDead(Wizard); }
-    std::optional<EUnitType> PickRandom(FWizardId Wizard, EClass Class, bool bIsFree, int Fame) override
-    {
-        return Module().PickRandom(Wizard, Class, bIsFree, Fame);
-    }
-
-    void Serialize(FArchive &) override { NotConnected(0); }
-};
-
 
 } // namespace
 
@@ -315,66 +307,82 @@ FWizardId OldGameBridge::ReadTimeStop()
 }
 
 
-FHero OldGameBridge::ReadHero(FWizardId Wizard, EUnitType Type)
+FHeroRoster OldGameBridge::ReadHeroes(FWizardId Wizard)
 {
-    const s_HERO & Old = OldHero(Wizard, Type);
-    FHero Hero;
-    if(Old.Level >= 0)
+    const IUnits & Units = GetSession().GetUnits();
+    const FHeroRoster & Before = Units.GetHeroes(Wizard);
+    std::vector<FHero> Candidates;
+    std::vector<FHero> InService;
+    std::vector<FHero> Dead;
+    for(int Index = 0; Index < NUM_HERO_TYPES; Index++)
     {
-        Hero.State = EHeroState::Free;
-        Hero.Level = Old.Level;
+        const EUnitType Type = static_cast<EUnitType>(Index);
+        const s_HERO & Old = OldHero(Wizard, Type);
+        FHero Hero;
+        Hero.Type = Type;
+        Hero.Abilities = Old.abilities;
+        Hero.CastingSkill = Old.Casting_Skill;
+        std::transform(std::begin(Old.Spells), std::end(Old.Spells), Hero.Spells.begin(), [](uint8_t Spell) { return static_cast<ESpell>(Spell); });
+        if(const FHero * Known = Before.Find(Type))
+        {
+            Hero.Name = Known->Name;
+            Hero.Experience = Known->Experience;
+        }
+        if(Old.Level >= 0)
+        {
+            Hero.Level = Old.Level;
+            Candidates.push_back(Hero);
+        }
+        else if(Old.Level == GoneLevel)
+        {
+            const std::vector<FUnitId> All = Units.GetAll();
+            const auto Found = std::find_if(All.begin(), All.end(), [&](FUnitId Id)
+            {
+                const FUnit & Unit = *Units.Find(Id);
+                return Unit.Hero && (Unit.Owner == Wizard) && (Unit.Type == Type);
+            });
+            if(Found != All.end())
+            {
+                Hero.Unit = *Found;
+                Hero.Level = (Before.Find(Type) != nullptr) ? Before.Find(Type)->Level : 0;
+                InService.push_back(Hero);
+            }
+        }
+        else if(Type != EUnitType::HeroChosen)      // never comes back
+        {
+            Hero.Level = -Old.Level - 1;
+            if(ToPlayerIndex(Wizard) == HUMAN_PLAYER_IDX)
+            {
+                Hero.Name = ToString(hero_names_table[Index].name);
+                Hero.Experience = hero_names_table[Index].experience_points;
+            }
+            Dead.push_back(Hero);
+        }
     }
-    else if(Old.Level == GoneLevel)
-    {
-        Hero.State = EHeroState::Gone;
-    }
-    else
-    {
-        Hero.State = EHeroState::Dead;
-        Hero.Level = -Old.Level - 1;
-    }
-    Hero.Abilities = Old.abilities;
-    Hero.CastingSkill = Old.Casting_Skill;
-    std::transform(std::begin(Old.Spells), std::end(Old.Spells), Hero.Spells.begin(), [](uint8_t Spell) { return static_cast<ESpell>(Spell); });
-    if((ToPlayerIndex(Wizard) == HUMAN_PLAYER_IDX) && (Hero.State == EHeroState::Dead))
-    {
-        Hero.Name = ToString(hero_names_table[ToIndex(Type)].name);
-        Hero.Experience = hero_names_table[ToIndex(Type)].experience_points;
-    }
-    return Hero;
+    return FHeroRoster(std::move(Candidates), std::move(InService), std::move(Dead));
 }
 
 
-void OldGameBridge::ChangeHero(FWizardId Wizard, EUnitType Type, const FHero & Hero)
+void OldGameBridge::TakeOverHeroes(FWizardId Wizard)
 {
-    GetSession().GetHeroes().Set(Wizard, Type, Hero);
-    WriteHero(Wizard, Type, Hero);
+    GetSession().GetUnits().SetHeroes(Wizard, ReadHeroes(Wizard));
 }
 
 
-void OldGameBridge::WriteHero(FWizardId Wizard, EUnitType Type, const FHero & Hero)
+void OldGameBridge::RefreshHeroes(FWizardId Wizard)
 {
-    s_HERO & Old = OldHero(Wizard, Type);
-    switch(Hero.State)
+    const FHeroRoster & Heroes = GetSession().GetUnits().GetHeroes(Wizard);
+    for(int Index = 0; Index < NUM_HERO_TYPES; Index++)
     {
-        case EHeroState::Free:
-            Old.Level = static_cast<int16_t>(Hero.Level);
-            break;
-        case EHeroState::Dead:
-            Old.Level = static_cast<int16_t>(-Hero.Level - 1);
-            break;
-        default:
-            Old.Level = GoneLevel;
-            break;
+        OldHero(Wizard, static_cast<EUnitType>(Index)).Level = GoneLevel;
     }
-    Old.abilities = Hero.Abilities;
-    Old.Casting_Skill = static_cast<int8_t>(Hero.CastingSkill);
-    std::transform(Hero.Spells.begin(), Hero.Spells.end(), std::begin(Old.Spells), [](ESpell Spell) { return static_cast<uint8_t>(Spell); });
-    if((ToPlayerIndex(Wizard) == HUMAN_PLAYER_IDX) && (Hero.State == EHeroState::Dead))
+    for(const FHero & Hero : Heroes.GetCandidates())
     {
-        s_INACTV_HERO & OldLost = hero_names_table[ToIndex(Type)];
-        stu_strncpy(OldLost.name, Hero.Name.c_str(), sizeof(OldLost.name) - 1);
-        OldLost.experience_points = static_cast<int16_t>(Hero.Experience);
+        OldHero(Wizard, Hero.Type).Level = static_cast<int16_t>(Hero.Level);
+    }
+    for(const FHero & Hero : Heroes.GetDead())
+    {
+        OldHero(Wizard, Hero.Type).Level = static_cast<int16_t>(-Hero.Level - 1);
     }
 }
 
@@ -382,10 +390,4 @@ void OldGameBridge::WriteHero(FWizardId Wizard, EUnitType Type, const FHero & He
 std::unique_ptr<IUnits> OldGameBridge::CreateUnits()
 {
     return std::make_unique<FLinkedUnits>();
-}
-
-
-std::unique_ptr<IHeroes> OldGameBridge::CreateHeroes()
-{
-    return std::make_unique<FLinkedHeroes>();
 }

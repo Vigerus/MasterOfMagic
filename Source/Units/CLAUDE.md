@@ -4,7 +4,7 @@ Units, heroes, items.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem`, `FHeroSubsystem` and `FItemSubsystem` do everything in `IUnits`, `IHeroes` and `IItems`, and what is still old code is compared with it every turn of three worlds. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, lost units, hiring heroes, mercenaries and Chaos Channels come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
+**Connected, but the old code still does a part of the work:** the module owns units, heroes, items and vaults, and `_UNITS`, `_HEROES2` and `_ITEMS` are windows onto it (see [Game](../Game/CLAUDE.md)). `FUnitSubsystem` and `FItemSubsystem` do everything in `IUnits` and `IItems`. The heroes of a wizard are a plain class, `FHeroRoster`, without an interface, and what is still old code is compared with it every turn of three worlds. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, lost units, hiring heroes, mercenaries and Chaos Channels come from the module. The other old functions in the tables below go one after the other, see [PLAN.md](../../PLAN.md).
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -15,7 +15,10 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - A dead unit is removed at once and its ID is no longer found. No half-dead units with owner -1.
 - Values of a unit after all bonuses are calculated in one place.
 - Every wizard is treated the same. Nothing here knows who is a person and who is an AI.
-- Inside the module: `FUnitSubsystem` uses `IHeroes` and `IItems`, which know nothing about units.
+- Inside the module: `FUnitSubsystem` owns one `FHeroRoster` for each wizard and uses `IItems`. Neither of them knows units.
+- A hero is in one list of his roster: in service, candidate or dead. In none: lost for good. There is no state besides that.
+- `RollHeroes()` belongs to the creation of a game, and `HeroUtils` has the rules that need no data of their own.
+- Still to do: name, slot and items of a hero in service are in `FUnit::Hero` (`FHeroGear`). They move to `FHero`. Level and experience stay in `FUnit`, for all units (Łukasz, 2026-12-25).
 - What it needs from Spells and Towns, which come later in the order, is passed in: `FOverlandEnchantmentSet`, `FGarrisonedTown`.
 - No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
 - `Public` has interfaces, plain data and the function that creates the module. Classes are in `Private`.
@@ -50,7 +53,7 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 | `GetBoatRiders`, `FindBoatRiders` | `MainScr.cpp`: `Army_Boatriders`. **Done**. The `Unit_Has_...` functions stay, others use them |
 | `FindWeakestOfTooMany`, `FindWeakest` | `CITYCALC.cpp`: `Evict_Weakest_Unit`, the choice only. **Done** |
 | `HasFreeHeroSlot`, `Hire`, `Resurrect` | `CITYCALC.cpp`: `Hero_Slot_Open`; `Spells132.cpp`: `Hire_Hero`. **Done** |
-| `PickPrisoner`, `AddPrisoner` | `IHeroes::PickRandom` for the class Hero, free of charge; the rules in `HIRE.cpp`: `Hire_Hero_Popup` |
+| `PickPrisoner`, `AddPrisoner` | `HeroUtils::PickRandom` for the class Hero, free of charge; the rules in `HIRE.cpp`: `Hire_Hero_Popup` |
 | `ApplyChaosChannels` | `Spells129.cpp`: `Apply_Chaos_Channels`. **Done** |
 | `RollMercenaries` | `CITYCALC.cpp`: `Generate_Mercenaries`, up to the cost before Charismatic. **Done** |
 | `RefreshMoves` | `NEXTTURN.cpp`: the loop in `Update_Units_MvsSts`. **Done** |
@@ -81,7 +84,7 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 **Tests**
 
 - Unit tests for every method with fakes, and `Serialize` with damaged data.
-- On real worlds, 3 seeds, 60 turns, before every turn: the module filled from `ReadUnits()`, `ReadHero()` and `ReadItems()` against each old function in the table. Enchantments, mutations, damage, heroes with items, Time Stop and overland enchantments are rare: set them in the old data for some of the turns.
+- On real worlds, 3 seeds, 60 turns, before every turn: the module filled from `ReadUnits()`, `ReadHeroes()` and `ReadItems()` against each old function in the table. Enchantments, mutations, damage, heroes with items, Time Stop and overland enchantments are rare: set them in the old data for some of the turns.
 
 ### Task: heroes and items
 
@@ -89,9 +92,9 @@ Both tasks are finished. The tables stay here until the module is connected, bec
 
 | New | Old |
 |---|---|
-| `IHeroes::Roll` | `INITGAME.cpp`: `Init_Heroes` |
-| `IHeroes::PickRandom` | `NEXTTURN.cpp`: `Pick_Random_Hero` |
-| `IHeroes::GetDead` | `NEXTTURN.cpp`: `Player_Dead_Hero_Count`; `Spells132.cpp`: the list in `Cast_Resurrection` |
+| `RollHeroes` | `INITGAME.cpp`: `Init_Heroes` |
+| `HeroUtils::PickRandom` | `NEXTTURN.cpp`: `Pick_Random_Hero` |
+| `FHeroRoster::GetDead` | `NEXTTURN.cpp`: `Player_Dead_Hero_Count`; `Spells132.cpp`: the list in `Cast_Resurrection` |
 | `GetItemSlots` | `Spells130.cpp`: `Hero_Slot_Types` |
 | `FitsSlot` | the table at `e_ITEM_SLOT_TYPES`; `Items.cpp` and `ItemScrn.cpp` where an item is put into a slot |
 | `IItems::CreateRandom` | `ItemMake.cpp`: `Make_Item`, `Create_Random_Item`, `Add_Item` |

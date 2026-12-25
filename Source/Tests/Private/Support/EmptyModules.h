@@ -3,7 +3,6 @@
 #ifndef TESTS_EMPTY_MODULES_H
 #define TESTS_EMPTY_MODULES_H
 
-#include "IHeroes.h"
 #include "IItems.h"
 #include "IUnits.h"
 
@@ -22,22 +21,6 @@ public:
     FVault GetVault(FWizardId) const override { return {}; }
     void SetVaultItem(FWizardId, int, FItemId) override {}
     void Serialize(FArchive &) override {}
-};
-
-
-class FEmptyHeroes : public IHeroes
-{
-public:
-    void Clear() override {}
-    void Roll() override {}
-    const FHero & Get(FWizardId, EUnitType) const override { return Empty; }
-    void Set(FWizardId, EUnitType, const FHero &) override {}
-    std::vector<EUnitType> GetDead(FWizardId) const override { return {}; }
-    std::optional<EUnitType> PickRandom(FWizardId, EClass, bool, int) override { return std::nullopt; }
-    void Serialize(FArchive &) override {}
-
-private:
-    FHero Empty;
 };
 
 
@@ -93,6 +76,9 @@ public:
     std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition) const override { return std::nullopt; }
     size_t FindWeakest(const std::vector<FUnit> &) const override { return 0; }
 
+    const FHeroRoster & GetHeroes(FWizardId) const override { return NoHeroes; }
+    void SetHeroes(FWizardId, FHeroRoster) override {}
+    std::optional<EUnitType> PickHero(FWizardId, EHeroClass, std::optional<int>) override { return std::nullopt; }
     bool HasFreeHeroSlot(FWizardId) const override { return false; }
     std::optional<int> FindFreeHeroSlot(FWizardId) const override { return std::nullopt; }
     std::optional<FUnitId> Hire(FWizardId, EUnitType, FMapPosition) override { return std::nullopt; }
@@ -111,6 +97,9 @@ public:
     void SetUpkeepPercent(FWizardId, int) override {}
 
     void Serialize(FArchive &) override {}
+
+private:
+    const FHeroRoster NoHeroes;
 };
 
 #endif // TESTS_EMPTY_MODULES_H

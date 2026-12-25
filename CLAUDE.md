@@ -8,6 +8,9 @@
 - Modules are in `Source/<Module>`: headers that other modules may include in `Public`, `.cpp` files and all other headers in `Private`. Include by file name only (`#include "WorldDefs.h"`), so header names must be unique, also among Windows headers.
 - Shared defines and enums go to `Source/Defs/Public`.
 - Keep changes minimal: edit the line in place. Do not comment out the old code and add a replacement below it; git has the history.
+- **Discuss before building.** For each feature: show Łukasz the class header, explain it, say what is wrong with it, ask, and only then write the code. Agents do not decide the shape of a class or an interface.
+- **No interface for a single implementation.** A plain class then. Which modules keep an `I...` is decided with him, one by one. Never a name in the plural for an interface.
+- Data is given out as a view (`std::span<const FHero>`), changes are verbs of the game (`Hire`, `Kill`), never a `Set` of the whole record.
 - Do not write `/* CLAUDE */` markers, including `BEGIN` / `END` blocks.
 - Do not comment on simple code. Comment only when the reason is not clear from the code, and keep it to one short line.
 

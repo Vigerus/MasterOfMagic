@@ -4,7 +4,6 @@
 #include <cstddef>
 #include <iterator>
 
-#include "IHeroes.h"
 #include "IItems.h"
 #include "IWizards.h"
 #include "StackMoves.h"
@@ -75,7 +74,8 @@ int GetHitsForLevel(int Level, bool bIsHero)
 
 uint32_t FUnitSubsystem::GetHeroAbilities(const FUnit & Unit) const
 {
-    return (IsHero(Unit.Type) && Unit.Owner.IsValid()) ? Heroes.Get(Unit.Owner, Unit.Type).Abilities : 0;
+    const FHero * Hero = IsHero(Unit.Type) ? GetHeroes(Unit.Owner).Find(Unit.Type) : nullptr;
+    return (Hero != nullptr) ? Hero->Abilities : 0;
 }
 
 

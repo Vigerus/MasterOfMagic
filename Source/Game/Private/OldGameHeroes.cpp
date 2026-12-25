@@ -1,9 +1,11 @@
 #include "OldGameHeroes.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
@@ -42,16 +44,20 @@ void LoadHeroName(int Player, int UnitType, int Slot)
 }
 
 
+s_HERO & GetOldHero(int Player, int UnitType)
+{
+    return _HEROES2_writable[Player]->heroes[UnitType];
+}
+
+
 // Who offers himself has at most this level, also when he had more before.
 void LimitHeroLevel(int Player, int UnitType)
 {
-    const FWizardId Wizard = ToWizardId(Player);
-    const EUnitType Type = static_cast<EUnitType>(UnitType);
-    FHero Hero = GetSession().GetHeroes().Get(Wizard, Type);
-    if((Hero.State == EHeroState::Free) && (Hero.Level > HL_GRANDLORD))
+    s_HERO & Old = GetOldHero(Player, UnitType);
+    if(Old.Level > HL_GRANDLORD)
     {
-        Hero.Level = HL_GRANDLORD;
-        ChangeHero(Wizard, Type, Hero);
+        Old.Level = HL_GRANDLORD;
+        TakeOverHeroes(ToWizardId(Player));
     }
 }
 
@@ -108,28 +114,8 @@ namespace OldGameBridge
 
 bool AreHeroesInStep()
 {
-    // The window knows name and experience only for dead heroes of the person.
-    const auto IsSame = [](FWizardId Wizard, EUnitType Type)
-    {
-        FHero Hero = GetSession().GetHeroes().Get(Wizard, Type);
-        if((ToPlayerIndex(Wizard) != HUMAN_PLAYER_IDX) || (Hero.State != EHeroState::Dead))
-        {
-            Hero.Name.clear();
-            Hero.Experience = 0;
-        }
-        return Hero == ReadHero(Wizard, Type);
-    };
-    for(const FWizardId Wizard : GetWizards().GetAll())
-    {
-        for(int Type = 0; Type < NUM_HERO_TYPES; Type++)
-        {
-            if(!IsSame(Wizard, static_cast<EUnitType>(Type)))
-            {
-                return false;
-            }
-        }
-    }
-    return true;
+    const std::vector<FWizardId> Wizards = GetWizards().GetAll();
+    return std::all_of(Wizards.begin(), Wizards.end(), [](FWizardId Wizard) { return GetSession().GetUnits().GetHeroes(Wizard) == ReadHeroes(Wizard); });
 }
 
 
@@ -139,15 +125,15 @@ int16_t PickRandomHero(int Player, bool bIsFree, int Class)
     {
         return ST_UNDEFINED;
     }
-    const std::optional<EUnitType> Hero = GetSession().GetHeroes().PickRandom(ToWizardId(Player), static_cast<IHeroes::EClass>(Class), bIsFree,
-        GetFame(Player));
+    const std::optional<EUnitType> Hero = GetSession().GetUnits().PickHero(ToWizardId(Player), static_cast<EHeroClass>(Class),
+        bIsFree ? std::nullopt : std::optional(GetFame(Player)));
     return Hero ? static_cast<int16_t>(ToIndex(*Hero)) : static_cast<int16_t>(ST_UNDEFINED);
 }
 
 
 int CountDeadHeroes(int Player)
 {
-    return static_cast<int>(GetSession().GetHeroes().GetDead(ToWizardId(Player)).size());
+    return static_cast<int>(GetSession().GetUnits().GetHeroes(ToWizardId(Player)).GetDead().size());
 }
 
 
@@ -162,10 +148,9 @@ void HireHero(int Player, int UnitType)
     const FWizardId Wizard = ToWizardId(Player);
     const EUnitType Type = static_cast<EUnitType>(UnitType);
     LimitHeroLevel(Player, UnitType);
-    const FHero Hero = GetSession().GetHeroes().Get(Wizard, Type);
     if(!HasRoomForUnit(Player))
     {
-        MakeLastUnitAHero(Player, UnitType, Hero.Level);
+        MakeLastUnitAHero(Player, UnitType, std::max<int>(GetOldHero(Player, UnitType).Level, 0));
         return;
     }
     if(GetSession().GetUnits().Hire(Wizard, Type, GetFortress(Player)))
@@ -173,7 +158,7 @@ void HireHero(int Player, int UnitType)
         ShowNewHero();
         LoadHeroName(Player, UnitType, _UNITS[_units - 1].Hero_Slot);
         // Free again until he is accepted: the window for hiring shows the mana of a caster only then.
-        ChangeHero(Wizard, Type, Hero);
+        TakeOverHeroes(Wizard);
     }
 }
 
@@ -182,7 +167,8 @@ void ResurrectHero(int Player, int UnitType)
 {
     const FWizardId Wizard = ToWizardId(Player);
     const EUnitType Type = static_cast<EUnitType>(UnitType);
-    const int Level = GetSession().GetHeroes().Get(Wizard, Type).Level;
+    const FHero * Dead = GetSession().GetUnits().GetHeroes(Wizard).Find(Type);
+    const int Level = (Dead != nullptr) ? Dead->Level : 0;
     if(!HasRoomForUnit(Player))
     {
         MakeLastUnitAHero(Player, UnitType, Level);
@@ -210,42 +196,28 @@ void ResurrectHero(int Player, int UnitType)
 
 void SetHeroGone(int Player, int UnitType)
 {
-    const FWizardId Wizard = ToWizardId(Player);
-    const EUnitType Type = static_cast<EUnitType>(UnitType);
-    FHero Hero = GetSession().GetHeroes().Get(Wizard, Type);
-    Hero.State = EHeroState::Gone;
-    Hero.Level = 0;
-    ChangeHero(Wizard, Type, Hero);
+    GetOldHero(Player, UnitType).Level = GoneLevel;
+    TakeOverHeroes(ToWizardId(Player));
 }
 
 
+// Original bug: the level is never negative, so nobody is dead. He offers himself again, and Resurrection finds nobody.
 void SetHeroLost(int Player, int UnitType, int Level, int Experience, const char * Name)
 {
-    const FWizardId Wizard = ToWizardId(Player);
-    const EUnitType Type = static_cast<EUnitType>(UnitType);
-    FHero Hero = GetSession().GetHeroes().Get(Wizard, Type);
-    // Original bug: the level is never negative, so nobody is dead. He offers himself again, and Resurrection finds nobody.
-    Hero.State = (Level < 0) ? EHeroState::Dead : EHeroState::Free;
-    Hero.Level = (Level < 0) ? (-Level - 1) : Level;
-    Hero.Name = Name;
-    Hero.Experience = Experience;
-    ChangeHero(Wizard, Type, Hero);
+    GetOldHero(Player, UnitType).Level = static_cast<int16_t>(Level);
     if(Player == HUMAN_PLAYER_IDX)
     {
         hero_names_table[UnitType].experience_points = static_cast<int16_t>(Experience);
         stu_strcpy(hero_names_table[UnitType].name, Name);
     }
+    TakeOverHeroes(ToWizardId(Player));
 }
 
 
 void SetHeroName(int UnitType, const char * Name)
 {
-    const FWizardId Wizard = ToWizardId(HUMAN_PLAYER_IDX);
-    const EUnitType Type = static_cast<EUnitType>(UnitType);
-    FHero Hero = GetSession().GetHeroes().Get(Wizard, Type);
-    Hero.Name = Name;
-    ChangeHero(Wizard, Type, Hero);
     stu_strcpy(hero_names_table[UnitType].name, Name);
+    TakeOverHeroes(ToWizardId(HUMAN_PLAYER_IDX));
 }
 
 } // namespace OldGameBridge

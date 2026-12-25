@@ -6,7 +6,6 @@
 #include <iterator>
 #include <utility>
 
-#include "IHeroes.h"
 #include "IItems.h"
 #include "IWizards.h"
 #include "RandomGenerator.h"
@@ -46,11 +45,10 @@ void FUnit::Serialize(FArchive & Archive)
 }
 
 
-FUnitSubsystem::FUnitSubsystem(const FUnitTypeTable & InUnitTypes, const IWizards & InWizards, IHeroes & InHeroes, IItems & InItems, IRandom & InRandom,
+FUnitSubsystem::FUnitSubsystem(const FUnitTypeTable & InUnitTypes, const IWizards & InWizards, IItems & InItems, IRandom & InRandom,
     FIdGenerator & InIds, FGameEvents & InEvents, std::vector<FUnit> InUnits)
     : UnitTypes(InUnitTypes)
     , Wizards(InWizards)
-    , Heroes(InHeroes)
     , Items(InItems)
     , Random(InRandom)
     , Ids(InIds)
@@ -86,6 +84,14 @@ FUnitId FUnitSubsystem::Adopt(const FUnit & Unit)
 
 void FUnitSubsystem::Forget(FUnitId Unit)
 {
+    if(const FUnit * Forgotten = Find(Unit); (Forgotten != nullptr) && Forgotten->Hero)
+    {
+        const FHero * Hero = GetHeroes(Forgotten->Owner).Find(Forgotten->Type);
+        if((Hero != nullptr) && (Hero->Unit == Unit))
+        {
+            ChangeHeroes(Forgotten->Owner).Lose(Forgotten->Type);
+        }
+    }
     std::erase_if(Units, [Unit](const FUnit & Candidate) { return Candidate.Id == Unit; });
 }
 
@@ -418,7 +424,13 @@ bool FUnitSubsystem::IsValid() const
 
     const bool bHasAllTypes = std::all_of(Units.begin(), Units.end(),
         [this](const FUnit & Unit) { return static_cast<size_t>(ToIndex(Unit.Type)) < UnitTypes.size(); });
-    return !bHasDuplicateIds && !bHasDuplicateSlots && bHasAllTypes;
+
+    std::vector<FWizardId> Owners;
+    std::transform(AllHeroes.begin(), AllHeroes.end(), std::back_inserter(Owners), [](const FHeroesOfWizard & Heroes) { return Heroes.Wizard; });
+    std::sort(Owners.begin(), Owners.end());
+    const bool bHasValidOwners = std::all_of(Owners.begin(), Owners.end(), [](FWizardId Wizard) { return Wizard.IsValid(); })
+        && (std::adjacent_find(Owners.begin(), Owners.end()) == Owners.end());
+    return !bHasDuplicateIds && !bHasDuplicateSlots && bHasAllTypes && bHasValidOwners;
 }
 
 
@@ -426,14 +438,14 @@ void FUnitSubsystem::Serialize(FArchive & Archive)
 {
     Archive.Block("Units", 1, [&]
     {
-        Archive << Units << UpkeepPercents;
+        Archive << Units << AllHeroes << UpkeepPercents;
         Archive.Require(IsValid());
     });
 }
 
 
-std::unique_ptr<IUnits> CreateUnits(const FUnitTypeTable & UnitTypes, IWizards & Wizards, IHeroes & Heroes, IItems & Items, IRandom & Random,
+std::unique_ptr<IUnits> CreateUnits(const FUnitTypeTable & UnitTypes, IWizards & Wizards, IItems & Items, IRandom & Random,
     FIdGenerator & Ids, FGameEvents & Events, std::vector<FUnit> Units)
 {
-    return std::make_unique<FUnitSubsystem>(UnitTypes, Wizards, Heroes, Items, Random, Ids, Events, std::move(Units));
+    return std::make_unique<FUnitSubsystem>(UnitTypes, Wizards, Items, Random, Ids, Events, std::move(Units));
 }

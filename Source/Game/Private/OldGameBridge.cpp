@@ -293,16 +293,12 @@ void OldGameBridge::TakeOverGame()
         Session->SetSettings(ReadSettings());
         Session->GetWizards().TakeOver(ReadWizards());
         TakeOverItems();
-        Session->GetHeroes().Clear();
+        TakeOverUnits();
         for(const FWizardId Wizard : Session->GetWizards().GetAll())
         {
-            for(int Index = 0; Index < NUM_HERO_TYPES; Index++)
-            {
-                const EUnitType Type = static_cast<EUnitType>(Index);
-                Session->GetHeroes().Set(Wizard, Type, ReadHero(Wizard, Type));
-            }
+            Session->GetUnits().SetHeroes(Wizard, FHeroRoster());      // nothing of the game before
+            TakeOverHeroes(Wizard);
         }
-        TakeOverUnits();
         TakeOverTowns();
         Session->GetLairs().TakeOver(ReadLairs());
     }
@@ -579,7 +575,6 @@ std::unique_ptr<ISession> OldGameBridge::CreateSession(const FStaticData & Data,
     OldModules.Random = CreateRandom();
     OldModules.Wizards = CreateWizards();
     OldModules.Units = CreateUnits();
-    OldModules.Heroes = CreateHeroes();
     OldModules.Items = CreateItems();
     OldModules.RollFourPowers = RollFourPowers;
     OldModules.Spells = CreateSpells();

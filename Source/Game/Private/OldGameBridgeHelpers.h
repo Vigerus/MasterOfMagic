@@ -50,8 +50,9 @@ FCityId ToTownId(int Slot);
 void TakeOverTowns();           // after the units
 void RefreshTowns();            // the window, after the module has changed
 
-// In the module and in _HEROES2
-void ChangeHero(FWizardId Wizard, EUnitType Type, const FHero & Hero);
+constexpr int16_t GoneLevel = -20;           // in _HEROES2: in service, or lost for good
+void TakeOverHeroes(FWizardId Wizard);      // after the units
+void RefreshHeroes(FWizardId Wizard);       // the window, after the module has changed
 
 // In bytes from the start of an old table. None: the field is not in it.
 template<typename T>
