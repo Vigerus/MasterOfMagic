@@ -2979,9 +2979,6 @@ int16_t * city_population_row_fields;
 // WZD dseg:BF80
 int16_t m_city_no_buy;
 
-// WZD dseg:BF82
-int16_t * city_screen_required_buildings_list;
-
 // WZD dseg:BF84
 // drake178: CTY_EScrollDn_Label
 int16_t city_dn_button;

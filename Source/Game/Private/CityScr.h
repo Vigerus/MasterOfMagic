@@ -77,9 +77,6 @@ void Change_Home_City_Name_Popup(int16_t city_idx);
 // WZD o54p10
 void Draw_NameStartingCity_Background(void);
 
-// WZD o54p11
-void City_Screen_Required_Buildings_List(int16_t city_idx);
-
 // WZD o54p12
 void City_Screen_Draw_Garrison_Window(void);
 

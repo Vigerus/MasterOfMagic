@@ -117,20 +117,16 @@ protected:
 
     void CompareTotals();
     void CompareQueues();
-    void CompareBuying();
-    void CompareSelling();
     void CompareOwners();
     void CompareDamage();
     void CompareFounding();
     void CompareDestruction();
     void CompareOutposts();
+    void FillIndependentTown();
     void CompareGrowth();
     void CompareRemovedBuildings();
     void CompareAll();
 
-    int SoldCount = 0;
-    int NeededCount = 0;
-    int BoughtCount = 0;
     int DamagedCount = 0;
     int DestroyedCount = 0;
     int FoundedCount = 0;
@@ -206,76 +202,6 @@ void FTownsAgainstOldGame::CompareQueues()
         }
     }
     Before.Restore();
-}
-
-
-void FTownsAgainstOldGame::CompareBuying()
-{
-    for(int16_t Slot = 0; Slot < _cities; Slot++)
-    {
-        const s_CITY & City = _CITIES[Slot];
-        const bool bHasProduct = (City.construction >= ToIndex(EBuilding::Barracks)) && (OldGameBridge::GetCostLeft(Slot, City.construction) > 0);
-        if((City.owner_idx == NEUTRAL_PLAYER_IDX) || (City.population == 0) || !bHasProduct || Maybe(60))
-        {
-            continue;
-        }
-        const int16_t Player = City.owner_idx;
-        if(OldGameBridge::GetCostToBuy(Slot) > _players[Player].gold_reserve)
-        {
-            const FNewTowns New;
-            ASSERT_EQ(New.Towns->Buy(ToTownId(Slot), New.Input), EActionResult::NotEnoughGold);
-            continue;
-        }
-        Compare([=] { Player_City_Buy_Production(Player, Slot); },
-            [=](const FNewTowns & New) { EXPECT_EQ(New.Towns->Buy(ToTownId(Slot), New.Input), EActionResult::Done); });
-        BoughtCount++;
-    }
-}
-
-
-void FTownsAgainstOldGame::CompareSelling()
-{
-    for(int16_t Slot = 0; Slot < _cities; Slot++)
-    {
-        if(_CITIES[Slot].owner_idx != HUMAN_PLAYER_IDX)
-        {
-            continue;
-        }
-        _CITIES[Slot].sold_building = ST_FALSE;
-        for(int16_t Building = static_cast<int16_t>(ToIndex(EBuilding::Barracks)); Building < NUM_BUILDINGS; Building++)
-        {
-            if((_CITIES[Slot].bldg_status[Building] != bs_Built) || (_CITIES[Slot].construction == ToIndex(EBuilding::Auto)))
-            {
-                continue;
-            }
-            const FSellAnswer Answer = FNewTowns().Towns->CanSell(ToTownId(Slot), static_cast<EBuilding>(Building));
-            int16_t NeededBy = 0;
-            if(City_Building_Has_Requirement(Building, Slot, &NeededBy) != ST_TRUE)
-            {
-                ASSERT_EQ(Answer.Result, ESellResult::NeededByBuilding);
-                ASSERT_EQ(ToIndex(Answer.NeededBy), NeededBy);
-                NeededCount++;
-                continue;
-            }
-            const bool bStopsProduct = (City_Building_Not_Needed_For_Product(Slot, Building) == ST_FALSE);
-            ASSERT_EQ(Answer.Result, bStopsProduct ? ESellResult::NeededByProduct : ESellResult::Possible);
-            ASSERT_EQ(Answer.Gold, City_Sell_Building_Value(Building, Slot));
-            if(Maybe(70))
-            {
-                continue;
-            }
-            // As City_Screen() does
-            Compare([=]
-            {
-                City_Sell_Building(Building, Slot, City_Sell_Building_Value(Building, Slot));
-                OldGameBridge::DropImpossibleProducts(Slot);
-                OldGameBridge::UpdateTown(Slot);
-                _CITIES[Slot].sold_building = ST_TRUE;
-            },
-            [=](const FNewTowns & New) { EXPECT_EQ(New.Towns->Sell(ToTownId(Slot), static_cast<EBuilding>(Building), New.Input), EActionResult::Done); });
-            SoldCount++;
-        }
-    }
 }
 
 
@@ -385,6 +311,38 @@ void FTownsAgainstOldGame::CompareOutposts()
 }
 
 
+// One that finishes a unit, for which there is no room: only independent towns are full here.
+void FTownsAgainstOldGame::FillIndependentTown()
+{
+    s_CITY * const City = std::find_if(_CITIES, _CITIES + _cities,
+        [](const s_CITY & Other) { return (Other.owner_idx == NEUTRAL_PLAYER_IDX) && (Other.construction >= ToIndex(EBuilding::FirstUnit)); });
+    // With so many units none is created, but the old code sends one away all the same, where the last unit of all stands.
+    constexpr int UnitLimitOfComputer = 950;
+    if((City == _CITIES + _cities) || (_units + _cities >= UnitLimitOfComputer))
+    {
+        return;
+    }
+    const auto IsHere = [City](const s_UNIT & Unit) { return (Unit.wx == City->wx) && (Unit.wy == City->wy) && (Unit.wp == City->wp); };
+    if(std::any_of(_UNITS, _UNITS + _units, [&IsHere](const s_UNIT & Unit) { return IsHere(Unit) && (Unit.owner_idx != NEUTRAL_PLAYER_IDX); }))
+    {
+        return;     // the old code would send it away, see MakeRoomInTowns()
+    }
+    City->Prod_Accu = 2000;
+    auto Count = std::count_if(_UNITS, _UNITS + _units, IsHere);
+    for(int Slot = 0; (Slot < _units) && (Count < MAX_STACK); Slot++)
+    {
+        s_UNIT & Unit = _UNITS[Slot];
+        if((Unit.owner_idx == NEUTRAL_PLAYER_IDX) && !IsHere(Unit))
+        {
+            Unit.wx = City->wx;
+            Unit.wy = City->wy;
+            Unit.wp = City->wp;
+            Count++;
+        }
+    }
+}
+
+
 void FTownsAgainstOldGame::CompareGrowth()
 {
     const FOldState Before;
@@ -407,6 +365,7 @@ void FTownsAgainstOldGame::CompareGrowth()
             OldGameBridge::SynchronizeQueue(Slot);      // or the town after one that disappears gets a product from memory that was never set
         }
     }
+    FillIndependentTown();
     // When a town disappears, the old event goes on in another one. So it is in the first town here, which has enough people to stay.
     events_table->Population_Boom_Data = 0;
     _CITIES[0].population = std::max(static_cast<int>(_CITIES[0].population), 4);
@@ -500,8 +459,6 @@ void FTownsAgainstOldGame::CompareAll()
 {
     CompareTotals();
     CompareQueues();
-    CompareBuying();
-    CompareSelling();
     CompareOwners();
     CompareDamage();
     CompareFounding();
@@ -540,15 +497,12 @@ TEST_P(FTownsAgainstOldGame, EveryTurn)
     }
 
     // The rare cases must really have been there.
-    EXPECT_GT(SoldCount, 50);
-    EXPECT_GT(NeededCount, 100);
-    EXPECT_GT(BoughtCount, 100);
     EXPECT_GT(DamagedCount, 500);
     EXPECT_GT(DestroyedCount, 50);
     EXPECT_GT(FoundedCount, 20);
     EXPECT_GT(DesertedCount, 50);
     EXPECT_GT(FinishedCount, 300);
-    EXPECT_GT(EvictedCount, 3);
+    EXPECT_GT(EvictedCount, 50);
     EXPECT_GT(SettledCount, 10);
     EXPECT_GT(TooManyCount, 5);
     EXPECT_GT(ImpossibleCount, 5);

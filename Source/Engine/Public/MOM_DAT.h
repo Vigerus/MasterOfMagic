@@ -3319,9 +3319,6 @@ extern int16_t * city_population_row_fields;
 // WZD dseg:BF80
 extern int16_t m_city_no_buy;
 
-// WZD dseg:BF82
-extern int16_t * city_screen_required_buildings_list;
-
 // WZD dseg:BF84
 extern int16_t city_dn_button;
 

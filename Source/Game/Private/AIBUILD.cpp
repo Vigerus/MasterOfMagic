@@ -650,7 +650,7 @@ void AI_Player_City_Buy_Production(int16_t player_idx, int16_t city_idx)
     if(_players[player_idx].gold_reserve > cost_to_buy_product)
     {
 
-        Player_City_Buy_Production(player_idx, city_idx);
+        OldGameBridge::Buy(player_idx, city_idx);
 
     }
 

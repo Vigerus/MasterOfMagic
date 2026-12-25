@@ -83,12 +83,6 @@ YAY  _CITIES[city_idx].farmer_count=min_farmer_count;
     } while(0);                                                 \
 }
 
-#define CITIES_SOLD_BUILDING(_city_idx_,_sold_building_)  {         \
-    do {                                                            \
-        _CITIES[(_city_idx_)].sold_building = (_sold_building_);    \
-    } while(0);                                                     \
-}
-
 #define CITIES_CONSTRUCTION(_city_idx_,_construction_)  {       \
     do {                                                        \
         _CITIES[(_city_idx_)].construction = (_construction_);  \
