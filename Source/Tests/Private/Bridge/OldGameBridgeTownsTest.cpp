@@ -65,7 +65,7 @@ TEST_F(FOldGameBridgeTownsTest, KnowsTheCapitalsAlsoWithoutAFortress)
     {
         const s_FORTRESS & Old = _FORTRESSES[Player];
         const FMapPosition Position{{Old.wx, Old.wy}, static_cast<EPlane>(static_cast<int>(Old.wp))};
-        const FCapital Expected{OldGameBridge::ToWizardId(static_cast<int>(Player)), Position, static_cast<ERace>(_players[Player].capital_race), Player != 1};
+        const FCapital Expected{OldGameBridge::ToWizardId(static_cast<int>(Player)), Position, static_cast<ERace>(static_cast<int>(_players[Player].capital_race)), Player != 1};
         EXPECT_EQ(Capitals[Player], Expected) << "player " << Player;
     }
 }

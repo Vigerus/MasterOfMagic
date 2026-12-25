@@ -12,6 +12,7 @@
 
 #include "CITYCALC.h"
 #include "CityQueue.h"
+#include "OldGameBridgeHelpers.h"
 #include "OldGameUnits.h"
 #include "ProdScr.h"
 #include "Terrain.h"
@@ -87,7 +88,7 @@ void FOldState::Restore() const
 
 FCityId ToTownId(int Slot)
 {
-    return FCityId(static_cast<uint32_t>(Slot + 1));
+    return OldGameBridge::ToTownId(Slot);
 }
 
 

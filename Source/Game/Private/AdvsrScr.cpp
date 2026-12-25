@@ -24,6 +24,7 @@
 #include "Explore.h"
 #include "MainScr_Maps.h"
 #include "MOM_SCR.h"
+#include "OldGameBridge.h"
 #include "REPORT.h"
 #include "Spellbook.h"
 #include "Surveyor.h"
@@ -1517,7 +1518,7 @@ void Grand_Vizier_Window(void)
     if(grand_vizier != ST_FALSE)
     {
 
-        grand_vizier = ST_FALSE;
+        OldGameBridge::SetGrandVizier(false);
 
     }
     else
@@ -1526,7 +1527,7 @@ void Grand_Vizier_Window(void)
         if(Confirmation_Box(aDoYouWishToAllowThe) == ST_TRUE)
         {
 
-            grand_vizier = ST_TRUE;
+            OldGameBridge::SetGrandVizier(true);
 
         }
 

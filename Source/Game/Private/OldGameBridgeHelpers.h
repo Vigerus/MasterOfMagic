@@ -2,7 +2,10 @@
 #define GAME_OLD_GAME_BRIDGE_HELPERS_H
 
 #include <cassert>
+#include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <optional>
 
 #include "OldGameBridge.h"
 #include "ISession.h"
@@ -42,8 +45,25 @@ FUnitId ToUnitId(int Slot);
 void TakeOverUnits();           // after the items
 void RefreshUnits();            // the window, after the module has changed
 
+// Slot in _CITIES. No ID for a slot without a town.
+FCityId ToTownId(int Slot);
+void TakeOverTowns();           // after the units
+void RefreshTowns();            // the window, after the module has changed
+
 // In the module and in _HEROES2
 void ChangeHero(FWizardId Wizard, EUnitType Type, const FHero & Hero);
+
+// In bytes from the start of an old table. None: the field is not in it.
+template<typename T>
+std::optional<size_t> FindOffset(const void * Field, const T * Table, size_t Count)
+{
+    const std::less<const void *> IsBefore;
+    if((Table == nullptr) || IsBefore(Field, Table) || !IsBefore(Field, Table + Count))
+    {
+        return std::nullopt;
+    }
+    return static_cast<size_t>(static_cast<const char *>(Field) - reinterpret_cast<const char *>(Table));
+}
 
 // For methods of a new interface that have no old function behind them
 template<typename T>
