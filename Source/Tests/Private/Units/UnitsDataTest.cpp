@@ -112,6 +112,7 @@ TEST_F(FUnitsTest, ThereIsALimitForUnits)
     {
         ASSERT_TRUE(Units->Create(NewUnit, None).has_value());
     }
+    EXPECT_EQ(Units->GetCount(), 1000);
     EXPECT_FALSE(Units->Create(NewUnit, None).has_value());
     EXPECT_FALSE(Units->Hire(Merlin, Bard, Home).has_value());
     EXPECT_EQ(Heroes.Get(Merlin, Bard).State, EHeroState::Free);

@@ -418,7 +418,9 @@ TEST_F(FTownsTest, SellingChangesTheQueue)
     EXPECT_EQ(Get(Town).Product, FProduct::Make(EBuilding::Bank));
     EXPECT_EQ(Get(Town).Output.Upkeep, 0);
     EXPECT_EQ(Towns->Sell(Town, EBuilding::Smithy, Input), EActionResult::NotPossible);
-    Towns->ForgetRemovedBuildings();
+    Towns->AllowSelling(Raven);
+    EXPECT_EQ(Towns->Sell(Town, EBuilding::Smithy, Input), EActionResult::NotPossible);
+    Towns->AllowSelling(Merlin);
     EXPECT_EQ(Towns->Sell(Town, EBuilding::Smithy, Input), EActionResult::Done);
     EXPECT_EQ(Towns->Sell(FCityId(999), EBuilding::Smithy, Input), EActionResult::NotPossible);
 }
@@ -503,7 +505,7 @@ TEST_F(FTownsTest, WithoutPeopleTheTownIsGone)
 }
 
 
-// A person is told, and the queue changes at the end of the turn. A computer player has to choose again.
+// A person is told, and the queue changes afterwards. A computer player has to choose again.
 TEST_F(FTownsTest, DamageCanStopTheProduct)
 {
     const std::vector<FProduct> Queue = {FProduct::Make(EBuilding::Temple), FProduct::Make(EBuilding::Bank), TradeGoods};
@@ -527,6 +529,9 @@ TEST_F(FTownsTest, DamageCanStopTheProduct)
     EXPECT_TRUE(Towns->GetUndecided(Merlin).empty());
 
     Towns->ForgetRemovedBuildings();
+    EXPECT_EQ(Get(Town).Product, Queue[0]);
+    EXPECT_EQ(Get(Town).Queue, Queue);
+    Towns->DropImpossibleProducts(Town, Input);
     EXPECT_EQ(Get(Town).Product, Queue[1]);
     EXPECT_EQ(Get(Town).Queue, (std::vector{Queue[1], Queue[2]}));
 }
@@ -557,12 +562,14 @@ TEST_F(FTownsTest, DamageAndEveryLeader)
         EXPECT_EQ(GetReportKinds(), std::vector{EKind::ProductImpossible});
         EXPECT_EQ(Get(Queued).Product, Queue[0]);
         Towns->ForgetRemovedBuildings();
+        Towns->DropImpossibleProducts(Queued, Input);
         EXPECT_EQ(Get(Queued).Queue, (std::vector{Queue[1], Queue[2]}));
 
         const FCityId WithoutQueue = Hit(Leader, {});
         EXPECT_EQ(GetReportKinds(), std::vector{EKind::ProductImpossible});
         EXPECT_EQ(Get(WithoutQueue).Product, Queue[0]);
         Towns->ForgetRemovedBuildings();
+        Towns->DropImpossibleProducts(WithoutQueue, Input);
         EXPECT_EQ(Get(WithoutQueue).Product, Housing);
     }
     for(const std::vector<FProduct> & Given : {Queue, std::vector<FProduct>()})

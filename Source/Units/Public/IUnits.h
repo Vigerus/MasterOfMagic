@@ -175,6 +175,7 @@ public:
     virtual const FUnit * Find(FUnitId Unit) const = 0;
     // In the order they were created
     virtual std::vector<FUnitId> GetAll() const = 0;
+    virtual int GetCount() const = 0;                                                   // for the limits. The old code also counts the dead of this turn.
     virtual std::vector<FUnitId> GetAt(FMapPosition Position) const = 0;                // units in a tower are on both planes
     virtual int CountAt(FMapPosition Position, FWizardId Wizard) const = 0;
 

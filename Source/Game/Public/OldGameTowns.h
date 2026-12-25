@@ -49,6 +49,9 @@ void Buy(int Player, int Slot);                     // the current product. Play
 FSellAnswer CanSell(int Slot, int Building);        // does not say when one was sold in this turn already
 void Sell(int Slot, int Building);                  // also what the town earns, as UpdateTown(), and that it has sold one in this turn
 
+// At the end of a turn, for all towns: forgets the buildings that were removed in it. The towns of the current player may sell one again.
+void ForgetRemovedBuildings();
+
 } // namespace OldGameBridge
 
 #endif // GAME_OLD_GAME_TOWNS_H

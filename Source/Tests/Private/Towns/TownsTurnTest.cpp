@@ -20,7 +20,8 @@ protected:
     void Grow()
     {
         Reports.clear();
-        Towns->Grow(Input, {.AfterTown = [this](FCityId Town) { Visited.push_back(Town); }, .HasNoRoom = {}});
+        Towns->Grow(Input, {.AfterTown = [this](FCityId Town) { Visited.push_back(Town); }, .HasNoRoom = {},
+            .ChooseProduct = [this](FCityId Town) { Choosing.push_back(Town); }, .TownIsGone = [this](const FTown & Town) { Gone.push_back(Town); }});
     }
 
     // Finishes in the next turn
@@ -36,6 +37,8 @@ protected:
     }
 
     std::vector<FCityId> Visited;
+    std::vector<FCityId> Choosing;
+    std::vector<FTown> Gone;
 };
 
 } // namespace
@@ -528,7 +531,7 @@ TEST_F(FTownsTurnTest, AFullTownSaysAtOnceWhoHasToGo)
     };
     std::vector<FCall> Calls;
     Towns->Grow(Input, {.AfterTown = [&](FCityId Town) { Calls.push_back({Town, FUnitId(), Units.Units.size()}); },
-        .HasNoRoom = [&](FUnitId Unit) { Calls.push_back({FCityId(), Unit, Units.Units.size()}); }});
+        .HasNoRoom = [&](FUnitId Unit) { Calls.push_back({FCityId(), Unit, Units.Units.size()}); }, .ChooseProduct = {}, .TownIsGone = {}});
     EXPECT_EQ(Calls, (std::vector<FCall>{{FCityId(), Weakest, CountBefore + 1}, {Full, FUnitId(), CountBefore + 1}, {WithRoom, FUnitId(), CountBefore + 2},
         {Builder, FUnitId(), CountBefore + 2}}));
     EXPECT_TRUE(Units.Removed.empty());
@@ -542,7 +545,7 @@ TEST_F(FTownsTurnTest, WithoutANewUnitNobodyHasToGo)
     Units.Add(Soldier, Merlin, Home);
     Units.Add(Soldier, Merlin, Home);
     AddWithProduct(FProduct::Make(Ship));
-    Towns->Grow(Input, {.AfterTown = {}, .HasNoRoom = [](FUnitId) { ADD_FAILURE() << "no unit was created"; }});
+    Towns->Grow(Input, {.AfterTown = {}, .HasNoRoom = [](FUnitId) { ADD_FAILURE() << "no unit was created"; }, .ChooseProduct = {}, .TownIsGone = {}});
     EXPECT_EQ(Units.Asked.size(), 1U);
 }
 
@@ -565,7 +568,8 @@ TEST_F(FTownsTurnTest, AnAbandonedPlaceCanBeTooFull)
     const FUnitId Weakest = Units.Add(Soldier, Merlin, Home);
     const FCityId Empty = AddWithProduct(FProduct::Make(Settlers), 1);
     std::vector<FUnitId> Leaving;
-    Towns->Grow(Input, {.AfterTown = {}, .HasNoRoom = [&](FUnitId Unit) { Leaving.push_back(Unit); EXPECT_EQ(Towns->Find(Empty), nullptr); }});
+    Towns->Grow(Input, {.AfterTown = {}, .HasNoRoom = [&](FUnitId Unit) { Leaving.push_back(Unit); EXPECT_EQ(Towns->Find(Empty), nullptr); },
+        .ChooseProduct = {}, .TownIsGone = {}});
     EXPECT_EQ(Leaving, std::vector{Weakest});
 }
 
@@ -583,6 +587,107 @@ TEST_F(FTownsTurnTest, TooManyUnits)
     EXPECT_EQ(Reports[0].Product, FProduct::Make(Ship));
     EXPECT_EQ(Get(Town).Production, 0);
     EXPECT_EQ(Get(Town).Product, TradeGoods);       // not repeated
+}
+
+
+// Units that died in this turn count, too: the limit is on what the module of the units says.
+TEST_F(FTownsTurnTest, TooManyUnitsWithTheDead)
+{
+    Units.DeadCount = 998;
+    AddWithProduct(FProduct::Make(Ship));
+    Grow();
+    ASSERT_EQ(GetReportKinds(), std::vector{EKind::ProductFinished});
+    EXPECT_EQ(Units.GetCount(), 999);
+
+    const FCityId Town = AddWithProduct(FProduct::Make(Ship), 5, FarAway);
+    Grow();
+    ASSERT_EQ(GetReportKinds(), std::vector{EKind::TooManyUnits});
+    EXPECT_EQ(Reports[0].Town, Town);
+    EXPECT_EQ(Units.Units.size(), 1U);
+}
+
+
+TEST_F(FTownsTurnTest, OnlyTheGrandVizierIsAskedForAProduct)
+{
+    const FCityId Chooser = Add(5, Home, [](FTown & Edited) { Edited.Product = FProduct{FProduct::EKind::Undecided}; });
+    const FCityId Finishing = AddWithProduct(FProduct::Make(EBuilding::Smithy), 5, FarAway);
+    const FCityId Trading = Add(5, OnMyrror);
+    for(const ETownLeader Leader : {ETownLeader::Person, ETownLeader::Computer})
+    {
+        Towns->SetLeader(Merlin, Leader);
+        Grow();
+        EXPECT_TRUE(Choosing.empty());
+    }
+    Towns->SetLeader(Merlin, ETownLeader::PersonWithVizier);
+    Edit(Finishing, [](FTown & Edited)
+    {
+        Edited.Product = FProduct::Make(EBuilding::Bank);
+        Edited.Production = 5000;
+        Edited.Queue.clear();
+    });
+    Edit(Trading, [](FTown & Edited) { Edited.Product = TradeGoods; Edited.Queue.clear(); });
+    Visited.clear();
+    Grow();
+    EXPECT_EQ(Choosing, (std::vector{Chooser, Finishing}));
+    EXPECT_EQ(Visited.size(), 3U);
+}
+
+
+TEST_F(FTownsTurnTest, TheVizierChoosesBeforeTheEnchantments)
+{
+    Towns->SetLeader(Merlin, ETownLeader::PersonWithVizier);
+    const FCityId Town = Add(5, Home, [](FTown & Edited) { Edited.Product = FProduct{FProduct::EKind::Undecided}; });
+    const FProduct Smithy = FProduct::Make(EBuilding::Smithy);
+    int Count = 0;
+    Towns->Grow(Input, {.AfterTown = [&](FCityId After) { EXPECT_EQ(Get(After).Product, Smithy); Count++; }, .HasNoRoom = {},
+        .ChooseProduct = [&](FCityId Asked) { Edit(Asked, [&](FTown & Edited) { Edited.Product = Smithy; }); Count++; }, .TownIsGone = {}});
+    EXPECT_EQ(Count, 2);
+    EXPECT_EQ(Get(Town).Product, Smithy);
+}
+
+
+// Original bug: the next town has not had its turn yet, but has to choose.
+TEST_F(FTownsTurnTest, WhenAllHaveLeftTheVizierLooksAtTheNextTown)
+{
+    Towns->SetLeader(Merlin, ETownLeader::PersonWithVizier);
+    const FCityId Empty = AddWithProduct(FProduct::Make(Settlers), 1);
+    const FCityId Next = AddWithProduct(FProduct::Make(EBuilding::Smithy), 5, FarAway);
+    Grow();
+    EXPECT_EQ(Towns->Find(Empty), nullptr);
+    EXPECT_EQ(Choosing, std::vector{Next});
+
+    // And when there is no next one
+    Edit(Next, [](FTown & Edited) { Edited.Population = 1; Edited.Product = FProduct::Make(Settlers); Edited.Production = 90; Edited.Queue.clear(); });
+    Choosing.clear();
+    Visited.clear();
+    Grow();
+    EXPECT_TRUE(Towns->GetAll().empty());
+    EXPECT_TRUE(Choosing.empty());
+    EXPECT_TRUE(Visited.empty());
+}
+
+
+TEST_F(FTownsTurnTest, WhoeverIsGoneIsNamed)
+{
+    const FCityId Deserted = Add(0, Home, [](FTown & Edited) { Edited.Growth = 0; Edited.Name = "Exeter"; });
+    Add(5, OnMyrror);       // is skipped after the outpost
+    const FCityId Emptied = AddWithProduct(FProduct::Make(Settlers), 1, FarAway);
+    const size_t UnitCount = Units.Units.size();
+    std::vector<FTown> Seen;
+    Towns->Grow(Input, {.AfterTown = {}, .HasNoRoom = {}, .ChooseProduct = {}, .TownIsGone = [&](const FTown & Town)
+    {
+        EXPECT_EQ(Towns->Find(Town.Id), nullptr);
+        Seen.push_back(Town);
+    }});
+    ASSERT_EQ(Seen.size(), 2U);
+    EXPECT_EQ(Seen[0].Id, Deserted);
+    EXPECT_EQ(Seen[0].Name, "Exeter");
+    EXPECT_EQ(Seen[0].Position, Home);
+    EXPECT_EQ(Seen[1].Id, Emptied);
+    EXPECT_EQ(Seen[1].Position, FarAway);
+    EXPECT_EQ(Seen[1].Owner, Merlin);
+    EXPECT_EQ(Seen[1].Population, 0);
+    EXPECT_EQ(Units.Units.size(), UnitCount + 1);
 }
 
 
@@ -638,7 +743,7 @@ TEST_F(FTownsTurnTest, AfterTownMayDestroyTheTown)
         }
         Visited.push_back(Town);
     };
-    Towns->Grow(Input, {.AfterTown = DestroyFirst, .HasNoRoom = {}});
+    Towns->Grow(Input, {.AfterTown = DestroyFirst, .HasNoRoom = {}, .ChooseProduct = {}, .TownIsGone = {}});
     EXPECT_EQ(Towns->GetAll(), (std::vector{Second, Third}));
     EXPECT_EQ(Visited.size(), 2U);
     EXPECT_EQ(Get(Second).Growth, 3);
@@ -657,6 +762,6 @@ TEST_F(FTownsTurnTest, WhatWasReplacedStandsAgain)
     EXPECT_EQ(GetState(Town, EBuilding::Shrine), EBuildingState::Built);
     EXPECT_EQ(GetState(Town, EBuilding::Temple), EBuildingState::NotBuilt);
     EXPECT_EQ(GetState(Town, EBuilding::Smithy), EBuildingState::NotBuilt);
-    EXPECT_FALSE(Get(Town).bHasSoldBuilding);
+    EXPECT_TRUE(Get(Town).bHasSoldBuilding);
     EXPECT_EQ(Get(Town).Product, FProduct::Make(EBuilding::Bank));
 }

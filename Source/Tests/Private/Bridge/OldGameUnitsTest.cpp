@@ -380,8 +380,14 @@ TEST(FOldGameUnits, ADeadUnitIsGoneAndItsSlotStays)
     Seen.erase(Seen.begin() + Killed);
     Expected.erase(Expected.begin() + Killed);
     EXPECT_EQ(Seen, Expected);
+    // The old limits count its slot.
+    const std::unique_ptr<IUnits> Units = OldGameBridge::CreateUnits();
+    EXPECT_EQ(Units->GetCount(), _units);
+    EXPECT_EQ(CountInModule(), static_cast<size_t>(_units - 1));
 
     Delete_Dead_Units();
+    EXPECT_EQ(Units->GetCount(), _units);
+    EXPECT_EQ(CountInModule(), static_cast<size_t>(_units));
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
     EXPECT_EQ(LookAtSlots(), Expected);
     EXPECT_EQ(GetGear(Person, static_cast<int16_t>(PersonsHero - 1)).unit_idx, PersonsHero - 1);

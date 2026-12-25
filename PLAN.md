@@ -62,14 +62,13 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 |---|---|
 | [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md), [World](Source/World/CLAUDE.md) (lairs) | connected |
 | [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, lost units, hiring heroes, mercenaries and Chaos Channels come from the module, the rest is still calculated by the old code |
-| [Towns](Source/Towns/CLAUDE.md) | connected: owns `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race`, which are windows now. What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, its queue, buying and selling, and what a wizard gets from his towns, come from the module, the other rules still from the old functions. Tasks 10 and 11 replace them |
+| [Towns](Source/Towns/CLAUDE.md) | connected: owns `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race`, which are windows now. What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, its queue, buying and selling, what is forgotten at the end of a turn, and what a wizard gets from his towns, come from the module, the other rules still from the old functions. Tasks 10b and 11 replace them |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
 **The next tasks, in this order.** One is started when the one before is merged. The later ones may be cut again. For all of them: the tests pass with gcc and clang, the recorded games, the 40-turn games and the tactical battles are the same as before, no new warnings, documents up to date.
 
 | # | Task | Done when |
 |---|---|---|
-| 10 | **Towns: the end of the turn.** The whole turn of the towns is recorded first, for 10b too | the recordings are there, `All_City_Removed_Buildings` is gone, `ITowns` and `IUnits` have what 10b needs |
 | 10b | **Towns: growth and finished products** | `ITowns::Grow` is connected, `Apply_City_Changes` keeps only the enchantments, `City_Apply_Production`, `CityQueue.cpp` and what only they use are gone |
 | 10c | **Towns: outposts.** Waits for Łukasz (below) | `All_Outpost_Population_Growth` is gone |
 | 11 | **Towns: founding, conquering, destroying** | `Create_Outpost`, `Change_City_Ownership`, `Destroy_City` and `Apply_Damage_To_City` keep only what is not about the town |

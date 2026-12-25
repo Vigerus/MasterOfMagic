@@ -122,6 +122,8 @@ public:
         return Result;
     }
 
+    int GetCount() const override { return static_cast<int>(Units.size()) + DeadCount; }
+
     // As the real one: units in a tower are on both planes
     std::vector<FUnitId> GetAt(FMapPosition Position) const override
     {
@@ -146,6 +148,7 @@ public:
     std::vector<FNewUnit> Asked;
     std::vector<FUnitId> Removed;
     int StackLimit = 9;
+    int DeadCount = 0;          // of this turn, which only count for the limit
     bool bIsFull = false;
 };
 

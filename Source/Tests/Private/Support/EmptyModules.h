@@ -52,6 +52,7 @@ public:
 
     const FUnit * Find(FUnitId) const override { return nullptr; }
     std::vector<FUnitId> GetAll() const override { return {}; }
+    int GetCount() const override { return 0; }
     std::vector<FUnitId> GetAt(FMapPosition) const override { return {}; }
     int CountAt(FMapPosition, FWizardId) const override { return 0; }
 

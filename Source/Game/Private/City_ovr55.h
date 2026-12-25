@@ -101,7 +101,6 @@ void City_Screen_Add_Fields_Population_Row(int16_t city_idx, int16_t xstart, int
 void City_Screen_Garrison_Window_Picture_Coords(int16_t stack_idx, int16_t * x1, int16_t * y1, int16_t * x2, int16_t * y2);
 
 // WZD o55p33
-void All_City_Removed_Buildings(void);
 
 // WZD o55p36
 int16_t City_Enchantment_HelpIdx(int16_t city_enchantment_idx);

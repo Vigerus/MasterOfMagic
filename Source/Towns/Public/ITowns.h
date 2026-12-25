@@ -178,8 +178,10 @@ enum class ETownLeader
 // What Grow() leaves to others, at the moment it happens. Each may be empty.
 struct FTownTurnCalls
 {
-    std::function<void(FCityId)> AfterTown;     // its enchantments, which belong to Spells, and the choice of a new product
-    std::function<void(FUnitId)> HasNoRoom;     // a new unit has filled the town, and this one has to leave
+    std::function<void(FCityId)> AfterTown;             // its enchantments, which belong to Spells
+    std::function<void(FUnitId)> HasNoRoom;             // a new unit has filled the town, and this one has to leave
+    std::function<void(FCityId)> ChooseProduct;         // the Grand Vizier leads this town, and it is Undecided. Can be an outpost, after settlers have emptied the town before it.
+    std::function<void(const FTown &)> TownIsGone;      // deserted, or emptied by settlers. As it was at the end, its ID is no longer found.
 };
 
 // All towns and outposts.
@@ -245,7 +247,10 @@ public:
     // Population and products of each town, one after the other. Removes no unit: only World knows whether there is room nearby.
     virtual void Grow(const FTownInput & Input, const FTownTurnCalls & Calls) = 0;
     virtual void Update(FCityId Town, const FTownInput & Input) = 0;    // FTown::Output
-    virtual void ForgetRemovedBuildings() = 0;                          // at the end of the turn
+    // At the end of the turn: what they had replaced stands again. Queues stay as they are: after ProductImpossible the person is told first,
+    // and whoever tells him calls DropImpossibleProducts().
+    virtual void ForgetRemovedBuildings() = 0;
+    virtual void AllowSelling(FWizardId Wizard) = 0;                    // his towns may sell a building again
 
     // Towns whose product is FProduct::EKind::Undecided
     virtual std::vector<FCityId> GetUndecided(FWizardId Wizard) const = 0;
