@@ -415,8 +415,6 @@ void Hire_Hero_Popup_Draw(void)
     if(GUI_InHeroNaming == ST_TRUE)
     {
         Set_Font_Style(4, 4, 4, 4);
-        // BACKGRND.LBX, 33  OUTNAME  outpost name backg
-        outpost_name_background_seg = LBX_Reload_Next("BACKGRND", 33, g_graphics_cache_seg);
         Draw((window_x + 29), (window_y + 55), outpost_name_background_seg);
         Print_Centered((window_x + 104), (window_y + 61), cnst_Hire_Msg_6);
         Reset_Animation_Frame(red_button_seg);
@@ -643,6 +641,9 @@ int16_t Hire_Hero_Popup(int16_t hero_slot_idx, int16_t unit_type_idx, int16_t hi
             Play_Left_Click();
 
             GUI_InHeroNaming = ST_TRUE;
+
+            // BACKGRND.LBX, 33  OUTNAME  outpost name backg
+            outpost_name_background_seg = LBX_Reload_Next("BACKGRND", 33, g_graphics_cache_seg);
 
             OldGameBridge::SetHeroGone(HUMAN_PLAYER_IDX, unit_type_idx);
 

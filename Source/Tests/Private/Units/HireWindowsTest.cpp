@@ -113,3 +113,20 @@ TEST(FHireWindows, SamePicturesAndWorldAsBefore)
     }
     CheckExpectedText("HireWindows", Text);
 }
+
+// The window for the name loaded its background in every frame, until the memory was used up.
+TEST(FHireWindows, WindowForTheNameCanStayOpen)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    StartWorld();
+    _turn = 100;
+    DBG_trigger_offer_hero = ST_TRUE;
+    Set_Random_Seed(4711);
+    Set_Stack_Garbage_Seed(FindHarmlessGarbage());
+
+    const int UnitCount = _units;
+    constexpr int ManyFrames = 250;
+    const std::string Pictures = FOldGame::UseWindows([] { Determine_Offer(); }, {Hire}, ManyFrames);
+    EXPECT_FALSE(Pictures.empty());
+    EXPECT_EQ(_units, UnitCount + 1);
+}
