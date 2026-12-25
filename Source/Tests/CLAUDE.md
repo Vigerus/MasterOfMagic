@@ -33,6 +33,17 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 
 `Bridge/OldGameBridgeTest.cpp` has an example. Old functions that open windows need a person: `FOldGame::UseWindows()` gives them keys and clicks and notes down every picture (`World/LairWindowsTest.cpp`). `random.h` turns `Random(...)` into a macro, so do not call a variable `Random` in a test that includes it.
 
+## Recording windows
+
+`FOldGame::UseWindows()` waits until a picture stands still. The window of a town never does, so give it a number of frames as the third parameter: it notes down the picture and gives the next input every so many frames. 16 are enough, with 8 a question is not there yet after a click. `Towns/TownWindowsTest.cpp` has examples.
+
+- What moves has to start the same each time: animations, the pointer, the palette from which shadows are mixed. See `ResetScreen()` there.
+- When turns follow, load the snapshot with `LoadSave()`. `RestoreSnapshot()` leaves the state of the computer players as it is.
+- With a folder in `MAGIC_SAVE_PICTURES` in the environment, every picture is written there as a BMP file. Look at them: a click that has hit nothing gives a picture, too. Never commit them.
+- Check the effect as well (gold, queue, buildings), not only the pictures.
+
+The expected files `TownWindows*.txt` come from the old code, before Towns was connected. When such a test fails, the new code is wrong: do not write them again.
+
 ## Rules
 
 - Every converted subsystem is tested here in the same step.

@@ -1,0 +1,178 @@
+== bought
+picture 391506e97d957302
+picture f74c6325a399865a
+picture 4651d9dc39f2d3d8
+town Exeter owner 0 population 8 farmers 4 sold 0 gold 2760 units 2
+product 16 production 60 queue 2
+earns food 10 production 13 gold 22-5 mana 11 research 0
+buildings 3:1 8:1 22:1 26:1 29:1 32:1
+turn
+town Exeter owner 0 population 8 farmers 4 sold 0 gold 16 units 2
+product 2 production 0 queue 2
+earns food 10 production 13 gold 22-6 mana 11 research 2
+buildings 3:1 8:1 16:1 22:1 26:1 29:1 32:1
+turn
+town Exeter owner 0 population 8 farmers 4 sold 0 gold 15 units 2
+product 2 production 0 queue 2
+earns food 10 production 13 gold 22-6 mana 11 research 2
+buildings 3:1 8:1 16:1 22:1 26:1 29:1 32:1
+turn 5 random 198478005 units 19 cities 11
+wizard 0 gold 15 mana 17 fame 0 skill 398
+wizard 1 gold 24 mana 0 fame 0 skill 406
+wizard 2 gold 28 mana 0 fame 0 skill 583
+wizard 3 gold 120 mana 7 fame 0 skill 421
+wizard 4 gold 25 mana 2 fame 0 skill 493
+heroes c055c73b97d7663a
+counts 2d3c3818eb9cd5bb
+wizards 6bf82e0f7ecd4382
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities 4441e9f8c88b42b1
+units 21617cfc34062360
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 52c3ed6079e1f141
+== a queue
+picture ce1edb4e9620e728
+picture 0b1dfd48bd937c73
+picture 642413b9e39c7c5f
+picture 7d436089d9b170a7
+picture 874a71b3bf8f4d8e
+town Exeter owner 0 population 8 farmers 4 sold 0 gold 3000 units 2
+product 16 production 58 queue 16 23 4 2
+earns food 10 production 13 gold 22-5 mana 11 research 0
+buildings 3:1 8:1 22:1 26:1 29:1 32:1
+turn
+town Exeter owner 0 population 8 farmers 4 sold 0 gold 16 units 2
+product 23 production 0 queue 23 4 2
+earns food 10 production 13 gold 22-6 mana 11 research 2
+buildings 3:1 8:1 16:1 22:1 26:1 29:1 32:1
+turn
+town Exeter owner 0 population 8 farmers 4 sold 0 gold 15 units 2
+product 23 production 13 queue 23 4 2
+earns food 10 production 13 gold 22-6 mana 11 research 2
+buildings 3:1 8:1 16:1 22:1 26:1 29:1 32:1
+turn 5 random 198478005 units 19 cities 11
+wizard 0 gold 15 mana 17 fame 0 skill 398
+wizard 1 gold 24 mana 0 fame 0 skill 406
+wizard 2 gold 28 mana 0 fame 0 skill 583
+wizard 3 gold 120 mana 7 fame 0 skill 421
+wizard 4 gold 25 mana 2 fame 0 skill 493
+heroes c055c73b97d7663a
+counts 2d3c3818eb9cd5bb
+wizards 6bf82e0f7ecd4382
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities 533a5a156c371c55
+units 21617cfc34062360
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest b65ab202875274a8
+== units, over and over
+picture 391506e97d957302
+picture 7eba51d3beddfadf
+picture f7047dc377458917
+picture e79a4b17e4eb0b55
+picture 9263982092543e8b
+picture 406616cffd39a4b3
+picture ea8196063735ce02
+town Exeter owner 0 population 8 farmers 4 sold 0 gold 3000 units 2
+product 204 production 0 queue 204 99
+earns food 10 production 13 gold 22-5 mana 11 research 0
+buildings 3:1 8:1 22:1 26:1 29:1 32:1
+turn
+town Exeter owner 0 population 8 farmers 4 sold 0 gold 16 units 3
+product 204 production 0 queue 204 99
+earns food 10 production 13 gold 22-5 mana 11 research 0
+buildings 3:1 8:1 22:1 26:1 29:1 32:1
+turn
+town Exeter owner 0 population 8 farmers 4 sold 0 gold 16 units 3
+product 204 production 0 queue 204 99
+earns food 10 production 13 gold 22-5 mana 11 research 0
+buildings 3:1 8:1 22:1 26:1 29:1 32:1
+turn
+town Exeter owner 0 population 8 farmers 4 sold 0 gold 16 units 3
+product 204 production 0 queue 204 99
+earns food 10 production 13 gold 22-5 mana 11 research 0
+buildings 3:1 8:1 22:1 26:1 29:1 32:1
+turn 6 random 1161518993 units 22 cities 11
+wizard 0 gold 16 mana 21 fame 0 skill 402
+wizard 1 gold 21 mana 11 fame 0 skill 411
+wizard 2 gold 27 mana 0 fame 0 skill 589
+wizard 3 gold 129 mana 16 fame 0 skill 429
+wizard 4 gold 34 mana 0 fame 0 skill 499
+heroes c055c73b97d7663a
+counts 234a8866ada5a095
+wizards 95c501558a84cd5a
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities a71ecdccb8ebb4e6
+units 5fea3133832f12b7
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest 662e4f958def6e67
+== sold
+picture 391506e97d957302
+picture 200faa7d683b3d3f
+picture 575a6acc0b8f459a
+town Exeter owner 0 population 8 farmers 4 sold 1 gold 3013 units 2
+product 16 production 0 queue 16 2
+earns food 8 production 13 gold 22-4 mana 11 research 0
+buildings 3:1 8:1 22:1 26:1 29:2 32:1
+turn
+town Exeter owner 0 population 8 farmers 4 sold 0 gold 18 units 0
+product 16 production 13 queue 16 2
+earns food 8 production 13 gold 22-4 mana 11 research 0
+buildings 3:1 8:1 22:1 26:1 32:1
+turn 4 random 3965937328 units 17 cities 11
+wizard 0 gold 18 mana 13 fame 0 skill 394
+wizard 1 gold 15 mana 6 fame 0 skill 401
+wizard 2 gold 30 mana 0 fame 0 skill 577
+wizard 3 gold 111 mana 17 fame 0 skill 413
+wizard 4 gold 115 mana 7 fame 0 skill 487
+heroes 42d3b8ad1607bc2f
+counts 14034fbb65e93f88
+wizards 0629937aa8f0fc61
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 2279d767652a1c03
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 3524e52e7bef6267
+cities 1d8fa52347d6c905
+units a419c586375500be
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest f1dcfa9949792872
