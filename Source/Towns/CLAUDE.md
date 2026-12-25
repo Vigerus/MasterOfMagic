@@ -43,8 +43,7 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 | `GetRebels` | done |
 | `GetMaximumPopulation`, `GetMinimumFarmers`, `GetPopulationGrowth` | done. What is left is only for the windows with the details, and outposts: `CITYCALC.cpp`: `City_Food_Terrain`, `City_Food_WildGame` |
 | which squares, and which are shared | `CITYCALC.cpp`: `Get_Useable_City_Area`, `Reset_City_Area_Bitfields`, `City_Area_Square_Is_Shared` |
-| `GetTotals` | `CITYCALC.cpp`: `Player_Resource_Income_Total`, only the towns. See `ReadGoldIncomeInput()` and `ReadPowerInput()` in the bridge |
-| `GetEnchantmentUpkeep` | `CITYCALC.cpp`: `Player_City_Enchantments_Upkeep` for all towns; the costs are in `city_enchantment_upkeep_table` |
+| `GetTotals`, `GetEnchantmentUpkeep` | done. Old code asks through `OldGameWizards.h`: `GetIncome()`, `GetManaUpkeep()`, `GetTownEnchantmentUpkeep()` |
 | `CanProduce` | `CityQueue.cpp`: `City_Can_Produce`; `ProdScr.cpp`: `City_Check_Terrain_Requisite` |
 | `GetCost`, `GetCostToBuy`, `Buy` | `CITYCALC.cpp`: `City_Current_Product_Cost`; `ProdScr.cpp`: `City_Production_Cost`; `Terrain.cpp`: `Square_Unit_Cost_Reduction`; `City_ovr55.cpp`: `City_Cost_To_Buy_Product`, `Player_City_Buy_Production` |
 | `CanSell`, `Sell`, `RemoveBuilding` | `City_ovr55.cpp`: `City_Building_Has_Requirement`, `City_Building_Not_Needed_For_Product`, `City_Sell_Building_Value`, `City_Sell_Building`, `City_Remove_Building` |

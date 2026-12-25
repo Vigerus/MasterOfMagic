@@ -668,9 +668,6 @@ to lower the odds; store the highest of the results
  */
 void AI_Spell_Select(int16_t player_idx)
 {
-    int16_t mana_income = 0;
-    int16_t food_income = 0;
-    int16_t gold_income = 0;
     const uint8_t * players_spell_list = NULL;
     int16_t mana_per_turn = 0;
     int16_t spellbook_page_spell_index = 0;
@@ -730,8 +727,7 @@ void AI_Spell_Select(int16_t player_idx)
 
     /* Calculate perceived mana availability: 10% of reserve + current turn income */
     /* Turn-based cost check: If spell takes more than ~50 turns of "perceived" mana, cancel it */
-    Player_Resource_Income_Total(player_idx, &gold_income, &food_income, &mana_income);
-    mana_per_turn = ((_players[player_idx].mana_reserve / 10) + mana_income);
+    mana_per_turn = ((_players[player_idx].mana_reserve / 10) + OldGameBridge::GetIncome(player_idx).Mana);
     /* OGBUG  the only test on the picked spell: casting_cost / 50 against mana_per_turn; nothing here checks whether a picked global enchantment is already active for this wizard (see AI_Select_Spell_Group_Suppression()) */
     if((spell_data_table[spell_idx].casting_cost / 50) > mana_per_turn)
     {

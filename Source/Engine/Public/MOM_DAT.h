@@ -847,7 +847,7 @@ struct s_CITY
              TOldTownField<int8_t> bldg_status[NUM_BUILDINGS];  // ~ Building Status  ¿ {..., -1, 0, 1, 2, ...} ?  unbuilt, replaced, built, sold/destroyed
     /* 43 */ // struct s_CITY_ENCHANTMENTS enchantments;
              // uint8_t enchantments[26];  /* ¿ 0 for NONE, (player_idx + 1) for which wizard has which spell on this city ? */
-    /* 5C */ // int8_t Nightshade;  as seens in Player_City_Enchantments_Upkeep() for city_enchantment_upkeep_table
+    /* 5C */ // int8_t Nightshade;
              TOldTownField<int8_t> enchantments[NUM_CITY_ENCHANTMENTS];    /* 1-byte, signed */
     // /* 5D */ int8_t production_units;
     /* CLAUDE */  /* REBUG */  /* asm: every load is mov al, [s_CITY.production_units] / mov ah, 0 and every byte compare is unsigned (jb / jbe / jnb) - an unsigned byte */
@@ -1578,10 +1578,6 @@ extern char * rtn16[5];
 extern char * _city_enchantment_names[26];
 
 
-
-// WZD dseg:1F58
-// drake178: TBL_CE_Upkeep
-extern int16_t city_enchantment_upkeep_table[26];
 
 // WZD dseg:1F8C
 // drake178: TBL_GE_Upkeep

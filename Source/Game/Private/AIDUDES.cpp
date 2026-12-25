@@ -1838,9 +1838,7 @@ void AI_Update_Gold_And_Mana_Reserves(int16_t player_idx)
 // WZD o145p12
 void AI_Update_Gold_Income_And_Food_Income(int16_t player_idx)
 {
-    int16_t food_income = 0;
-    int16_t mana_income = 0;
-    int16_t gold_income = 0;
+    OldGameBridge::FOldIncome income;
     int16_t tries = 0;
     int16_t niu_variable_3 = 0;
     int16_t niu_variable_2 = 0;
@@ -1849,18 +1847,18 @@ void AI_Update_Gold_Income_And_Food_Income(int16_t player_idx)
     niu_variable_1 = 0;
     niu_variable_3 = 0;
     niu_variable_2 = 0;
-    Player_Resource_Income_Total(player_idx, &gold_income, &food_income, &mana_income);
+    income = OldGameBridge::GetIncome(player_idx);
     if(
-        (((_turn / 50) * 75) > gold_income)
+        (((_turn / 50) * 75) > income.Gold)
         &&
         (_players[player_idx].tax_rate < 6)
     )
     {
         _players[player_idx].tax_rate += 1;
     }
-    Player_Resource_Income_Total(player_idx, &gold_income, &food_income, &mana_income);
+    income = OldGameBridge::GetIncome(player_idx);
     if(
-        (gold_income > 200)
+        (income.Gold > 200)
         &&
         (_players[player_idx].tax_rate > 1)
     )
@@ -1872,10 +1870,10 @@ void AI_Update_Gold_Income_And_Food_Income(int16_t player_idx)
         _players[player_idx].tax_rate = 4;
     }
     tries = 0;
-    if(food_income < 0)
+    if(income.Food < 0)
     {
-        food_income = -food_income;
-        while(((tries < 50) && (food_income > 0)))
+        income.Food = -income.Food;
+        while(((tries < 50) && (income.Food > 0)))
         {
             city_idx = (Random(_cities) - 1);
             if(_CITIES[city_idx].owner_idx == player_idx)
@@ -1884,7 +1882,7 @@ void AI_Update_Gold_Income_And_Food_Income(int16_t player_idx)
                 {
                     CITIES_FARMER_COUNT(city_idx, (_CITIES[city_idx].farmer_count + 1));
                     
-                    food_income -= 2;  /* OGBUG: not all farmers generate 2 food */
+                    income.Food -= 2;  /* OGBUG: not all farmers generate 2 food */
                 }
             }
             tries++;

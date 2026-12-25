@@ -27,6 +27,7 @@
 #include "AIDUDES.h"
 #include "CITYCALC.h"
 #include "OldGameUnits.h"
+#include "OldGameWizards.h"
 #include "Combat.h"
 #include "DIPLOMAC.h"
 #include "NEXTTURN.h"
@@ -3222,12 +3223,9 @@ void AI_Disband_To_Balance_Budget(int16_t player_idx)
     int16_t unit_value = 0;
     int16_t lowest_unit_value = 0;
     int16_t tries = 0;
-    int16_t mana_income = 0;
-    int16_t food_income = 0;
-    int16_t gold_income = 0;
     int16_t itr_units = 0;
 
-    Player_Resource_Income_Total(player_idx, &gold_income, &food_income, &mana_income);
+    const OldGameBridge::FOldIncome income = OldGameBridge::GetIncome(player_idx);
 
     mana_deficit = 0;
     food_deficit = 0;
@@ -3235,24 +3233,24 @@ void AI_Disband_To_Balance_Budget(int16_t player_idx)
 
     niu_variable = 0;
 
-    if(food_income < 0)
+    if(income.Food < 0)
     {
 
-        food_deficit += -(food_income);
+        food_deficit += -(income.Food);
 
     }
 
-    if(gold_income < 0)
+    if(income.Gold < 0)
     {
 
-        gold_deficit += -(gold_income);
+        gold_deficit += -(income.Gold);
 
     }
 
-    if(mana_income < 0)
+    if(income.Mana < 0)
     {
 
-        mana_deficit += -(mana_income);
+        mana_deficit += -(income.Mana);
 
     }
 

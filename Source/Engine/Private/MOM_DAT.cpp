@@ -395,12 +395,6 @@ char * _city_enchantment_names[26] =
 
 
 
-// WZD dseg:1F58
-/*
-City Enchantment upkeeps in byte order, from Wall of Fire to Altar of Battle, plus Nightshade
-*/
-int16_t city_enchantment_upkeep_table[NUM_CITY_ENCHANTMENTS] = {2, 10, 0, 4, 2, 5, 3, 5, 25, 5, 5, 5, 5, 5, 1, 5, 8, 3, 2, 2, 5, 2, 8, 5, 5, 0};
-
 // WZD dseg:1F8C
 /*
 Global Enchantment upkeeps in byte order, from Eternal Night to Awareness
