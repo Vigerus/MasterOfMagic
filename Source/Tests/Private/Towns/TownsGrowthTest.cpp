@@ -164,6 +164,9 @@ private:
     void PrepareTown(int Slot)
     {
         s_CITY & City = _CITIES[Slot];
+        // Original bug: Apply_Nightshade_Dispel() takes the number of squares for a player, and reads behind the last one when there are more.
+        TOldTownField<int8_t> & Nightshade = City.enchantments[ToIndex(ECityEnchantment::Nightshade)];
+        Nightshade = static_cast<int8_t>(std::min(static_cast<int>(Nightshade), NUM_PLAYERS));
         if(City.population == 0)
         {
             return;
