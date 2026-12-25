@@ -69,7 +69,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 9 | **Towns: production.** What can be built, the queue | `City_Can_Produce` and the functions of `CityQueue.cpp` ask the module or are gone |
+| 9 | **Towns: production.** What can be built, the queue | `City_Can_Produce`, `City_Check_Terrain_Requisite` and the functions of `CityQueue.cpp` are gone, except the two for the turn |
 | 9b | **Towns: buying and selling**, and farmers. First record a full garrison, right clicks and the window of a new outpost | `Player_City_Buy_Production`, `City_Sell_Building` and `City_Remove_Building` are gone |
 | 10 | **Towns: the turn** | growth, outposts and finished products come from the module, `Apply_City_Changes` keeps only the enchantments |
 | 11 | **Towns: founding, conquering, destroying** | `Create_Outpost`, `Change_City_Ownership`, `Destroy_City` and `Apply_Damage_To_City` keep only what is not about the town |
@@ -159,7 +159,7 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `UnitSubsystem.cpp`, `ApplyChaosChannels`: a unit with a ranged attack can not get the armor. Probably meant for the breath.
 - `Combat.cpp`, end of a battle: a recalled unit that finds no room and dies gets the owner 100 all the same, and later its wizard again, on plane -1. From reading the code.
 - `NEXTTURN.cpp`, `City_Apply_Production`: calls `Evict_Weakest_Unit` for the last unit in the list also when no unit was created, because there are too many. So somebody may have to go from a full square anywhere. From reading the code; the module does not do it (task 10).
-- `TownValues.cpp`, `CalculatePower`: a town gets 3 power for an Animists' Guild and none for an Alchemists' Guild. Probably a mistake of ReMoM, which has it so since its first version (`3ff36747`, 2023-11-15), long before Magic: the building table of the game gives the 3 to the Alchemists' Guild, and the window with the details shows it there. Certain only with a look into the original program (`WIZARDS.EXE`), which is not in `Original`.
+- `TownValues.cpp`, `CalculatePower`: a town gets 3 power for an Animists' Guild and none for an Alchemists' Guild. Probably a mistake of ReMoM, which has it so since its first version (`3ff36747`, 2023-11-15), long before Magic: the building table of the game gives the 3 to the Alchemists' Guild, and the window with the details shows it there. The table is only a hint, it also has numbers that the game does not use. Certain only with a look into the original program (`WIZARDS.EXE`), which is not in `Original`.
 - `ProdScr.cpp`, `City_Race_Can_Unlock_Building`: reads `bldg_list[-1]` for "no building", so what the production window shows under "Allows" depends on what is on the stack. The test for it sets the requirements of building 0 to 0 instead of -1.
 - `City_ovr55.cpp`, `City_Screen_Draw_Resource_Icons`: drawing the gold row adds its field for the upkeep again, so a click on the upkeep never opens its window.
 - `Outpost.cpp`, `Outpost_Screen`: asks whether an enchantment shall be turned off, but the call that does it is missing. A gap of ReMoM.
