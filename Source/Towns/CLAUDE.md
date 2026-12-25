@@ -4,7 +4,7 @@ Towns and outposts: buildings, production and its queue, population, food, unres
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**State:** connected: the module of the session owns the towns, the capitals and who leads them. `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race` are windows onto it ([Game](../Game/CLAUDE.md)). What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, and what products cost come from here; the old code asks through `OldGameTowns.h`. The other rules still come from the old functions in the table below, which are replaced next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
+**State:** connected: the module of the session owns the towns, the capitals and who leads them. `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race` are windows onto it ([Game](../Game/CLAUDE.md)). What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, and its queue come from here; the old code asks through `OldGameTowns.h`. The other rules still come from the old functions in the table below, which are replaced next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -45,11 +45,11 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 | `GetMaximumPopulation`, `GetMinimumFarmers`, `GetPopulationGrowth` | done. What is left is only for outposts: `CITYCALC.cpp`: `City_Food_Terrain` |
 | which squares, and which are shared | `CITYCALC.cpp`: `Get_Useable_City_Area`, `Reset_City_Area_Bitfields`, `City_Area_Square_Is_Shared` |
 | `GetTotals`, `GetEnchantmentUpkeep` | done. Old code asks through `OldGameWizards.h`: `GetIncome()`, `GetManaUpkeep()`, `GetTownEnchantmentUpkeep()` |
-| `CanProduce` | `CityQueue.cpp`: `City_Can_Produce`; `ProdScr.cpp`: `City_Check_Terrain_Requisite` |
+| `CanProduce`, `HasLandFor` | done. `ProdScr.cpp`: `Calculate_Product_Array`, the list for computer players, stays old: it counts building status 3 as there, which the module does not know. The same for `Building_Allows_List` and `City_Race_Can_Unlock_Building`, what the production window shows under "Allows" |
 | `GetCost`, `GetCostToBuy` | done. What is left is only for the surveyor: `Terrain.cpp`: `Square_Unit_Cost_Reduction` |
 | `Buy` | `City_ovr55.cpp`: `Player_City_Buy_Production` |
 | `CanSell`, `Sell`, `RemoveBuilding` | `City_ovr55.cpp`: `City_Building_Has_Requirement`, `City_Building_Not_Needed_For_Product`, `City_Sell_Building_Value`, `City_Sell_Building`, `City_Remove_Building` |
-| `SetQueue` and what happens to the queue | `CityQueue.cpp` (new, not from the original, so tests can be plain unit tests) |
+| `SetQueue`, `SynchronizeQueue`, `DropImpossibleProducts`, and `TownQueue.h`, with which a person edits a copy | done (new, not from the original). What is left is only for the turn: `CityQueue.cpp`: `City_Queue_Next`, `City_Queue_Skip` |
 | `Found` | `City_ovr55.cpp`: `Init_Outpost`; `Outpost.cpp`: `Create_Outpost`, only the rules for the town. The name stays empty, the caller sets it |
 | `Destroy`, `SetOwner`, `Damage` | `City_ovr55.cpp`: `Destroy_City`, `Change_City_Ownership`, `Apply_Damage_To_City`, `City_Check_Production`, `City_Cancel_Production`, without wizards, roads and exploring |
 | `GrowOutposts` | `CITYCALC.cpp`: `All_Outpost_Population_Growth` |
@@ -78,6 +78,8 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 - `TooManyUnits`: the old code tests `_units + 1 < 1000`, while no unit is created with more than 980 (950 for a computer player). In between the product is lost without a message.
 - A person's town takes the next product from the queue. With the Grand Vizier it gets `Undecided` when nothing real is left in the queue, but not when damage has emptied it, as in the old code. A town of a person without a queue gets one from its product, also with the vizier. A computer player gets `Undecided` after every product; one that has given a queue, at its end, or when the product lost its buildings: then the queue is empty.
 - A computer player has no units above 950, a person above 980, also with the Grand Vizier.
+- `DropImpossibleProducts` always cleans the queue, whoever leads. `Sell` does that only for a person, a computer player becomes `Undecided`.
+- Settlers who empty a town: the old code goes on with the next one, which can be a town of a person without a queue. Then `City_Queue_Next` finds an empty queue, and the town gets a product from memory.
 - Selling: one building per turn, for a third of its cost, city walls for a sixth, at least 1.
 
 **Tests**

@@ -53,7 +53,7 @@ Tests can run at the same time: each has its own folder in `bin/Debug/TestData`,
 - With a folder in `MAGIC_SAVE_PICTURES` in the environment, every picture is written there as a BMP file. Look at them: a click that has hit nothing gives a picture, too. Never commit them.
 - Check the effect as well (gold, queue, buildings), not only the pictures.
 
-The expected files `TownWindows*.txt` come from the old code, before Towns was connected. When such a test fails, the new code is wrong: do not write them again. The same for `TownsNumbers*.txt`, the numbers of every town, `TownsIncome*.txt`, what every wizard gets and pays, `TownsDetails*.txt`, where the resources come from, and `TownsCosts*.txt`, what products cost: only a change of `AddWhatIsRare()` is a reason to write them again.
+The expected files `TownWindows*.txt` come from the old code, before Towns was connected. When such a test fails, the new code is wrong: do not write them again. The same for `TownsNumbers*.txt`, the numbers of every town, `TownsIncome*.txt`, what every wizard gets and pays, `TownsDetails*.txt`, where the resources come from, `TownsCosts*.txt`, what products cost, and `TownsQueue*.txt`, what can be produced and what becomes of a queue: only a change of `AddWhatIsRare()` is a reason to write them again.
 
 ## Rules
 
