@@ -245,7 +245,10 @@ public:
     // Population and products of each town, one after the other. Removes no unit: only World knows whether there is room nearby.
     virtual void Grow(const FTownInput & Input, const FTownTurnCalls & Calls) = 0;
     virtual void Update(FCityId Town, const FTownInput & Input) = 0;    // FTown::Output
-    virtual void ForgetRemovedBuildings() = 0;                          // at the end of the turn
+    // At the end of the turn: what they had replaced stands again. Queues stay as they are: after ProductImpossible the person is told first,
+    // and whoever tells him calls DropImpossibleProducts().
+    virtual void ForgetRemovedBuildings() = 0;
+    virtual void AllowSelling(FWizardId Wizard) = 0;                    // his towns may sell a building again
 
     // Towns whose product is FProduct::EKind::Undecided
     virtual std::vector<FCityId> GetUndecided(FWizardId Wizard) const = 0;

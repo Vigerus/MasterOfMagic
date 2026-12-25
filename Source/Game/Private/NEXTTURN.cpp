@@ -912,8 +912,7 @@ void Next_Turn_Calc(void)
 /* CLAUDE */ PERF_CALL(Set_Entities_On_Map_Window(_map_x, _map_y, _map_plane));
 
 
-    // All_City_Removed_Buildings();
-/* CLAUDE */ PERF_CALL(All_City_Removed_Buildings());
+    PERF_CALL(OldGameBridge::ForgetRemovedBuildings());
 
 
 /* CLAUDE */ PERF_CALL(OldGameBridge::TrainUnits());

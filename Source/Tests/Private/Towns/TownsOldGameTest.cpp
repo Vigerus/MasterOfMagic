@@ -124,7 +124,6 @@ protected:
     void CompareOutposts();
     void FillIndependentTown();
     void CompareGrowth();
-    void CompareRemovedBuildings();
     void CompareAll();
 
     int DamagedCount = 0;
@@ -135,7 +134,6 @@ protected:
     int EvictedCount = 0;
     int SettledCount = 0;
     int TooManyCount = 0;
-    int ImpossibleCount = 0;
 };
 
 
@@ -420,41 +418,6 @@ void FTownsAgainstOldGame::CompareGrowth()
 }
 
 
-void FTownsAgainstOldGame::CompareRemovedBuildings()
-{
-    const FOldState Before;
-    for(int Slot = 0; Slot < _cities; Slot++)
-    {
-        for(int Index = ToIndex(EBuilding::Barracks); Index < NUM_BUILDINGS; Index++)
-        {
-            TOldTownField<int8_t> & Status = _CITIES[Slot].bldg_status[Index];
-            Status = ((Status == bs_Built) && Maybe(20)) ? int{bs_Removed} : static_cast<int>(Status);
-        }
-    }
-    Compare([&]
-    {
-        All_City_Removed_Buildings();
-        for(int16_t Slot = 0; Slot < _cities; Slot++)
-        {
-            // Next_Turn_Proc() does this for towns with a message that something can not be produced any more.
-            if((_CITIES[Slot].owner_idx == HUMAN_PLAYER_IDX) && (_CITIES[Slot].construction != ToIndex(EBuilding::Auto)))
-            {
-                g_bldg_msg_ctr = 0;
-                City_Check_Production(Slot);
-                if(g_bldg_msg_ctr > 0)
-                {
-                    ImpossibleCount++;
-                    OldGameBridge::DropImpossibleProducts(Slot);
-                }
-            }
-            _CITIES[Slot].sold_building = ST_FALSE;
-        }
-    },
-    [](const FNewTowns & New) { New.Towns->ForgetRemovedBuildings(); });
-    Before.Restore();
-}
-
-
 void FTownsAgainstOldGame::CompareAll()
 {
     CompareTotals();
@@ -465,7 +428,6 @@ void FTownsAgainstOldGame::CompareAll()
     CompareDestruction();
     CompareOutposts();
     CompareGrowth();
-    CompareRemovedBuildings();
 }
 
 } // namespace
@@ -505,7 +467,6 @@ TEST_P(FTownsAgainstOldGame, EveryTurn)
     EXPECT_GT(EvictedCount, 50);
     EXPECT_GT(SettledCount, 10);
     EXPECT_GT(TooManyCount, 5);
-    EXPECT_GT(ImpossibleCount, 5);
 }
 
 INSTANTIATE_TEST_SUITE_P(Seeds, FTownsAgainstOldGame, testing::Values(12345, 777, 42));

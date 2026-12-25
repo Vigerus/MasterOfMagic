@@ -26,7 +26,6 @@
 #include "MOX_DEF.h"
 
 #include "CITYCALC.h"
-#include "City_ovr55.h"
 #include "NEXTTURN.h"
 #include "UNITTYPE.h"
 #include "WZD_o143.h"
@@ -74,7 +73,7 @@ protected:
         Text << Name << " units " << _units << " towns " << _cities << " windows " << WindowCount << " " << TakeHash();
 
         PrepareEndOfTurn();
-        All_City_Removed_Buildings();
+        OldGameBridge::ForgetRemovedBuildings();
         Text << " " << TakeHash() << "\n";
         EXPECT_TRUE(OldGameBridge::AreTownsInStep());
         return Text.str();

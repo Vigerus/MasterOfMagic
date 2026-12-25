@@ -657,6 +657,6 @@ TEST_F(FTownsTurnTest, WhatWasReplacedStandsAgain)
     EXPECT_EQ(GetState(Town, EBuilding::Shrine), EBuildingState::Built);
     EXPECT_EQ(GetState(Town, EBuilding::Temple), EBuildingState::NotBuilt);
     EXPECT_EQ(GetState(Town, EBuilding::Smithy), EBuildingState::NotBuilt);
-    EXPECT_FALSE(Get(Town).bHasSoldBuilding);
+    EXPECT_TRUE(Get(Town).bHasSoldBuilding);
     EXPECT_EQ(Get(Town).Product, FProduct::Make(EBuilding::Bank));
 }

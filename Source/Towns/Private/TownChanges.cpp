@@ -330,7 +330,7 @@ void FTownSubsystem::DropProductWithoutBuildings(FTown & Town) const
     }
     else
     {
-        // The original only makes a note, so the town goes on until the end of the turn. See ForgetRemovedBuildings().
+        // The original only makes a note, so the town goes on until the person has read it. See ForgetRemovedBuildings().
         Report(FTownReport::EKind::ProductImpossible, Town, Town.Product);
     }
 }

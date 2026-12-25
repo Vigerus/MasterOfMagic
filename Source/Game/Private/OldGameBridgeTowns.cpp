@@ -266,6 +266,21 @@ void WriteTown(const FTown & Town, int Slot)
     Old.contacts.Refresh(ToOldContacts(Town, Old.contacts));
 }
 
+// Changes the buildings with status 3 in this slot, where the town has them as From. False when there is none.
+bool SetFinishedAgain(FTown & Town, int Slot, EBuildingState From, EBuildingState To)
+{
+    bool bHasOne = false;
+    for(size_t Index = 0; Index < Town.Buildings.size(); Index++)
+    {
+        if((_CITIES[Slot].bldg_status[Index] > bs_Removed) && (Town.Buildings[Index] == From))
+        {
+            Town.Buildings[Index] = To;
+            bHasOne = true;
+        }
+    }
+    return bHasOne;
+}
+
 void WriteProducts(int Slot)
 {
     const FTown & Town = *Module().Find(TownIds[static_cast<size_t>(Slot)]);
@@ -772,6 +787,38 @@ void OldGameBridge::Sell(int Slot, int Building)
     DropImpossibleProducts(Slot);
     UpdateTown(Slot);
     Old.sold_building = ST_TRUE;
+}
+
+
+void OldGameBridge::ForgetRemovedBuildings()
+{
+    // Building status 3 stays for good. The module must not forget those, or put back what they have replaced, so it does not see them meanwhile.
+    std::vector<int> TownsWithHidden;
+    for(int Slot = 0; Slot < _cities; Slot++)
+    {
+        FTown Town = *Module().Find(GetTownId(Slot));
+        if(SetFinishedAgain(Town, Slot, EBuildingState::Removed, EBuildingState::NotBuilt))
+        {
+            Module().Overwrite(Town);
+            TownsWithHidden.push_back(Slot);
+        }
+    }
+    Module().ForgetRemovedBuildings();
+    Module().AllowSelling(ToWizardId(_current_player_idx));
+    for(const int Slot : TownsWithHidden)
+    {
+        FTown Town = *Module().Find(GetTownId(Slot));
+        SetFinishedAgain(Town, Slot, EBuildingState::NotBuilt, EBuildingState::Removed);    // unless one that had replaced it is gone
+        Module().Overwrite(Town);
+    }
+    for(int Slot = 0; Slot < _cities; Slot++)
+    {
+        const FTown & Town = *Module().Find(GetTownId(Slot));
+        if(!(Town == ReadTown(Slot)))
+        {
+            WriteTown(Town, Slot);
+        }
+    }
 }
 
 

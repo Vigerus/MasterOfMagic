@@ -61,6 +61,7 @@ public:
     void Grow(const FTownInput & Input, const FTownTurnCalls & Calls) override;
     void Update(FCityId Town, const FTownInput & Input) override;
     void ForgetRemovedBuildings() override;
+    void AllowSelling(FWizardId Wizard) override;
 
     std::vector<FCityId> GetUndecided(FWizardId Wizard) const override;
     void SetLeader(FWizardId Wizard, ETownLeader Leader) override;

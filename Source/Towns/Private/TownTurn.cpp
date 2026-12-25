@@ -354,13 +354,17 @@ void FTownSubsystem::ForgetRemovedBuildings()
     for(FTown & Town : Towns)
     {
         ForgetRemoved(Town, Tables);
-        Town.bHasSoldBuilding = false;
-        // See DropProductWithoutBuildings()
-        if(!HasBuildingsFor(Town, Town.Product, Tables, UnitTypes) && !IsLedByComputer(Town))
+    }
+}
+
+
+void FTownSubsystem::AllowSelling(FWizardId Wizard)
+{
+    for(FTown & Town : Towns)
+    {
+        if(Town.Owner == Wizard)
         {
-            SynchronizeQueue(Town);
-            RemoveImpossible(Town.Queue, [&](const FProduct & Product, const std::vector<FProduct> & Before) { return HasRequirements(Town, Product, Before); });
-            Town.Product = Town.Queue.front();
+            Town.bHasSoldBuilding = false;
         }
     }
 }
