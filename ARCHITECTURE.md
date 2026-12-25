@@ -35,15 +35,15 @@ If something here turns out to be wrong in practice, ask first, then change this
 
 ## 2. Data and contexts
 
-- **Each subsystem owns its data, privately.** `FLairSubsystem` has a `std::vector<FLair>` that nobody else can write to. Others ask it or tell it through its interface (`ILairs`).
+- **Each subsystem owns its data, privately.** `FLairSubsystem` has a `std::vector<FLair>` that nobody else can write to. Others ask it or tell it through its public methods.
 - **A subsystem saves and loads its data with one method that works both ways:** `void Serialize(FArchive & Archive)`. The archive knows whether it is reading or writing, so the two can never get out of step.
-- The session owns the subsystems as `std::unique_ptr` and hands them out as interface references.
+- The session owns the subsystems as `std::unique_ptr` and hands them out as references to the class. No `I...` for a single implementation (Łukasz, 2026-12-25); those that are left are removed one by one.
 - **Dependencies come through the constructor:** `FLairSubsystem(IUnits & Units, IWizards & Wizards, IRandom & Random, ...)`. Methods take only their own arguments. The constructor shows everything the class depends on.
-- There is no single context with everything in it. A class asks only for the interfaces it uses.
+- There is no single context with everything in it. A class asks only for the subsystems it uses.
 - **Dependencies have one direction**, or the constructors could not be called: Wizards needs no other module, then Units, Towns, Diplomacy, Spells, Battle, World, each only from those before it. What a module needs from a later one it gets as numbers in a method.
 - **Objects have IDs of their own type that never change:** `FUnitId`, `FCityId`, `FLairId`. They cannot be mixed up, can be saved and sent, and one that no longer exists is simply not found. No raw indexes or pointers between subsystems.
 - An ID is a 32-bit number that counts up. Only the session's `FIdGenerator` gives them out, so there are no conflicts. The counter is saved with the game, and a number is never used again.
-- **Questions go through an interface, news through delegates.**
+- **Questions are direct calls, news goes through delegates.**
   - `IPlayerDecisions` has every question the rules can ask, one object per player. The UI, the AI and the network each implement all of it, or the program does not compile.
   - Delegates have no return value and any number of listeners. They only tell what has happened. The rules send all events into one of them, so the order is kept.
 
@@ -319,7 +319,7 @@ Decided on 2026-12-23: agents build the new modules on the branch `modules`. If 
 
 **The architect**
 
-1. Decides about interfaces and the order of the work, and writes one small task after the other. The list is in `PLAN.md`.
+1. Agrees on each class header with Łukasz, decides about the order of the work, and writes one small task after the other. The list is in `PLAN.md`.
 2. Cuts the tasks so that each takes **at most about 30 to 40 minutes** and **ends with something connected or removed**.
 3. Reviews the result: reads the diff, runs the checks again, and merges the branch into `modules`. Only the architect does that.
 4. Asks Łukasz when a decision changes how the game plays or looks, or goes against this document.
@@ -357,10 +357,10 @@ Decided on 2026-12-23: agents build the new modules on the branch `modules`. If 
 
 1. Collect the functions of the feature in a namespace (`LairUtils`), still with the old globals.
 2. Split every function that mixes rules with drawing or input: the rule, the question, the window.
-3. Create the class and its interface. It takes over the data; the old global becomes a deprecated window onto it. Its fields get a type that passes every write on to the module (`TOldWizardField`), so the old code does not have to be changed, and nothing is kept twice that could differ.
+3. Show Łukasz the header of the class and agree on it. Then create the class, without an interface. It takes over the data; the old global becomes a deprecated window onto it. Its fields get a type that passes every write on to the module (`TOldWizardField`), so the old code does not have to be changed, and nothing is kept twice that could differ.
 4. Replace questions with `IPlayerDecisions` and pictures with events.
 5. Add `Serialize` and tests.
-6. Move the remaining users from the global to the interface, file by file.
+6. Move the remaining users from the global to the class, file by file.
 7. Remove the global. Update the module's `CLAUDE.md`.
 
 **Steps**

@@ -14,7 +14,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - An offer is a question to the other player. Between two people it is answered at the start of the other one's turn, so it is stored and saved here.
 - Texts belong to the UI. An offer is data.
 - No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
-- `Public` has interfaces, plain data and the function that creates the module. Classes are in `Private`.
+- `Public` has the class of the module and plain data. The `I...` that is there now has only one real implementation: do not extend it, it is up for removal (see the root `CLAUDE.md`).
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
 
 ## Comes from the old code

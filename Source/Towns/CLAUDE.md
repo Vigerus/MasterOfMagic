@@ -23,7 +23,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - `ITownMap` gives what a square is worth before it is shared, for food and for production. The module halves it.
 - `CalculateOutput` and `GetPopulationGrowth` are the only place where their parts are added up.
 - No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
-- `Public` has interfaces, plain data and the function that creates the module. Classes are in `Private`.
+- `Public` has the class of the module and plain data. The `I...` that is there now has only one real implementation: do not extend it, it is up for removal (see the root `CLAUDE.md`).
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
 
 ## Comes from the old code

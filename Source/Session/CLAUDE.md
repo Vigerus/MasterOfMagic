@@ -22,7 +22,7 @@ The getters in `ISession` are for connecting the old code, and so is `SetSetting
 - No global state: several sessions can run in one program, each on its own thread.
 - Saving: a header, then one block per subsystem through its `Serialize`.
 - No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
-- `Public` has interfaces, plain data and the function that creates the module. Classes are in `Private`.
+- `Public` has the class of the module and plain data. The `I...` that is there now has only one real implementation: do not extend it, it is up for removal (see the root `CLAUDE.md`).
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
 
 ## Comes from the old code
