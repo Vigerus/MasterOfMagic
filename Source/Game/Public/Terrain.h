@@ -103,29 +103,8 @@ int16_t Square_Is_River(int16_t wx, int16_t wy, int16_t wp);
 // WZD o161p08
 int16_t Square_Gold_Income(int16_t wx, int16_t wy, int16_t wp, int16_t have_miners_guild, int16_t are_dwarf);
 
-// WZD o161p09
-int16_t Square_Silver_Gold_Income(int16_t wx, int16_t wy, int16_t wp, int16_t have_miners_guild, int16_t are_dwarves);
-
-// WZD o161p10
-int16_t Square_Gold_Ore_Gold_Income(int16_t wx, int16_t wy, int16_t wp, int16_t have_miners_guild, int16_t are_dwarves);
-
-// WZD o161p11
-int16_t Square_Gems_Gold_Income(int16_t wx, int16_t wy, int16_t wp, int16_t have_miners_guild, int16_t are_dwarves);
-
 // WZD o161p12
 int16_t Square_Magic_Power(int16_t wx, int16_t wy, int16_t wp, int16_t have_miners_guild, int16_t are_dwarf);
-
-// WZD o161p13
-int16_t Square_Mithril_Power(int16_t wx, int16_t wy, int16_t wp, int16_t have_minersguild, int16_t are_dwarves);
-
-// WZD o161p14
-int16_t Square_Adamantium_Power(int16_t wx, int16_t wy, int16_t wp, int16_t have_minersguild, int16_t are_dwarves);
-
-// WZD o161p15
-int16_t Square_Quork_Power(int16_t wx, int16_t wy, int16_t wp, int16_t have_miners_guild, int16_t are_dwarves);
-
-// WZD o161p16
-int16_t Square_Crysx_Power(int16_t wx, int16_t wy, int16_t wp, int16_t have_miners_guild, int16_t are_dwarves);
 
 // WZD o161p17
 int16_t Square_Has_Mithril(int16_t wx, int16_t wy, int16_t wp);

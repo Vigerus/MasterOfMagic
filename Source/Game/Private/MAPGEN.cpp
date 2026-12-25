@@ -6296,7 +6296,7 @@ int16_t City_Maximum_Size_NewGame(int16_t wx, int16_t wy, int16_t wp)
         city_area_food_units += Square_Food2_NewGame(wx_array[itr], wy_array[itr], wp);
     }
     /* N/A - Granary, Farmer's Market, Forester's Guild */
-    /* OGBUG: missing City_Food_WildGame() (but no TS's yet) */
+    /* OGBUG: missing the food of wild game (but no TS's yet) */
     maximum_size = (city_area_food_units / 2);
     return maximum_size;  /* 2 food units ("food2") === 1 population unit */
 }
