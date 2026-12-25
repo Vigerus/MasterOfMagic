@@ -195,7 +195,7 @@ void FTownsAgainstOldGame::CompareValues()
         ASSERT_EQ(New.Towns->GetRebels(Town, New.Input), Ask(Slot, City_Rebel_Count));
         ASSERT_EQ(New.Towns->GetMaximumPopulation(Town, New.Input), Ask(Slot, City_Maximum_Size));
         ASSERT_EQ(New.Towns->GetMinimumFarmers(Town, New.Input), Ask(Slot, City_Minimum_Farmers));
-        ASSERT_EQ(New.Towns->GetPopulationGrowth(Town, New.Input), Ask(Slot, City_Growth_Rate));
+        ASSERT_EQ(New.Towns->GetPopulationGrowth(Town, New.Input).Growth, Ask(Slot, City_Growth_Rate));
         SharedCount += (City_Area_Square_Is_Shared(_CITIES[Slot].wx, _CITIES[Slot].wy, _CITIES[Slot].wp) != ST_FALSE) ? 1 : 0;
     }
 }

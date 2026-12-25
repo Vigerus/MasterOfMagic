@@ -1,10 +1,12 @@
 #include "OldGameBridge.h"
 #include "OldGameBridgeHelpers.h"
+#include "OldGameTowns.h"
 
 #include <algorithm>
 #include <array>
 #include <cassert>
 #include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <iterator>
@@ -192,6 +194,18 @@ void WriteQueue(const std::vector<FProduct> & Queue, s_CITY_QUEUE & Old)
     }
 }
 
+// Only the window. All that ITowns::Update() changes.
+void WriteWork(const FTown & Town, s_CITY & Old)
+{
+    Old.farmer_count.Refresh(static_cast<int8_t>(Town.Farmers));
+    Old.food_units.Refresh(static_cast<uint8_t>(Town.Output.Food));
+    Old.production_units.Refresh(static_cast<uint8_t>(Town.Output.Production));
+    Old.gold_units.Refresh(static_cast<uint8_t>(Town.Output.Gold));
+    Old.building_maintenance.Refresh(static_cast<uint8_t>(Town.Output.Upkeep));
+    Old.research_units.Refresh(static_cast<uint8_t>(Town.Output.Research));
+    Old.mana_units.Refresh(static_cast<uint8_t>(Town.Output.Power));
+}
+
 // Only the window. What the module does not know stays: building status 3 for example, or what is behind the end of the name.
 void WriteTown(const FTown & Town, int Slot)
 {
@@ -208,7 +222,6 @@ void WriteTown(const FTown & Town, int Slot)
     Old.population.Refresh(static_cast<int8_t>(Town.Population));
     Old.Pop_10s.Refresh(static_cast<int16_t>(Town.Growth));
     Old.size.Refresh(static_cast<int8_t>(Town.Size));
-    Old.farmer_count.Refresh(static_cast<int8_t>(Town.Farmers));
     for(size_t Index = 0; Index < Town.Buildings.size(); Index++)
     {
         if(ToState(Old.bldg_status[Index]) != Town.Buildings[Index])
@@ -229,12 +242,7 @@ void WriteTown(const FTown & Town, int Slot)
     Old.construction.Refresh(ToOldProduct(Town.Product));
     Old.Prod_Accu.Refresh(static_cast<int16_t>(Town.Production));
     WriteQueue(Town.Queue, _city_queues[Slot]);
-    Old.food_units.Refresh(static_cast<uint8_t>(Town.Output.Food));
-    Old.production_units.Refresh(static_cast<uint8_t>(Town.Output.Production));
-    Old.gold_units.Refresh(static_cast<uint8_t>(Town.Output.Gold));
-    Old.building_maintenance.Refresh(static_cast<uint8_t>(Town.Output.Upkeep));
-    Old.research_units.Refresh(static_cast<uint8_t>(Town.Output.Research));
-    Old.mana_units.Refresh(static_cast<uint8_t>(Town.Output.Power));
+    WriteWork(Town, Old);
     Old.contacts.Refresh(ToOldContacts(Town, Old.contacts));
 }
 
@@ -258,6 +266,20 @@ void TellModuleOfCapital(int Player)
     {
         Module().SetCapital(ReadCapital(Player));
     }
+}
+
+FCityId GetTownId(int Slot)
+{
+    const FCityId Id = ToTownId(Slot);
+    assert(Id.IsValid() && "the slot is still being filled, or behind the last town");
+    return Id;
+}
+
+template<typename TAnswer>
+TAnswer Ask(int Slot, TAnswer (ITowns::*Question)(FCityId, const FTownInput &) const)
+{
+    const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
+    return (Module().*Question)(GetTownId(Slot), ReadTownInput(Enchantments));
 }
 
 bool AreCapitalsAndLeadersInStep()
@@ -499,6 +521,51 @@ bool OldGameBridge::AreTownsInStep()
         }
     }
     return AreCapitalsAndLeadersInStep();
+}
+
+
+void OldGameBridge::UpdateTown(int Slot)
+{
+    const FCityId Id = GetTownId(Slot);
+    const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
+    Module().Update(Id, ReadTownInput(Enchantments));
+    WriteWork(*Module().Find(Id), _CITIES[Slot]);
+}
+
+
+int16_t OldGameBridge::CountRebels(int Slot)
+{
+    const int Rebels = Ask(Slot, &ITowns::GetRebels);
+    s_CITY & Old = _CITIES[Slot];
+    if((Old.farmer_count + Rebels) > Old.population)
+    {
+        Old.farmer_count = Old.population;
+    }
+    else if(Old.farmer_count < 0)
+    {
+        Old.farmer_count = 0;
+    }
+    return static_cast<int16_t>(Rebels);
+}
+
+
+int16_t OldGameBridge::CountMinimumFarmers(int Slot)
+{
+    return static_cast<int16_t>(Ask(Slot, &ITowns::GetMinimumFarmers));
+}
+
+
+int16_t OldGameBridge::GetMaximumPopulation(int Slot)
+{
+    return static_cast<int16_t>(Ask(Slot, &ITowns::GetMaximumPopulation));
+}
+
+
+int16_t OldGameBridge::GetPopulationGrowth(int Slot)
+{
+    const FTownGrowth Answer = Ask(Slot, &ITowns::GetPopulationGrowth);
+    _CITIES[Slot].farmer_count = static_cast<int8_t>(Answer.Farmers);
+    return static_cast<int16_t>(Answer.Growth);
 }
 
 

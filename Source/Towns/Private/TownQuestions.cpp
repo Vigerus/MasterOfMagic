@@ -167,10 +167,10 @@ int FTownSubsystem::GetMinimumFarmers(FCityId Town, const FTownInput & Input) co
 }
 
 
-int FTownSubsystem::GetPopulationGrowth(FCityId Town, const FTownInput & Input) const
+FTownGrowth FTownSubsystem::GetPopulationGrowth(FCityId Town, const FTownInput & Input) const
 {
     const FTown & Asked = Get(Town);
-    return CalculateGrowth(Asked, GetFacts(Asked, Input)).Growth;
+    return CalculateGrowth(Asked, GetFacts(Asked, Input));
 }
 
 

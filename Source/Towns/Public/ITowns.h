@@ -146,6 +146,12 @@ struct FSellAnswer
     int Gold = 0;
 };
 
+struct FTownGrowth
+{
+    int Growth = 0;         // less than 0 when people starve
+    int Farmers = 0;        // the original corrects them when it looks at Housing. Only the answer has it, the town stays as it is.
+};
+
 // Who decides what the towns of a wizard work on
 enum class ETownLeader
 {
@@ -180,7 +186,7 @@ public:
     virtual int GetRebels(FCityId Town, const FTownInput & Input) const = 0;
     virtual int GetMaximumPopulation(FCityId Town, const FTownInput & Input) const = 0;
     virtual int GetMinimumFarmers(FCityId Town, const FTownInput & Input) const = 0;
-    virtual int GetPopulationGrowth(FCityId Town, const FTownInput & Input) const = 0;
+    virtual FTownGrowth GetPopulationGrowth(FCityId Town, const FTownInput & Input) const = 0;
     virtual FTownTotals GetTotals(FWizardId Wizard) const = 0;          // from FTown::Output
     virtual int GetEnchantmentUpkeep(FWizardId Wizard) const = 0;       // mana, for all town enchantments of the wizard
 
