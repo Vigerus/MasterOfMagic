@@ -115,9 +115,6 @@ int16_t Square_Has_Adamantium(int16_t wx, int16_t wy, int16_t wp);
 // WZD o161p19
 int16_t Square_Unit_Cost_Reduction(int16_t wx, int16_t wy, int16_t wp, int16_t have_minersguild, int16_t are_dwarves);
 
-// WZD o161p20
-int16_t City_Best_Weapon(int16_t city_idx);
-
 // WZD o161p21
 int16_t Turns_To_Build_Road(int16_t wx, int16_t wy, int16_t wp);
 

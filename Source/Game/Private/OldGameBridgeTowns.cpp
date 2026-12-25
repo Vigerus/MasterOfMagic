@@ -13,20 +13,29 @@
 #include <iterator>
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
+#include "GENDRAW.h"
 #include "LBX_Load.h"
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
 #include "Util.h"
 
+#include "AIBUILD.h"
 #include "CITYCALC.h"
 #include "City_ovr55.h"
+#include "GameEvents.h"
+#include "NEXTTURN.h"
 #include "RACETYPE.h"
+#include "Spells130.h"
+#include "Spells132.h"
 #include "Terrain.h"
 #include "TownQueue.h"
 #include "UNITTYPE.h"
+#include "WZD_o059.h"
+#include "WZD_o143.h"
 
 static_assert(sizeof(s_CITY) == 114);
 static_assert(sizeof(s_CITY_QUEUE) == 28);
@@ -339,6 +348,165 @@ bool AreCapitalsAndLeadersInStep()
         }
     }
     return true;
+}
+
+
+int ToTownSlot(FCityId Town)
+{
+    const auto End = TownIds.begin() + _cities;
+    const auto Found = std::find(TownIds.begin(), End, Town);
+    return (Found != End) ? static_cast<int>(std::distance(TownIds.begin(), Found)) : ST_UNDEFINED;
+}
+
+
+// The messages of a turn have room for so many of each kind. More are not told.
+constexpr int MaximumReports = 20;
+
+template<typename TSlot>
+void AddMessage(TSlot (&Slots)[MaximumReports], int8_t & Count, int Slot)
+{
+    if(Count < MaximumReports)
+    {
+        Slots[Count] = static_cast<TSlot>(Slot);
+        Count++;
+    }
+}
+
+void AddLostTown(const std::string & Name)
+{
+    constexpr int NameLength = 20;
+    static_assert(sizeof(MSG_CityLost_Names) == static_cast<size_t>(MaximumReports) * NameLength);
+    if(MSG_CityLost_Count < MaximumReports)
+    {
+        char * const Text = &MSG_CityLost_Names[MSG_CityLost_Count * NameLength];
+        Text[Name.copy(Text, NameLength - 1)] = 0;
+        MSG_CityLost_Count++;
+    }
+}
+
+void AddFinishedBuilding(int Slot, EBuilding Building)
+{
+    if(g_bldg_msg_ctr < MaximumReports)
+    {
+        MSG_Building_Complete[g_bldg_msg_ctr].city_idx = static_cast<int8_t>(Slot);
+        MSG_Building_Complete[g_bldg_msg_ctr].bldg_type_idx = static_cast<int16_t>(ToIndex(Building));
+        g_bldg_msg_ctr++;
+    }
+}
+
+void TellAboutTooManyUnits(const std::string & TownName)
+{
+    constexpr int TextLength = 150;
+    std::array<char, TextLength> Start = {};
+    static char MessageFile[] = "message";
+    LBX_Load_Data_Static(MessageFile, 0, reinterpret_cast<SAMB_ptr>(Start.data()), 66, 1, TextLength);     // "Maximum number of units exceeded in "
+    std::string Text = std::string(Start.data(), strnlen(Start.data(), Start.size())) + TownName
+        + ". You must disband some units if you wish to build or summon any more.";
+    Warn0(Text.data());
+}
+
+void OnBuildingFinished(int Slot, EBuilding Building, bool bIsOfPerson)
+{
+    s_CITY & Old = _CITIES[Slot];
+    TOldTownField<int8_t> & Status = Old.bldg_status[ToIndex(Building)];
+    if(Status >= bs_Removed)
+    {
+        // Original bug: one that was removed in this turn becomes 3, which means nothing to anyone. For the module it stays removed.
+        Status.Refresh(static_cast<int8_t>(Status + 1));
+    }
+    if(!bIsOfPerson)
+    {
+        return;
+    }
+    if(Building == EBuilding::Oracle)
+    {
+        constexpr int16_t Range = 6;
+        Set_Square_Explored_Flags_Range(Old.wx, Old.wy, Old.wp, Range);
+    }
+    AddFinishedBuilding(Slot, Building);
+}
+
+// While the towns grow. The slot of the town is still as it was before its turn.
+void OnTownReport(const FGameEvent & Event)
+{
+    const FTownReport * const Report = std::get_if<FTownReport>(&Event);
+    if(Report == nullptr)
+    {
+        return;
+    }
+    const int Slot = ToTownSlot(Report->Town);
+    const bool bIsOfPerson = (ToPlayerIndex(Report->Owner) == HUMAN_PLAYER_IDX);
+    if((Report->Kind == FTownReport::EKind::ProductFinished) && (Report->Product.Kind == FProduct::EKind::Building))
+    {
+        OnBuildingFinished(Slot, Report->Product.Building, bIsOfPerson);
+    }
+    if(!bIsOfPerson)
+    {
+        return;
+    }
+    switch(Report->Kind)
+    {
+        case FTownReport::EKind::Grew:
+            AddMessage(MSG_CityGrowth_Array, MSG_CityGrowth_Count, Slot);
+            break;
+        case FTownReport::EKind::Shrank:
+            AddMessage(MSG_CityDeath_Array, MSG_CityDeath_Count, Slot);
+            break;
+        case FTownReport::EKind::BecameTown:
+            AddMessage(MSG_CityGained_Array, MSG_CityGained_Count, Slot);
+            break;
+        case FTownReport::EKind::Deserted:
+            AddLostTown(Report->Name);
+            break;
+        case FTownReport::EKind::TooManyUnits:
+            TellAboutTooManyUnits(Report->Name);
+            break;
+        default:
+            break;
+    }
+}
+
+// As Destroy_City(), for one that the module has destroyed already
+void CleanUpAfterTown(const FTown & Town)
+{
+    const int Slot = ToTownSlot(Town.Id);
+    WriteTown(Town, Slot);      // The last slot keeps what was in it, also in the save.
+    City_Remove_Road(Town.Position.Square.X, Town.Position.Square.Y, static_cast<int16_t>(Town.Position.Plane));
+    RemoveTownSlot(Slot);
+    City_Delete_Building_Complete_Messages(static_cast<int16_t>(Slot));
+    Reset_City_Area_Bitfields();
+    Reset_City_Road_Connection_Bitfields();
+}
+
+int16_t WriteTown(FCityId Town)
+{
+    const int Slot = ToTownSlot(Town);
+    WriteTown(*Module().Find(Town), Slot);
+    return static_cast<int16_t>(Slot);
+}
+
+// One of them can destroy an outpost. Then the next town at this slot gets the rest, but not the slot behind the last town.
+void ApplyTownEnchantments(int16_t Slot)
+{
+    struct FEffect
+    {
+        ECityEnchantment Enchantment;
+        void (*Apply)(int16_t);
+    };
+    constexpr std::array<FEffect, 5> Effects = {{
+        {ECityEnchantment::Consecration, Apply_Consecration},
+        {ECityEnchantment::StreamOfLife, Apply_Stream_Of_Life},
+        {ECityEnchantment::ChaosRift, Apply_Chaos_Rift},
+        {ECityEnchantment::GaiasBlessing, Apply_Gaias_Blessing},
+        {ECityEnchantment::Nightshade, Apply_Nightshade_Dispel},
+    }};
+    for(const FEffect & Effect : Effects)
+    {
+        if((Slot < _cities) && (_CITIES[Slot].enchantments[ToIndex(Effect.Enchantment)] > 0))
+        {
+            Effect.Apply(Slot);
+        }
+    }
 }
 
 
@@ -787,6 +955,31 @@ void OldGameBridge::Sell(int Slot, int Building)
     DropImpossibleProducts(Slot);
     UpdateTown(Slot);
     Old.sold_building = ST_TRUE;
+}
+
+
+void OldGameBridge::GrowTowns()
+{
+    const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
+    FTownInput Input = ReadTownInput(Enchantments);
+    FTownTurnCalls Calls;
+    // Original bug: the boom stays in its slot, so when a town disappears, another one gets it.
+    const auto FollowBoom = [&] { Input.GrowingTown = ReadTownInput(Enchantments).GrowingTown; };
+    Calls.AfterTown = [&](FCityId Town)
+    {
+        ApplyTownEnchantments(WriteTown(Town));
+        FollowBoom();
+    };
+    Calls.HasNoRoom = [](FUnitId Unit) { Send_Unit_Away(ToUnitSlot(Unit)); };
+    Calls.ChooseProduct = [](FCityId Town) { Player_Colony_Autobuild_HP(WriteTown(Town)); };
+    Calls.TownIsGone = [&](const FTown & Town)
+    {
+        CleanUpAfterTown(Town);
+        FollowBoom();
+    };
+    const FDelegateHandle Messages = GetSession().GetEvents().Add(OnTownReport);
+    Module().Grow(Input, Calls);
+    RefreshTowns();
 }
 
 

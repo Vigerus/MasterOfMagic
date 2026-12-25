@@ -142,6 +142,8 @@ private:
     void FinishBuilding(FTown & Town, const FTownInput & Input) const;
     void FinishUnit(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls);
     bool CreateUnit(const FTown & Town, const FTownInput & Input) const;
+    bool HaveSettlersToStay(const FTown & Town) const;
+    bool IsSettlers(EUnitType Type) const;
     void SendSettlers(size_t Index, const FTownTurnCalls & Calls);
     void Disappear(size_t Index, const FTownTurnCalls & Calls);
 

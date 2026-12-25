@@ -703,6 +703,45 @@ TEST_F(FTownsTurnTest, JustBelowTheLimitTheUnitIsLostWithoutAWord)
 }
 
 
+// Original bug: not for a town of a wizard. The fortress can be gone.
+TEST_F(FTownsTurnTest, TheLastPeopleOfAnIndependentCapitalStay)
+{
+    const auto DoStay = [this](FWizardId Owner, int Population, FMapPosition Position)
+    {
+        const FCityId Town = AddWithProduct(FProduct::Make(Settlers), Population, Position, Owner);
+        Units.Asked.clear();
+        Grow();
+        const bool bStay = Units.Asked.empty();
+        if(bStay)
+        {
+            EXPECT_EQ(Get(Town).Population, Population);
+            EXPECT_EQ(Get(Town).Growth, 3);
+            EXPECT_EQ(Get(Town).Production, 0);
+            EXPECT_EQ(Get(Town).Product, Undecided);
+            EXPECT_TRUE(Reports.empty());
+        }
+        if(Towns->Find(Town) != nullptr)
+        {
+            Towns->Destroy(Town);
+        }
+        return bStay;
+    };
+    for(const bool bHasFortress : {true, false})
+    {
+        Towns->SetCapital({Raven, Home, ERace::Barbarian, bHasFortress});
+        EXPECT_TRUE(DoStay(FWizardId(), 1, Home));
+        EXPECT_FALSE(DoStay(FWizardId(), 2, Home));
+        EXPECT_FALSE(DoStay(FWizardId(), 1, OnMyrror));
+        EXPECT_FALSE(DoStay(Raven, 1, Home));
+    }
+
+    // Without room for a unit nobody asks them.
+    Units.DeadCount = 951 - static_cast<int>(Units.Units.size());
+    Units.bIsFull = true;
+    EXPECT_FALSE(DoStay(FWizardId(), 1, Home));
+}
+
+
 TEST_F(FTownsTurnTest, SettlersLeaveTheTown)
 {
     const FCityId Town = AddWithProduct(FProduct::Make(Settlers));

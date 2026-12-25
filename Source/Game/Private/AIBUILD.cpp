@@ -664,9 +664,8 @@ void AI_Player_City_Buy_Production(int16_t player_idx, int16_t city_idx)
 XREF:
     j_Player_Colony_Autobuild_HP()
         Next_Turn_Calc()
-        City_Apply_Production()
-            Apply_City_Changes()
-            NX_j_CTY_ProdProgress()
+        Apply_City_Changes()
+            OldGameBridge::GrowTowns()
 
 Next_Turn_Calc()
     if(Random(4) == 1)

@@ -32,6 +32,9 @@ public:
     // Ends the turn of the human, who does nothing. Questions are answered with Esc.
     static void PlayTurn();
 
+    // The turn of the towns, in which only the one in this slot works: all others trade, and nobody grows, starves or casts.
+    static void GrowOneTown(int Slot);
+
     // Keeps the world, and brings it back, to run the old and the new code on the same one. Also the state of the generator.
     static void TakeSnapshot();
     static void RestoreSnapshot();

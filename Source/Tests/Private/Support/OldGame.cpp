@@ -23,6 +23,8 @@
 #include "Platform.h"
 #include "Platform_Keys.h"
 
+#include "Buildings.h"
+#include "CityEnchantments.h"
 #include "Fields.h"
 #include "LBX_Load.h"
 #include "LOADSAVE.h"
@@ -46,6 +48,7 @@
 #include "NewGame.h"
 #include "NEXTTURN.h"
 #include "OldGameBridge.h"
+#include "OldGameTowns.h"
 #include "SPLMASTR.h"
 #include "WZD_o059.h"
 
@@ -513,6 +516,27 @@ std::string FOldGame::UseWindows(const std::function<void()> & Run, const std::v
     Run();
     bUsesWindows = false;
     return WindowText.str();
+}
+
+
+void FOldGame::GrowOneTown(int Slot)
+{
+    for(int Other = 0; Other < _cities; Other++)
+    {
+        s_CITY & Town = _CITIES[Other];
+        const bool bIsOutpost = (Town.population == 0);
+        Town.Pop_10s = bIsOutpost ? 5 : 50;
+        for(const ECityEnchantment Enchantment : {ECityEnchantment::Pestilence, ECityEnchantment::Consecration, ECityEnchantment::StreamOfLife,
+            ECityEnchantment::ChaosRift, ECityEnchantment::GaiasBlessing, ECityEnchantment::Nightshade})
+        {
+            Town.enchantments[ToIndex(Enchantment)] = 0;
+        }
+        if(Other != Slot)
+        {
+            Town.construction = ToIndex(EBuilding::TradeGoods);
+        }
+    }
+    OldGameBridge::GrowTowns();
 }
 
 

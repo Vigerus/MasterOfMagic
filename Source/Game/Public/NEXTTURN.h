@@ -113,9 +113,6 @@ void All_City_Calculations(void);
 // WZD o140p02
 void Initialize_Reports(void);
 
-// WZD o140p03
-void City_Apply_Production(int16_t city_idx);
-
 // WZD o140p06
 void Players_Apply_Upkeeps(void);
 

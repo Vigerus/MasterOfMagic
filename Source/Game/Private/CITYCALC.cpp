@@ -211,21 +211,27 @@ void Evict_Unit_With_Message(int16_t unit_idx)
 
 
 // WZD o120p26
-// A neutral one dies at once. The others look for another square.
+// Of the square of this unit, when there are too many
 void Evict_Weakest_Unit(int16_t unit_idx)
 {
     const int16_t weakest_unit_idx = OldGameBridge::FindWeakestOfTooMany(unit_idx);
-    if(weakest_unit_idx == ST_UNDEFINED)
+    if(weakest_unit_idx != ST_UNDEFINED)
     {
-        return;
+        Send_Unit_Away(weakest_unit_idx);
     }
-    if(_UNITS[weakest_unit_idx].owner_idx != NEUTRAL_PLAYER_IDX)
+}
+
+
+// A neutral one dies at once. The others look for another square.
+void Send_Unit_Away(int16_t unit_idx)
+{
+    if(_UNITS[unit_idx].owner_idx != NEUTRAL_PLAYER_IDX)
     {
-        Evict_Unit_With_Message(weakest_unit_idx);
+        Evict_Unit_With_Message(unit_idx);
     }
     else
     {
-        OldGameBridge::KillUnit(weakest_unit_idx, EUnitLoss::Dismissed);
+        OldGameBridge::KillUnit(unit_idx, EUnitLoss::Dismissed);
     }
 }
 

@@ -54,6 +54,7 @@ void Evict_Unit_With_Message(int16_t unit_idx);
 // WZD o120p26
 // drake178: Evict_Weakest_Unit()
 void Evict_Weakest_Unit(int16_t unit_idx);
+void Send_Unit_Away(int16_t unit_idx);
 
 
 
