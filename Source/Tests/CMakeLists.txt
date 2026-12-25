@@ -2,7 +2,7 @@
 magic_module(Tests EXECUTABLE USES Defs Core Platform Engine GameApi Game ${RULES_MODULES})
 
 # Tests may see everything, also what a module keeps to itself. The old code starts up in Magic_Init.cpp.
-target_include_directories(Tests PRIVATE "${CMAKE_SOURCE_DIR}/Source/Game/Private" "${CMAKE_SOURCE_DIR}/Source/Magic/Private")
+target_include_directories(Tests PRIVATE "${CMAKE_SOURCE_DIR}/Source/Battle/Private" "${CMAKE_SOURCE_DIR}/Source/Game/Private" "${CMAKE_SOURCE_DIR}/Source/Magic/Private")
 target_sources(Tests PRIVATE
     "${CMAKE_SOURCE_DIR}/Source/Magic/Private/Magic_Init.cpp"
     "${CMAKE_SOURCE_DIR}/Source/Magic/Private/Settings_Ini.cpp"

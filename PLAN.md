@@ -90,10 +90,11 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 **The shape of the modules is discussed with Łukasz first** (2026-12-25), one after the other, before anything is built. This comes before the tasks above.
 
 - Heroes: done, `FHeroRoster` with all three lists. Still open: name, slot and items move from `FUnit::Hero` to `FHero`.
+- Battle: `UBattle` is one battle with attacks on units and walls, `UBattleSubsystem` holds the battles, the rules are free functions. The game does not use it yet. Next: turns and movement, spells (header in `Source/Battle/CLAUDE.md`), the result. This replaces tasks 12 to 14.
 - Actions: they go to `IGameServer`, and only the server changes something (ARCHITECTURE.md, "Actions"). So a town knows no purse: `Execute(FBuyProduct)` takes the gold and calls `FTown::CompleteProduction()`.
 - Towns: `ITowns` goes. A town is an object with behaviour (`FTown`), all towns are in one list for the world (`FTownList`), a wizard's towns are a view of it. The world comes in as a read-only parameter (`FWorldView`) instead of `FTownInput`. The turn is a piece of its own (`TownTurn`) without callbacks: it returns what happened. It runs town by town, and the caller acts after each one, because what happens to a town changes the next one.
 - The order, each step small enough for a review on GitHub: 1. the heroes are finished; 2. `FTown` and `FWorldView`, only the calculations; 3. the first complete action, `FBuyProduct`, from the button of the town window through `FLocalGameServer` and back; 4. the other actions of a town, then `TownTurn`.
-- After that: `IUnits`, `IItems`, `IWizards`, `ILairs`, `IBattleRules`, the pathfinders.
+- After that: `IUnits`, `IItems`, `IWizards`, `ILairs`, the pathfinders.
 
 **Decided for Towns** (tasks 8 to 11)
 

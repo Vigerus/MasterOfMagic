@@ -50,9 +50,10 @@ TEST_F(FOldGameBridgeTest, KeepsTheLairs)
     const std::unique_ptr<IUnits> Units = OldGameBridge::CreateUnits();
     const std::unique_ptr<IItems> Items = OldGameBridge::CreateItems();
     const std::unique_ptr<ISpells> Spells = OldGameBridge::CreateSpells();
-    UBattleSubsystem Battles(OldGameBridge::FightGuards);
     const std::unique_ptr<IRandom> OldRandom = OldGameBridge::CreateRandom();
     const FUnitTypeTable UnitTypes = OldGameBridge::MakeUnitTypeTable();
+    const FSpellTable SpellTable;
+    UBattleSubsystem Battles(UnitTypes, SpellTable, *OldRandom, OldGameBridge::FightGuards);
     FIdGenerator Ids;
     FGameEvents Events;
     const std::unique_ptr<ILairs> NewLairs = CreateLairs(UnitTypes, *Wizards, *Units, *Items, *Spells, Battles, *OldRandom, Ids, Events, Lairs);

@@ -82,7 +82,7 @@ FTownInput ReadTownInput(const FOverlandEnchantmentSet & Enchantments);     // k
 FTownBonus ReadTownBonus(FWizardId Wizard);
 
 // The battle in battle_units[] and the globals around it. Only while there is one: the arrays are in memory that is used again.
-// Writing changes what IBattleRules changes: the units, the sides and the walls. What is only for drawing stays.
+// Writing changes what the rules of a battle change: the units, the sides and the walls. What is only for drawing stays.
 FBattleState ReadBattle();
 void WriteBattle(const FBattleState & State);
 FBattleWorld ReadBattleWorld();

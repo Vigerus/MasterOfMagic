@@ -21,6 +21,8 @@
 
 using FHeroItems = std::array<std::optional<FItem>, NUM_HERO_ITEMS>;
 
+using FBattleUnitId = TStrongId<struct FBattleUnitIdTag>;      // only in this battle: guards and summoned units are on no map
+
 struct FBattleHero
 {
     int Slot = 0;                       // of the wizard
@@ -72,7 +74,7 @@ struct FValueChange
     bool operator==(const FValueChange &) const = default;
 };
 
-// What a unit can do, calculated by IBattleRules. All numbers are per figure.
+// What a unit can do, calculated by BattleValues.h. All numbers are per figure.
 struct FBattleValues
 {
     int Melee = 0;
@@ -122,6 +124,7 @@ enum class EBattleUnitState
 
 struct FBattleUnit
 {
+    FBattleUnitId Id;
     FBattleUnitSource Source;
     FWizardId Controller;               // not the owner after Possession and the like
     EBattleUnitState State = EBattleUnitState::Active;

@@ -136,14 +136,15 @@ protected:
     FFakeItems Items{Log};
     FFakeSpells Spells{Log, Wizards};
     FPreparedFight Fight;
-    UBattleSubsystem Battles{[this](FWizardId, FMapPosition, const std::vector<FMonsterGroup> & Monsters)
+    FSpellTable SpellTable;
+    FScriptedRandom Rolls;
+    UBattleSubsystem Battles{UnitTypes, SpellTable, Rolls, [this](FWizardId, FMapPosition, const std::vector<FMonsterGroup> & Monsters)
     {
         Log.push_back("fight");
         Fight.Monsters = Monsters;
         return Fight.Result;
     }};
     FFakeDecisions Decisions{Log};
-    FScriptedRandom Rolls;
     FIdGenerator Ids;
     FGameEvents Events;
     FDelegateHandle Handle;

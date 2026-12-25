@@ -262,6 +262,10 @@ FBattleState OldGameBridge::ReadBattle()
         }
     }
     std::transform(battle_units, battle_units + _combat_total_unit_count, std::back_inserter(State.Units), ReadBattleUnit);
+    for(size_t Index = 0; Index < State.Units.size(); Index++)
+    {
+        State.Units[Index].Id = FBattleUnitId(static_cast<uint32_t>(Index + 1));
+    }
     return State;
 }
 

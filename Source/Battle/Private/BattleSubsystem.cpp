@@ -3,9 +3,24 @@
 #include <cassert>
 #include <utility>
 
-UBattleSubsystem::UBattleSubsystem(FMonsterFight InOldFight)
-    : OldFight(std::move(InOldFight))
+UBattleSubsystem::UBattleSubsystem(const FUnitTypeTable & InUnitTypes, const FSpellTable & InSpells, IRandom & InRandom, FMonsterFight InOldFight)
+    : UnitTypes(InUnitTypes)
+    , Spells(InSpells)
+    , Random(InRandom)
+    , OldFight(std::move(InOldFight))
 {
+}
+
+
+UBattle & UBattleSubsystem::Start(const FBattleSetup & Setup)
+{
+    return *Battles.emplace_back(std::make_unique<UBattle>(Setup, UnitTypes, Spells, Random));
+}
+
+
+void UBattleSubsystem::End(const UBattle & Battle)
+{
+    std::erase_if(Battles, [&Battle](const std::unique_ptr<UBattle> & Candidate) { return Candidate.get() == &Battle; });
 }
 
 

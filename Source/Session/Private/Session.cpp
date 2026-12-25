@@ -40,7 +40,7 @@ public:
             Choose<IRandom>(OldModules.Random, Random), Ids, Events))
         , Diplomacy(CreateDiplomacy(*Wizards, Random))
         , Spells(CreateSpells(Data.Spells, *Wizards, Random))
-        , Battles(OldModules.FightMonsters)
+        , Battles(Data.UnitTypes, Data.Spells, Choose<IRandom>(OldModules.Random, Random), OldModules.FightMonsters)
         , Lairs(CreateLairs(Data.UnitTypes, Choose(OldModules.Wizards, *Wizards), Choose(OldModules.Units, *Units), Choose(OldModules.Items, *Items),
             Choose(OldModules.Spells, *Spells), Battles, Choose<IRandom>(OldModules.Random, Random), Ids, Events))
         , MapPathfinder(CreateMapPathfinder())
