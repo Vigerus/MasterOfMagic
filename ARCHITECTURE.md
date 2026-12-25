@@ -51,7 +51,7 @@ If something here turns out to be wrong in practice, ask first, then change this
 class FLairSubsystem final : public ILairs
 {
 public:
-    FLairSubsystem(IUnits & Units, IBattles & Battles, IRandom & Random, FGameEvents & Events, ...);
+    FLairSubsystem(IUnits & Units, UBattleSubsystem & Battles, IRandom & Random, FGameEvents & Events, ...);
 
     std::optional<FLairId> FindAt(FMapPosition Position) const override;
     ELairResult Enter(FLairId Lair, FWizardId Wizard, IPlayerDecisions & Decisions) override;
@@ -59,7 +59,7 @@ public:
 
 private:
     IUnits & Units;
-    IBattles & Battles;
+    UBattleSubsystem & Battles;
     IRandom & Random;
     FGameEvents & Events;
 
@@ -272,7 +272,7 @@ private:
 
 **The rules group** (World to Session) may use Defs, Core, GameApi and the `Public` headers of each other.
 
-- A rules module shows only interfaces and plain data in `Public` (`ILairs.h`), and a function that creates it: `std::unique_ptr<ILairs> CreateLairs(...)`. The class itself is in `Private`.
+- A rules module shows its class in `Public` (`BattleSubsystem.h`), without an interface when there is only one implementation (Łukasz, 2026-12-25). The older modules still have an interface and a function that creates it (`ILairs.h`, `CreateLairs`); they are changed one by one, with him.
 - **AI, GameUI and Network never get the rules modules in their include paths.** CMake decides that through `USES`, so a rule broken here does not compile.
 - An arrow is never turned around by "just one include". If something is missing, it belongs in GameApi.
 

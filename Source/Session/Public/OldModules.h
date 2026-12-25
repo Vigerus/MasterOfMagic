@@ -4,7 +4,7 @@
 #include <functional>
 #include <memory>
 
-#include "IBattles.h"
+#include "BattleSubsystem.h"
 #include "IItems.h"
 #include "ISpells.h"
 #include "IUnits.h"
@@ -21,7 +21,7 @@ struct FOldModules
     std::unique_ptr<IItems> Items;          // as Wizards, with _ITEMS and the vaults
     std::function<bool()> RollFourPowers;   // see CreateItems()
     std::unique_ptr<ISpells> Spells;
-    std::unique_ptr<IBattles> Battles;
+    FMonsterFight FightMonsters;
 };
 
 #endif // SESSION_OLD_MODULES_H

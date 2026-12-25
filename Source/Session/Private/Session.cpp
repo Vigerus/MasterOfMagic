@@ -3,7 +3,7 @@
 #include <utility>
 
 #include "IBattlePathfinder.h"
-#include "IBattles.h"
+#include "BattleSubsystem.h"
 #include "IDiplomacy.h"
 #include "IItems.h"
 #include "ILairs.h"
@@ -40,9 +40,9 @@ public:
             Choose<IRandom>(OldModules.Random, Random), Ids, Events))
         , Diplomacy(CreateDiplomacy(*Wizards, Random))
         , Spells(CreateSpells(Data.Spells, *Wizards, Random))
-        , Battles(CreateBattles(*Wizards, *Units, Random))
+        , Battles(OldModules.FightMonsters)
         , Lairs(CreateLairs(Data.UnitTypes, Choose(OldModules.Wizards, *Wizards), Choose(OldModules.Units, *Units), Choose(OldModules.Items, *Items),
-            Choose(OldModules.Spells, *Spells), Choose(OldModules.Battles, *Battles), Choose<IRandom>(OldModules.Random, Random), Ids, Events))
+            Choose(OldModules.Spells, *Spells), Battles, Choose<IRandom>(OldModules.Random, Random), Ids, Events))
         , MapPathfinder(CreateMapPathfinder())
         , BattlePathfinder(CreateBattlePathfinder())
     {
@@ -85,7 +85,7 @@ private:
     std::unique_ptr<ITowns> Towns;
     std::unique_ptr<IDiplomacy> Diplomacy;
     std::unique_ptr<ISpells> Spells;
-    std::unique_ptr<IBattles> Battles;
+    UBattleSubsystem Battles;
     std::unique_ptr<ILairs> Lairs;
     std::unique_ptr<IMapPathfinder> MapPathfinder;
     std::unique_ptr<IBattlePathfinder> BattlePathfinder;

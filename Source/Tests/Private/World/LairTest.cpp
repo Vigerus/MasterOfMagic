@@ -135,7 +135,13 @@ protected:
     FFakeUnits Units{Log};
     FFakeItems Items{Log};
     FFakeSpells Spells{Log, Wizards};
-    FFakeBattles Battles{Log};
+    FPreparedFight Fight;
+    UBattleSubsystem Battles{[this](FWizardId, FMapPosition, const std::vector<FMonsterGroup> & Monsters)
+    {
+        Log.push_back("fight");
+        Fight.Monsters = Monsters;
+        return Fight.Result;
+    }};
     FFakeDecisions Decisions{Log};
     FScriptedRandom Rolls;
     FIdGenerator Ids;
@@ -229,7 +235,7 @@ TEST_F(FLairTest, FightsBothKindsOfGuards)
 {
     Lair.Guards = {FLairGuards{EUnitType::Sprites, 3, 5}, Guards(EUnitType::WarBears, 2)};
     EXPECT_EQ(Enter(), ELairResult::Won);
-    EXPECT_EQ(Battles.Monsters, (std::vector<FMonsterGroup>{{EUnitType::Sprites, 3}, {EUnitType::WarBears, 2}}));
+    EXPECT_EQ(Fight.Monsters, (std::vector<FMonsterGroup>{{EUnitType::Sprites, 3}, {EUnitType::WarBears, 2}}));
     EXPECT_EQ(Lair.FoughtBy, std::vector{Merlin});
     EXPECT_FALSE(Lair.bIsIntact);
     EXPECT_EQ(Lair.Guards[0], (FLairGuards{EUnitType::Sprites, 0, 5}));
@@ -241,7 +247,7 @@ TEST_F(FLairTest, KeepsSurvivorsOfBothKinds)
 {
     Lair.Guards = {Guards(EUnitType::Sprites, 4), Guards(EUnitType::WarBears, 3)};
     Lair.Gold = 100;
-    Battles.Result = {false, {EUnitType::WarBears, EUnitType::Sprites, EUnitType::WarBears}};
+    Fight.Result = {false, {EUnitType::WarBears, EUnitType::Sprites, EUnitType::WarBears}};
 
     EXPECT_EQ(Enter(), ELairResult::Lost);
     EXPECT_EQ(Log, (FCallLog{"ask", "event found", "fight"}));
@@ -255,7 +261,7 @@ TEST_F(FLairTest, KeepsSurvivorsOfBothKinds)
 TEST_F(FLairTest, LosesNewKindsWhenThereWereTwo)
 {
     Lair.Guards = {Guards(EUnitType::Ghouls, 4), Guards(EUnitType::Skeletons, 3)};
-    Battles.Result = {false, {EUnitType::Zombies, EUnitType::Ghouls}};
+    Fight.Result = {false, {EUnitType::Zombies, EUnitType::Ghouls}};
 
     EXPECT_EQ(Enter(), ELairResult::Lost);
     EXPECT_EQ(Lair.Guards[0], (FLairGuards{EUnitType::Ghouls, 1, 4}));
@@ -266,10 +272,10 @@ TEST_F(FLairTest, LosesNewKindsWhenThereWereTwo)
 TEST_F(FLairTest, MakesTheFirstNewKindTheSecond)
 {
     Lair.Guards = {Guards(EUnitType::Ghouls, 4), FLairGuards{EUnitType::Skeletons, 0, 2}};
-    Battles.Result = {false, {EUnitType::Ghouls, EUnitType::Zombies, EUnitType::Sprites, EUnitType::Zombies}};
+    Fight.Result = {false, {EUnitType::Ghouls, EUnitType::Zombies, EUnitType::Sprites, EUnitType::Zombies}};
 
     EXPECT_EQ(Enter(), ELairResult::Lost);
-    EXPECT_EQ(Battles.Monsters.size(), 1u);
+    EXPECT_EQ(Fight.Monsters.size(), 1u);
     EXPECT_EQ(Lair.Guards[0], (FLairGuards{EUnitType::Ghouls, 1, 4}));
     // Only the first of them raises the initial count.
     EXPECT_EQ(Lair.Guards[1], (FLairGuards{EUnitType::Zombies, 2, 3}));
@@ -279,7 +285,7 @@ TEST_F(FLairTest, MakesTheFirstNewKindTheSecond)
 TEST_F(FLairTest, MovesTheSecondKindUpWhenTheFirstIsGone)
 {
     Lair.Guards = {Guards(EUnitType::Ghouls, 4), Guards(EUnitType::Skeletons, 3)};
-    Battles.Result = {false, {EUnitType::Skeletons, EUnitType::Skeletons}};
+    Fight.Result = {false, {EUnitType::Skeletons, EUnitType::Skeletons}};
 
     EXPECT_EQ(Enter(), ELairResult::Lost);
     EXPECT_EQ(Lair.Guards[0], (FLairGuards{EUnitType::Skeletons, 2, 3}));
@@ -290,7 +296,7 @@ TEST_F(FLairTest, MovesTheSecondKindUpWhenTheFirstIsGone)
 TEST_F(FLairTest, StaysEmptyWhenNobodySurvives)
 {
     Lair.Guards[0] = Guards(EUnitType::Ghouls, 4);
-    Battles.Result = {false, {}};
+    Fight.Result = {false, {}};
 
     EXPECT_EQ(Enter(), ELairResult::Lost);
     EXPECT_TRUE(Lair.bIsIntact);

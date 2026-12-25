@@ -12,7 +12,7 @@
 #include <vector>
 
 #include "BattleState.h"
-#include "IBattles.h"
+#include "BattleSubsystem.h"
 #include "HeroRoster.h"
 #include "IItems.h"
 #include "ILairs.h"
@@ -100,7 +100,9 @@ std::unique_ptr<IWizards> CreateWizards();      // as GetWizards()
 std::unique_ptr<IUnits> CreateUnits();
 std::unique_ptr<IItems> CreateItems();
 std::unique_ptr<ISpells> CreateSpells();
-std::unique_ptr<IBattles> CreateBattles();      // only for lairs: the monsters must be the guards of the lair at the position
+
+// The old battle against the guards of the lair at the position. Monsters: they must be these guards.
+FMonsterBattleResult FightGuards(FWizardId Wizard, FMapPosition Position, const std::vector<FMonsterGroup> & Monsters);
 
 } // namespace OldGameBridge
 

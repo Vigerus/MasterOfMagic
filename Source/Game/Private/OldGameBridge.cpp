@@ -211,43 +211,6 @@ public:
     void Serialize(FArchive &) override { assert(false); }
 };
 
-
-class FOldBattles final : public IBattles
-{
-public:
-    FMonsterBattleResult FightMonsters(FWizardId Wizard, FMapPosition Position, const std::vector<FMonsterGroup> & Monsters) override
-    {
-        const int16_t Slot = OldGameBridge::FindLairSlot(Position.Square.X, Position.Square.Y, static_cast<int>(Position.Plane));
-        assert(Slot != ST_UNDEFINED);
-        const s_LAIR & Lair = _LAIRS[Slot];
-        assert(!Monsters.empty() && (Monsters[0].Type == static_cast<EUnitType>(Lair.guard1_unit_type)) && (Monsters[0].Count == (Lair.guard1_count & 0x0F)));
-
-        // As Eval_Move_Path() does
-        _combat_environ = cnv_Lair;
-        _combat_environ_idx = Slot;
-        _combat_wx = Lair.wx;
-        _combat_wy = Lair.wy;
-        _combat_wp = Lair.wp;
-
-        FMonsterBattleResult Result;
-        Result.bWizardWon = (Lair_Combat_Do(Slot, ToShortIndex(Wizard)) == ST_TRUE);
-        if(Result.bWizardWon)
-        {
-            if(ToPlayerIndex(Wizard) == _current_player_idx)
-            {
-                ShowMapBehindWindow();
-            }
-        }
-        else
-        {
-            // End_Of_Combat() has already put them back into the lair
-            Result.Survivors.insert(Result.Survivors.end(), Lair.guard1_count & 0x0F, static_cast<EUnitType>(Lair.guard1_unit_type));
-            Result.Survivors.insert(Result.Survivors.end(), Lair.guard2_count & 0x0F, static_cast<EUnitType>(Lair.guard2_unit_type));
-        }
-        return Result;
-    }
-};
-
 } // namespace
 
 
@@ -578,7 +541,7 @@ std::unique_ptr<ISession> OldGameBridge::CreateSession(const FStaticData & Data,
     OldModules.Items = CreateItems();
     OldModules.RollFourPowers = RollFourPowers;
     OldModules.Spells = CreateSpells();
-    OldModules.Battles = CreateBattles();
+    OldModules.FightMonsters = FightGuards;
     return ::CreateSession(Data, Settings, Seed, std::move(OldModules));
 }
 
@@ -601,7 +564,34 @@ std::unique_ptr<ISpells> OldGameBridge::CreateSpells()
 }
 
 
-std::unique_ptr<IBattles> OldGameBridge::CreateBattles()
+FMonsterBattleResult OldGameBridge::FightGuards(FWizardId Wizard, FMapPosition Position, const std::vector<FMonsterGroup> & Monsters)
 {
-    return std::make_unique<FOldBattles>();
+    const int16_t Slot = OldGameBridge::FindLairSlot(Position.Square.X, Position.Square.Y, static_cast<int>(Position.Plane));
+    assert(Slot != ST_UNDEFINED);
+    const s_LAIR & Lair = _LAIRS[Slot];
+    assert(!Monsters.empty() && (Monsters[0].Type == static_cast<EUnitType>(Lair.guard1_unit_type)) && (Monsters[0].Count == (Lair.guard1_count & 0x0F)));
+
+    // As Eval_Move_Path() does
+    _combat_environ = cnv_Lair;
+    _combat_environ_idx = Slot;
+    _combat_wx = Lair.wx;
+    _combat_wy = Lair.wy;
+    _combat_wp = Lair.wp;
+
+    FMonsterBattleResult Result;
+    Result.bWizardWon = (Lair_Combat_Do(Slot, ToShortIndex(Wizard)) == ST_TRUE);
+    if(Result.bWizardWon)
+    {
+        if(ToPlayerIndex(Wizard) == _current_player_idx)
+        {
+            ShowMapBehindWindow();
+        }
+    }
+    else
+    {
+        // End_Of_Combat() has already put them back into the lair
+        Result.Survivors.insert(Result.Survivors.end(), Lair.guard1_count & 0x0F, static_cast<EUnitType>(Lair.guard1_unit_type));
+        Result.Survivors.insert(Result.Survivors.end(), Lair.guard2_count & 0x0F, static_cast<EUnitType>(Lair.guard2_unit_type));
+    }
+    return Result;
 }

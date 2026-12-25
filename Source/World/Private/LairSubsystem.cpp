@@ -5,7 +5,7 @@
 #include <cassert>
 #include <utility>
 
-#include "IBattles.h"
+#include "BattleSubsystem.h"
 #include "ISpells.h"
 #include "IUnits.h"
 #include "IWizards.h"
@@ -99,7 +99,7 @@ void FLair::Serialize(FArchive & Archive)
 
 
 FLairSubsystem::FLairSubsystem(const FUnitTypeTable & InUnitTypes, IWizards & InWizards, IUnits & InUnits, IItems & InItems, ISpells & InSpells,
-    IBattles & InBattles, IRandom & InRandom, FIdGenerator & InIds, FGameEvents & InEvents, std::vector<FLair> InLairs)
+    UBattleSubsystem & InBattles, IRandom & InRandom, FIdGenerator & InIds, FGameEvents & InEvents, std::vector<FLair> InLairs)
     : UnitTypes(InUnitTypes)
     , Wizards(InWizards)
     , Units(InUnits)
@@ -276,7 +276,7 @@ void FLairSubsystem::Serialize(FArchive & Archive)
 
 
 std::unique_ptr<ILairs> CreateLairs(const FUnitTypeTable & UnitTypes, IWizards & Wizards, IUnits & Units, IItems & Items, ISpells & Spells,
-    IBattles & Battles, IRandom & Random, FIdGenerator & Ids, FGameEvents & Events, std::vector<FLair> Lairs)
+    UBattleSubsystem & Battles, IRandom & Random, FIdGenerator & Ids, FGameEvents & Events, std::vector<FLair> Lairs)
 {
     return std::make_unique<FLairSubsystem>(UnitTypes, Wizards, Units, Items, Spells, Battles, Random, Ids, Events, std::move(Lairs));
 }

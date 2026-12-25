@@ -1,19 +1,16 @@
-#include "IBattles.h"
+#include "BattleSubsystem.h"
 
-namespace
+#include <cassert>
+#include <utility>
+
+UBattleSubsystem::UBattleSubsystem(FMonsterFight InOldFight)
+    : OldFight(std::move(InOldFight))
 {
+}
 
-// Skeleton, the module is not started.
-class FBattleSubsystem final : public IBattles
+
+FMonsterBattleResult UBattleSubsystem::FightMonsters(FWizardId Wizard, FMapPosition Position, const std::vector<FMonsterGroup> & Monsters)
 {
-public:
-    FMonsterBattleResult FightMonsters(FWizardId, FMapPosition, const std::vector<FMonsterGroup> &) override { return {}; }
-};
-
-} // namespace
-
-
-std::unique_ptr<IBattles> CreateBattles(IWizards &, IUnits &, IRandom &)
-{
-    return std::make_unique<FBattleSubsystem>();
+    assert(OldFight && "battles need the old code");
+    return OldFight ? OldFight(Wizard, Position, Monsters) : FMonsterBattleResult();
 }

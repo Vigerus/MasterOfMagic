@@ -10,7 +10,7 @@
 
 #include <gtest/gtest.h>
 
-#include "IBattles.h"
+#include "BattleSubsystem.h"
 #include "ISpells.h"
 #include "IWizards.h"
 #include "PlayerDecisions.h"
@@ -167,23 +167,11 @@ private:
 };
 
 
-class FFakeBattles final : public IBattles
+// What the battle was asked for, and what it answers
+struct FPreparedFight
 {
-public:
-    explicit FFakeBattles(FCallLog & InLog) : Log(InLog) {}
-
     FMonsterBattleResult Result{true, {}};
     std::vector<FMonsterGroup> Monsters;
-
-    FMonsterBattleResult FightMonsters(FWizardId, FMapPosition, const std::vector<FMonsterGroup> & InMonsters) override
-    {
-        Log.push_back("fight");
-        Monsters = InMonsters;
-        return Result;
-    }
-
-private:
-    FCallLog & Log;
 };
 
 

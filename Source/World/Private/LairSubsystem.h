@@ -8,7 +8,7 @@ class FLairSubsystem final : public ILairs
 {
 public:
     FLairSubsystem(const FUnitTypeTable & InUnitTypes, IWizards & InWizards, IUnits & InUnits, IItems & InItems, ISpells & InSpells,
-        IBattles & InBattles, IRandom & InRandom, FIdGenerator & InIds, FGameEvents & InEvents, std::vector<FLair> InLairs);
+        UBattleSubsystem & InBattles, IRandom & InRandom, FIdGenerator & InIds, FGameEvents & InEvents, std::vector<FLair> InLairs);
 
     void Generate(const FLairSites & Sites, const FGameSettings & Settings) override;
 
@@ -34,7 +34,7 @@ private:
     IWizards & Wizards;
     IUnits & Units;
     ISpells & Spells;
-    IBattles & Battles;
+    UBattleSubsystem & Battles;
     IRandom & Random;
     FIdGenerator & Ids;
     FGameEvents & Events;

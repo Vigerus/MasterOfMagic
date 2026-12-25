@@ -50,12 +50,12 @@ TEST_F(FOldGameBridgeTest, KeepsTheLairs)
     const std::unique_ptr<IUnits> Units = OldGameBridge::CreateUnits();
     const std::unique_ptr<IItems> Items = OldGameBridge::CreateItems();
     const std::unique_ptr<ISpells> Spells = OldGameBridge::CreateSpells();
-    const std::unique_ptr<IBattles> Battles = OldGameBridge::CreateBattles();
+    UBattleSubsystem Battles(OldGameBridge::FightGuards);
     const std::unique_ptr<IRandom> OldRandom = OldGameBridge::CreateRandom();
     const FUnitTypeTable UnitTypes = OldGameBridge::MakeUnitTypeTable();
     FIdGenerator Ids;
     FGameEvents Events;
-    const std::unique_ptr<ILairs> NewLairs = CreateLairs(UnitTypes, *Wizards, *Units, *Items, *Spells, *Battles, *OldRandom, Ids, Events, Lairs);
+    const std::unique_ptr<ILairs> NewLairs = CreateLairs(UnitTypes, *Wizards, *Units, *Items, *Spells, Battles, *OldRandom, Ids, Events, Lairs);
 
     int IntactCount = 0;
     for(const EPlane Plane : {EPlane::Arcanus, EPlane::Myrror})
@@ -156,7 +156,7 @@ TEST_F(FOldGameBridgeTest, FightsAsTheOldCode)
             OldGameBridge::CreateUnitWithoutLimit((Slot % 2 == 0) ? EUnitType::GreatDrake : EUnitType::Sprites, Player, X, Y, Plane);
         }
         ASSERT_EQ(Get_Random_Seed(), StartRandom);
-        const FMonsterBattleResult Result = OldGameBridge::CreateBattles()->FightMonsters(OldGameBridge::ToWizardId(Player), Lair.Position,
+        const FMonsterBattleResult Result = OldGameBridge::FightGuards(OldGameBridge::ToWizardId(Player), Lair.Position,
             {{Lair.Guards[0].Type, Lair.Guards[0].Count}, {Lair.Guards[1].Type, Lair.Guards[1].Count}});
 
         EXPECT_EQ(Result.bWizardWon, bOldWon);

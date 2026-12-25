@@ -11,7 +11,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 `OldGameBridge` connects old and new while both live side by side, and is the only new code here:
 
 - It reads and writes the globals as the data of the new modules (`ReadLairs()`, `WriteLairs()`), and fills the static data.
-- It has the old functions behind the new interfaces (`CreateUnits()`, `CreateBattles()`), so a new module can run on a real world before the modules it needs are converted.
+- It has the old functions behind the new interfaces (`CreateUnits()`, `CreateItems()`), so a new module can run on a real world before the modules it needs are converted.
 - `Connect()` gives it the one pointer to the session. `FGameInstance` calls it (`FOldGame` in the tests). It is the only one allowed, and only for old code.
 
 **A connected module owns its data, and the old global is a window onto it.** So far these are `_players` with the module Wizards, `_LAIRS` with World, `_UNITS`, `_HEROES2`, `_ITEMS`, and the heroes and vaults in `_players` with Units, and `_CITIES`, `_city_queues`, `_FORTRESSES`, and `capital_race` in `_players` with Towns. For `_players`:

@@ -10,7 +10,7 @@ The module is built in parts, because the old code for it is the largest of all.
 |---|---|---|
 | 1 | `IBattleRules`: the values of a unit, damage, attacks | interface complete, `FBattleRules` is a skeleton. **The task below** |
 | 2 | Movement, turns, spells in battle, the battlefield | not prepared |
-| 3 | `FBattleSetup`, `FBattleResult`, `IBattlePlayer`, and `IBattles` for real | `IBattles` is **provisional**: only what World needs, and it does nothing |
+| 3 | `FBattleSetup`, `FBattleResult`, `IBattlePlayer`, and real battles in `UBattleSubsystem` | `UBattleSubsystem` is a plain class with a public header, no interface. For now it only passes the fight against the guards of a lair to the old code (`OldGameBridge::FightGuards`) |
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -24,7 +24,7 @@ The module is built in parts, because the old code for it is the largest of all.
 - One set of rules. No separate formula for quick battles.
 - The setup for a chance to win is built from a player's view, never from the real world.
 - No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
-- `Public` has interfaces, plain data and the function that creates the module. Classes are in `Private`.
+- `Public` has plain data and the header of `UBattleSubsystem`. Helper classes are in `Private`.
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
 
 ## Comes from the old code

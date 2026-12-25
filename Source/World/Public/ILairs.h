@@ -16,7 +16,7 @@
 #include "StaticData.h"
 #include "UnitTypes.h"
 
-class IBattles;
+class UBattleSubsystem;
 class IItems;
 class IPlayerDecisions;
 class IRandom;
@@ -112,6 +112,6 @@ public:
 
 // Lairs: to start with, for games of the old code and for tests. A new game calls Generate().
 std::unique_ptr<ILairs> CreateLairs(const FUnitTypeTable & UnitTypes, IWizards & Wizards, IUnits & Units, IItems & Items, ISpells & Spells,
-    IBattles & Battles, IRandom & Random, FIdGenerator & Ids, FGameEvents & Events, std::vector<FLair> Lairs = {});
+    UBattleSubsystem & Battles, IRandom & Random, FIdGenerator & Ids, FGameEvents & Events, std::vector<FLair> Lairs = {});
 
 #endif // WORLD_I_LAIRS_H

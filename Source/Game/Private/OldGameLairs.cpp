@@ -94,7 +94,7 @@ public:
         Play_Background_Music();
         if(!Question.Guard)
         {
-            ShowMapBehindWindow();      // after a battle FOldBattles does it
+            ShowMapBehindWindow();      // after a battle FightGuards() does it
         }
         return bEnters;
     }
