@@ -92,7 +92,7 @@ int16_t Square_Is_Node(int16_t wx, int16_t wy, int16_t wp)
  * @note The historical comment questioning @c food_units *= 2 is retained as-is;
  *       this documentation describes current behavior only.
  *
- * @see City_Area_Square_Is_Shared(), City_Food_Terrain(), City_Maximum_Size()
+ * @see City_Area_Square_Is_Shared(), City_Food_Terrain()
  */
 int16_t Square_Food_x2(int16_t wx, int16_t wy, int16_t wp)
 {

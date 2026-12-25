@@ -985,7 +985,7 @@ void Next_Turn_Calc(void)
 
 /*
     For All Cities
-    Do_City_Calculations() ...sets _CITIES[].food2_units, Production, Gold, Upkeep, Research, Power
+    OldGameBridge::UpdateTown() ...sets _CITIES[].food2_units, Production, Gold, Upkeep, Research, Power
     make sane farmer and rebel count
 */
 void All_Colony_Calculations(void)
@@ -2725,7 +2725,7 @@ int16_t Human_Mana_Upkeep_Shortfall__NIU(void)
  *    - Destroy failed outposts when @c Pop_10s <= 0
  *    - Promote to city when @c Pop_10s >= 10, initialize size/farmers, and emit gained-city report
  * 3. For cities:
- *    - Apply growth delta from @c City_Growth_Rate()
+ *    - Apply growth delta from @c OldGameBridge::GetPopulationGrowth()
  *    - Handle growth threshold (@c Pop_10s >= 100), increase population, recompute farmers/size,
  *      clamp neutral-city cap, and emit growth report
  *    - Handle negative population delta (@c Pop_10s < 0), reduce population where allowed,
@@ -2746,7 +2746,7 @@ int16_t Human_Mana_Upkeep_Shortfall__NIU(void)
  * @note Enchantment hooks for Stream of Life, Chaos Rift, Gaia's Blessing, and
  *       Nightshade are currently placeholders in this build path.
  *
- * @see City_Growth_Rate(), City_Apply_Production(), Destroy_City(), Volcano_Counts()
+ * @see OldGameBridge::GetPopulationGrowth(), City_Apply_Production(), Destroy_City(), Volcano_Counts()
  */
 void Apply_City_Changes(void)
 {
@@ -2867,7 +2867,7 @@ void Apply_City_Changes(void)
                 if(_CITIES[itr_cities].owner_idx == NEUTRAL_PLAYER_IDX)
                 {
 
-                    /* OGBUG: In City_Growth_Rate(), uses `if(_CITIES[city_idx].population >= ((_difficulty + 1) * 2))` */
+                    /* OGBUG: the growth stops at another size, ((_difficulty + 1) * 2) */
                     if(_CITIES[itr_cities].population > MAX_CITY_POPULATION_NEUTRAL_PLAYER)
                     {
 

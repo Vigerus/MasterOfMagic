@@ -471,7 +471,7 @@ TEST(FOldGameTowns, EarnTheSameInTheModule)
     for(int16_t Index = 0; Index < _cities; Index++)
     {
         const FTownOutput Output = Module().CalculateOutput(OldGameBridge::ToTownId(Index), OldGameBridge::ReadTownInput(Enchantments));
-        Do_City_Calculations(Index);
+        OldGameBridge::UpdateTown(Index);
         EXPECT_EQ(Output, LookAt(Index).Output) << "town " << Index;
     }
     EXPECT_TRUE(OldGameBridge::AreTownsInStep());

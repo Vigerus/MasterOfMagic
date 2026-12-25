@@ -6281,9 +6281,6 @@ int16_t Square_Food2_NewGame(int16_t wx, int16_t wy, int16_t wp)
 
 
 // MGC o51p52
-/*
-vs. CITYCALC  City_Maximum_Size()?
-*/
 int16_t City_Maximum_Size_NewGame(int16_t wx, int16_t wy, int16_t wp)
 {
     int16_t wy_array[CITY_AREA_SIZE] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

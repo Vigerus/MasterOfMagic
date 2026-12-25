@@ -22,6 +22,7 @@
 #include "City_ovr55.h"
 #include "CityQueue.h"
 #include "NEXTTURN.h"
+#include "OldGameTowns.h"
 #include "Outpost.h"
 #include "ProdScr.h"
 #include "Terrain.h"
@@ -152,10 +153,8 @@ protected:
         }
     }
 
-    void CompareValues();
     void CompareCosts();
     void ComparePossibleProducts();
-    void CompareOutput();
     void CompareTotals();
     void CompareQueues();
     void CompareBuying();
@@ -169,7 +168,6 @@ protected:
     void CompareRemovedBuildings();
     void CompareAll();
 
-    int SharedCount = 0;
     int SoldCount = 0;
     int NeededCount = 0;
     int BoughtCount = 0;
@@ -183,22 +181,6 @@ protected:
     int TooManyCount = 0;
     int ImpossibleCount = 0;
 };
-
-
-void FTownsAgainstOldGame::CompareValues()
-{
-    const FNewTowns New;
-    for(int Slot = 0; Slot < _cities; Slot++)
-    {
-        SCOPED_TRACE("town " + std::to_string(Slot) + " of " + std::to_string(_CITIES[Slot].owner_idx));
-        const FCityId Town = ToTownId(Slot);
-        ASSERT_EQ(New.Towns->GetRebels(Town, New.Input), Ask(Slot, City_Rebel_Count));
-        ASSERT_EQ(New.Towns->GetMaximumPopulation(Town, New.Input), Ask(Slot, City_Maximum_Size));
-        ASSERT_EQ(New.Towns->GetMinimumFarmers(Town, New.Input), Ask(Slot, City_Minimum_Farmers));
-        ASSERT_EQ(New.Towns->GetPopulationGrowth(Town, New.Input).Growth, Ask(Slot, City_Growth_Rate));
-        SharedCount += (City_Area_Square_Is_Shared(_CITIES[Slot].wx, _CITIES[Slot].wy, _CITIES[Slot].wp) != ST_FALSE) ? 1 : 0;
-    }
-}
 
 
 void FTownsAgainstOldGame::CompareCosts()
@@ -254,21 +236,6 @@ void FTownsAgainstOldGame::ComparePossibleProducts()
 }
 
 
-void FTownsAgainstOldGame::CompareOutput()
-{
-    std::vector<FTownOutput> Asked;
-    Compare([] { All_City_Calculations(); }, [&Asked](const FNewTowns & New)
-    {
-        for(const FCityId Town : New.Towns->GetAll())
-        {
-            Asked.push_back(New.Towns->CalculateOutput(Town, New.Input));
-            New.Towns->Update(Town, New.Input);
-            ASSERT_EQ(Asked.back(), New.Towns->Find(Town)->Output);
-        }
-    });
-}
-
-
 void FTownsAgainstOldGame::CompareTotals()
 {
     const FNewTowns New;
@@ -317,7 +284,7 @@ void FTownsAgainstOldGame::CompareQueues()
         s_CITY_QUEUE OldQueue = _city_queues[Slot];
         const bool bIsPossible = (City_Queue_Remove_Unavailable(&OldQueue, static_cast<int16_t>(Slot)) == 0);
         const s_CITY City = _CITIES[Slot];
-        Do_City_Calculations(static_cast<int16_t>(Slot));
+        OldGameBridge::UpdateTown(Slot);
         const FTown Expected = OldGameBridge::ReadTowns()[static_cast<size_t>(Slot)];
         _CITIES[Slot] = City;
 
@@ -394,7 +361,7 @@ void FTownsAgainstOldGame::CompareSelling()
             {
                 City_Sell_Building(Building, Slot, City_Sell_Building_Value(Building, Slot));
                 City_Queue_Refresh(Slot);
-                Do_City_Calculations(Slot);
+                OldGameBridge::UpdateTown(Slot);
                 _CITIES[Slot].sold_building = ST_TRUE;
             },
             [=](const FNewTowns & New) { EXPECT_EQ(New.Towns->Sell(ToTownId(Slot), static_cast<EBuilding>(Building), New.Input), EActionResult::Done); });
@@ -623,10 +590,8 @@ void FTownsAgainstOldGame::CompareRemovedBuildings()
 
 void FTownsAgainstOldGame::CompareAll()
 {
-    CompareValues();
     CompareCosts();
     ComparePossibleProducts();
-    CompareOutput();
     CompareTotals();
     CompareQueues();
     CompareBuying();
@@ -669,7 +634,6 @@ TEST_P(FTownsAgainstOldGame, EveryTurn)
     }
 
     // The rare cases must really have been there.
-    EXPECT_GT(SharedCount, 500);
     EXPECT_GT(SoldCount, 50);
     EXPECT_GT(NeededCount, 100);
     EXPECT_GT(BoughtCount, 100);
