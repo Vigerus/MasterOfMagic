@@ -295,13 +295,14 @@ TEST(FOldGameTowns, TheWindowsFollowTheModule)
     SKIP_WITHOUT_OLD_GAME();
     ASSERT_NO_FATAL_FAILURE(Start());
     // What the module does not know
+    const char Name[LEN_CITY_NAME] = {'A', 'b', '\0', 'x', 'y', 'z'};
     for(int Index = 0; Index < _cities; Index++)
     {
         s_CITY & City = _CITIES[Index];
         City.bldg_status[ToIndex(EBuilding::Bank)] = 3;
         City.sold_building = 77;
         City.contacts |= 0x80;
-        City.name.SetBytes({'A', 'b', '\0', 'x', 'y', 'z'});
+        City.name.SetBytes(Name);
         _city_queues[Index].count = 0;
         _city_queues[Index].products[5] = 99;
     }
