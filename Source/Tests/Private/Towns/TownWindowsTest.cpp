@@ -175,9 +175,14 @@ std::vector<int> MakeQueue(const std::vector<EBuilding> & Products)
     return Queue;
 }
 
+void SetBuilding(EBuilding Building, int Status)
+{
+    _CITIES[Town].bldg_status[ToIndex(Building)] = static_cast<int8_t>(Status);
+}
+
 void Build(EBuilding Building)
 {
-    _CITIES[Town].bldg_status[ToIndex(Building)] = bs_Built;
+    SetBuilding(Building, bs_Built);
 }
 
 constexpr int ToProduct(EUnitType Type)
@@ -435,6 +440,57 @@ TEST(FTownWindows, Selling)
             [] { EXPECT_EQ(GetGold(), 3000); EXPECT_EQ(GetBuilding(EBuilding::Shrine), bs_Built); }},
         {"needed by the product", {Barracks, Escape, Yes, Escape}, [] { _CITIES[Town].construction = ToIndex(EBuilding::Armory); },
             [] { EXPECT_EQ(GetGold(), 3000 + 10); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Housing)); }},
+    });
+}
+
+
+// Also for a late message, which can open the window of a town of somebody else.
+TEST(FTownWindows, BuyingWhatIsRare)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    CheckVisits("TownWindowsBuyingRare",
+    {
+        {"a unit", {Buy, Yes, Escape}, [] { SetQueue({FindUnitOfTown("Swordsmen"), ToIndex(EBuilding::Repeat)}); },
+            [] { EXPECT_EQ(GetGold(), 3000 - 80); EXPECT_EQ(GetProduction(), 20); }},
+        {"one turn left", {Buy, Yes, Escape}, [] { _CITIES[Town].Prod_Accu = 59; }, [] { EXPECT_EQ(GetGold(), 3000); EXPECT_EQ(GetProduction(), 59); }},
+        {"all the gold there is", {Buy, Yes, Escape}, [] { _players[Person].gold_reserve = 240; }, [] { EXPECT_EQ(GetGold(), 0); EXPECT_EQ(GetProduction(), 60); }},
+        {"trade goods", {Buy, Yes, Escape}, [] { SetQueue({ToIndex(EBuilding::TradeGoods)}); }, [] { EXPECT_EQ(GetGold(), 3000); }},
+        {"the town of another wizard", {Buy, Yes, Escape}, [] { _CITIES[Town].owner_idx = 1; }, [] { EXPECT_LT(GetGold(), 3000); EXPECT_GE(GetProduction(), 60); }},
+    });
+}
+
+
+TEST(FTownWindows, SellingWhatIsRare)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    constexpr FInput Walls{0, 100, 190};
+    constexpr FInput Sawmill{0, 121, 167};
+    constexpr FInput Temple{0, 175, 126};
+    CheckVisits("TownWindowsSellingRare",
+    {
+        {"city walls", {Walls, Yes, Escape}, [] { Build(EBuilding::CityWalls); }, [] { EXPECT_EQ(GetBuilding(EBuilding::CityWalls), bs_Removed); }},
+        {"needed by the unit", {Barracks, Escape, Yes, Escape}, [] { SetQueue({FindUnitOfTown("Swordsmen"), ToIndex(EBuilding::Repeat)}); },
+            [] { EXPECT_EQ(GetGold(), 3000 + 10); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::TradeGoods)); }},
+        // It earns gold with the production that the town had before.
+        {"a sawmill, while the town makes trade goods", {Sawmill, Yes, Escape}, [] { Build(EBuilding::Sawmill); SetQueue({ToIndex(EBuilding::TradeGoods)}); },
+            [] { EXPECT_EQ(GetBuilding(EBuilding::Sawmill), bs_Removed); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::TradeGoods)); }},
+        {"needed by the product, under the grand vizier", {Barracks, Escape, Yes, Escape},
+            [] { grand_vizier = ST_TRUE; SetQueue({ToIndex(EBuilding::Armory), ToIndex(EBuilding::Library), ToIndex(EBuilding::Housing)}); },
+            [] { EXPECT_EQ(GetGold(), 3000 + 10); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Library)); }},
+        {"one that has replaced another", {Temple, Yes, Escape}, [] { Build(EBuilding::Temple); SetBuilding(EBuilding::Shrine, bs_Replaced); },
+            [] { EXPECT_EQ(GetBuilding(EBuilding::Temple), bs_Removed); EXPECT_EQ(GetBuilding(EBuilding::Shrine), bs_Replaced); },
+            1, [] { EXPECT_EQ(GetBuilding(EBuilding::Shrine), bs_Built); }},
+        {"one that is gone already", {Granary, Escape}, [] { SetBuilding(EBuilding::Granary, bs_Removed); }, [] { EXPECT_EQ(GetGold(), 3000); }},
+        // One that was sold and finished again in the same turn: it still stands in the picture.
+        {"building status 3", {Granary, Yes, Escape}, [] { SetBuilding(EBuilding::Granary, 3); },
+            [] { EXPECT_EQ(GetGold(), 3000 + 13); EXPECT_EQ(GetBuilding(EBuilding::Granary), bs_Removed); }},
+        {"building status 3, needed by another", {Shrine, Escape, Escape}, [] { Build(EBuilding::Temple); SetBuilding(EBuilding::Shrine, 3); },
+            [] { EXPECT_EQ(GetGold(), 3000); EXPECT_EQ(GetBuilding(EBuilding::Shrine), 3); }},
+        {"the town of another wizard, needed by the product", {Barracks, Escape, Yes, Escape},
+            [] { _CITIES[Town].owner_idx = 1; SetQueue({ToIndex(EBuilding::Armory), ToIndex(EBuilding::Housing)}); },
+            [] { EXPECT_EQ(GetGold(), 3000); EXPECT_EQ(GetBuilding(EBuilding::Barracks), bs_Removed); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Housing)); }},
+        {"an independent town", {Granary, Yes, Escape}, [] { _CITIES[Town].owner_idx = NEUTRAL_PLAYER_IDX; },
+            [] { EXPECT_EQ(GetGold(), 3000); EXPECT_EQ(GetBuilding(EBuilding::Granary), bs_Removed); }},
     });
 }
 
