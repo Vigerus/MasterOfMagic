@@ -1,6 +1,6 @@
 # Magic: plan and status
 
-For picking the work up again, also in a new Claude session. Last update: 2026-12-24. Rules for the code are in [CLAUDE.md](CLAUDE.md), building is in [README.md](README.md).
+For picking the work up again, also in a new Claude session. Last update: 2026-12-25. Rules for the code are in [CLAUDE.md](CLAUDE.md), building is in [README.md](README.md).
 
 ## Goal
 
@@ -69,7 +69,8 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 10 | **Towns: the turn** | growth, outposts and finished products come from the module, `Apply_City_Changes` keeps only the enchantments, `City_Queue_Next` and `City_Queue_Skip` are gone, and `CityQueue.cpp` with them |
+| 10 | **Towns: the turn.** Growth and finished products | `ITowns::Grow` is connected, `Apply_City_Changes` keeps only the enchantments, `City_Apply_Production`, `CityQueue.cpp` and what only they use are gone |
+| 10b | **Towns: the end of the turn.** Buildings that were sold or destroyed. The outposts too, when Łukasz has decided (below) | `All_City_Removed_Buildings` is gone. `ForgetRemovedBuildings` no longer touches the queue, because a message comes first, and the bridge keeps building status 3 and odd values of `sold_building` |
 | 11 | **Towns: founding, conquering, destroying** | `Create_Outpost`, `Change_City_Ownership`, `Destroy_City` and `Apply_Damage_To_City` keep only what is not about the town |
 | 12 | **Battle part 1: finish and merge.** Unit tests, mistakes on purpose, speed | the "done when" of its `CLAUDE.md`, and `module/battle` is in `modules` |
 | 13 | **Battle: values.** | `Load_Battle_Unit`, `Battle_Unit_Regular_Stats`, `Battle_Unit_Special_Stats`, `Battle_Unit_Moves2` and `Calc_Battlefield_Bonuses` call the module, the functions behind them are gone |
@@ -79,7 +80,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 **Decided for Towns** (tasks 8 to 11)
 
 - A town that is too full: `Grow` calls `HasNoRoom` with the unit that has to go, and the caller moves or removes it. Until World knows the land around, that caller is the old `Evict_Weakest_Unit`.
-- Not decided: `All_Outpost_Population_Growth` looks at the square with the number of the town. From town 25 on that is behind its list, so the original read any memory, and ReMoM takes numbers from `Stack_Garbage_Range()`. The module takes the squares of the outpost there, as it was meant. That changes the games, also the recorded ones. The suggestion is to connect it in task 10 with the numbers of ReMoM first, to prove that all the rest is the same, and to take the clean way in a commit of its own, when Łukasz agrees.
+- Not decided: `All_Outpost_Population_Growth` looks at the square with the number of the town. From town 25 on that is behind its list, so the original read any memory, and ReMoM takes numbers from `Stack_Garbage_Range()`. The module takes the squares of the outpost there, as it was meant. That changes the games, also the recorded ones. Until Łukasz has answered, the whole function stays old. The suggestion is to connect it then with the numbers of ReMoM first, to prove that all the rest is the same, and to take the clean way in a commit of its own.
 - After every change through the module comes `RefreshTowns()`, before old code runs on.
 - The entry of a wizard without a fortress stays in the capitals.
 - The old functions change farmers when they are only asked. The module follows, but its own functions that only answer do not change the town.
@@ -157,7 +158,8 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `Spells132.cpp`, `Cast_Resurrection`: when nobody can be brought back, the Dwarf is marked as gone. Its limit for a person (950 units) never matters, because 980 is tested first.
 - `UnitSubsystem.cpp`, `ApplyChaosChannels`: a unit with a ranged attack can not get the armor. Probably meant for the breath.
 - `Combat.cpp`, end of a battle: a recalled unit that finds no room and dies gets the owner 100 all the same, and later its wizard again, on plane -1. From reading the code.
-- `NEXTTURN.cpp`, `City_Apply_Production`: calls `Evict_Weakest_Unit` for the last unit in the list also when no unit was created, because there are too many. So somebody may have to go from a full square anywhere. From reading the code; the module does not do it (task 10).
+- `NEXTTURN.cpp`, `City_Apply_Production`: calls `Evict_Weakest_Unit` for the last unit in the list also when no unit was created, because there are too many. So somebody may have to go from a full square anywhere. The module does not do it, so the bridge keeps it until Łukasz decides. Seen in a test, only with a square that was too full before.
+- `City_ovr55.cpp`, `City_Check_Production`: when a town has no product yet (-4), it reads the needed buildings from memory before the table. If it then finds one missing in a town of a person, `City_Cancel_Production` notes the product as -(-4), so the message would say that building 4 is finished. From reading the code. Goes with task 11, where the module takes over.
 - `TownValues.cpp`, `CalculatePower`: a town gets 3 power for an Animists' Guild and none for an Alchemists' Guild. Probably a mistake of ReMoM, which has it so since its first version (`3ff36747`, 2023-11-15), long before Magic: the building table of the game gives the 3 to the Alchemists' Guild, and the window with the details shows it there. The table is only a hint, it also has numbers that the game does not use. Certain only with a look into the original program (`WIZARDS.EXE`), which is not in `Original`.
 - `ProdScr.cpp`, `City_Race_Can_Unlock_Building`: reads `bldg_list[-1]` for "no building", so what the production window shows under "Allows" depends on what is on the stack. The test for it sets the requirements of building 0 to 0 instead of -1.
 - `City_ovr55.cpp`, `City_Screen_Draw_Resource_Icons`: drawing the gold row adds its field for the upkeep again, so a click on the upkeep never opens its window.
