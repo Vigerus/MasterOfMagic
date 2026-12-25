@@ -60,6 +60,7 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 | `a76f23cb` | Setting up a battlefield cleared 30 of 26 city enchantments |
 | `d43196cf` | Nightshade tried to dispel its own number of squares, and with 7 and more read the skill of a player that does not exist |
 | `d2a9f0f7` | A computer player's Spell of Return that cost less than the skill never ended |
+| `ee17bb8a` | The skill a spell used at the turn change was given back to the wizard (`Skill_Left` was unsigned) |
 | `bb593b4a` | The cost of spell charges for spells from 128 on was read from memory before the table |
 
 ## Next
@@ -198,7 +199,6 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `Items.cpp` and others: spells that take the items of a hero write 0 instead of -1 into the slots, so the hero carries the item in slot 0.
 - `Combat.cpp`, `End_Of_Combat` and `Combat_City_Capture`: fame is unsigned, so losing more than there is gives about 65,000 instead of 0.
 - `Combat.cpp`, `Combat_City_Capture`: town and player are swapped when `Raze_Check` is called, so computer players decide about the wrong town.
-- `NEXTTURN.cpp`, `All_Players_Apply_Spell_Casting`: the skill that is left is unsigned but tested for less than 0, so the skill used at the turn change is not taken off. Not decided: correcting it leaves every wizard less to cast in the turn after a spell is finished, and changes the recorded games.
 - `Spells129.cpp`, `Apply_Cruel_Unminding`: a loop runs `while(ctr > count)` from 0, so never: the casting skill drops to almost nothing instead of by up to 10%.
 - `Fonts.cpp`, `Set_Font_Colors_15`: reads 16 colours, but `Main_Screen_Draw_Summary_Window` gives it 4 and `Draw_Unit_StatFig` 2, so the rest of the block gets what is in memory behind them.
 - `STU_UTIL.cpp`, around line 150: gives `putenv()` a text that only lives as long as the function. Whoever reads the environment later, for example SDL at the start, reads memory that is used again.
