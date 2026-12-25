@@ -4,7 +4,7 @@ Towns and outposts: buildings, production and its queue, population, food, unres
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**State:** written, tested against the old code, and in `modules`, but not connected: the game still runs the old functions in the table below. Connecting is next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
+**State:** connected: the module of the session owns the towns, the capitals and who leads them. `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race` are windows onto it ([Game](../Game/CLAUDE.md)). The rules still come from the old functions in the table below, which are replaced next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -14,6 +14,9 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - A town has an `FCityId` that never changes. A destroyed town is gone at once.
 - What it needs from World and Spells, which come later in the order, is passed in: `FTownInput`.
 - Does not know who is a person. `SetLeader` says who decides about the products of a wizard (a person, a person with the Grand Vizier, a computer player), `SetBonus` who has the bonuses of the original AI. Nothing is guessed from a queue. Independent towns are always led by the computer.
+- `Adopt`, `Forget`, `Overwrite` and `TakeOver` are only for the bridge. They take everything and check nothing: between two writes of the old code a town can be strange.
+- `KnownBy` is sorted, as the bits of the old code.
+- The settings belong to the session, and it changes them when a game is loaded. Do not keep a copy.
 - Never removes a unit. `Grow` says through `FTownTurnCalls::HasNoRoom` who has to go, and the caller finds a square for it, because only World knows the land.
 - `ITownMap` gives what a square is worth before it is shared, for food and for production. The module halves it.
 - `CalculateOutput` and `GetPopulationGrowth` are the only place where their parts are added up. The windows with the details (`City_..._Breakdown`) will get them from the same code later, so keep the parts apart inside.

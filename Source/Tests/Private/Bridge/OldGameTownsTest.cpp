@@ -13,16 +13,20 @@
 
 #include "Buildings.h"
 #include "CityEnchantments.h"
+#include "GameActions.h"
+#include "GameDefs.h"
 #include "GameIds.h"
 #include "ISession.h"
 #include "ITowns.h"
 #include "MapPosition.h"
 #include "OldGameBridge.h"
 #include "OldGameBridgeHelpers.h"
+#include "OldGameUnits.h"
 #include "OverlandEnchantmentSet.h"
 #include "Races.h"
 #include "TownData.h"
 #include "TownDefs.h"
+#include "UnitTypes.h"
 #include "WorldDefs.h"
 
 #include "MOM_DAT.h"
@@ -409,6 +413,12 @@ TEST(FOldGameTowns, AreNoticedWhenTheyDiffer)
         std::memcpy(static_cast<void *>(&_CITIES[Slot]), static_cast<const void *>(&Second), sizeof(s_CITY));
         std::memcpy(static_cast<void *>(&_CITIES[Slot + 1]), static_cast<const void *>(&First), sizeof(s_CITY));
     });
+    // The next one is not the one that was in the slot before.
+    const FCityId Last = OldGameBridge::ToTownId(_cities - 1);
+    _cities_writable--;
+    OldGameBridge::AddTownSlot();
+    EXPECT_NE(OldGameBridge::ToTownId(_cities - 1), Last);
+    OldGameBridge::TakeOverGame();
     // One that only the module has
     Check("extra town", [] { Module().Adopt(LookAt(Slot)); });
 }
@@ -445,4 +455,49 @@ TEST(FOldGameTowns, OutpostsGrowWithTheDifficultyOfTheGame)
         EXPECT_EQ(RandomAfterwards, Get_Random_Seed());
     }
     EXPECT_GT(Growths[1], Growths[0]);
+}
+
+
+// With the bonuses, the wizards and the units of the running game
+TEST(FOldGameTowns, EarnTheSameInTheModule)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(Start());
+    _difficulty = god_Impossible;
+    OldGameBridge::TakeOverGame();
+    const FOverlandEnchantmentSet Enchantments = OldGameBridge::ReadOverlandEnchantments();
+    for(int16_t Index = 0; Index < _cities; Index++)
+    {
+        const FTownOutput Output = Module().CalculateOutput(OldGameBridge::ToTownId(Index), OldGameBridge::ReadTownInput(Enchantments));
+        Do_City_Calculations(Index);
+        EXPECT_EQ(Output, LookAt(Index).Output) << "town " << Index;
+    }
+    EXPECT_TRUE(OldGameBridge::AreTownsInStep());
+}
+
+
+// The module pays and creates units through the old tables.
+TEST(FOldGameTowns, WhatTheModuleDoesIsInTheOldTables)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(Start());
+    ASSERT_EQ(_CITIES[Person].owner_idx, Person);
+    _players[Person].gold_reserve = 3000;
+    _CITIES[Person].construction = ToIndex(EBuilding::FirstUnit) + ToIndex(EUnitType::Trireme);
+    _CITIES[Person].Prod_Accu = 0;
+    _city_queues[Person].count = 0;
+    const FOverlandEnchantmentSet Enchantments = OldGameBridge::ReadOverlandEnchantments();
+    const FTownInput Input = OldGameBridge::ReadTownInput(Enchantments);
+    const int Price = Module().GetCostToBuy(OldGameBridge::ToTownId(Person), Input);
+    ASSERT_GT(Price, 0);
+    EXPECT_EQ(Module().Buy(OldGameBridge::ToTownId(Person), Input), EActionResult::Done);
+    EXPECT_EQ(_players[Person].gold_reserve, 3000 - Price);
+
+    const int UnitCount = _units;
+    Module().Grow(Input, {});
+    Refresh();
+    EXPECT_GT(static_cast<int>(_units), UnitCount);
+    EXPECT_TRUE(std::any_of(_UNITS + UnitCount, _UNITS + _units, [](const s_UNIT & Unit) { return Unit.type == ToIndex(EUnitType::Trireme); }));
+    EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
+    EXPECT_TRUE(OldGameBridge::AreWizardsInStep());
 }
