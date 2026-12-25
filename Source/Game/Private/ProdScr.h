@@ -52,9 +52,6 @@ void Calculate_Product_Array(int16_t city_idx, int16_t * total_count, int16_t * 
 // WZD o56p09
 int16_t City_Check_Terrain_Requisite(int16_t city_idx, int16_t btp_idx);
 
-// WZD o56p10
-int16_t City_Production_Cost(int16_t production_idx, int16_t city_idx);
-
 // WZD o56p11
 int16_t City_N_Turns_To_Produce(int16_t production_cost, int16_t city_idx);
 

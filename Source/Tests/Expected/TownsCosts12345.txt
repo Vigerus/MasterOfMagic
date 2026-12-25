@@ -1,0 +1,12 @@
+turn 5 towns 55 costs f79fd5b28689460f left 1078275e7fbe2728 prices 3e8ff9627d0a51b9
+turn 10 towns 55 costs 8ee65aa709bea17e left 5937ca6d7c69814b prices c918b3cdc7abed5f
+turn 15 towns 55 costs 21f9a5a977f74177 left e92150d6a8dd17bb prices 7502d2ffdeddd1ed
+turn 20 towns 60 costs cb5b2878fca5b3aa left a29c580e23e252a3 prices 50762181edf0b168
+turn 25 towns 65 costs f989f2a1e1b94ef2 left 6675c7007adb073c prices bac6c01a54d39bf5
+turn 30 towns 70 costs d185d5091b505899 left 1872d6c479aeed04 prices 064352f86e5a6db2
+turn 35 towns 80 costs 1c7136b992052a3c left 287ea56a878490f2 prices 7028d7396ca61a5b
+turn 40 towns 80 costs 0dd32225bde6be22 left fa77b07326f09fd3 prices bde34a662d696f81
+turn 45 towns 80 costs 8309db0cda156423 left 331780f3c244aa2b prices 70861e58cb3afe99
+turn 50 towns 85 costs 2af9fa107945b9a9 left b48459ae2ee1c65c prices 1a5dba97de08ad35
+turn 55 towns 85 costs b33c83ec9de307a8 left fd97b48caefb5b5f prices 619535eabb87320c
+turn 60 towns 85 costs a76fd9d0ca5ccb73 left 76a3902ca9fa1cda prices c97b2062e80585f9

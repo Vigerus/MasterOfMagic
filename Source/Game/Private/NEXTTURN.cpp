@@ -1748,7 +1748,7 @@ static void FinishUnit(EUnitType Type, int16_t city_idx)
  * @note With Grand Vizier enabled, human post-completion selection is automated
  *       through @c Player_Colony_Autobuild_HP().
  *
- * @see City_Current_Product_Cost(), FinishUnit(), Player_Colony_Autobuild_HP()
+ * @see OldGameBridge::GetCost(), FinishUnit(), Player_Colony_Autobuild_HP()
  */
 void City_Apply_Production(int16_t city_idx)
 {
@@ -1900,7 +1900,7 @@ void City_Apply_Production(int16_t city_idx)
     //
 
     /* CLAUDE */  /* 1:1 with ovr140/City_Apply_Production.asm */
-    product_cost = City_Current_Product_Cost(city_idx);
+    product_cost = OldGameBridge::GetCost(city_idx, _CITIES[city_idx].construction);
 
     if(_CITIES[city_idx].population <= 0)
     {

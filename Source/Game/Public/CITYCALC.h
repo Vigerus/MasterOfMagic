@@ -85,9 +85,6 @@ int16_t Get_Useable_City_Area(int16_t city_wx, int16_t city_wy, int16_t city_wp,
 /* 0 if the city is not growing */
 int16_t City_N_Turns_To_Grow(int16_t city_idx);
 
-// WZD o142p16
-int16_t City_Current_Product_Cost(int16_t city_idx);
-
 // WZD o142p17
 // UU_AI_Fort_Defense()
 

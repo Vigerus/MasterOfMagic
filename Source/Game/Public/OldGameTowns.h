@@ -22,6 +22,10 @@ int16_t GetMaximumPopulation(int Slot);
 int16_t GetPopulationGrowth(int Slot);          // corrects its farmers, but only for Housing with more than one citizen
 // Where a resource comes from: writes MaximumTownDetails numbers to Lines, in the order of the labels. For a town that is up to date.
 void GetDetails(int Slot, ETownResource Resource, int16_t * Lines);
+// Product: as in s_CITY::construction. It costs 0 when nothing is chosen yet.
+int16_t GetCost(int Slot, int Product);
+int16_t GetCostLeft(int Slot, int Product);     // after what the town has produced so far, never less than 0
+int16_t GetCostToBuy(int Slot);                 // the current product, in gold
 
 } // namespace OldGameBridge
 

@@ -38,6 +38,7 @@
 #include "stu_compat.h"
 
 #include "CityList.h"
+#include "OldGameTowns.h"
 
 
 
@@ -604,7 +605,7 @@ void CityList_Screen_Draw(void)
         }
         Print(196, (27 + 14 * itr_list_item_count), GUI_String_1);
 
-        production_cost = City_Production_Cost(city_construction, city_idx);
+        production_cost = OldGameBridge::GetCostLeft(city_idx, city_construction);
         production_time = City_N_Turns_To_Produce(production_cost, city_idx);
         Print_Integer_Right(287, (27 + (14 * itr_list_item_count)), production_time);
     }
