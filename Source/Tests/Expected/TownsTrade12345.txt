@@ -1,0 +1,12 @@
+turn 5 towns 55 sold 78 bought 33 4d90580cfd178c70
+turn 10 towns 110 sold 145 bought 57 5eb3002981d8de16
+turn 15 towns 165 sold 226 bought 79 10344d1a274a3f00
+turn 20 towns 225 sold 287 bought 109 99280014fa39ff95
+turn 25 towns 290 sold 361 bought 137 fa4b92eca567c9b0
+turn 30 towns 360 sold 449 bought 163 dcf5fa6f994b4db2
+turn 35 towns 440 sold 550 bought 203 2c27af73edcc6170
+turn 40 towns 520 sold 638 bought 243 684286031eaf3d6e
+turn 45 towns 600 sold 740 bought 282 f65c6a1ee5e1f82c
+turn 50 towns 685 sold 850 bought 320 f9c0984e573388dc
+turn 55 towns 770 sold 955 bought 357 6a04480975f6518a
+turn 60 towns 855 sold 1050 bought 399 9297da0f967e3a5b

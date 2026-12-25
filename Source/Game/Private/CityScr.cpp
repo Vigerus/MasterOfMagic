@@ -259,8 +259,6 @@ void City_Screen(void)
     Reset_Map_Draw();
 
 
-    City_Screen_Required_Buildings_List(_city_idx);
-
     Do_Build_City_Enchantment_List();
 
 
@@ -636,7 +634,7 @@ void City_Screen(void)
                     stu_strcat(GUI_String_1, cnst_QuestionMark);  // "?"
                     if(Confirmation_Box(GUI_String_1) == ST_TRUE)
                     {
-                        Player_City_Buy_Production(_current_player_idx, _city_idx);
+                        OldGameBridge::Buy(_current_player_idx, _city_idx);
                     }
                     Deactivate_Auto_Function();
                     Assign_Auto_Function(City_Screen_Draw, 1);
@@ -766,15 +764,12 @@ void City_Screen(void)
                     }
                     else
                     {
-                        // BUGBUG  return boolean is backwards
-                        // TODO  rename to ¿ ? ~ NOT required / can sell
-                        if(City_Building_Has_Requirement(cityscape_bldg_idx, _city_idx, &reqd_bldg_idx) == ST_TRUE)
+                        const FSellAnswer sale = OldGameBridge::CanSell(_city_idx, cityscape_bldg_idx);
+                        if((sale.Result == ESellResult::Possible) || (sale.Result == ESellResult::NeededByProduct))
                         {
                             Deactivate_Help_List();
 
-                            reqd_bldg_idx = ST_FALSE;
-
-                            if(City_Building_Not_Needed_For_Product(_city_idx, cityscape_bldg_idx) == ST_FALSE)
+                            if(sale.Result == ESellResult::NeededByProduct)
                             {
                                 stu_strcpy(GUI_String_1, aSellingBackYour);  // "Selling back your \x02"
                                 stu_strcpy(GUI_String_2, bldg_data_table[cityscape_bldg_idx].name);
@@ -791,29 +786,21 @@ void City_Screen(void)
                                 }
                                 stu_strcat(GUI_String_1, aWillCeaseProductionOfYour2);
                                 Warn0(GUI_String_1);
-                                reqd_bldg_idx = ST_TRUE;
                             }
 
                             Deactivate_Help_List();
-
-                            building_value = City_Sell_Building_Value(cityscape_bldg_idx, _city_idx);
 
                             stu_strcpy(GUI_String_1, str_sell_back_1);  // "Do you wish to sell back the \x02"
                             stu_strcpy(GUI_String_2, bldg_data_table[cityscape_bldg_idx].name);
                             stu_strcat(GUI_String_1, GUI_String_2);
                             stu_strcat(GUI_String_1, str_sell_back_2);  // "\x01 for "
-                            stu_itoa(building_value, GUI_String_2, 10);
+                            stu_itoa(sale.Gold, GUI_String_2, 10);
                             stu_strcat(GUI_String_1, GUI_String_2);
                             stu_strcat(GUI_String_1, str_sell_back_3);  // " gold?"
 
                             if(Confirmation_Box(GUI_String_1) == ST_TRUE)
                             {
-                                City_Sell_Building(cityscape_bldg_idx, _city_idx, building_value);
-
-                                OldGameBridge::DropImpossibleProducts(_city_idx);
-
-                                City_Screen_Required_Buildings_List(_city_idx);
-                                OldGameBridge::UpdateTown(_city_idx);
+                                OldGameBridge::Sell(_city_idx, cityscape_bldg_idx);
                                 m_city_production_cost = OldGameBridge::GetCostLeft(_city_idx, _CITIES[_city_idx].construction);
                                 m_city_n_turns_to_produce = City_N_Turns_To_Produce(m_city_production_cost, _city_idx);
                                 City_Can_Buy_Product();
@@ -827,8 +814,6 @@ void City_Screen(void)
                                     stu_strcpy(m_city_screen_product_name, bldg_data_table[_CITIES[_city_idx].construction].name);
                                 }
 
-                                CITIES_SOLD_BUILDING(_city_idx, ST_TRUE);
-
                             }
 
                         }
@@ -836,13 +821,13 @@ void City_Screen(void)
                         {
                             Deactivate_Help_List();
 
-                            if(reqd_bldg_idx > ST_UNDEFINED)
+                            if(sale.Result == ESellResult::NeededByBuilding)
                             {
                                 stu_strcpy(GUI_String_1, str_cannot_sell_back_1);  // "You cannot sell back the "
                                 stu_strcpy(GUI_String_2, bldg_data_table[cityscape_bldg_idx].name);
                                 stu_strcat(GUI_String_1, GUI_String_2);
                                 stu_strcat(GUI_String_1, str_cannot_sell_back_2);  // " because it is required by the "
-                                stu_strcpy(GUI_String_2, bldg_data_table[reqd_bldg_idx].name);
+                                stu_strcpy(GUI_String_2, bldg_data_table[ToIndex(sale.NeededBy)].name);
                                 stu_strcat(GUI_String_1, GUI_String_2);
                                 stu_strcat(GUI_String_1, cnst_Dot);  // "."
                                 Copy_On_To_Off_Page();
@@ -908,7 +893,6 @@ void City_Screen(void)
                     Main_Unit_Statistics_Window(_unit_stack[itr_stack].unit_idx, (uv_x1 + 1), (uv_y1 + 1), (uv_x2 + 1), (uv_y2 + 1));
                     Assign_Auto_Function(City_Screen_Draw, 1);
                     City_Screen_Load();
-                    City_Screen_Required_Buildings_List(_city_idx);
                     if(_CITIES[_city_idx].construction >= ToIndex(EBuilding::FirstUnit))
                     {
                         unit_type = (_CITIES[_city_idx].construction - ToIndex(EBuilding::FirstUnit));
@@ -1789,57 +1773,6 @@ void Draw_NameStartingCity_Background(void)
 }
 
 
-// WZD o54p11
-/*
-    loops 1 to 36
-    default: ST_TRUE
-    stays ST_TRUE is bldg status is already NotBuilt or Replaced
-    stays ST_TRUE if Prereq() == ST_TRUE
-    only ST_FALSE if(Build || Removed) && Prereq() == ST_FALSE
-if this is a building is required list, ...
-    what would it mean to only test for Built or Removed?
-        makes no sense to test for a requirement on a building that been removed
-        if a building had been replaced, it is testing for the requirement on the replacement building
-            so, buildings that have been replaced are inplicitly required
-EoD,
-    if NotBuilt, then ST_TRUE
-    if Replaced, then ST_TRUE
-    if Built   and No Requirement, then ST_TRUE
-    if Removed and No Requirement, then ST_TRUE
-PoI?
-    if ST_FALSE, then it's Built, not Replaced or Removed, and Has Requirement
-        so,
-            it will be shown in the Cityscape,
-        and,
-            you can't sell it
-*/
-void City_Screen_Required_Buildings_List(int16_t city_idx)
-{
-    int16_t reqd_bldg_idx = 0;
-    int16_t itr = 0;  // _SI_
-
-    for(itr = 1; itr < NUM_BUILDINGS; itr++)
-    {
-
-        city_screen_required_buildings_list[itr] = ST_TRUE;
-
-        if(_CITIES[city_idx].bldg_status[itr] >= 1)  // ¿ testing for Built and Removed, but not Replaced ?
-        {
-
-            if(City_Building_Has_Requirement(itr, city_idx, &reqd_bldg_idx) == ST_FALSE)
-            {
-
-                city_screen_required_buildings_list[itr] = ST_FALSE;
-
-            }
-
-        }
-
-    }
-
-}
-
-
 // WZD o54p12
 void City_Screen_Draw_Garrison_Window(void)
 {
@@ -1872,8 +1805,6 @@ void City_Screen_Load(void)
     GUI_String_2 = (char *)Near_Allocate_Next(100);
 
     m_city_screen_product_name = (char *)Near_Allocate_Next(40);
-
-    city_screen_required_buildings_list = (int16_t *)Near_Allocate_Next(72);  // 36 int16_t  Buildings
 
     IDK_size_city_cityscape_fields = 72;  // ¿ 36 int16_t  Buildings ?
     city_cityscape_fields = Near_Allocate_Next(IDK_size_city_cityscape_fields * 2);

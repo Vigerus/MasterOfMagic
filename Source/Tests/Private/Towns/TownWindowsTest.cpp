@@ -6,6 +6,7 @@
 #include <functional>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -33,6 +34,7 @@
 #include "City_ovr55.h"
 #include "MainScr_Maps.h"
 #include "MOM_SCR.h"
+#include "NEXTTURN.h"
 #include "Outpost.h"
 #include "ProdScr.h"
 #include "UNITTYPE.h"
@@ -175,9 +177,14 @@ std::vector<int> MakeQueue(const std::vector<EBuilding> & Products)
     return Queue;
 }
 
+void SetBuilding(EBuilding Building, int Status)
+{
+    _CITIES[Town].bldg_status[ToIndex(Building)] = static_cast<int8_t>(Status);
+}
+
 void Build(EBuilding Building)
 {
-    _CITIES[Town].bldg_status[ToIndex(Building)] = bs_Built;
+    SetBuilding(Building, bs_Built);
 }
 
 constexpr int ToProduct(EUnitType Type)
@@ -435,6 +442,68 @@ TEST(FTownWindows, Selling)
             [] { EXPECT_EQ(GetGold(), 3000); EXPECT_EQ(GetBuilding(EBuilding::Shrine), bs_Built); }},
         {"needed by the product", {Barracks, Escape, Yes, Escape}, [] { _CITIES[Town].construction = ToIndex(EBuilding::Armory); },
             [] { EXPECT_EQ(GetGold(), 3000 + 10); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Housing)); }},
+    });
+}
+
+
+// Also for a late message, which can open the window of a town of somebody else.
+TEST(FTownWindows, BuyingWhatIsRare)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    CheckVisits("TownWindowsBuyingRare",
+    {
+        {"a unit", {Buy, Yes, Escape}, [] { SetQueue({FindUnitOfTown("Swordsmen"), ToIndex(EBuilding::Repeat)}); },
+            [] { EXPECT_EQ(GetGold(), 3000 - 80); EXPECT_EQ(GetProduction(), 20); }},
+        {"one turn left", {Buy, Yes, Escape}, [] { _CITIES[Town].Prod_Accu = 59; }, [] { EXPECT_EQ(GetGold(), 3000); EXPECT_EQ(GetProduction(), 59); }},
+        {"all the gold there is", {Buy, Yes, Escape}, [] { _players[Person].gold_reserve = 240; }, [] { EXPECT_EQ(GetGold(), 0); EXPECT_EQ(GetProduction(), 60); }},
+        {"trade goods", {Buy, Yes, Escape}, [] { SetQueue({ToIndex(EBuilding::TradeGoods)}); }, [] { EXPECT_EQ(GetGold(), 3000); }},
+        {"the town of another wizard", {Buy, Yes, Escape}, [] { _CITIES[Town].owner_idx = 1; }, [] { EXPECT_LT(GetGold(), 3000); EXPECT_GE(GetProduction(), 60); }},
+    });
+}
+
+
+TEST(FTownWindows, SellingWhatIsRare)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    constexpr FInput Walls{0, 100, 190};
+    constexpr FInput Sawmill{0, 121, 167};
+    constexpr FInput Temple{0, 175, 126};
+    CheckVisits("TownWindowsSellingRare",
+    {
+        {"city walls", {Walls, Yes, Escape}, [] { Build(EBuilding::CityWalls); }, [] { EXPECT_EQ(GetBuilding(EBuilding::CityWalls), bs_Removed); }},
+        {"needed by the unit", {Barracks, Escape, Yes, Escape}, [] { SetQueue({FindUnitOfTown("Swordsmen"), ToIndex(EBuilding::Repeat)}); },
+            [] { EXPECT_EQ(GetGold(), 3000 + 10); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::TradeGoods)); }},
+        {"a sawmill, while the town makes trade goods", {Sawmill, Yes, Escape}, [] { Build(EBuilding::Sawmill); SetQueue({ToIndex(EBuilding::TradeGoods)}); },
+            [] { EXPECT_EQ(GetBuilding(EBuilding::Sawmill), bs_Removed); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::TradeGoods)); }},
+        {"needed by the product, under the grand vizier", {Barracks, Escape, Yes, Escape},
+            [] { grand_vizier = ST_TRUE; SetQueue({ToIndex(EBuilding::Armory), ToIndex(EBuilding::Library), ToIndex(EBuilding::Housing)}); },
+            [] { EXPECT_EQ(GetGold(), 3000 + 10); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Library)); }},
+        {"one that has replaced another", {Temple, Yes, Escape}, [] { Build(EBuilding::Temple); SetBuilding(EBuilding::Shrine, bs_Replaced); },
+            [] { EXPECT_EQ(GetBuilding(EBuilding::Temple), bs_Removed); EXPECT_EQ(GetBuilding(EBuilding::Shrine), bs_Replaced); },
+            1, [] { EXPECT_EQ(GetBuilding(EBuilding::Shrine), bs_Built); }},
+        {"one that is gone already", {Granary, Escape}, [] { SetBuilding(EBuilding::Granary, bs_Removed); }, [] { EXPECT_EQ(GetGold(), 3000); }},
+        // One that was sold and finished again in the same turn: it still stands in the picture.
+        {"building status 3", {Granary, Yes, Escape}, [] { SetBuilding(EBuilding::Granary, 3); },
+            [] { EXPECT_EQ(GetGold(), 3000 + 13); EXPECT_EQ(GetBuilding(EBuilding::Granary), bs_Removed); }},
+        {"building status 3, needed by another", {Shrine, Escape, Escape}, [] { Build(EBuilding::Temple); SetBuilding(EBuilding::Shrine, 3); },
+            [] { EXPECT_EQ(GetGold(), 3000); EXPECT_EQ(GetBuilding(EBuilding::Shrine), 3); }},
+        {"the town of another wizard, needed by the product", {Barracks, Escape, Yes, Escape},
+            [] { _CITIES[Town].owner_idx = 1; SetQueue({ToIndex(EBuilding::Armory), ToIndex(EBuilding::Housing)}); },
+            [] { EXPECT_EQ(GetGold(), 3000); EXPECT_EQ(GetBuilding(EBuilding::Barracks), bs_Removed); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Housing)); }},
+        {"an independent town", {Granary, Yes, Escape}, [] { _CITIES[Town].owner_idx = NEUTRAL_PLAYER_IDX; },
+            [] { EXPECT_EQ(GetGold(), 3000); EXPECT_EQ(GetBuilding(EBuilding::Granary), bs_Removed); }},
+    });
+}
+
+
+// Without the shrine there is one more rebel, and too few people for all the farmers. The town is calculated once, a second time gives other numbers.
+TEST(FTownWindows, RebelsAfterSelling)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    CheckVisits("TownWindowsSellingRebels",
+    {
+        {"a shrine", {Shrine, Yes, Escape}, [] { MakeRebels(); _CITIES[Town].farmer_count = 6; },
+            [] { EXPECT_EQ(GetBuilding(EBuilding::Shrine), bs_Removed); EXPECT_EQ(GetFarmers(), 5); EXPECT_EQ(CountRebels(), 3); }},
     });
 }
 
@@ -719,4 +788,93 @@ TEST(FTownWindows, List)
             City_Screen();
         }
     });
+}
+
+
+namespace
+{
+
+constexpr int Finished = ToIndex(EBuilding::Granary);
+constexpr int Other = 1;
+constexpr int MostMessages = 20;
+
+// As a turn leaves them. A town that can no longer produce something has the negative number of the product.
+void SetMessages(const std::vector<std::pair<int, int>> & Messages)
+{
+    g_bldg_msg_ctr = static_cast<int8_t>(Messages.size());
+    for(size_t Index = 0; Index < Messages.size(); Index++)
+    {
+        MSG_Building_Complete[Index].city_idx = static_cast<int8_t>(Messages[Index].first);
+        MSG_Building_Complete[Index].bldg_type_idx = static_cast<int16_t>(Messages[Index].second);
+    }
+}
+
+} // namespace
+
+
+// What Next_Turn_Proc() shows after a turn. The window of the town opens only when it needs a person.
+TEST(FTownWindows, MessagesAfterTheTurn)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    constexpr FInput Close = Escape;
+    CheckVisits("TownWindowsMessages",
+    {
+        {"none", {}, [] { SetMessages({}); }, {}},
+        {"finished, and the queue goes on", {Close},
+            [] { SetQueue({ToIndex(EBuilding::Library), ToIndex(EBuilding::Housing)}); SetMessages({{Town, Finished}}); },
+            [] { EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Library)); }},
+        {"finished, and nothing is left", {Close, Escape}, [] { SetQueue({ToIndex(EBuilding::Housing)}); SetMessages({{Town, Finished}}); }, {}},
+        {"can no longer produce a building", {Close, Escape},
+            []
+            {
+                SetBuilding(EBuilding::Barracks, bs_Removed);
+                SetQueue({ToIndex(EBuilding::Armory), ToIndex(EBuilding::Library), ToIndex(EBuilding::Housing)});
+                SetMessages({{Town, -ToIndex(EBuilding::Armory)}});
+            },
+            [] { EXPECT_EQ(GetQueue(), MakeQueue({EBuilding::Library, EBuilding::Housing})); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Library)); }},
+        {"can no longer produce a unit", {Close, Escape},
+            []
+            {
+                SetBuilding(EBuilding::Barracks, bs_Removed);
+                SetQueue({FindUnitOfTown("Swordsmen"), ToIndex(EBuilding::Repeat)});
+                SetMessages({{Town, -GetProduct()}});
+            },
+            [] { EXPECT_EQ(GetProduct(), ToIndex(EBuilding::TradeGoods)); }},
+        {"can no longer produce, and nothing is chosen", {Escape},
+            [] { LeaveWithoutQueue(ToIndex(EBuilding::Auto)); SetMessages({{Town, -ToIndex(EBuilding::Armory)}}); },
+            [] { EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Housing)); }},
+        {"two towns", {Close, Escape, Close, Escape},
+            []
+            {
+                SetQueue({ToIndex(EBuilding::Housing)});
+                _CITIES[Other].owner_idx = Person;
+                _CITIES[Other].construction = ToIndex(EBuilding::Housing);
+                SetMessages({{Town, Finished}, {Other, ToIndex(EBuilding::Smithy)}});
+            },
+            [] { EXPECT_EQ(_city_idx, Other); }},
+        // There is room for 20. The town with the next one drops at once what it can not produce.
+        {"more than 20", std::vector<FInput>(MostMessages, Close),
+            []
+            {
+                SetMessages(std::vector<std::pair<int, int>>(MostMessages, {Town, Finished}));
+                SetBuilding(EBuilding::Barracks, bs_Removed);
+                SetQueue({ToIndex(EBuilding::Armory), ToIndex(EBuilding::Library), ToIndex(EBuilding::Housing)});
+                City_Cancel_Production(Town);
+                EXPECT_EQ(static_cast<int>(g_bldg_msg_ctr), MostMessages);
+            },
+            [] { EXPECT_EQ(GetQueue(), MakeQueue({EBuilding::Library, EBuilding::Housing})); }},
+        // When a town is destroyed, City_Delete_Building_Complete_Messages() can leave a number that is too high.
+        {"the town behind the last one", {Close, Escape},
+            [] { _CITIES[_cities - 1].construction = ToIndex(EBuilding::Housing); SetMessages({{_cities, Finished}}); },
+            [] { EXPECT_EQ(_city_idx, _cities - 1); }},
+        {"an outpost", {Close, Escape},
+            []
+            {
+                _CITIES[Town].size = 0;
+                _CITIES[Town].population = 0;
+                _CITIES[Town].farmer_count = 0;
+                SetQueue({ToIndex(EBuilding::Housing)});
+                SetMessages({{Town, Finished}});
+            }, {}},
+    }, Show_Town_Messages);
 }

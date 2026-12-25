@@ -61,29 +61,11 @@ void Turn_Off_City_Enchantment(int16_t city_idx, int16_t ench_idx);
 // WZD o55p12
 int16_t City_Remove_Building(int16_t bldg_idx, int16_t city_idx);
 
-// WZD o55p13
-int16_t City_Sell_Building(int16_t bldg_idx, int16_t city_idx, int16_t gold_amount);
-
-// WZD o55p14
-int16_t City_Building_Has_Requirement(int16_t bldg_idx, int16_t city_idx, int16_t * reqd_bldg_idx);
-
-// WZD o55p15
-int16_t City_Building_Not_Needed_For_Product(int16_t city_idx, int16_t bldg_idx);
-
 // WZD o55p16
 void City_Check_Production(int16_t city_idx);
 
 // WZD o55p17
 void City_Cancel_Production(int16_t city_idx);
-
-// WZD o55p18
-int16_t City_Sell_Building_Value(int16_t bldg_idx, int16_t city_idx);
-
-// WZD o55p19
-int16_t Player_Gold_Covers_Production_Cost__NIU(int16_t player_idx, int16_t city_idx);
-
-// WZD o55p20
-void Player_City_Buy_Production(int16_t player_idx, int16_t city_idx);
 
 // WZD o55p22
 void City_Screen_Add_Fields_Resource_Window(int16_t city_idx, int16_t xstart, int16_t ystart);

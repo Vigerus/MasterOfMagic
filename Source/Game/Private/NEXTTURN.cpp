@@ -295,58 +295,14 @@ retf
 }
 
 
-// WZD o60p04
-void Next_Turn_Proc(void)
+// What towns have finished, or can no longer produce, and the town itself. Part of Next_Turn_Proc().
+void Show_Town_Messages(void)
 {
     char temp_string[LEN_TEMP_STRING] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     int16_t orig_map_plane = 0;
     int16_t itr_msg = 0;
     int16_t curr_prod_idx = 0;
-    int16_t DBG_itr_cities = 0;
 
-    TRACE_ENTER();
-
-
-    Delete_Dead_Units();
-    /* CLAUDE: GD 600 -- _UNITS after Next_Turn_Proc's 1st Delete_Dead_Units (before
-     * All_Units_In_Towers), matching OG's j_All_Units_In_Towers landmark #1.  This is the
-     * FIRST Next-Turn capture (before Next_Turn_Calc), hence 600 < 601.  Fire once. */
-    STU_GD_ONCE("600_Delete_Dead_Units_NextTurnProc_1_U", STU_GD_Dump_Units("600_Delete_Dead_Units_NextTurnProc_1_U"));  /* CLAUDE */
-    All_Units_In_Towers();
-
-
-    Set_Unit_Draw_Priority();
-    Set_Entities_On_Map_Window(_map_x, _map_y, _map_plane);
-    Reset_Map_Draw();
-
-
-    Next_Turn_Calc();
-
-
-    Cache_Graphics_Overland();
-
-
-    Delete_Dead_Units();
-    /* CLAUDE: GD 634 -- _UNITS after Next_Turn_Proc's 2nd Delete_Dead_Units (before
-     * All_Units_In_Towers), matching OG's j_All_Units_In_Towers landmark #2.  Fire once. */
-    STU_GD_ONCE("634_Delete_Dead_Units_NextTurnProc_2_U", STU_GD_Dump_Units("634_Delete_Dead_Units_NextTurnProc_2_U"));  /* CLAUDE */
-    All_Units_In_Towers();
-
-
-
-    // OG-MoM does not show/wait/do anything here if there are no message
-    if(magic_set.end_of_turn_summary == ST_TRUE)
-    {
-
-        Chancellor_Screen(0);
-
-    }
-
-
-
-    /*
-        BEGIN: Messages
-    */
     if(g_bldg_msg_ctr > 0)
     {
 
@@ -428,9 +384,55 @@ void Next_Turn_Proc(void)
             }
         }
     }
-    /*
-        END: Messages
-    */
+}
+
+
+// WZD o60p04
+void Next_Turn_Proc(void)
+{
+    int16_t DBG_itr_cities = 0;
+
+    TRACE_ENTER();
+
+
+    Delete_Dead_Units();
+    /* CLAUDE: GD 600 -- _UNITS after Next_Turn_Proc's 1st Delete_Dead_Units (before
+     * All_Units_In_Towers), matching OG's j_All_Units_In_Towers landmark #1.  This is the
+     * FIRST Next-Turn capture (before Next_Turn_Calc), hence 600 < 601.  Fire once. */
+    STU_GD_ONCE("600_Delete_Dead_Units_NextTurnProc_1_U", STU_GD_Dump_Units("600_Delete_Dead_Units_NextTurnProc_1_U"));  /* CLAUDE */
+    All_Units_In_Towers();
+
+
+    Set_Unit_Draw_Priority();
+    Set_Entities_On_Map_Window(_map_x, _map_y, _map_plane);
+    Reset_Map_Draw();
+
+
+    Next_Turn_Calc();
+
+
+    Cache_Graphics_Overland();
+
+
+    Delete_Dead_Units();
+    /* CLAUDE: GD 634 -- _UNITS after Next_Turn_Proc's 2nd Delete_Dead_Units (before
+     * All_Units_In_Towers), matching OG's j_All_Units_In_Towers landmark #2.  Fire once. */
+    STU_GD_ONCE("634_Delete_Dead_Units_NextTurnProc_2_U", STU_GD_Dump_Units("634_Delete_Dead_Units_NextTurnProc_2_U"));  /* CLAUDE */
+    All_Units_In_Towers();
+
+
+
+    // OG-MoM does not show/wait/do anything here if there are no message
+    if(magic_set.end_of_turn_summary == ST_TRUE)
+    {
+
+        Chancellor_Screen(0);
+
+    }
+
+
+
+    Show_Town_Messages();
 
 
     /* EOG_HACK */  // current_screen = scr_Main_Screen;
