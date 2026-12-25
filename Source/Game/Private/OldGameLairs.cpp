@@ -29,6 +29,7 @@
 #include "MainScr_Maps.h"
 #include "OldGameBridge.h"
 #include "OldGameBridgeHelpers.h"
+#include "OldGameDecisions.h"
 #include "OldGameHeroes.h"
 #include "Spellbook.h"
 
@@ -77,46 +78,6 @@ void ShowEvent(const FGameEvent & Event)
         ShowItems(*Found);
     }
 }
-
-
-// The old windows ask a person.
-class FPersonAtTheScreen final : public IDecisionMaker
-{
-public:
-    bool EnterLair(const FLairQuestion & Question) override
-    {
-        if(magic_set.event_music == ST_TRUE)
-        {
-            const SAMB_ptr Music = LBX_Reload(music_lbx_file__ovr083, MUSIC_Site_Discovery, SND_Music_Segment);
-            Play_Sound(Music, lbxload_entry_length);
-        }
-        const bool bEnters = Do_Lair_Confirm(Question);
-        Play_Background_Music();
-        if(!Question.Guard)
-        {
-            ShowMapBehindWindow();      // after a battle FightGuards() does it
-        }
-        return bEnters;
-    }
-
-    // The window also hires the hero, because it shows the unit. FOldUnits::AddPrisoner() only moves it to the lair.
-    bool AcceptPrisoner(const FPrisonerQuestion & Question) override
-    {
-        Set_Draw_Active_Stack_Always();
-        const bool bAccepts = (Hire_Hero_Popup(FindFreeHeroSlot(_current_player_idx), static_cast<int16_t>(ToIndex(Question.Hero)), 2) == ST_TRUE);
-        Reset_Draw_Active_Stack();
-        return bAccepts;
-    }
-};
-
-
-// Computer players look at the guards before they move, so they always enter. They never take a prisoner.
-class FOldComputerPlayer final : public IDecisionMaker
-{
-public:
-    bool EnterLair(const FLairQuestion &) override { return true; }
-    bool AcceptPrisoner(const FPrisonerQuestion &) override { return false; }
-};
 
 } // namespace
 
@@ -196,16 +157,9 @@ ELairResult EnterLair(int Slot, int PlayerIndex)
 
     ELairResult Result = ELairResult::Declined;
     const bool bIsPerson = (PlayerIndex == _current_player_idx);
-    if(bIsPerson)
     {
-        const FDelegateHandle Windows = GetSession().GetEvents().Add(ShowEvent);
-        FPersonAtTheScreen Decisions;
-        Result = GetSession().GetLairs().Enter(Lair.Id, Wizard, Decisions);
-    }
-    else
-    {
-        FOldComputerPlayer Decisions;
-        Result = GetSession().GetLairs().Enter(Lair.Id, Wizard, Decisions);
+        const FDelegateHandle Windows = bIsPerson ? GetSession().GetEvents().Add(ShowEvent) : FDelegateHandle();
+        Result = GetSession().GetLairs().Enter(Lair.Id, Wizard, *MakeDecisionMaker(PlayerIndex));
     }
     RefreshWindow();
     if(Result == ELairResult::Declined)

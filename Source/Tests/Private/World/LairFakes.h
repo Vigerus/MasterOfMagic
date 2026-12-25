@@ -197,6 +197,8 @@ public:
         PrisonerQuestion = Question;
         return bAcceptsPrisoner;
     }
+    bool BuyItem(const FItemOffer &) override { return false; }
+    bool HireMercenaries(const FMercenaryOffer &) override { return false; }
 
 private:
     FCallLog & Log;

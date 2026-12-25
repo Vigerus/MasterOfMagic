@@ -239,8 +239,9 @@ void Merchant_Popup_Draw(void)
 
 // WZD o127p03
 // drake178: EVNT_MerchantDialog()
-void Merchant_Popup(void)
+int16_t Merchant_Popup(int16_t item_idx, int16_t cost)
 {
+    int16_t bought = ST_FALSE;
     int16_t merchant_popup_y_start;
     int16_t merchant_popup_x_start;
     int16_t merchant_buy_button;
@@ -259,12 +260,8 @@ void Merchant_Popup(void)
 
     Clear_Fields();
 
-    GAME_AssetCost = _ITEMS[GUI_InHeroNaming].cost;
-
-    if(_players[HUMAN_PLAYER_IDX].charismatic > 0)
-    {
-        GAME_AssetCost /= 2;
-    }
+    GUI_InHeroNaming = item_idx;
+    GAME_AssetCost = cost;
 
     Set_Font_Style(4, 4, 0, 0);
 
@@ -286,20 +283,13 @@ void Merchant_Popup(void)
 
         if(input_field_idx == merchant_reject_button)
         {
-            OldGameBridge::RemoveItem(GUI_InHeroNaming);
             leave_screen = ST_TRUE;
         }
 
         if(input_field_idx == merchant_buy_button)
         {
 
-            _players[HUMAN_PLAYER_IDX].gold_reserve -= GAME_AssetCost;
-
-            Dissolve_Main_Screen();
-
-            Process_Item_Pool(1, &GUI_InHeroNaming);
-
-            current_screen = scr_Main_Screen;
+            bought = ST_TRUE;
 
             leave_screen = ST_TRUE;
         }
@@ -318,6 +308,7 @@ void Merchant_Popup(void)
 
     Deactivate_Auto_Function();
 
+    return bought;
 }
 
 

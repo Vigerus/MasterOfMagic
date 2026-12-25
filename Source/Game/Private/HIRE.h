@@ -34,7 +34,7 @@ void Merchant_Popup_Load(void);
 void Merchant_Popup_Draw(void);
 
 // WZD o127p03
-void Merchant_Popup(void);
+int16_t Merchant_Popup(int16_t item_idx, int16_t cost);
 
 // WZD o127p04
 void Hire_Hero_Load(int16_t unit_type);

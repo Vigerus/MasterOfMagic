@@ -15,6 +15,7 @@
 #include "HeroDefs.h"
 #include "HeroRoster.h"
 #include "HeroUtils.h"
+#include "IDecisionMaker.h"
 #include "IMapPathfinder.h"
 #include "MapPosition.h"
 #include "OverlandEnchantmentSet.h"
@@ -145,16 +146,6 @@ struct FMercenaryInput
     int Turn = 0;
     int Fame = 0;                                   // see GetFame()
     int LeftoverCost = 0;                           // Original bug: the first cost is compared with whatever was in memory.
-};
-
-struct FMercenaryOffer
-{
-    EUnitType Type = EUnitType::HeroDwarf;
-    int Count = 0;
-    int Level = 0;                                  // UL_
-    int Cost = 0;                                   // for all together
-
-    bool operator==(const FMercenaryOffer &) const = default;
 };
 
 // All units on the map. A stack is nothing of its own, only the units on one square.

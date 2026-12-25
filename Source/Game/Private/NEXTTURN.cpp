@@ -82,6 +82,10 @@
 #include <optional>
 
 #include "Spells132.h"
+#include "ItemScrn.h"
+#include "SBookScr.h"
+#include "OldGameBridgeHelpers.h"
+#include "OldGameDecisions.h"
 #include "OldGameWizards.h"
 #include "OldGameHeroes.h"
 #include "OldGameItems.h"
@@ -2469,6 +2473,70 @@ void All_Players_Apply_Spell_Casting(void)
 
 
 // WZD o140p19
+namespace
+{
+
+// The decision makers only answer. Who pays and gets it is decided here.
+void OfferItem(int16_t player_idx)
+{
+    int16_t item_idx = OldGameBridge::MakeItemForMerchant();
+    if(item_idx == ST_UNDEFINED)
+    {
+        return;     // no room for one more item
+    }
+    s_WIZARD & player = _players[player_idx];
+    const FItem Item = OldGameBridge::ReadItemAt(item_idx);
+    // Original bug: he only comes to those who have three times the price.
+    if(player.gold_reserve < (Item.Cost * 3))
+    {
+        OldGameBridge::RemoveItem(item_idx);
+        return;
+    }
+    const int Cost = (player.charismatic > 0) ? (Item.Cost / 2) : Item.Cost;
+    if(!OldGameBridge::MakeDecisionMaker(player_idx)->BuyItem({Item, Cost}))
+    {
+        OldGameBridge::RemoveItem(item_idx);
+        return;
+    }
+    player.gold_reserve -= Cost;
+    // Only a person gets here so far. A computer player will need another way to put it into the vault.
+    Dissolve_Main_Screen();
+    Process_Item_Pool(1, &item_idx);
+    current_screen = scr_Main_Screen;
+}
+
+
+void OfferMercenaries(int16_t player_idx)
+{
+    const std::optional<FMercenaryOffer> Offer = OldGameBridge::RollMercenaries(player_idx);
+    if(!Offer || ((_units + Offer->Count) >= 1000) || !OldGameBridge::MakeDecisionMaker(player_idx)->HireMercenaries(*Offer))
+    {
+        return;
+    }
+    _players[player_idx].gold_reserve -= Offer->Cost;
+    const s_FORTRESS & fortress = _FORTRESSES[player_idx];
+    for(int Count = 0; Count < Offer->Count; Count++)
+    {
+        OldGameBridge::CreateUnit(Offer->Type, player_idx, fortress.wx, fortress.wy, fortress.wp);
+        s_UNIT & unit = _UNITS[(_units - 1)];
+        unit.Level = Offer->Level;
+        unit.XP = TBL_Experience[Offer->Level];
+        unit.Finished = ST_FALSE;
+        unit.moves2 = unit.moves2_max;
+        Evict_Weakest_Unit((_units - 1));
+    }
+    if(player_idx == HUMAN_PLAYER_IDX)
+    {
+        _active_world_x = fortress.wx;
+        _active_world_y = fortress.wy;
+        _map_plane = fortress.wp;
+        o62p01_empty_function(player_idx);
+    }
+}
+
+} // namespace
+
+
 /**
  * @brief Evaluates and processes periodic item, mercenary, and hero offers for each wizard.
  *
@@ -2517,22 +2585,11 @@ void All_Players_Apply_Spell_Casting(void)
  */
 void Determine_Offer(void)
 {
-    int16_t bookshelf[NUM_MAGIC_TYPES] = { 0, 0, 0, 0, 0 };
-    int16_t item_price = 0;
-    int16_t hire_response = 0;
-    int16_t wp = 0;
-    int16_t wy = 0;
-    int16_t wx = 0;
     int16_t hero_slot = 0;
     int16_t unit_type = 0;  // used for PickRandomHero()
     int16_t player_fame = 0;
-    int16_t itr = 0;
     int16_t itr_players = 0;
     int16_t offer_chance_pct = 0;
-    for(itr = 0; itr < NUM_MAGIC_TYPES; itr++)
-    {
-        bookshelf[itr] = 12;
-    }
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
         if(_players[itr_players].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
@@ -2562,28 +2619,10 @@ void Determine_Offer(void)
 #endif
             if(Random(100) <= offer_chance_pct)
             {
-                GUI_InHeroNaming = OldGameBridge::MakeItemForMerchant();
-                if(GUI_InHeroNaming != ST_UNDEFINED)  // no room for one more item, no offer
-                {
-                    item_price = (_ITEMS[GUI_InHeroNaming].cost * 3);
-                    // drake178: ; BUG: wrong order of operations
-                    if(_players[HUMAN_PLAYER_IDX].gold_reserve < item_price)
-                    {
-                        OldGameBridge::RemoveItem(GUI_InHeroNaming);
-                    }
-                    else
-                    {
-                        if(_players[HUMAN_PLAYER_IDX].charismatic > 0)
-                        {
-                            item_price = (item_price / 2);  // "half price"
-                        }
-                        Set_Mouse_List(1, mouse_list_default);
-                        Merchant_Popup();
-                        Set_Mouse_List(1, mouse_list_hourglass);
-                    }
-                }
+                OfferItem(itr_players);
             }
         }
+
         if(_units >= 947)
         {
             continue;
@@ -2609,50 +2648,9 @@ void Determine_Offer(void)
 #endif
         if(Random(100) <= offer_chance_pct)
         {
-            const std::optional<FMercenaryOffer> Offer = OldGameBridge::RollMercenaries(itr_players);
-            wx = _FORTRESSES[itr_players].wx;
-            wy = _FORTRESSES[itr_players].wy;
-            wp = _FORTRESSES[itr_players].wp;
-            if(
-                Offer
-                &&
-                ((_units + Offer->Count) < 1000)
-            )
-            {
-                // ; conflicting condition - will always jump
-                if(_players[itr_players].gold_reserve >= Offer->Cost)
-                {
-                    hire_response = ST_TRUE;
-                    if(itr_players == HUMAN_PLAYER_IDX)
-                    {
-                        Set_Mouse_List(1, mouse_list_default);
-                        hire_response = Hire_Merc_Popup(static_cast<int16_t>(ToIndex(Offer->Type)), static_cast<int16_t>(Offer->Count),
-                            static_cast<int16_t>(Offer->Level), static_cast<int16_t>(Offer->Cost));
-                        Set_Mouse_List(1, mouse_list_hourglass);
-                    }
-                    if(hire_response == ST_TRUE)
-                    {
-                        _players[itr_players].gold_reserve -= Offer->Cost;
-                        for(itr = 0; itr < Offer->Count; itr++)
-                        {
-                            OldGameBridge::CreateUnit(Offer->Type, itr_players, wx, wy, wp);
-                            _UNITS[(_units - 1)].Level = Offer->Level;
-                            _UNITS[(_units - 1)].XP = TBL_Experience[Offer->Level];
-                            _UNITS[(_units - 1)].Finished = ST_FALSE;
-                            _UNITS[(_units - 1)].moves2 = _UNITS[(_units - 1)].moves2_max;
-                            Evict_Weakest_Unit((_units - 1));
-                        }
-                        if(itr_players == HUMAN_PLAYER_IDX)
-                        {
-                            _active_world_x = wx;
-                            _active_world_y = wy;
-                            _map_plane = wp;
-                            o62p01_empty_function(itr_players);
-                        }
-                    }
-                }
-            }
+            OfferMercenaries(itr_players);
         }
+
         offer_chance_pct = (3 + (player_fame / 25));
         if(_players[itr_players].famous > 0)
         {

@@ -17,7 +17,6 @@
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
 
-#include "AIDUDES.h"
 #include "COMBINIT.h"
 #include "Combat.h"
 #include "GameEvents.h"
@@ -596,11 +595,6 @@ std::optional<FMercenaryOffer> OldGameBridge::RollMercenaries(int Player)
     if(Wizard.charismatic != 0)
     {
         Offer->Cost /= 2;
-    }
-    const bool bIsPerson = (Player == HUMAN_PLAYER_IDX);
-    if(!bIsPerson && (AI_Accept_Mercenaries(static_cast<int16_t>(Player), static_cast<int16_t>(Offer->Cost)) == ST_FALSE))
-    {
-        return std::nullopt;
     }
     return Offer;
 }

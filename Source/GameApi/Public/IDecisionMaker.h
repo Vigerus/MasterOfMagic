@@ -4,6 +4,7 @@
 #include <optional>
 
 #include "GameIds.h"
+#include "ItemData.h"
 #include "LairTypes.h"
 #include "MapPosition.h"
 #include "UnitTypes.h"
@@ -22,6 +23,22 @@ struct FPrisonerQuestion
     FMapPosition Position;
 };
 
+struct FItemOffer
+{
+    FItem Item;
+    int Cost = 0;                                   // gold
+};
+
+struct FMercenaryOffer
+{
+    EUnitType Type = EUnitType::HeroDwarf;
+    int Count = 0;
+    int Level = 0;                                  // UL_
+    int Cost = 0;                                   // for all together
+
+    bool operator==(const FMercenaryOffer &) const = default;
+};
+
 // Every question the rules can ask a player. The rules wait for the answer. Who answers (a person, an AI) they do not know.
 class IDecisionMaker
 {
@@ -33,6 +50,10 @@ public:
 
     // A hero was a prisoner in a lair and wants to join.
     virtual bool AcceptPrisoner(const FPrisonerQuestion & Question) = 0;
+
+    // Offers at the end of a turn. The wizard has enough gold, and pays after a yes.
+    virtual bool BuyItem(const FItemOffer & Offer) = 0;
+    virtual bool HireMercenaries(const FMercenaryOffer & Offer) = 0;
 };
 
 #endif // GAMEAPI_I_DECISION_MAKER_H

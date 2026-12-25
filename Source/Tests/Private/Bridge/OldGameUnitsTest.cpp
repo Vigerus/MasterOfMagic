@@ -18,6 +18,7 @@
 #include "HeroDefs.h"
 #include "IUnits.h"
 #include "MapPosition.h"
+#include "OldGameDecisions.h"
 #include "OldGameBridge.h"
 #include "OldGameBridgeHelpers.h"
 #include "OldGameHeroes.h"
@@ -258,6 +259,14 @@ std::optional<FMercenaryOffer> RollOffer(int16_t Player, uint32_t GameSeed, bool
     Set_Random_Seed(GameSeed);
     return OldGameBridge::RollMercenaries(Player);
 }
+
+// None: nobody comes, or the player does not want them.
+std::optional<FMercenaryOffer> FindAcceptedOffer(int16_t Player, uint32_t GameSeed)
+{
+    const std::optional<FMercenaryOffer> Offer = RollOffer(Player, GameSeed);
+    return (Offer && OldGameBridge::MakeDecisionMaker(Player)->HireMercenaries(*Offer)) ? Offer : std::nullopt;
+}
+
 
 // Turn 100, much gold, no Charismatic, and a seed that gives an offer
 void StartWithOffer(int16_t Player, uint32_t & GameSeed, FMercenaryOffer & Offer)
@@ -1287,21 +1296,21 @@ TEST(FOldGameUnits, OfferThemselvesToAComputerPlayer)
     // It wants twice the cost, and none before turn 50.
     _players[Computer].gold_reserve = 2 * Offer.Cost;
     _turn = 50;
-    EXPECT_EQ(RollOffer(Computer, GameSeed), Offer);
+    EXPECT_EQ(FindAcceptedOffer(Computer, GameSeed), Offer);
     _turn = 49;
-    EXPECT_EQ(RollOffer(Computer, GameSeed), std::nullopt);
+    EXPECT_EQ(FindAcceptedOffer(Computer, GameSeed), std::nullopt);
     _turn = 50;
     _players[Computer].gold_reserve = 2 * Offer.Cost - 1;
-    EXPECT_EQ(RollOffer(Computer, GameSeed), std::nullopt);
+    EXPECT_EQ(FindAcceptedOffer(Computer, GameSeed), std::nullopt);
 
     // Twice what it really costs
     _players[Computer].charismatic = 1;
     _players[Computer].gold_reserve = Offer.Cost;
     FMercenaryOffer HalfPrice = Offer;
     HalfPrice.Cost /= 2;
-    EXPECT_EQ(RollOffer(Computer, GameSeed), HalfPrice);
+    EXPECT_EQ(FindAcceptedOffer(Computer, GameSeed), HalfPrice);
     _players[Computer].gold_reserve = Offer.Cost - 1;
-    EXPECT_EQ(RollOffer(Computer, GameSeed), std::nullopt);
+    EXPECT_EQ(FindAcceptedOffer(Computer, GameSeed), std::nullopt);
 }
 
 
