@@ -6943,8 +6943,8 @@ void Allocate_Combat_Near_Buffers(void)
     _cmbt_movepath_cost_map = (uint8_t *)Near_Allocate_First(504);
     _cmbt_mvpth_c = (uint8_t *)Near_Allocate_Next(504);
     _cmbt_path_data = (int16_t *)Near_Allocate_Next(1008);  // 504 2-byte values
-    _cmbt_mvpth_x = (int16_t *)Near_Allocate_Next(60);
-    _cmbt_mvpth_y = (int16_t *)Near_Allocate_Next(60);
+    _cmbt_mvpth_x = (int16_t *)Near_Allocate_Next(OldGameBridge::MaxBattlePathLength * sizeof(int16_t));
+    _cmbt_mvpth_y = (int16_t *)Near_Allocate_Next(OldGameBridge::MaxBattlePathLength * sizeof(int16_t));
     _combat_mouse_grid = (struct s_mouse_list *)Near_Allocate_Next(12);
     for(itr = 0; itr < COMBAT_GRID_HEIGHT; itr++)
     {
@@ -24742,8 +24742,8 @@ void Allocate_Combat_Base_Blocks(void)
     _cmbt_movepath_cost_map = (uint8_t *)Near_Allocate_First( 504);
     _cmbt_mvpth_c           = (uint8_t *)Near_Allocate_Next(  504);
     _cmbt_path_data         = (int16_t *)Near_Allocate_Next( 1008);
-    _cmbt_mvpth_x           = (int16_t *)Near_Allocate_Next(   60);
-    _cmbt_mvpth_y           = (int16_t *)Near_Allocate_Next(   60);
+    _cmbt_mvpth_x           = (int16_t *)Near_Allocate_Next(OldGameBridge::MaxBattlePathLength * sizeof(int16_t));
+    _cmbt_mvpth_y           = (int16_t *)Near_Allocate_Next(OldGameBridge::MaxBattlePathLength * sizeof(int16_t));
 }
 
 

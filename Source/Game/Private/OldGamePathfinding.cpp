@@ -93,7 +93,11 @@ FMapMoveCosts OldGameBridge::MakeRoadCosts(EPlane Plane)
 void OldGameBridge::FindBattlePath(int FromX, int FromY, int ToX, int ToY)
 {
     const FBattleSquare From = ToBattleSquare(FromX, FromY);
-    const std::vector<FBattlePathStep> Path = GetSession().GetBattlePathfinder().FindPath(ReadBattleCosts(), From, ToBattleSquare(ToX, ToY));
+    std::vector<FBattlePathStep> Path = GetSession().GetBattlePathfinder().FindPath(ReadBattleCosts(), From, ToBattleSquare(ToX, ToY));
+    if(Path.size() > MaxBattlePathLength)
+    {
+        Path.resize(MaxBattlePathLength);
+    }
 
     movement_path_grid_cell_count = static_cast<int16_t>(Path.size());
     if(Path.empty())
@@ -105,7 +109,6 @@ void OldGameBridge::FindBattlePath(int FromX, int FromY, int ToX, int ToY)
     _cmbt_mvpth_c[From.ToIndex()] = 0;
     for(size_t Index = 0; Index < Path.size(); Index++)
     {
-        // Original bug: there is only room for 30 steps, after that X is written over Y.
         _cmbt_mvpth_x[Index] = Path[Index].Square.X;
         _cmbt_mvpth_y[Index] = Path[Index].Square.Y;
         _cmbt_mvpth_c[Path[Index].Square.ToIndex()] = static_cast<uint8_t>(Path[Index].TotalCost);

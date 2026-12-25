@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 
 #include <gtest/gtest.h>
@@ -23,8 +25,8 @@ struct FBattleBuffers
 {
     std::array<uint8_t, 504> PathCosts{};
     alignas(int16_t) std::array<uint8_t, 504> MoveCosts{};
-    std::array<int16_t, 30> X{};
-    std::array<int16_t, 30> Y{};
+    std::array<int16_t, OldGameBridge::MaxBattlePathLength> X{};
+    std::array<int16_t, OldGameBridge::MaxBattlePathLength> Y{};
 
     FBattleBuffers()
     {
@@ -117,4 +119,42 @@ TEST(FOldGamePathfinding, WritesABattlePathAsTheOldSearchDid)
     OldGameBridge::FindBattlePath(5, 5, 7, 6);
     EXPECT_EQ(movement_path_grid_cell_count, 0);
     EXPECT_EQ(Buffers.MoveCosts[0], 255);
+}
+
+
+// The original had room for 30 steps and wrote X over Y after that.
+TEST(FOldGamePathfinding, LongBattlePathFitsIntoTheMemoryOfABattle)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(12345);
+
+    // Every other row is a wall with one gap, at the right and at the left end in turn.
+    Allocate_Combat_Near_Buffers();
+    std::fill_n(_cmbt_movepath_cost_map, BattleSize, uint8_t{1});
+    for(int Row = 1; Row < BattleHeight; Row += 2)
+    {
+        const int Gap = ((Row % 4) == 1) ? (BattleWidth - 1) : 0;
+        for(int Column = 0; Column < BattleWidth; Column++)
+        {
+            _cmbt_movepath_cost_map[(Row * BattleWidth) + Column] = (Column == Gap) ? 1 : 255;
+        }
+    }
+
+    // The last two rows are never entered.
+    constexpr int EndX = 0;
+    constexpr int EndY = BattleHeight - 4;
+    OldGameBridge::FindBattlePath(0, 0, EndX, EndY);
+    const int Count = movement_path_grid_cell_count;
+    ASSERT_GT(Count, 150);
+    ASSERT_LE(static_cast<size_t>(Count), OldGameBridge::MaxBattlePathLength);
+    EXPECT_EQ(_cmbt_mvpth_x[Count - 1], EndX);
+    EXPECT_EQ(_cmbt_mvpth_y[Count - 1], EndY);
+    int X = 0;
+    int Y = 0;
+    for(int Index = 0; Index < Count; Index++)
+    {
+        EXPECT_LE(std::max(std::abs(_cmbt_mvpth_x[Index] - X), std::abs(_cmbt_mvpth_y[Index] - Y)), 1) << "step " << Index;
+        X = _cmbt_mvpth_x[Index];
+        Y = _cmbt_mvpth_y[Index];
+    }
 }
