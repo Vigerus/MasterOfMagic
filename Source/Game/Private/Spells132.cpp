@@ -1686,8 +1686,9 @@ void Apply_Nightshade_Dispel(int16_t city_idx)
 
     city_enchantments = &_CITIES[city_idx].enchantments[0];
 
-    /* OGBUG  loops all NUM_CITY_ENCHANTMENTS slots, including enchantments[ECityEnchantment::Nightshade], which holds a count of Nightshade squares, not an owner + 1: unless the count equals owner_idx + 1, it is treated as an enemy enchantment of player count - 1, Get_Spell_For_City_Enchantment() returns ESpell::None, and the difficulty is read from spell_data_table[0] - a dispelled count is put back by All_City_Nightshade_Count() later in Next_Turn_Calc() */
-    for(itr = 0; itr < NUM_CITY_ENCHANTMENTS; itr++)
+    // Nightshade, the last one, is a number of squares and has no owner.
+    static_assert(ToIndex(ECityEnchantment::Nightshade) == NUM_CITY_ENCHANTMENTS - 1);
+    for(itr = 0; itr < ToIndex(ECityEnchantment::Nightshade); itr++)
     {
 
         if(
