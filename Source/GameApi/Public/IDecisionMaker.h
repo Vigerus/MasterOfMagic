@@ -1,5 +1,5 @@
-#ifndef GAMEAPI_PLAYER_DECISIONS_H
-#define GAMEAPI_PLAYER_DECISIONS_H
+#ifndef GAMEAPI_I_DECISION_MAKER_H
+#define GAMEAPI_I_DECISION_MAKER_H
 
 #include <optional>
 
@@ -23,10 +23,10 @@ struct FPrisonerQuestion
 };
 
 // Every question the rules can ask a player. The rules wait for the answer. Who answers (a person, an AI) they do not know.
-class IPlayerDecisions
+class IDecisionMaker
 {
 public:
-    virtual ~IPlayerDecisions() = default;
+    virtual ~IDecisionMaker() = default;
 
     // "You have found a cave. Scouts have spotted ... Do you wish to enter?" Without a guard it is only shown, and the answer does not matter.
     virtual bool EnterLair(const FLairQuestion & Question) = 0;
@@ -35,4 +35,4 @@ public:
     virtual bool AcceptPrisoner(const FPrisonerQuestion & Question) = 0;
 };
 
-#endif // GAMEAPI_PLAYER_DECISIONS_H
+#endif // GAMEAPI_I_DECISION_MAKER_H

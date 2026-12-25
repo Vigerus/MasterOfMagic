@@ -13,7 +13,7 @@
 #include "BattleSubsystem.h"
 #include "ISpells.h"
 #include "IWizards.h"
-#include "PlayerDecisions.h"
+#include "IDecisionMaker.h"
 #include "RandomGenerator.h"
 
 #include "Support/EmptyModules.h"
@@ -175,10 +175,10 @@ struct FPreparedFight
 };
 
 
-class FFakeDecisions final : public IPlayerDecisions
+class FFakeDecisionMaker final : public IDecisionMaker
 {
 public:
-    explicit FFakeDecisions(FCallLog & InLog) : Log(InLog) {}
+    explicit FFakeDecisionMaker(FCallLog & InLog) : Log(InLog) {}
 
     bool bEnters = true;
     bool bAcceptsPrisoner = true;

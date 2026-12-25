@@ -22,7 +22,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - `ForgetRemovedBuildings` changes only buildings, `AllowSelling` only whether the towns of one wizard may sell again. Neither looks at a queue: a person is told first that something can not be produced any more, and whoever tells him calls `DropImpossibleProducts`.
 - `ITownMap` gives what a square is worth before it is shared, for food and for production. The module halves it.
 - `CalculateOutput` and `GetPopulationGrowth` are the only place where their parts are added up.
-- No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
+- No drawing, no input, no waiting for anything except an answer from `IDecisionMaker`.
 - `Public` has the class of the module and plain data. Whether the `I...` stays is decided with Łukasz.
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
 

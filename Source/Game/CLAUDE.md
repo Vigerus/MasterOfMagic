@@ -57,7 +57,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 
 `OldGameBridge::CreateSession()` gives the session the modules that are still old code (`FOldModules` in Session), so a connected module can use them. When another module is connected, it goes out of there.
 
-The windows of a person are in `OldGameLairs.cpp`: `FPersonAtTheScreen` answers `IPlayerDecisions`, `ShowEvent()` shows events at once.
+The windows of a person are in `OldGameLairs.cpp`: `FPersonAtTheScreen` answers `IDecisionMaker`, `ShowEvent()` shows events at once.
 
 ## Rules
 

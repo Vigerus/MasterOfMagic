@@ -20,7 +20,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - `RollHeroes()` belongs to the creation of a game, and `HeroUtils` has the rules that need no data of their own.
 - Still to do: name, slot and items of a hero in service are in `FUnit::Hero` (`FHeroGear`). They move to `FHero`. Level and experience stay in `FUnit`, for all units (Łukasz, 2026-12-25).
 - What it needs from Spells and Towns, which come later in the order, is passed in: `FOverlandEnchantmentSet`, `FGarrisonedTown`.
-- No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
+- No drawing, no input, no waiting for anything except an answer from `IDecisionMaker`.
 - `Public` has interfaces, plain data and the function that creates the module. Classes are in `Private`.
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
 

@@ -144,7 +144,7 @@ protected:
         Fight.Monsters = Monsters;
         return Fight.Result;
     }};
-    FFakeDecisions Decisions{Log};
+    FFakeDecisionMaker Decisions{Log};
     FIdGenerator Ids;
     FGameEvents Events;
     FDelegateHandle Handle;

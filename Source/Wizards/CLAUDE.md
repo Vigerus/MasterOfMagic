@@ -16,7 +16,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - Every wizard is treated the same. Nothing here knows who is a person and who is an AI.
 - No wizard has a fixed number for "the human".
 - The bonuses of the original AI are applied in one marked, deprecated place.
-- No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
+- No drawing, no input, no waiting for anything except an answer from `IDecisionMaker`.
 - `Public` has interfaces, plain data and the function that creates the module. Classes are in `Private`.
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
 

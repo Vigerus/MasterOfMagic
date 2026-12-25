@@ -41,7 +41,7 @@ private:
 };
 
 
-// Tells any number of listeners that something has happened. For questions there are interfaces, see IPlayerDecisions.
+// Tells any number of listeners that something has happened. For questions there are interfaces, see IDecisionMaker.
 //     TDelegate<const FLairCleared &> LairCleared;
 //     FDelegateHandle Handle = LairCleared.Add([this](const FLairCleared & Event) { ... });
 // Listeners are called in the order they were added. While a broadcast is running, a listener may be removed (also by itself),

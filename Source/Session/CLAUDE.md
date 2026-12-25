@@ -21,7 +21,7 @@ The getters in `ISession` are for connecting the old code, and so is `SetSetting
 - Knows players as `IPlayer`. It cannot tell a person from an AI or a remote player.
 - No global state: several sessions can run in one program, each on its own thread.
 - Saving: a header, then one block per subsystem through its `Serialize`.
-- No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
+- No drawing, no input, no waiting for anything except an answer from `IDecisionMaker`.
 - `Public` has the class of the module and plain data. Whether the `I...` stays is decided with Łukasz.
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
 

@@ -16,7 +16,7 @@ public:
     std::optional<FLair> Find(FLairId Lair) const override;
     std::vector<FLair> GetAll() const override { return Lairs; }
 
-    ELairResult Enter(FLairId LairId, FWizardId Wizard, IPlayerDecisions & Decisions) override;
+    ELairResult Enter(FLairId LairId, FWizardId Wizard, IDecisionMaker & Decisions) override;
 
     bool HasRoomForRuins() const override;
     std::optional<FLairId> AddRuins(FMapPosition Position, const std::vector<FLairGuards> & Guards, int Gold) override;
@@ -25,9 +25,9 @@ public:
     void Serialize(FArchive & Archive) override;
 
 private:
-    bool AskToEnter(FLair & Lair, FWizardId Wizard, IPlayerDecisions & Decisions);
+    bool AskToEnter(FLair & Lair, FWizardId Wizard, IDecisionMaker & Decisions);
     bool FightGuards(FLair & Lair, FWizardId Wizard);
-    void GiveReward(FLair & Lair, FWizardId Wizard, IPlayerDecisions & Decisions);
+    void GiveReward(FLair & Lair, FWizardId Wizard, IDecisionMaker & Decisions);
     void Clear(FLair & Lair);
 
     const FUnitTypeTable & UnitTypes;

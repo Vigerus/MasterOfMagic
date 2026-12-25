@@ -7,7 +7,7 @@
 #include <variant>
 #include <vector>
 
-#include "PlayerDecisions.h"
+#include "IDecisionMaker.h"
 
 #include "Fields.h"
 #include "Fonts.h"
@@ -80,7 +80,7 @@ void ShowEvent(const FGameEvent & Event)
 
 
 // The old windows ask a person.
-class FPersonAtTheScreen final : public IPlayerDecisions
+class FPersonAtTheScreen final : public IDecisionMaker
 {
 public:
     bool EnterLair(const FLairQuestion & Question) override
@@ -111,7 +111,7 @@ public:
 
 
 // Computer players look at the guards before they move, so they always enter. They never take a prisoner.
-class FOldComputerPlayer final : public IPlayerDecisions
+class FOldComputerPlayer final : public IDecisionMaker
 {
 public:
     bool EnterLair(const FLairQuestion &) override { return true; }

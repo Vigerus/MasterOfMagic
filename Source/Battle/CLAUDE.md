@@ -37,7 +37,7 @@ EActionResult CastSpell(FBattleUnitId Caster, ESpell Spell, FSpellTarget Target)
 - Can run thousands of times: no file access, no waiting, as little allocating as possible.
 - One set of rules. No separate formula for quick battles.
 - The setup for a chance to win is built from a player's view, never from the real world.
-- No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
+- No drawing, no input, no waiting for anything except an answer from `IDecisionMaker`.
 - `Public` has plain data and the header of `UBattleSubsystem`. Helper classes are in `Private`.
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
 

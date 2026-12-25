@@ -18,7 +18,7 @@ NOTE: IDGI, but the FanDom MoM Wiki uses the term "Encounter Zone"
 #include "MOX_TYPE.h"
 
 #include "GameEvents.h"
-#include "PlayerDecisions.h"
+#include "IDecisionMaker.h"
 
 
 

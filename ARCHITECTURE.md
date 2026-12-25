@@ -44,7 +44,7 @@ If something here turns out to be wrong in practice, ask first, then change this
 - **Objects have IDs of their own type that never change:** `FUnitId`, `FCityId`, `FLairId`. They cannot be mixed up, can be saved and sent, and one that no longer exists is simply not found. No raw indexes or pointers between subsystems.
 - An ID is a 32-bit number that counts up. Only the session's `FIdGenerator` gives them out, so there are no conflicts. The counter is saved with the game, and a number is never used again.
 - **Questions are direct calls, news goes through delegates.**
-  - `IPlayerDecisions` has every question the rules can ask, one object per player. The UI, the AI and the network each implement all of it, or the program does not compile.
+  - `IDecisionMaker` has every question the rules can ask, one object per player. The UI, the AI and the network each implement all of it, or the program does not compile.
   - Delegates have no return value and any number of listeners. They only tell what has happened. The rules send all events into one of them, so the order is kept.
 
 ```cpp
@@ -54,7 +54,7 @@ public:
     FLairSubsystem(IUnits & Units, UBattleSubsystem & Battles, IRandom & Random, FGameEvents & Events, ...);
 
     std::optional<FLairId> FindAt(FMapPosition Position) const override;
-    ELairResult Enter(FLairId Lair, FWizardId Wizard, IPlayerDecisions & Decisions) override;
+    ELairResult Enter(FLairId Lair, FWizardId Wizard, IDecisionMaker & Decisions) override;
     void Serialize(FArchive & Archive) override;
 
 private:
@@ -205,7 +205,9 @@ private:
 - TCP with Protobuf messages. The Network module only moves and translates messages; it decides nothing about the game.
 - Client and server must be the same version, otherwise joining is refused with a clear message.
 - **A player is known by name only.** There is no password, so it is meant for people who trust each other. A name is unique within a game, and a seat can only be taken while its player is not connected.
-- When a player loses the connection, the game waits. **The host can let an AI play for them**, and they get their seat back whenever they return.
+- When a player loses the connection, the game waits (Łukasz, 2026-12-25): one minute for them to come back, then the host is asked whether to drop them. No: another minute. Yes: an AI plays for them and also answers the open question. They get their seat back whenever they return, and an open question is sent again.
+- A lost connection is not always reported by TCP, for example when a cable is pulled. So both sides send a sign of life every few seconds, and silence counts as lost.
+- Later the computer players get the same offers as people, the merchant too, and their AI decides about each. Until then they get what the original gives them: mercenaries and heroes, but no items.
 
 **Hotseat** (decided on 2026-12-24)
 
@@ -358,7 +360,7 @@ Decided on 2026-12-23: agents build the new modules on the branch `modules`. If 
 1. Collect the functions of the feature in a namespace (`LairUtils`), still with the old globals.
 2. Split every function that mixes rules with drawing or input: the rule, the question, the window.
 3. Show Łukasz the header of the class and agree on it. Then create the class, with an interface only when that makes the whole simpler. It takes over the data; the old global becomes a deprecated window onto it. Its fields get a type that passes every write on to the module (`TOldWizardField`), so the old code does not have to be changed, and nothing is kept twice that could differ.
-4. Replace questions with `IPlayerDecisions` and pictures with events.
+4. Replace questions with `IDecisionMaker` and pictures with events.
 5. Add `Serialize` and tests.
 6. Move the remaining users from the global to the class, file by file.
 7. Remove the global. Update the module's `CLAUDE.md`.

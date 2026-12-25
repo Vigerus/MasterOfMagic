@@ -18,7 +18,7 @@
 
 class UBattleSubsystem;
 class IItems;
-class IPlayerDecisions;
+class IDecisionMaker;
 class IRandom;
 class ISpells;
 class IUnits;
@@ -97,7 +97,7 @@ public:
     virtual std::vector<FLair> GetAll() const = 0;
 
     // The units of the wizard are on the square. Asks, fights and gives the reward.
-    virtual ELairResult Enter(FLairId Lair, FWizardId Wizard, IPlayerDecisions & Decisions) = 0;
+    virtual ELairResult Enter(FLairId Lair, FWizardId Wizard, IDecisionMaker & Decisions) = 0;
 
     // A town was destroyed by monsters, who stay there. Guards: at most two kinds, the more expensive one first.
     // None when there is no entry left for another lair, so ask HasRoomForRuins() before.

@@ -13,7 +13,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - Works between any two wizards: person and AI, two people, two AIs.
 - An offer is a question to the other player. Between two people it is answered at the start of the other one's turn, so it is stored and saved here.
 - Texts belong to the UI. An offer is data.
-- No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
+- No drawing, no input, no waiting for anything except an answer from `IDecisionMaker`.
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
 
 ## Comes from the old code

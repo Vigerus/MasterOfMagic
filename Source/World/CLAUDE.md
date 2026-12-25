@@ -13,7 +13,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - Each feature is a subsystem of its own: `FLairSubsystem`, `FNodeSubsystem`, ...
 - Exploration is stored per wizard.
 - Other modules ask by position or ID and never see the arrays.
-- No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
+- No drawing, no input, no waiting for anything except an answer from `IDecisionMaker`.
 - `Public` has interfaces, plain data and the function that creates the module. Classes are in `Private`.
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
 

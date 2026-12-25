@@ -10,7 +10,7 @@
 #include "IUnits.h"
 #include "IWizards.h"
 #include "LairGenerator.h"
-#include "PlayerDecisions.h"
+#include "IDecisionMaker.h"
 
 namespace
 {
@@ -139,7 +139,7 @@ std::optional<FLair> FLairSubsystem::Find(FLairId Lair) const
 }
 
 
-ELairResult FLairSubsystem::Enter(FLairId LairId, FWizardId Wizard, IPlayerDecisions & Decisions)
+ELairResult FLairSubsystem::Enter(FLairId LairId, FWizardId Wizard, IDecisionMaker & Decisions)
 {
     const auto Found = std::find_if(Lairs.begin(), Lairs.end(), [LairId](const FLair & Candidate) { return Candidate.Id == LairId; });
     const bool bCanEnter = (Found != Lairs.end()) && Found->bIsIntact;
@@ -165,7 +165,7 @@ ELairResult FLairSubsystem::Enter(FLairId LairId, FWizardId Wizard, IPlayerDecis
 }
 
 
-bool FLairSubsystem::AskToEnter(FLair & Lair, FWizardId Wizard, IPlayerDecisions & Decisions)
+bool FLairSubsystem::AskToEnter(FLair & Lair, FWizardId Wizard, IDecisionMaker & Decisions)
 {
     FLairQuestion Question{Lair.Id, Lair.Type, Lair.Position, std::nullopt};
     if(Lair.Guards[0].Count > 0)
@@ -189,7 +189,7 @@ bool FLairSubsystem::FightGuards(FLair & Lair, FWizardId Wizard)
 }
 
 
-void FLairSubsystem::GiveReward(FLair & Lair, FWizardId Wizard, IPlayerDecisions & Decisions)
+void FLairSubsystem::GiveReward(FLair & Lair, FWizardId Wizard, IDecisionMaker & Decisions)
 {
     const FLairReward Reward = Rewards.Roll(Lair, Wizard);
     Events.Broadcast(FLairCleared{Wizard, Lair.Id, Lair.Type, Lair.Position, Reward});

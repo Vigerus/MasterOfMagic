@@ -14,7 +14,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - One class per screen, built from widgets, on a stack with one main loop.
 - Shows a view and submits actions. Contains no rules: if the UI needs to know whether something is allowed, it asks through GameApi.
 - Events are played from a queue, at the speed the player likes. All of them are played before a question is shown.
-- Implements `IPlayerDecisions` by opening a screen and running the loop until it is closed.
+- Implements `IDecisionMaker` by opening a screen and running the loop until it is closed.
 - **A new screen or window needs a picture first:** a 320x200 mock-up from original blocks, approved by Łukasz. No code before that.
 - The first converted screen is Load/Save. It proves the widgets, pixel by pixel, before anything new is made with them.
 - Positions and pictures of widgets are in the class of the screen, not in data files.
