@@ -87,7 +87,7 @@ private:
 - There are two views, and they are separate types: `FWorldView` for the rules on the server, which see everything, and `FPlayerView` for the client, with only what this player may see. So client code that asks for something hidden does not compile.
 - **Fog of war in `FPlayerView`** (Łukasz, 2026-12-25): terrain that was revealed once stays visible for ever. What changes on it, such as new constructions and the movement of others, is only updated where the player sees it now: within a fixed distance of his towns, and around his units. Elsewhere he keeps what he saw last. The server decides what is in sight and sends nothing else.
     - Units of others that go out of sight stay where the player saw them last.
-    - The distance of a town has a basic value and modifiers, for example from buildings and town spells. The numbers are not decided.
+    - A town sees farther than in the original (2 squares there, see `Update_Scouted_And_Contacted`): Łukasz wants 3 or 4. Proposed, to be tried in the game: 3, with City Walls 4, with an Oracle 5, with Nature's Eye 6. The largest one counts, they are not added up. A unit has its own sight, and 1 more while it patrols, as in the original.
     - Spells that reveal the map, such as Nature's Awareness, lift the fog completely as long as their upkeep is paid.
 - An update holds the whole object that has changed, for example the town, and only what this player may see. Single fields come later, if they are needed at all.
 - The UI must be able to wait for the answer. It comes in screen by screen, the town window first.
