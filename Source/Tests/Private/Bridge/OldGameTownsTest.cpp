@@ -38,6 +38,7 @@
 #include "AdvsrScr.h"
 #include "CITYCALC.h"
 #include "City_ovr55.h"
+#include "EVENTS.h"
 
 #include "Support/OldGame.h"
 
@@ -638,6 +639,31 @@ TEST(FOldGameTowns, OnlyTheAskedTownIsUpdated)
     {
         EXPECT_EQ(CopyBytes(_CITIES[Index]), Others[static_cast<size_t>(Index - Person - 1)]) << "town " << Index;
     }
+}
+
+
+// By marriage, from an independent town
+TEST(FOldGameTowns, ATownThatJoinsAWizardIsUpdated)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(Start());
+    const auto IsIndependent = [](const s_CITY & City) { return City.owner_idx == NEUTRAL_PLAYER_IDX; };
+    const auto Index = static_cast<int16_t>(std::find_if(_CITIES, _CITIES + _cities, IsIndependent) - _CITIES);
+    ASSERT_LT(Index, _cities);
+    s_CITY & City = _CITIES[Index];
+    City.bldg_status[ToIndex(EBuilding::Library)] = bs_Built;
+    City.research_units = 0;
+    events_table->marriage_status = es_Starting;
+    events_table->marriage_player_idx = 1;
+    events_table->marriage_neutral_city_idx = Index;
+    _players[Person].Dipl.Contacted[1] = ST_FALSE;      // or a window tells the person
+    Event_Twiddle();
+
+    EXPECT_EQ(City.owner_idx, 1);
+    EXPECT_GT(City.research_units, 0);
+    const FOverlandEnchantmentSet Enchantments = OldGameBridge::ReadOverlandEnchantments();
+    EXPECT_EQ(LookAt(Index).Output, Module().CalculateOutput(OldGameBridge::ToTownId(Index), OldGameBridge::ReadTownInput(Enchantments)));
+    EXPECT_TRUE(OldGameBridge::AreTownsInStep());
 }
 
 
