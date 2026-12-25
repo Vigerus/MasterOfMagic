@@ -69,7 +69,6 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 7 | **Towns: recordings.** What a person sees and does in the city screen, with the old code | tests with pictures and the world afterwards for farmers, choosing, buying, selling, the queue, an outpost and the list of cities |
 | 7b | **Towns: windows.** The fields of `_CITIES`, `_city_queues` and `_FORTRESSES` get types that notice every write, `_cities` can only be changed by the bridge. Nobody listens yet | the game is the same, no old code writes past the types |
 | 7c | **Towns: connect** | the module owns the towns, the three tables are windows, checked in every recorded game |
 | 8 | **Towns: numbers and unrest** | `Do_City_Calculations`, `City_Rebel_Count`, `Player_Resource_Income_Total` and what only they use are gone |
@@ -81,7 +80,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | 14 | **Battle: damage and attacks** | the same for resistance, defense, damage of spells, healing and attacks. The old code only draws |
 | 15 | **Units: no dead slots.** Waits for 14, because a battle keeps the slots of its units until the end, and loops of the computer players kill while they count up | a dead unit leaves `_UNITS` at once, `Delete_Dead_Units` is gone |
 
-**Decided for Towns** (tasks 7 to 11)
+**Decided for Towns** (tasks 7b to 11)
 
 - A town that is too full: `Grow` calls `HasNoRoom` with the unit that has to go, and the caller moves or removes it. Until World knows the land around, that caller is the old `Evict_Weakest_Unit`.
 - `SetLeader` has to follow the game: `PersonWithVizier` when the Grand Vizier is turned on, `Computer` for the computer players.
@@ -162,6 +161,10 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `Combat.cpp`, end of a battle: a recalled unit that finds no room and dies gets the owner 100 all the same, and later its wizard again, on plane -1. From reading the code.
 - `NEXTTURN.cpp`, `City_Apply_Production`: calls `Evict_Weakest_Unit` for the last unit in the list also when no unit was created, because there are too many. So somebody may have to go from a full square anywhere. From reading the code; the module does not do it (task 10).
 - `CITYCALC.cpp`, `City_Growth_Rate` (Housing) and the breakdown of production: the farmers and the call of `City_Rebel_Count`, which can change them, are in one expression, so the compiler decides which comes first. Both go in task 8.
+- `ProdScr.cpp`, `City_Race_Can_Unlock_Building`: reads `bldg_list[-1]` for "no building", so what the production window shows under "Allows" depends on what is on the stack. The test for it sets the requirements of building 0 to 0 instead of -1.
+- `City_ovr55.cpp`, `City_Screen_Draw_Resource_Icons`: drawing the gold row adds its field for the upkeep again, so a click on the upkeep never opens its window.
+- `Outpost.cpp`, `Outpost_Screen`: asks whether an enchantment shall be turned off, but the call that does it is missing. A gap of ReMoM.
+- `City_ovr55.cpp`, `Build_City_Enchantment_List`: takes the owner of the town as the owner of every enchantment. So a person can turn off a hostile Famine in his town, but not his own in the town of an enemy.
 - `UnitValues.cpp`, `GetManaUpkeep`: the test for The Chosen (`type & 0x22`) also hits other heroes and many normal units, which then cost mana as well as gold.
 - `StackMoves.cpp`, `NeedsShip`: ghosts and units in Wraith Form still need a ship.
 - `ItemMake.cpp`, `Get_Item_Cost`: the number of a spell is a signed byte, so the cost of spell charges for spells from 128 on is read from memory before the table.
