@@ -331,12 +331,22 @@ public:
         return Square_Gold_Bonus(Position.Square.X, Position.Square.Y, static_cast<int16_t>(Position.Plane));
     }
 
-    bool AreConnectedByRoad(FMapPosition First, FMapPosition Second) const override
+    std::vector<FMapPosition> GetConnectedTowns(FMapPosition Position) const override
     {
-        const int From = FindTownSlot(First);
-        const int To = FindTownSlot(Second);
-        return (From >= 0) && (To >= 0)
-            && (Test_Bit_Field(static_cast<int16_t>(To), reinterpret_cast<uint8_t *>(&_CITIES[From].road_connections[0])) != ST_FALSE);
+        std::vector<FMapPosition> Connected;
+        const int From = FindTownSlot(Position);
+        if(From >= 0)
+        {
+            const uint8_t * Roads = reinterpret_cast<const uint8_t *>(&_CITIES[From].road_connections[0]);
+            for(int To = 0; To < _cities; To++)
+            {
+                if(Test_Bit_Field(static_cast<int16_t>(To), Roads) != ST_FALSE)
+                {
+                    Connected.push_back(MakePosition(_CITIES[To].wx, _CITIES[To].wy, _CITIES[To].wp));
+                }
+            }
+        }
+        return Connected;
     }
 
 private:

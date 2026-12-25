@@ -56,9 +56,17 @@ public:
         return (Exception != Exceptions.end()) ? Exception->second : Everywhere;
     }
     int GetTradePercent(FMapPosition) const override { return TradePercent; }
-    bool AreConnectedByRoad(FMapPosition First, FMapPosition Second) const override
+    std::vector<FMapPosition> GetConnectedTowns(FMapPosition Position) const override
     {
-        return std::any_of(Roads.begin(), Roads.end(), [=](const auto & Road) { return (Road == std::pair(First, Second)); });
+        std::vector<FMapPosition> Connected;
+        for(const auto & [First, Second] : Roads)
+        {
+            if(First == Position)
+            {
+                Connected.push_back(Second);
+            }
+        }
+        return Connected;
     }
 
     FTownSquare Everywhere;

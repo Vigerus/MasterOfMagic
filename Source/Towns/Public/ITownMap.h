@@ -1,6 +1,8 @@
 #ifndef TOWNS_I_TOWN_MAP_H
 #define TOWNS_I_TOWN_MAP_H
 
+#include <vector>
+
 #include "MapPosition.h"
 #include "TownData.h"
 
@@ -27,7 +29,8 @@ public:
     virtual FTownSquare GetSquare(FMapPosition Position) const = 0;
     // Percent more gold for a town at this place, because of the sea and a river
     virtual int GetTradePercent(FMapPosition Position) const = 0;
-    virtual bool AreConnectedByRoad(FMapPosition First, FMapPosition Second) const = 0;
+    // The towns that a road connects with the town at this place
+    virtual std::vector<FMapPosition> GetConnectedTowns(FMapPosition Position) const = 0;
 };
 
 #endif // TOWNS_I_TOWN_MAP_H

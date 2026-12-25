@@ -26,14 +26,25 @@ FMapPosition MakePosition(int X, int Y, EPlane Plane)
 }
 
 
-bool IsWorkedByMany(FMapPosition Position, const std::vector<FTown> & Towns)
+// Those that could share a square with a town at Center
+std::vector<FMapSquare> FindTownsInNearbyRows(FMapPosition Center, const std::vector<FTown> & Towns)
+{
+    std::vector<FMapSquare> Nearby;
+    for(const FTown & Town : Towns)
+    {
+        if((Town.Position.Plane == Center.Plane) && (std::abs(Town.Position.Square.Y - Center.Square.Y) <= 2 * Radius))
+        {
+            Nearby.push_back(Town.Position.Square);
+        }
+    }
+    return Nearby;
+}
+
+
+bool IsWorkedByMany(FMapSquare Square, const std::vector<FMapSquare> & Towns)
 {
     // Original bug: without the squares a town has across the left or right edge of the map
-    const auto WorksHere = [Position](const FTown & Town)
-    {
-        return (Town.Position.Plane == Position.Plane)
-            && IsInArea(Position.Square.X - Town.Position.Square.X, Position.Square.Y - Town.Position.Square.Y);
-    };
+    const auto WorksHere = [Square](FMapSquare Town) { return IsInArea(Square.X - Town.X, Square.Y - Town.Y); };
     return std::count_if(Towns.begin(), Towns.end(), WorksHere) > 1;
 }
 
@@ -92,6 +103,7 @@ int AddMinersBonus(int Yield, const FMiners & Miners)
 
 FTownLand::FTownLand(FMapPosition Center, const std::vector<FTown> & AllTowns, const ITownMap & Map)
 {
+    const std::vector<FMapSquare> Nearby = FindTownsInNearbyRows(Center, AllTowns);
     for(int OffsetY = -Radius; OffsetY <= Radius; OffsetY++)
     {
         const int Y = Center.Square.Y + OffsetY;
@@ -101,11 +113,15 @@ FTownLand::FTownLand(FMapPosition Center, const std::vector<FTown> & AllTowns, c
         }
         for(int OffsetX = -Radius; OffsetX <= Radius; OffsetX++)
         {
+            if(!IsInArea(OffsetX, OffsetY))
+            {
+                continue;
+            }
             const FMapPosition Position = MakePosition(Center.Square.X + OffsetX, Y, Center.Plane);
             const FTownSquare Square = Map.GetSquare(Position);
-            if(IsInArea(OffsetX, OffsetY) && !Square.bIsCorrupted)
+            if(!Square.bIsCorrupted)
             {
-                Squares.push_back({Position.Square, Square, IsWorkedByMany(Position, AllTowns)});
+                Squares.push_back({Position.Square, Square, IsWorkedByMany(Position.Square, Nearby)});
             }
         }
     }

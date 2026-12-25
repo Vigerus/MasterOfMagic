@@ -115,10 +115,11 @@ void FTownSubsystem::AddFactsAboutOwner(FTownFacts & Facts, const FTown & Town) 
 
 int FTownSubsystem::GetRoadTradePercent(const FTown & Town, const ITownMap & Map) const
 {
+    const std::vector<FMapPosition> Connected = Map.GetConnectedTowns(Town.Position);
     int Percent = 0;
     for(const FTown & Other : Towns)
     {
-        if((Other.Id != Town.Id) && Map.AreConnectedByRoad(Town.Position, Other.Position))
+        if((Other.Id != Town.Id) && (std::find(Connected.begin(), Connected.end(), Other.Position) != Connected.end()))
         {
             Percent += (Other.Race == Town.Race) ? (Other.Population / 2) : Other.Population;
         }
