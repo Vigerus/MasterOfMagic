@@ -93,6 +93,7 @@ private:
     // An unknown ID is a bug of the caller: then it is about nobody.
     const FUnit & Get(FUnitId Unit) const;
     FUnit & Change(FUnitId Unit);
+    size_t FindIndex(FUnitId Unit) const;           // Units.size() when it is not there
     // Without those of the other plane in the same tower. As indexes into Units.
     std::vector<size_t> FindOnSquareOfPlane(FMapPosition Position) const;
     std::vector<FUnit> GetStack(const std::vector<FUnitId> & Stack) const;

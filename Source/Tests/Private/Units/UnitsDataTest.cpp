@@ -329,6 +329,33 @@ TEST_F(FUnitsTest, TheOldCodeCanReplaceUnits)
 }
 
 
+TEST_F(FUnitsTest, UnitsAreFoundInAnyOrderOfTheirIds)
+{
+    const FUnit Example = Get(AddSoldier(Merlin));
+    std::vector<FUnit> Shuffled;
+    for(const uint32_t Id : {70u, 20u, 90u, 30u, 10u, 80u, 40u})
+    {
+        Shuffled.push_back(Example);
+        Shuffled.back().Id = FUnitId(Id);
+        Shuffled.back().Damage = static_cast<int>(Id);
+    }
+    Units->TakeOver(Shuffled);
+    for(const FUnit & Unit : Shuffled)
+    {
+        ASSERT_NE(Units->Find(Unit.Id), nullptr) << Unit.Id.GetValue();
+        EXPECT_EQ(*Units->Find(Unit.Id), Unit);
+    }
+    for(const uint32_t Missing : {0u, 5u, 25u, 100u})
+    {
+        EXPECT_EQ(Units->Find(FUnitId(Missing)), nullptr) << Missing;
+    }
+    Units->Remove(FUnitId(30), EUnitLoss::Killed);
+    EXPECT_EQ(Units->Find(FUnitId(30)), nullptr);
+    EXPECT_EQ(Get(FUnitId(10)).Damage, 10);
+    EXPECT_EQ(Units->GetAll().size(), Shuffled.size() - 1);
+}
+
+
 TEST_F(FUnitsTest, HeroismEndsWhenTheUnitIsElite)
 {
     const FUnitId Id = AddSoldier(Merlin);

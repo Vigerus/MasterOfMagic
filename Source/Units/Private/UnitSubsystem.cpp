@@ -146,20 +146,48 @@ void FUnitSubsystem::AddTownBonuses(FUnit & Unit, const FOverlandEnchantmentSet 
 
 void FUnitSubsystem::Remove(FUnitId Unit, EUnitLoss Loss)
 {
-    const auto Removed = std::find_if(Units.begin(), Units.end(), [Unit](const FUnit & Candidate) { return Candidate.Id == Unit; });
-    assert((Removed != Units.end()) && "no unit with this ID");
-    if(Removed != Units.end())
+    const size_t Index = FindIndex(Unit);
+    assert((Index < Units.size()) && "no unit with this ID");
+    if(Index < Units.size())
     {
-        ReleaseHero(*Removed, Loss);
-        Units.erase(Removed);
+        ReleaseHero(Units[Index], Loss);
+        Units.erase(Units.begin() + static_cast<std::ptrdiff_t>(Index));
     }
 }
 
 
 const FUnit * FUnitSubsystem::Find(FUnitId Unit) const
 {
+    const size_t Index = FindIndex(Unit);
+    return (Index < Units.size()) ? &Units[Index] : nullptr;
+}
+
+
+size_t FUnitSubsystem::FindIndex(FUnitId Unit) const
+{
+    // The old code asks for units millions of times. IDs are given out one after the other, so they nearly always rise.
+    size_t First = 0;
+    size_t Count = Units.size();
+    while(Count > 0)
+    {
+        const size_t Half = Count / 2;
+        if(Units[First + Half].Id < Unit)
+        {
+            First += Half + 1;
+            Count -= Half + 1;
+        }
+        else
+        {
+            Count = Half;
+        }
+    }
+    if((First < Units.size()) && (Units[First].Id == Unit))
+    {
+        return First;
+    }
+    // After TakeOver() they can be in any order.
     const auto Found = std::find_if(Units.begin(), Units.end(), [Unit](const FUnit & Candidate) { return Candidate.Id == Unit; });
-    return (Found != Units.end()) ? &*Found : nullptr;
+    return static_cast<size_t>(Found - Units.begin());
 }
 
 
@@ -173,14 +201,14 @@ const FUnit & FUnitSubsystem::Get(FUnitId Unit) const
 
 FUnit & FUnitSubsystem::Change(FUnitId Unit)
 {
-    const auto Found = std::find_if(Units.begin(), Units.end(), [Unit](const FUnit & Candidate) { return Candidate.Id == Unit; });
-    assert((Found != Units.end()) && "no unit with this ID");
-    if(Found == Units.end())
+    const size_t Index = FindIndex(Unit);
+    assert((Index < Units.size()) && "no unit with this ID");
+    if(Index == Units.size())
     {
         Nobody = FUnit();
         return Nobody;
     }
-    return *Found;
+    return Units[Index];
 }
 
 
