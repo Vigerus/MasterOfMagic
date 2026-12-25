@@ -4,7 +4,7 @@ Towns and outposts: buildings, production and its queue, population, food, unres
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**State:** connected: the module of the session owns the towns, the capitals and who leads them. `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race` are windows onto it ([Game](../Game/CLAUDE.md)). What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, its queue, and buying and selling come from here; the old code asks through `OldGameTowns.h`. The other rules still come from the old functions in the table below, which are replaced next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
+**State:** connected: the module of the session owns the towns, the capitals and who leads them. `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race` are windows onto it ([Game](../Game/CLAUDE.md)). What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, its queue, buying and selling, and what is forgotten at the end of a turn come from here; the old code asks through `OldGameTowns.h`. The other rules still come from the old functions in the table below, which are replaced next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -18,6 +18,8 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - `KnownBy` is sorted, as the bits of the old code.
 - The settings belong to the session, and it changes them when a game is loaded. Do not keep a copy.
 - Never removes a unit. `Grow` says through `FTownTurnCalls::HasNoRoom` who has to go, and the caller finds a square for it, because only World knows the land.
+- `Grow` leaves more to its caller, at the moment it happens: `ChooseProduct` when the Grand Vizier leads a town that is `Undecided` at the end of its production, `AfterTown` for its enchantments, and `TownIsGone` directly after a town or outpost has disappeared, with its last data, for roads and messages.
+- `ForgetRemovedBuildings` changes only buildings, `AllowSelling` only whether the towns of one wizard may sell again. Neither looks at a queue: a person is told first that something can not be produced any more, and whoever tells him calls `DropImpossibleProducts`.
 - `ITownMap` gives what a square is worth before it is shared, for food and for production. The module halves it.
 - `CalculateOutput` and `GetPopulationGrowth` are the only place where their parts are added up.
 - No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
@@ -55,7 +57,7 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 | `Destroy`, `SetOwner`, `Damage` | `City_ovr55.cpp`: `Destroy_City`, `Change_City_Ownership`, `Apply_Damage_To_City`, `City_Check_Production`, `City_Cancel_Production`, without wizards, roads and exploring |
 | `GrowOutposts` | `CITYCALC.cpp`: `All_Outpost_Population_Growth` |
 | `Grow` | `NEXTTURN.cpp`: `Apply_City_Changes`, `City_Apply_Production`, without the enchantments, volcanoes and `Player_Colony_Autobuild_HP`; the town in `FinishUnit` and `TakeSettlersFromTown`; `Terrain.cpp`: `City_Best_Weapon` |
-| `ForgetRemovedBuildings` | `City_ovr55.cpp`: `All_City_Removed_Buildings` |
+| `ForgetRemovedBuildings`, `AllowSelling` | done |
 
 **Traps**
 
@@ -72,15 +74,15 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 - `GrowOutposts`: the terrain special is read from the square with the number of the **town**, not of the loop, and from town 25 on from memory (`Stack_Garbage_Range`). Keep it for the first 25; for the others take the square of the loop and leave them out of the comparison. The bonus for outposts is `OutpostGrowth` of the difficulty for everyone, also for a person: 100, 100, 150, 200, 400 percent.
 - `Grow` goes through the towns by index while `Destroy_City` closes the gap, so the town after a deserted outpost is skipped, and the code goes on with the wrong one at once ("should `continue`"). The same for settlers who empty a town. Keep the order of the random numbers; find out what really happens and write it down here.
 - A town that shrinks keeps its number of farmers, and its size is not limited to 5 there. Counting the rebels may later make everybody a farmer.
-- A building finished while `Removed` becomes 3 in the old code, which means nothing to anyone. Here it stays `Removed`; `CanProduce` allows it, as the old code does. Report whether it can really happen.
+- A building finished while `Removed` becomes 3 in the old code, which means nothing to anyone. Here it stays `Removed`; `CanProduce` allows it, as the old code does. The old code never forgets a 3, so the bridge hides it from `ForgetRemovedBuildings`.
 - `Pestilence` rolls for every town that has it, also with 1 citizen: `Population > Random(10)`.
 - A unit: `Create` first, then, as with `Evict_Weakest_Unit`, at most one unit has to go for each new one: `HasNoRoom`, at once, before `AfterTown` and the next town. Not when no unit was created. When the caller does nothing, the square stays too full. `Create` gets `bIsFromTown`, `Weapons` from Alchemists' Guild, mithril and adamantium, `Experience` for level 1 (Fighters' Guild), 2 (War College) or 3 (Altar of Battle). The message about a lost unit belongs to the caller.
 - Settlers take 1 population. The last people of a fortress stay: the test in the old code only runs for independent towns, so it never helps. Without people the town is destroyed, also a capital.
-- `TooManyUnits`: the old code tests `_units + 1 < 1000`, while no unit is created with more than 980 (950 for a computer player). In between the product is lost without a message.
+- `TooManyUnits`: the old code tests `_units + 1 < 1000`, while no unit is created with more than 980 (950 for a computer player). In between the product is lost without a message. `_units` also counts the units that died in this turn, so `Grow` asks `IUnits::GetCount()`.
 - A person's town takes the next product from the queue. With the Grand Vizier it gets `Undecided` when nothing real is left in the queue, but not when damage has emptied it, as in the old code. A town of a person without a queue gets one from its product, also with the vizier. A computer player gets `Undecided` after every product; one that has given a queue, at its end, or when the product lost its buildings: then the queue is empty.
 - A computer player has no units above 950, a person above 980, also with the Grand Vizier.
 - `DropImpossibleProducts` always cleans the queue, whoever leads. `Sell` does that only for a person, a computer player becomes `Undecided`.
-- Settlers who empty a town: the old code goes on with the next one, which can be a town of a person without a queue. Then `City_Queue_Next` finds an empty queue, and the town gets a product from memory.
+- Settlers who empty a town: the old code goes on with the next one, which can be a town of a person without a queue. Then `City_Queue_Next` finds an empty queue, and the town gets a product from memory. The Grand Vizier looks at that next town, too.
 - Selling: one building per turn, for a third of its cost, city walls for a sixth, at least 1.
 
 **Tests**
