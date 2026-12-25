@@ -15,7 +15,6 @@
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
-#include "stu_compat.h"
 #include "Util.h"
 
 #include "CITYCALC.h"
@@ -138,7 +137,7 @@ void WriteTown(const FTown & Town, int Slot)
 {
     s_CITY & Old = _CITIES[Slot];
     char Name[LEN_CITY_NAME] = {};
-    Town.Name.copy(Name, std::size(Name) - 1);
+    std::copy_n(Town.Name.begin(), std::min(Town.Name.size(), std::size(Name) - 1), std::begin(Name));
     Old.name.SetBytes(Name);
     Old.race = static_cast<int8_t>(ToIndex(Town.Race));
     Old.wx = static_cast<int8_t>(Town.Position.Square.X);
