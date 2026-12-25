@@ -29,7 +29,7 @@ endfunction()
 
 # The rules of the game. They see each other's Public headers, and nothing of Engine, Platform and Game.
 # AI, GameUI and Network never get them in USES.
-set(RULES_MODULES Wizards Units Towns Diplomacy Spells Battle World Pathfinding Session)
+set(RULES_MODULES Wizards Units Towns Spells Battle World Pathfinding Session)
 function(rules_module name)
     magic_module(${name} USES Defs Core GameApi ${RULES_MODULES})
 endfunction()

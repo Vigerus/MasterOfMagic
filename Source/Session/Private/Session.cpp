@@ -4,7 +4,6 @@
 
 #include "IBattlePathfinder.h"
 #include "BattleSubsystem.h"
-#include "IDiplomacy.h"
 #include "IItems.h"
 #include "ILairs.h"
 #include "IMapPathfinder.h"
@@ -38,7 +37,6 @@ public:
             Choose<IRandom>(OldModules.Random, Random), Ids, Events))
         , Towns(CreateTowns(Data.Towns, Data.UnitTypes, Settings, Choose(OldModules.Wizards, *Wizards), Choose(OldModules.Units, *Units),
             Choose<IRandom>(OldModules.Random, Random), Ids, Events))
-        , Diplomacy(CreateDiplomacy(*Wizards, Random))
         , Spells(CreateSpells(Data.Spells, *Wizards, Random))
         , Battles(Data.UnitTypes, Data.Spells, Choose<IRandom>(OldModules.Random, Random), OldModules.FightMonsters)
         , Lairs(CreateLairs(Data.UnitTypes, Choose(OldModules.Wizards, *Wizards), Choose(OldModules.Units, *Units), Choose(OldModules.Items, *Items),
@@ -65,7 +63,6 @@ public:
         Items->Serialize(Archive);
         Units->Serialize(Archive);
         Towns->Serialize(Archive);
-        Diplomacy->Serialize(Archive);
         Spells->Serialize(Archive);
         Lairs->Serialize(Archive);
     }
@@ -83,7 +80,6 @@ private:
     std::unique_ptr<IItems> Items;
     std::unique_ptr<IUnits> Units;
     std::unique_ptr<ITowns> Towns;
-    std::unique_ptr<IDiplomacy> Diplomacy;
     std::unique_ptr<ISpells> Spells;
     UBattleSubsystem Battles;
     std::unique_ptr<ILairs> Lairs;
