@@ -38,13 +38,10 @@ namespace
 const FWizardId Human(HUMAN_PLAYER_IDX + 1);
 
 // The old function chooses, in a world as the new modules have it at this moment.
-void LetViziersChoose(const FNewTowns & New, FCityId Id)
+void LetVizierChoose(const FNewTowns & New, FCityId Id)
 {
     FTown Town = *New.Towns->Find(Id);
-    if((Town.Owner != Human) || Town.IsOutpost() || (Town.Product.Kind != FProduct::EKind::Undecided))
-    {
-        return;
-    }
+    ASSERT_EQ(Town.Owner, Human);
     const FOldState Before;
     const std::vector<FCityId> All = New.Towns->GetAll();
     const auto Slot = static_cast<size_t>(std::find(All.begin(), All.end(), Id) - All.begin());
@@ -386,12 +383,14 @@ void FTownsAgainstOldGame::CompareGrowth()
     {
         // Towns of wizards have room here, and a unit of a neutral town is lost in the old code, too.
         int NoRoomCount = 0;
-        New.Towns->Grow(New.Input, {.AfterTown = [&New](FCityId Town) { LetViziersChoose(New, Town); }, .HasNoRoom = [&New, &NoRoomCount](FUnitId Unit)
+        int GoneCount = 0;
+        New.Towns->Grow(New.Input, {.AfterTown = {}, .HasNoRoom = [&New, &NoRoomCount](FUnitId Unit)
         {
             EXPECT_FALSE(New.Units->Find(Unit)->Owner.IsValid());
             New.Units->Remove(Unit, EUnitLoss::Dismissed);
             NoRoomCount++;
-        }});
+        }, .ChooseProduct = [&New](FCityId Town) { LetVizierChoose(New, Town); }, .TownIsGone = [&GoneCount](const FTown &) { GoneCount++; }});
+        EXPECT_EQ(GoneCount, TownsBefore - TownsAfter);
         int Buildings = 0;
         for(const FTownReport & Report : New.Reports)
         {

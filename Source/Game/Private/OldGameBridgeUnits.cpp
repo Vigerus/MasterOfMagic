@@ -78,6 +78,7 @@ public:
 
     const FUnit * Find(FUnitId Unit) const override { return Module().Find(Unit); }
     std::vector<FUnitId> GetAll() const override { return Module().GetAll(); }
+    int GetCount() const override { return _units; }       // also the slots of units that died in this turn, which the old limits count
     std::vector<FUnitId> GetAt(FMapPosition Position) const override { return Module().GetAt(Position); }
     int CountAt(FMapPosition Position, FWizardId Wizard) const override { return Module().CountAt(Position, Wizard); }
 

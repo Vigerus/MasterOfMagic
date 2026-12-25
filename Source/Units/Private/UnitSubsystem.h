@@ -19,6 +19,7 @@ public:
 
     const FUnit * Find(FUnitId Unit) const override;
     std::vector<FUnitId> GetAll() const override;
+    int GetCount() const override { return static_cast<int>(Units.size()); }
     std::vector<FUnitId> GetAt(FMapPosition Position) const override;
     int CountAt(FMapPosition Position, FWizardId Wizard) const override;
 

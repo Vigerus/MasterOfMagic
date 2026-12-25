@@ -178,8 +178,10 @@ enum class ETownLeader
 // What Grow() leaves to others, at the moment it happens. Each may be empty.
 struct FTownTurnCalls
 {
-    std::function<void(FCityId)> AfterTown;     // its enchantments, which belong to Spells, and the choice of a new product
-    std::function<void(FUnitId)> HasNoRoom;     // a new unit has filled the town, and this one has to leave
+    std::function<void(FCityId)> AfterTown;             // its enchantments, which belong to Spells
+    std::function<void(FUnitId)> HasNoRoom;             // a new unit has filled the town, and this one has to leave
+    std::function<void(FCityId)> ChooseProduct;         // the Grand Vizier leads this town, and it is Undecided. Can be an outpost, after settlers have emptied the town before it.
+    std::function<void(const FTown &)> TownIsGone;      // deserted, or emptied by settlers. As it was at the end, its ID is no longer found.
 };
 
 // All towns and outposts.

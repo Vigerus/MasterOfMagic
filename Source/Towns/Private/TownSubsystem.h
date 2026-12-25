@@ -132,16 +132,18 @@ private:
     void GrowOutpost(FTown & Town, int GrowthFromLand) const;
 
     // The parts of Grow(). Index in Towns: the town there can be another one afterwards.
-    void DevelopOutpost(size_t Index, const FTownInput & Input);
+    void DevelopOutpost(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls);
     void BecomeTown(FTown & Town, const FTownInput & Input) const;
     void ChangePopulation(FTown & Town, const FTownInput & Input);
     void AddCitizen(FTown & Town, const FTownFacts & Facts) const;
     void LoseCitizen(FTown & Town) const;
     void Produce(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls);
+    void WorkOnProduct(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls);
     void FinishBuilding(FTown & Town, const FTownInput & Input) const;
     void FinishUnit(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls);
     bool CreateUnit(const FTown & Town, const FTownInput & Input) const;
-    void SendSettlers(FTown & Town);
+    void SendSettlers(size_t Index, const FTownTurnCalls & Calls);
+    void Disappear(size_t Index, const FTownTurnCalls & Calls);
 
     const FTownTables & Tables;
     const FUnitTypeTable & UnitTypes;

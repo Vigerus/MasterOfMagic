@@ -151,7 +151,7 @@ void FTownSubsystem::Grow(const FTownInput & Input, const FTownTurnCalls & Calls
     {
         if(Towns[Index].IsOutpost())
         {
-            DevelopOutpost(Index, Input);
+            DevelopOutpost(Index, Input, Calls);
         }
         else
         {
@@ -166,17 +166,28 @@ void FTownSubsystem::Grow(const FTownInput & Input, const FTownTurnCalls & Calls
 }
 
 
-void FTownSubsystem::DevelopOutpost(size_t Index, const FTownInput & Input)
+void FTownSubsystem::DevelopOutpost(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls)
 {
     if(Towns[Index].Growth <= 0)
     {
         Report(FTownReport::EKind::Deserted, Towns[Index]);
-        Destroy(Towns[Index].Id);
+        Disappear(Index, Calls);
     }
     // Original bug: after a deserted outpost this is the next town, even a large one, which then starts again with one citizen.
     if((Index < Towns.size()) && (Towns[Index].Growth >= HousesOfTown))
     {
         BecomeTown(Towns[Index], Input);
+    }
+}
+
+
+void FTownSubsystem::Disappear(size_t Index, const FTownTurnCalls & Calls)
+{
+    const FTown Town = Towns[Index];
+    Destroy(Town.Id);
+    if(Calls.TownIsGone)
+    {
+        Calls.TownIsGone(Town);
     }
 }
 
@@ -244,6 +255,18 @@ void FTownSubsystem::LoseCitizen(FTown & Town) const
 
 void FTownSubsystem::Produce(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls)
 {
+    WorkOnProduct(Index, Input, Calls);
+    // When settlers have emptied the town, this is the next one, or none.
+    if((Index < Towns.size()) && Calls.ChooseProduct && (Towns[Index].Product.Kind == FProduct::EKind::Undecided)
+        && (GetLeader(Towns[Index].Owner) == ETownLeader::PersonWithVizier))
+    {
+        Calls.ChooseProduct(Towns[Index].Id);
+    }
+}
+
+
+void FTownSubsystem::WorkOnProduct(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls)
+{
     FTown & Town = Towns[Index];
     const bool bIsLedByComputer = IsLedByComputer(Town);
     if(!bIsLedByComputer)
@@ -288,7 +311,7 @@ void FTownSubsystem::FinishBuilding(FTown & Town, const FTownInput & Input) cons
 
 void FTownSubsystem::FinishUnit(size_t Index, const FTownInput & Input, const FTownTurnCalls & Calls)
 {
-    if(Units.GetAll().size() + 1 >= MAX_UNIT_COUNT)
+    if(Units.GetCount() + 1 >= MAX_UNIT_COUNT)
     {
         FTown & Town = Towns[Index];
         Report(FTownReport::EKind::TooManyUnits, Town, Town.Product);
@@ -301,7 +324,7 @@ void FTownSubsystem::FinishUnit(size_t Index, const FTownInput & Input, const FT
     if(CreateUnit(Towns[Index], Input))
     {
         Report(FTownReport::EKind::ProductFinished, Towns[Index], Towns[Index].Product);
-        SendSettlers(Towns[Index]);
+        SendSettlers(Index, Calls);
         const std::optional<FUnitId> Weakest = Units.FindWeakestOfTooMany(Position);
         if(Weakest.has_value() && Calls.HasNoRoom)
         {
@@ -335,8 +358,9 @@ bool FTownSubsystem::CreateUnit(const FTown & Town, const FTownInput & Input) co
 }
 
 
-void FTownSubsystem::SendSettlers(FTown & Town)
+void FTownSubsystem::SendSettlers(size_t Index, const FTownTurnCalls & Calls)
 {
+    FTown & Town = Towns[Index];
     if((UnitTypes[static_cast<size_t>(ToIndex(Town.Product.Unit))].Abilities & UA_CREATEOUTPOST) == 0)
     {
         return;
@@ -344,7 +368,7 @@ void FTownSubsystem::SendSettlers(FTown & Town)
     Town.Population--;
     if(Town.IsOutpost())
     {
-        Destroy(Town.Id);
+        Disappear(Index, Calls);
     }
 }
 
