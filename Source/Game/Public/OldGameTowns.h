@@ -40,7 +40,7 @@ void ChangeLastInQueue(s_CITY_QUEUE & Queue);
 void RemoveImpossible(s_CITY_QUEUE & Queue, int Slot);  // what the town can not produce
 
 // The queue of a town, and its product, which is always the first one
-void SetQueue(int Slot, const s_CITY_QUEUE & Queue);    // it must be possible. Also what the town earns, as UpdateTown().
+void SetQueue(int Slot, const s_CITY_QUEUE & Queue);    // also what the town earns, as UpdateTown()
 void SynchronizeQueue(int Slot);                        // when it is missing (old save, new town), or something else has changed the product
 void DropImpossibleProducts(int Slot);                  // the town has lost buildings
 

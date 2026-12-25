@@ -39,6 +39,7 @@
 #include "CITYCALC.h"
 #include "City_ovr55.h"
 #include "EVENTS.h"
+#include "NEXTTURN.h"
 
 #include "Support/OldGame.h"
 
@@ -663,6 +664,51 @@ TEST(FOldGameTowns, ATownThatJoinsAWizardIsUpdated)
     EXPECT_GT(City.research_units, 0);
     const FOverlandEnchantmentSet Enchantments = OldGameBridge::ReadOverlandEnchantments();
     EXPECT_EQ(LookAt(Index).Output, Module().CalculateOutput(OldGameBridge::ToTownId(Index), OldGameBridge::ReadTownInput(Enchantments)));
+    EXPECT_TRUE(OldGameBridge::AreTownsInStep());
+}
+
+
+// The town at the end of the list disappears, and the original goes on with what is left of it behind the last one.
+TEST(FOldGameTowns, SettlersCanEmptyTheLastTown)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(Start());
+    for(const bool bHasVizier : {false, true})
+    {
+        SCOPED_TRACE(bHasVizier ? "with vizier" : "without vizier");
+        OldGameBridge::SetGrandVizier(bHasVizier);
+        const int16_t Last = static_cast<int16_t>(_cities - 1);
+        s_CITY & City = _CITIES[Last];
+        City.owner_idx = Person;
+        City.population = 1;
+        City.farmer_count = 0;
+        City.construction = ToIndex(EBuilding::FirstUnit) + ToIndex(EUnitType::HighManSettlers);
+        City.Prod_Accu = 5000;
+        const int UnitCount = _units;
+        City_Apply_Production(Last);
+        EXPECT_EQ(_cities, Last);
+        EXPECT_EQ(_units, UnitCount + 1);
+        EXPECT_TRUE(OldGameBridge::AreTownsInStep());
+    }
+}
+
+
+// The window for producing does not refuse an outpost. The original shows the wrong town at times.
+TEST(FOldGameTowns, AnOutpostTakesAQueueToo)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(Start());
+    s_CITY & City = _CITIES[Person];
+    City.population = 0;
+    City.size = 0;
+    s_CITY_QUEUE Queue = {};
+    Queue.count = 2;
+    Queue.products[0] = ToIndex(EBuilding::Barracks);
+    Queue.products[1] = ToIndex(EBuilding::Housing);
+    OldGameBridge::SetQueue(Person, Queue);
+    EXPECT_EQ(City.construction, ToIndex(EBuilding::Barracks));
+    EXPECT_EQ(_city_queues[Person].count, 2);
+    EXPECT_EQ(LookAt(Person).Product, FProduct::Make(EBuilding::Barracks));
     EXPECT_TRUE(OldGameBridge::AreTownsInStep());
 }
 

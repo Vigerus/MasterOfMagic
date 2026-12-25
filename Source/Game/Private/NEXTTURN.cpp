@@ -362,6 +362,8 @@ void Next_Turn_Proc(void)
                 LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Next_Turn_Proc(): if(MSG_Building_Complete[itr_msg].city_idx != ST_UNDEFINED)", __FILE__, __LINE__);
 
                 _city_idx = MSG_Building_Complete[itr_msg].city_idx;
+                /* City_Delete_Building_Complete_Messages() can leave one index too high (OGBUG there): behind the last city, where the original showed its leftover copy */
+                SETMAX(_city_idx, (_cities - 1));
                 orig_map_plane = _map_plane;
                 _map_plane = _CITIES[_city_idx].wp;
                 if(MSG_Building_Complete[itr_msg].bldg_type_idx >= ToIndex(EBuilding::None))
@@ -1988,6 +1990,11 @@ void City_Apply_Production(int16_t city_idx)
             {
                 FinishUnit(static_cast<EUnitType>(_CITIES[city_idx].construction - 100), city_idx);
                 Evict_Weakest_Unit((_units - 1));
+
+                if(city_idx >= _cities)
+                {
+                    return;  /* settlers have emptied the last city: there is nothing to go on with (the original did, with what was left in memory) */
+                }
                 Army_At_City(city_idx, &uu_troop_count, &uu_troops[0]);
                 if(_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX)
                 {

@@ -686,8 +686,14 @@ void OldGameBridge::SetQueue(int Slot, const s_CITY_QUEUE & Queue)
 {
     const FCityId Id = GetTownId(Slot);
     const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
-    [[maybe_unused]] const EActionResult Result = Module().SetQueue(Id, ReadQueue(Queue, Queue.count), ReadTownInput(Enchantments));
-    assert((Result == EActionResult::Done) && "the window drops what is impossible");
+    if(Module().SetQueue(Id, ReadQueue(Queue, Queue.count), ReadTownInput(Enchantments)) != EActionResult::Done)
+    {
+        // An outpost: a late message can open the window of the wrong town. The original took every queue.
+        _city_queues[Slot] = Queue;
+        _CITIES[Slot].construction = Queue.products[0];
+        UpdateTown(Slot);
+        return;
+    }
     WriteProducts(Slot);
     WriteWork(*Module().Find(Id), _CITIES[Slot]);
 }
