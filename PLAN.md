@@ -66,6 +66,8 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | [Towns](Source/Towns/CLAUDE.md) | connected: owns `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race`, which are windows now. What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, its queue, buying and selling, its turn (growth and finished products), what is forgotten at the end of a turn, and what a wizard gets from his towns, come from the module, the other rules still from the old functions. Tasks 10c and 11 replace them |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
+**Pause since 2026-12-25, until the week after.** Everything on `modules` is merged and tested, no task is open, and the game can be played. It goes on with 10c when Łukasz has decided about the outposts (below), otherwise with 11. What is worth a try by hand meanwhile: some turns with several towns, buying and selling, the Grand Vizier, settlers and outposts, the item screen, heroes, battles. The window for a hero's name should be closed quickly, see "Known bugs".
+
 **The next tasks, in this order.** One is started when the one before is merged. The later ones may be cut again. For all of them: the tests pass with gcc and clang, the recorded games, the 40-turn games and the tactical battles are the same as before, no new warnings, documents up to date.
 
 | # | Task | Done when |
