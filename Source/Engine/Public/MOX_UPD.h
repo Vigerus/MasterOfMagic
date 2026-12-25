@@ -83,42 +83,6 @@ YAY  _CITIES[city_idx].farmer_count=min_farmer_count;
     } while(0);                                                 \
 }
 
-#define CITIES_FOOD_UNITS(_city_idx_,_food_units_)  {           \
-    do {                                                        \
-        _CITIES[(_city_idx_)].food_units = (_food_units_);      \
-    } while(0);                                                 \
-}
-
-#define CITIES_PRODUCTION_UNITS(_city_idx_,_production_units_)  {       \
-    do {                                                                \
-        _CITIES[(_city_idx_)].production_units = (_production_units_);  \
-    } while(0);                                                         \
-}
-
-#define CITIES_GOLD_UNITS(_city_idx_,_gold_units_)  {           \
-    do {                                                        \
-        _CITIES[(_city_idx_)].gold_units = (_gold_units_);      \
-    } while(0);                                                 \
-}
-
-#define CITIES_BUILDING_MAINTENANCE(_city_idx_,_building_maintenance_)  {       \
-    do {                                                                        \
-        _CITIES[(_city_idx_)].building_maintenance = (_building_maintenance_);  \
-    } while(0);                                                                 \
-}
-
-#define CITIES_RESEARCH_UNITS(_city_idx_,_research_units_)  {       \
-    do {                                                            \
-        _CITIES[(_city_idx_)].research_units = (_research_units_);  \
-    } while(0);                                                     \
-}
-
-#define CITIES_MANA_UNITS(_city_idx_,_mana_units_)  {           \
-    do {                                                        \
-        _CITIES[(_city_idx_)].mana_units = (_mana_units_);      \
-    } while(0);                                                 \
-}
-
 #define CITIES_SOLD_BUILDING(_city_idx_,_sold_building_)  {         \
     do {                                                            \
         _CITIES[(_city_idx_)].sold_building = (_sold_building_);    \

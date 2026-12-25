@@ -68,6 +68,7 @@ MoO2  Module: LOADSAVE
 
 #include "LoadScr.h"
 #include "OldGameData.h"
+#include "OldGameTowns.h"
 #include "OldGameWizards.h"
 
 
@@ -1103,7 +1104,7 @@ MoO2
     // === All_City_Calculations()
     for(itr_cities = 0; itr_cities < _cities; itr_cities++)
     {
-        Do_City_Calculations(itr_cities);
+        OldGameBridge::UpdateTown(itr_cities);
     }
 
 

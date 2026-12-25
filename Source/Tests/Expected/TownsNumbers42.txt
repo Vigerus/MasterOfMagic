@@ -1,0 +1,12 @@
+turn 5 towns 425 rebels aa2a45a9226ab8dc farmers 9543c68a82eb2228 largest 7b9ee17ec9295faa growth a9925c330fced2aa output d5f0fcaadfa72875
+turn 10 towns 425 rebels b7a5586c2703cf12 farmers c7f8cff75b11bcea largest fd659df7b03d1a75 growth 43f65811937c3988 output d215b7d0c55dc0b9
+turn 15 towns 425 rebels 9c8f277ab1cadebd farmers 8a7e3c5e2aa45890 largest 06ebf34c2093f37f growth df9564f66ea7523f output 4189b83f8885dc09
+turn 20 towns 440 rebels b51b892ffe772396 farmers 4d7043f0ed94ed5a largest b91cc5a121d8a148 growth ba01f62b555983f9 output cf7b282cc8f54dff
+turn 25 towns 450 rebels 5df26df9679f3599 farmers 0c5ee2475fc565b0 largest b55ea2e168225764 growth f2d865f33ae59457 output 08eea1cc0984c5d1
+turn 30 towns 450 rebels f96ecbf8e7afbba0 farmers 6e38b02fc801b9d4 largest 3d5f52ca6419d5ed growth 71fe5771a25c6b11 output 5566c82f459a99f6
+turn 35 towns 455 rebels 7560a794e4f8f869 farmers 0626a5a24343a429 largest 65980dd21cde0cb0 growth dcb45b8f4ce6970f output 54a88ff0b2c53c5d
+turn 40 towns 475 rebels ffd6116924a003e9 farmers c524c540c97592e6 largest a97cbc4b8aebaad1 growth 589fc55590c7823d output 71524eaa10e25436
+turn 45 towns 520 rebels 73a2c6e41abf3802 farmers ca30cde9fcdc6d45 largest bc782e49dc62b72a growth fc480366a1eb5b65 output 77bed74af08f68d3
+turn 50 towns 550 rebels 78db2a31704c675c farmers 7d2eadd3e635745c largest 66d092480de25b0b growth 0bf8477f97e3b8ec output 1fb63339be035fc8
+turn 55 towns 525 rebels 1d7b8a8383a1b526 farmers e906e1497bc7ef7b largest 0cb0e904cedbda61 growth d16fbb7969dd36e1 output 60a0714079eae317
+turn 60 towns 525 rebels 10c7d3be950aa5b4 farmers d5b10bcd003ab54d largest 748a0889761956b5 growth d5cbec3f12648411 output 181aca70505f74cc

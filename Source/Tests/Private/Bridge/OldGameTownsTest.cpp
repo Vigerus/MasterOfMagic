@@ -21,6 +21,7 @@
 #include "MapPosition.h"
 #include "OldGameBridge.h"
 #include "OldGameBridgeHelpers.h"
+#include "OldGameTowns.h"
 #include "OldGameUnits.h"
 #include "OverlandEnchantmentSet.h"
 #include "Races.h"
@@ -37,6 +38,7 @@
 #include "AdvsrScr.h"
 #include "CITYCALC.h"
 #include "City_ovr55.h"
+#include "EVENTS.h"
 
 #include "Support/OldGame.h"
 
@@ -470,10 +472,223 @@ TEST(FOldGameTowns, EarnTheSameInTheModule)
     for(int16_t Index = 0; Index < _cities; Index++)
     {
         const FTownOutput Output = Module().CalculateOutput(OldGameBridge::ToTownId(Index), OldGameBridge::ReadTownInput(Enchantments));
-        Do_City_Calculations(Index);
+        OldGameBridge::UpdateTown(Index);
         EXPECT_EQ(Output, LookAt(Index).Output) << "town " << Index;
     }
     EXPECT_TRUE(OldGameBridge::AreTownsInStep());
+}
+
+
+namespace
+{
+
+// A town of the person with some rebels, who come from hunger, whatever its race is
+void MakeRebels(int Population)
+{
+    s_CITY & City = _CITIES[Person];
+    ASSERT_EQ(City.owner_idx, Person);
+    for(TOldTownField<int8_t> & Status : City.bldg_status)
+    {
+        Status = bs_NotBuilt;
+    }
+    City.enchantments[ToIndex(ECityEnchantment::Famine)] = 2;
+    City.enchantments[ToIndex(ECityEnchantment::Pestilence)] = 2;
+    _players[Person].tax_rate = 4;
+    City.population = Population;
+    City.farmer_count = 0;
+    // More food than it eats, so it grows
+    City.food_units = 30;
+    City.construction = ToIndex(EBuilding::Housing);
+    ASSERT_GT(OldGameBridge::CountRebels(Person), 0);
+    ASSERT_EQ(City.farmer_count, 0);
+}
+
+int GetFarmersInModule()
+{
+    EXPECT_TRUE(OldGameBridge::AreTownsInStep());
+    return LookAt(Person).Farmers;
+}
+
+} // namespace
+
+
+TEST(FOldGameTowns, CountingRebelsCorrectsTheFarmers)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(Start());
+    constexpr int Population = 10;
+    ASSERT_NO_FATAL_FAILURE(MakeRebels(Population));
+    const int Rebels = OldGameBridge::CountRebels(Person);
+
+    // Just as many as there are people
+    _CITIES[Person].farmer_count = Population - Rebels;
+    EXPECT_EQ(OldGameBridge::CountRebels(Person), Rebels);
+    EXPECT_EQ(GetFarmersInModule(), Population - Rebels);
+
+    // One too many: everybody becomes a farmer.
+    _CITIES[Person].farmer_count = Population - Rebels + 1;
+    EXPECT_EQ(OldGameBridge::CountRebels(Person), Rebels);
+    EXPECT_EQ(GetFarmersInModule(), Population);
+
+    _CITIES[Person].farmer_count = Population + 5;
+    EXPECT_EQ(OldGameBridge::CountRebels(Person), Rebels);
+    EXPECT_EQ(GetFarmersInModule(), Population);
+
+    _CITIES[Person].farmer_count = -2;
+    EXPECT_EQ(OldGameBridge::CountRebels(Person), Rebels);
+    EXPECT_EQ(GetFarmersInModule(), 0);
+}
+
+
+TEST(FOldGameTowns, OnlyHousingCorrectsTheFarmersWhenTheGrowthIsAsked)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(Start());
+    constexpr int Population = 5;
+    constexpr int TooMany = 9;
+    ASSERT_NO_FATAL_FAILURE(MakeRebels(Population));
+    s_CITY & City = _CITIES[Person];
+    // Without hunger, or there is room for nobody
+    City.enchantments[ToIndex(ECityEnchantment::Famine)] = 0;
+    City.bldg_status[ToIndex(EBuilding::Granary)] = bs_Built;
+    City.bldg_status[ToIndex(EBuilding::FarmersMarket)] = bs_Built;
+    ASSERT_GT(OldGameBridge::GetMaximumPopulation(Person), Population);
+
+    const auto GetFarmersAfterwards = [&]
+    {
+        City.farmer_count = TooMany;
+        OldGameBridge::GetPopulationGrowth(Person);
+        return GetFarmersInModule();
+    };
+    EXPECT_EQ(GetFarmersAfterwards(), Population);
+    City.farmer_count = -2;
+    EXPECT_GT(OldGameBridge::GetPopulationGrowth(Person), 0);
+    EXPECT_EQ(GetFarmersInModule(), 0);
+
+    City.construction = ToIndex(EBuilding::TradeGoods);
+    EXPECT_EQ(GetFarmersAfterwards(), TooMany);
+    City.construction = ToIndex(EBuilding::Housing);
+    City.population = 1;
+    EXPECT_EQ(GetFarmersAfterwards(), TooMany);
+
+    // It does not get as far as Housing.
+    City.population = 0;
+    EXPECT_EQ(GetFarmersAfterwards(), TooMany);
+    City.population = Population;
+    City.food_units = 0;
+    EXPECT_EQ(GetFarmersAfterwards(), TooMany);
+    City.food_units = 30;
+    City.population = OldGameBridge::GetMaximumPopulation(Person);
+    EXPECT_EQ(GetFarmersAfterwards(), TooMany);
+}
+
+
+TEST(FOldGameTowns, OtherQuestionsDoNotChangeTheFarmers)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(Start());
+    ASSERT_NO_FATAL_FAILURE(MakeRebels(10));
+    _CITIES[Person].farmer_count = 25;
+    EXPECT_GT(OldGameBridge::CountMinimumFarmers(Person), 0);
+    EXPECT_GE(OldGameBridge::GetMaximumPopulation(Person), 0);
+    EXPECT_EQ(GetFarmersInModule(), 25);
+}
+
+
+TEST(FOldGameTowns, OnlyTheAskedTownIsUpdated)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(Start());
+    ASSERT_NO_FATAL_FAILURE(MakeRebels(10));
+    s_CITY & City = _CITIES[Person];
+    for(int Index = 0; Index < _cities; Index++)
+    {
+        _CITIES[Index].gold_units = 251;
+        _CITIES[Index].mana_units = 252;
+    }
+    City.food_units = 253;
+    City.production_units = 254;
+    City.building_maintenance = 255;
+    City.research_units = 250;
+    City.farmer_count = 25;
+    const char Name[LEN_CITY_NAME] = {'A', 'b', '\0', 'x', 'y', 'z'};      // more than the module knows
+    City.name.SetBytes(Name);
+    std::vector<std::vector<uint8_t>> Others;
+    for(int Index = Person + 1; Index < _cities; Index++)
+    {
+        Others.push_back(CopyBytes(_CITIES[Index]));
+    }
+
+    const FOverlandEnchantmentSet Enchantments = OldGameBridge::ReadOverlandEnchantments();
+    const FTownOutput Expected = Module().CalculateOutput(OldGameBridge::ToTownId(Person), OldGameBridge::ReadTownInput(Enchantments));
+    s_CITY ExpectedCity = City;
+    ExpectedCity.farmer_count = 10;
+    ExpectedCity.food_units = Expected.Food;
+    ExpectedCity.production_units = Expected.Production;
+    ExpectedCity.gold_units = Expected.Gold;
+    ExpectedCity.building_maintenance = Expected.Upkeep;
+    ExpectedCity.research_units = Expected.Research;
+    ExpectedCity.mana_units = Expected.Power;
+    OldGameBridge::UpdateTown(Person);
+
+    EXPECT_EQ(CopyBytes(City), CopyBytes(ExpectedCity));
+    EXPECT_LT(Expected.Production, 254);
+    EXPECT_EQ(LookAt(Person).Output, Expected);
+    EXPECT_EQ(GetFarmersInModule(), 10);
+    for(int Index = Person + 1; Index < _cities; Index++)
+    {
+        EXPECT_EQ(CopyBytes(_CITIES[Index]), Others[static_cast<size_t>(Index - Person - 1)]) << "town " << Index;
+    }
+}
+
+
+// By marriage, from an independent town
+TEST(FOldGameTowns, ATownThatJoinsAWizardIsUpdated)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(Start());
+    const auto IsIndependent = [](const s_CITY & City) { return City.owner_idx == NEUTRAL_PLAYER_IDX; };
+    const auto Index = static_cast<int16_t>(std::find_if(_CITIES, _CITIES + _cities, IsIndependent) - _CITIES);
+    ASSERT_LT(Index, _cities);
+    s_CITY & City = _CITIES[Index];
+    City.bldg_status[ToIndex(EBuilding::Library)] = bs_Built;
+    City.research_units = 0;
+    events_table->marriage_status = es_Starting;
+    events_table->marriage_player_idx = 1;
+    events_table->marriage_neutral_city_idx = Index;
+    _players[Person].Dipl.Contacted[1] = ST_FALSE;      // or a window tells the person
+    Event_Twiddle();
+
+    EXPECT_EQ(City.owner_idx, 1);
+    EXPECT_GT(City.research_units, 0);
+    const FOverlandEnchantmentSet Enchantments = OldGameBridge::ReadOverlandEnchantments();
+    EXPECT_EQ(LookAt(Index).Output, Module().CalculateOutput(OldGameBridge::ToTownId(Index), OldGameBridge::ReadTownInput(Enchantments)));
+    EXPECT_TRUE(OldGameBridge::AreTownsInStep());
+}
+
+
+// Announced or not: every status but none
+TEST(FOldGameTowns, APopulationBoomCountsFromItsFirstDay)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    ASSERT_NO_FATAL_FAILURE(Start());
+    ASSERT_NO_FATAL_FAILURE(MakeRebels(5));
+    s_CITY & City = _CITIES[Person];
+    City.enchantments[ToIndex(ECityEnchantment::Famine)] = 0;
+    City.bldg_status[ToIndex(EBuilding::Granary)] = bs_Built;
+    City.bldg_status[ToIndex(EBuilding::FarmersMarket)] = bs_Built;
+    City.construction = ToIndex(EBuilding::TradeGoods);
+    events_table->Population_Boom_Status = 0;
+    events_table->Population_Boom_Data = Person;
+    const int Growth = OldGameBridge::GetPopulationGrowth(Person);
+    ASSERT_GT(Growth, 0);
+    for(const int16_t Status : {int16_t{1}, int16_t{2}, int16_t{3}})
+    {
+        events_table->Population_Boom_Status = Status;
+        EXPECT_EQ(OldGameBridge::GetPopulationGrowth(Person), Growth * 2) << "status " << Status;
+    }
+    events_table->Population_Boom_Data = Slot;
+    EXPECT_EQ(OldGameBridge::GetPopulationGrowth(Person), Growth);
 }
 
 

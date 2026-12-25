@@ -96,10 +96,6 @@ struct s_POWER_BREAKDOWN
     WIZARDS.EXE  ovr120
 */
 
-// WZD o120p01
-// drake178: CTY_Recalculate()
-void Do_City_Calculations(int16_t city_idx);
-
 // WZD o120p07
 void Player_Resource_Income_Total(int16_t player_idx, int16_t * gold_total, int16_t * food_total, int16_t * mana_total);
 
@@ -129,10 +125,6 @@ void Army_At_Square_1(int16_t wx, int16_t wy, int16_t wp, int16_t * troop_count,
 // WZD o120p16
 // drake178: UU_WIZ_GetReligion()
 // UU_WIZ_GetReligion()
-
-// WZD o120p22
-// drake178: CTY_GetGoldUpkeep()
-int16_t City_Gold_Mainanence(int16_t city_idx);
 
 // WZD o120p25
 void Evict_Unit_With_Message(int16_t unit_idx);
@@ -171,27 +163,6 @@ int16_t City_Food_WildGame(int16_t city_idx);
 // WZD o142p08
 int16_t Get_Useable_City_Area(int16_t city_wx, int16_t city_wy, int16_t city_wp, int16_t *wx_array, int16_t *wy_array);
 
-// WZD o142p09
-int16_t City_Food_Production(int16_t city_idx);
-
-// WZD o142p10
-int16_t City_Maximum_Size(int16_t city_idx);
-
-// WZD o142p11
-int16_t City_Production_Production(int16_t city_idx);
-
-// WZD o142p12
-int16_t City_Gold_Production(int16_t city_idx);
-
-// WZD o142p13
-int16_t City_Research_Production(int16_t city_idx);
-
-// WZD o142p14
-int16_t City_Mana_Production(int16_t city_idx);
-
-// WZD o142p15
-int16_t City_Growth_Rate(int16_t city_idx);
-
 /* 0 if the city is not growing */
 int16_t City_N_Turns_To_Grow(int16_t city_idx);
 
@@ -205,9 +176,6 @@ int16_t City_Current_Product_Cost(int16_t city_idx);
 
 // WZD o142p19
 void Record_Unknown_40H_Squares(void);
-
-// WZD o142p20
-int16_t City_Minimum_Farmers(int16_t city_idx);
 
 // WZD o142p21
 void All_Outpost_Population_Growth(void);
@@ -226,9 +194,6 @@ int16_t Astrologer_Research(int16_t player_idx);
 
 // WZD o142p26
 int16_t Empire_Population_Points(int16_t player_idx);
-
-// WZD o142p27
-int16_t City_Rebel_Count(int16_t city_idx);
 
 // WZD o142p28
 void Compute_Base_Values_For_Map_Square(int16_t wx, int16_t wy, int16_t wp, int16_t *MaxPop, int16_t *production_bonus, int16_t *gold_bonus, int16_t *unit_cost_reduction, int16_t *gold_units, int16_t *magic_units, int16_t *have_nightshade, int16_t *have_mithril, int16_t *have_adamantium, int16_t *have_shore, int16_t *is_unexplored);

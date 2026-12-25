@@ -469,6 +469,7 @@ void FOldWorldTest::AddWhatIsRare()
         ChangeTown(Slot);
     }
     FillGarrisons();
+    OldGameBridge::TakeOverGame();      // the session does not hear of a new difficulty
 }
 
 } // namespace TownFakes

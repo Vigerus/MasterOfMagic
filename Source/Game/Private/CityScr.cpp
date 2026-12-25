@@ -46,6 +46,7 @@
 
 #include "CityQueue.h"
 #include "CityScr.h"
+#include "OldGameTowns.h"
 
 
 
@@ -264,7 +265,7 @@ void City_Screen(void)
     Do_Build_City_Enchantment_List();
 
 
-    required_farmer_count = City_Minimum_Farmers(_city_idx);
+    required_farmer_count = OldGameBridge::CountMinimumFarmers(_city_idx);
 
     if(_CITIES[_city_idx].farmer_count < required_farmer_count)
     {
@@ -273,7 +274,7 @@ void City_Screen(void)
 
     }
 
-    city_rebel_count = City_Rebel_Count(_city_idx);
+    city_rebel_count = OldGameBridge::CountRebels(_city_idx);
 
     if(_CITIES[_city_idx].farmer_count > (_CITIES[_city_idx].population - city_rebel_count))
     {
@@ -290,7 +291,7 @@ void City_Screen(void)
     }
 
 
-    Do_City_Calculations(_city_idx);
+    OldGameBridge::UpdateTown(_city_idx);
 
 
     m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
@@ -333,7 +334,7 @@ void City_Screen(void)
     City_Screen_Allocate_First_Block();
 
 
-    Do_City_Calculations(_city_idx);
+    OldGameBridge::UpdateTown(_city_idx);
 
     m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
 
@@ -550,7 +551,7 @@ void City_Screen(void)
                 Deactivate_Help_List();
                 Set_City_Screen_Help_List();
                 Assign_Auto_Function(City_Screen_Draw, 1);
-                Do_City_Calculations(_city_idx);
+                OldGameBridge::UpdateTown(_city_idx);
                 m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
                 m_city_n_turns_to_produce = City_N_Turns_To_Produce(m_city_production_cost, _city_idx);
                 City_Can_Buy_Product();
@@ -640,7 +641,7 @@ void City_Screen(void)
                     }
                     Deactivate_Auto_Function();
                     Assign_Auto_Function(City_Screen_Draw, 1);
-                    Do_City_Calculations(_city_idx);
+                    OldGameBridge::UpdateTown(_city_idx);
                     m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
                     m_city_n_turns_to_produce = City_N_Turns_To_Produce(m_city_production_cost, _city_idx);
                     City_Can_Buy_Product();
@@ -710,7 +711,7 @@ void City_Screen(void)
 
                     }
 
-                    Do_City_Calculations(_city_idx);
+                    OldGameBridge::UpdateTown(_city_idx);
 
                     m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
 
@@ -813,7 +814,7 @@ void City_Screen(void)
                                 City_Queue_Refresh(_city_idx);
 
                                 City_Screen_Required_Buildings_List(_city_idx);
-                                Do_City_Calculations(_city_idx);
+                                OldGameBridge::UpdateTown(_city_idx);
                                 m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
                                 m_city_n_turns_to_produce = City_N_Turns_To_Produce(m_city_production_cost, _city_idx);
                                 City_Can_Buy_Product();
@@ -938,13 +939,13 @@ void City_Screen(void)
         /*
             BEGIN:  Left-Click Population Row
         */
-        for(itr_job_fields = 0; ((_CITIES[_city_idx].population - City_Rebel_Count(_city_idx)) > itr_job_fields); itr_job_fields++)
+        for(itr_job_fields = 0; ((_CITIES[_city_idx].population - OldGameBridge::CountRebels(_city_idx)) > itr_job_fields); itr_job_fields++)
         {
             if(city_population_row_fields[itr_job_fields] == input_field_idx)
             {
                 Play_Left_Click();
-                required_farmer_count = City_Minimum_Farmers(_city_idx);
-                city_rebel_count = City_Rebel_Count(_city_idx);  /* OGBUG  this city_rebel_count is never used */
+                required_farmer_count = OldGameBridge::CountMinimumFarmers(_city_idx);
+                city_rebel_count = OldGameBridge::CountRebels(_city_idx);  /* OGBUG  this city_rebel_count is never used */
                 if(required_farmer_count == 0)
                 {
                     if(_CITIES[_city_idx].farmer_count == 0)
@@ -974,10 +975,10 @@ void City_Screen(void)
                         CITIES_FARMER_COUNT(_city_idx, (itr_job_fields + 1));
                     }
                 }
-                Do_City_Calculations(_city_idx);
+                OldGameBridge::UpdateTown(_city_idx);
                 m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
                 m_city_n_turns_to_produce = City_N_Turns_To_Produce(m_city_production_cost, _city_idx);
-                Do_City_Calculations(_city_idx);
+                OldGameBridge::UpdateTown(_city_idx);
                 City_Can_Buy_Product();
                 break;
             }
@@ -1291,7 +1292,7 @@ void City_Screen_Draw2(void)
 
     EMMDATAH_Map();
 
-    pops = (City_Growth_Rate(_city_idx) * 10);
+    pops = (OldGameBridge::GetPopulationGrowth(_city_idx) * 10);
 
     stu_itoa(pops, GUI_String_2, 10);
 

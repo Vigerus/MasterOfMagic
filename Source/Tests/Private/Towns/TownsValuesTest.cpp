@@ -29,7 +29,7 @@ class FTownsValuesTest : public FTownsTest
 protected:
     FTownOutput GetOutput() const { return Towns->CalculateOutput(Town, Input); }
     int GetRebels() const { return Towns->GetRebels(Town, Input); }
-    int GetGrowth() const { return Towns->GetPopulationGrowth(Town, Input); }
+    int GetGrowth() const { return Towns->GetPopulationGrowth(Town, Input).Growth; }
 
     void SetRace(ERace Race) { Edit(Town, [=](FTown & Edited) { Edited.Race = Race; }); }
     void SetPopulation(int Population) { Edit(Town, [=](FTown & Edited) { Edited.Population = Population; }); }

@@ -46,6 +46,7 @@
 
 #include "stu_compat.h"
 #include "OldGameItems.h"
+#include "OldGameTowns.h"
 
 
 
@@ -847,7 +848,7 @@ void Event_Twiddle(void)
             Set_Square_Explored_Flags_Range(CITYX(), CITYY(), CITYP(), 3);
         }
         NOOP_Current_Player_All_City_Areas();
-        Do_City_Calculations(city_idx);
+        OldGameBridge::UpdateTown(city_idx);
         Reset_City_Area_Bitfields();
         Reset_City_Road_Connection_Bitfields();
         Show_Event_Message();

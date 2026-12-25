@@ -56,6 +56,7 @@
 
 #include "City_ovr55.h"
 #include "OldGameBridge.h"
+#include "OldGameTowns.h"
 #include "OldGameWizards.h"
 
 
@@ -235,7 +236,7 @@ void Enemy_City_Screen(void)
 
     Do_Build_City_Enchantment_List();
 
-    Do_City_Calculations(_city_idx);
+    OldGameBridge::UpdateTown(_city_idx);
 
     city_screen_scanned_field = ST_UNDEFINED;
 
@@ -842,7 +843,7 @@ _CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp, 2);  // TODO  
 
     _CITIES[city_idx].sold_building = ST_FALSE;
 
-    Do_City_Calculations(city_idx);
+    OldGameBridge::UpdateTown(city_idx);
 
     Reset_City_Road_Connection_Bitfields();
 
@@ -2157,9 +2158,9 @@ void City_Screen_Draw_Population_Row(int16_t city_idx, int16_t xstart, int16_t y
     int16_t itr_townsfolk = 0;
     int16_t xadd = 0;  // _DI_
 
-    min_farmer_count = City_Minimum_Farmers(city_idx);
+    min_farmer_count = OldGameBridge::CountMinimumFarmers(city_idx);
 
-    rebel_count = City_Rebel_Count(city_idx);
+    rebel_count = OldGameBridge::CountRebels(city_idx);
 
     if(_CITIES[city_idx].farmer_count < min_farmer_count)
     {
@@ -2244,9 +2245,9 @@ void City_Screen_Add_Fields_Population_Row(int16_t city_idx, int16_t xstart, int
     int16_t itr_figures = 0;
     int16_t xadd = 0;  // _DI_
 
-    min_farmer_count = City_Minimum_Farmers(city_idx);
+    min_farmer_count = OldGameBridge::CountMinimumFarmers(city_idx);
 
-    rebel_count = City_Rebel_Count(city_idx);
+    rebel_count = OldGameBridge::CountRebels(city_idx);
 
     if(_CITIES[city_idx].farmer_count < min_farmer_count)
     {

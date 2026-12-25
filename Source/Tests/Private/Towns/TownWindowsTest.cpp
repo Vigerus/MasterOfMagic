@@ -13,6 +13,7 @@
 #include "Buildings.h"
 #include "CityEnchantments.h"
 #include "OldGameBridge.h"
+#include "OldGameTowns.h"
 #include "TownDefs.h"
 
 #include "MOM_DAT.h"
@@ -24,7 +25,6 @@
 #include "STU_GARB.h"
 #include "random.h"
 
-#include "CITYCALC.h"
 #include "CityList.h"
 #include "CityScr.h"
 #include "City_ovr55.h"
@@ -98,7 +98,7 @@ struct FVisit
 
 int CountRebels()
 {
-    return City_Rebel_Count(Town);
+    return OldGameBridge::CountRebels(Town);
 }
 
 int GetGold()

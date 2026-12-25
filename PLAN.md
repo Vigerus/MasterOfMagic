@@ -62,14 +62,13 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 |---|---|
 | [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md), [World](Source/World/CLAUDE.md) (lairs) | connected |
 | [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, lost units, hiring heroes, mercenaries and Chaos Channels come from the module, the rest is still calculated by the old code |
-| [Towns](Source/Towns/CLAUDE.md) | connected: owns `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race`, which are windows now. The rules still come from the old functions, tasks 8 to 11 replace them |
+| [Towns](Source/Towns/CLAUDE.md) | connected: owns `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race`, which are windows now. What a town earns, its rebels, needed farmers, largest size and growth come from the module, the other rules still from the old functions. Tasks 8b to 11 replace them |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
 **The next tasks, in this order.** One is started when the one before is merged. The later ones may be cut again. For all of them: the tests pass with gcc and clang, the recorded games, the 40-turn games and the tactical battles are the same as before, no new warnings, documents up to date.
 
 | # | Task | Done when |
 |---|---|---|
-| 8 | **Towns: numbers and unrest.** What a town earns, rebels, farmers it needs, largest size and growth | `Do_City_Calculations`, `City_Rebel_Count`, `City_Minimum_Farmers`, `City_Maximum_Size`, `City_Growth_Rate` and what only they use are gone |
 | 8b | **Towns: what a wizard gets** | `Player_Resource_Income_Total` and `Player_City_Enchantments_Upkeep` ask the module, and so do the inputs of Wizards in the bridge |
 | 8c | **Towns: the windows with the details** of food, production, gold, power and research | the five `City_..._Breakdown` functions and what only they use are gone, and the pictures are the same |
 | 9 | **Towns: production** | what can be built, costs, buying, selling and the queue come from the module, the old functions are gone |
@@ -161,7 +160,7 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `UnitSubsystem.cpp`, `ApplyChaosChannels`: a unit with a ranged attack can not get the armor. Probably meant for the breath.
 - `Combat.cpp`, end of a battle: a recalled unit that finds no room and dies gets the owner 100 all the same, and later its wizard again, on plane -1. From reading the code.
 - `NEXTTURN.cpp`, `City_Apply_Production`: calls `Evict_Weakest_Unit` for the last unit in the list also when no unit was created, because there are too many. So somebody may have to go from a full square anywhere. From reading the code; the module does not do it (task 10).
-- `CITYCALC.cpp`, `City_Growth_Rate` (Housing) and the breakdown of production: the farmers and the call of `City_Rebel_Count`, which can change them, are in one expression, so the compiler decides which comes first. The first goes in task 8, the second in 8c.
+- `CITYCALC.cpp`, `City_Production_Breakdown`: the farmers and the call of `CountRebels()`, which can change them, are in one expression, so the compiler decides which comes first. Goes in task 8c.
 - `ProdScr.cpp`, `City_Race_Can_Unlock_Building`: reads `bldg_list[-1]` for "no building", so what the production window shows under "Allows" depends on what is on the stack. The test for it sets the requirements of building 0 to 0 instead of -1.
 - `City_ovr55.cpp`, `City_Screen_Draw_Resource_Icons`: drawing the gold row adds its field for the upkeep again, so a click on the upkeep never opens its window.
 - `Outpost.cpp`, `Outpost_Screen`: asks whether an enchantment shall be turned off, but the call that does it is missing. A gap of ReMoM.

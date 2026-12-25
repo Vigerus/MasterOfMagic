@@ -26,6 +26,7 @@
 #include "AIMOVE.h"
 #include "AISPELL.h"
 #include "CITYCALC.h"
+#include "OldGameTowns.h"
 #include "OldGameUnits.h"
 #include "NEXTTURN.h"
 #include "OverSpel.h"
@@ -1923,7 +1924,7 @@ void NPC_Farmers(void)
         if(_CITIES[city_idx].owner_idx == NEUTRAL_PLAYER_IDX)
         {
             /* Calculate base farmers needed for population */
-            min_farmers = City_Minimum_Farmers(city_idx);
+            min_farmers = OldGameBridge::CountMinimumFarmers(city_idx);
             /* Count units currently in the city square to calculate food maintenance */
             unit_count = Map_Square_Unit_Count(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp);
             /* Check for production bonus (Halflings or Granary). */

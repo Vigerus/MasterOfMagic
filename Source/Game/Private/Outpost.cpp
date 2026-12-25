@@ -28,6 +28,7 @@
 #include "City_ovr55.h"
 #include "MainScr.h"
 #include "CITYCALC.h"
+#include "OldGameTowns.h"
 #include "OldGameUnits.h"
 #include "MainScr_Maps.h"
 #include "RACETYPE.h"
@@ -187,7 +188,7 @@ int16_t Create_Outpost(int16_t outpost_wx, int16_t outpost_wy, int16_t outpost_w
 
         NOOP_Current_Player_All_City_Areas();
 
-        Do_City_Calculations(city_idx);
+        OldGameBridge::UpdateTown(city_idx);
 
         Make_Road(outpost_wx, outpost_wy, outpost_wp);
 

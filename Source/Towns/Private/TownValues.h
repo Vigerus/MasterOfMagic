@@ -15,12 +15,6 @@ struct FTownWork
     int Farmers = 0;
 };
 
-struct FTownGrowth
-{
-    int Growth = 0;
-    int Farmers = 0;
-};
-
 FTownWork CalculateWork(const FTown & Town, const FTownFacts & Facts);
 FTownGrowth CalculateGrowth(const FTown & Town, const FTownFacts & Facts);
 
