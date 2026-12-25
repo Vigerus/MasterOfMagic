@@ -2109,7 +2109,7 @@ void Players_Apply_Upkeeps(void)
         }
 
 
-        mana_upkeeps[itr] = Player_Armies_And_Enchantments_Mana_Upkeep(itr);
+        mana_upkeeps[itr] = OldGameBridge::GetManaUpkeep(itr);
 
         if(
             (mana_upkeeps[itr] > _players[itr].mana_reserve)
@@ -2443,7 +2443,7 @@ int16_t Remove_City_Enchantments_For_Upkeep(int16_t player_idx, int16_t mana_upk
     for(city_idx = 0; ((city_idx < _cities) && (_players[player_idx].mana_reserve < mana_upkeep)); city_idx++)
     {
 
-        enchantments_upkeep = (Player_City_Enchantments_Upkeep(city_idx, player_idx) / channeler_divisor);
+        enchantments_upkeep = (OldGameBridge::GetTownEnchantmentUpkeep(city_idx, player_idx) / channeler_divisor);
 
         if(enchantments_upkeep > 0)
         {
@@ -2691,7 +2691,7 @@ int16_t Human_Mana_Upkeep_Shortfall__NIU(void)
 
     mana_income = ((_players[HUMAN_PLAYER_IDX].mana_ratio * _players[HUMAN_PLAYER_IDX].Power_Base) / 100);
 
-    mana_upkeep = Player_Armies_And_Enchantments_Mana_Upkeep(HUMAN_PLAYER_IDX);
+    mana_upkeep = OldGameBridge::GetManaUpkeep(HUMAN_PLAYER_IDX);
 
     if((mana_income + _players[HUMAN_PLAYER_IDX].mana_reserve) < mana_upkeep)
     {

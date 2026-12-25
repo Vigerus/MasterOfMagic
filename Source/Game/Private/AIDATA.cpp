@@ -799,8 +799,8 @@ void AI_Evaluate_Magic_Power_Strategy(int16_t player_idx)
 
     /* Compare Military/Economic Strength (AI vs Human [player 0]) */
     /* Strength = Gold Upkeep + (Mana Upkeep * 2) */
-    ai_strength = OldGameBridge::GetArmyGoldUpkeep(player_idx) + (Player_Armies_And_Enchantments_Mana_Upkeep(player_idx) * 2);
-    human_strength = OldGameBridge::GetArmyGoldUpkeep(HUMAN_PLAYER_IDX) + (Player_Armies_And_Enchantments_Mana_Upkeep(HUMAN_PLAYER_IDX) * 2);
+    ai_strength = OldGameBridge::GetArmyGoldUpkeep(player_idx) + (OldGameBridge::GetManaUpkeep(player_idx) * 2);
+    human_strength = OldGameBridge::GetArmyGoldUpkeep(HUMAN_PLAYER_IDX) + (OldGameBridge::GetManaUpkeep(HUMAN_PLAYER_IDX) * 2);
     if(ai_strength < human_strength)
     {
         human_stronger = ST_TRUE;

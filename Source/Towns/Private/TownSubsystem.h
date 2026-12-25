@@ -30,6 +30,7 @@ public:
     FTownGrowth GetPopulationGrowth(FCityId Town, const FTownInput & Input) const override;
     FTownTotals GetTotals(FWizardId Wizard) const override;
     int GetEnchantmentUpkeep(FWizardId Wizard) const override;
+    int GetEnchantmentUpkeep(FCityId Town, FWizardId Wizard) const override;
 
     bool CanProduce(FCityId Town, const FProduct & Product, const std::vector<FProduct> & Queue, const FTownInput & Input) const override;
     int GetCost(FCityId Town, const FProduct & Product, const FTownInput & Input) const override;

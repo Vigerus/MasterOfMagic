@@ -189,6 +189,7 @@ public:
     virtual FTownGrowth GetPopulationGrowth(FCityId Town, const FTownInput & Input) const = 0;
     virtual FTownTotals GetTotals(FWizardId Wizard) const = 0;          // from FTown::Output
     virtual int GetEnchantmentUpkeep(FWizardId Wizard) const = 0;       // mana, for all town enchantments of the wizard
+    virtual int GetEnchantmentUpkeep(FCityId Town, FWizardId Wizard) const = 0;     // only for those in this town
 
     // Products. Queue: what is finished before it.
     virtual bool CanProduce(FCityId Town, const FProduct & Product, const std::vector<FProduct> & Queue, const FTownInput & Input) const = 0;

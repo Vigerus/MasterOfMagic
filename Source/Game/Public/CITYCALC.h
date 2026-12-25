@@ -96,16 +96,6 @@ struct s_POWER_BREAKDOWN
     WIZARDS.EXE  ovr120
 */
 
-// WZD o120p07
-void Player_Resource_Income_Total(int16_t player_idx, int16_t * gold_total, int16_t * food_total, int16_t * mana_total);
-
-// WZD o120p08
-int16_t Player_Armies_And_Enchantments_Mana_Upkeep(int16_t player_idx);
-
-// WZD o120p10
-// drake178: CTY_EnchantsUpkeep()
-int16_t Player_City_Enchantments_Upkeep(int16_t city_idx, int16_t player_idx);
-
 // WZD o120p11
 // drake178: WIZ_GlobalsUpkeep()
 int16_t Player_Overland_Enchantments_Upkeep(int16_t player_idx);

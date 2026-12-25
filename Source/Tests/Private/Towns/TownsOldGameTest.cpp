@@ -239,28 +239,28 @@ void FTownsAgainstOldGame::ComparePossibleProducts()
 void FTownsAgainstOldGame::CompareTotals()
 {
     const FNewTowns New;
-    const FPowerInput Power = OldGameBridge::ReadPowerInput();
     for(int16_t Player = 0; Player < _num_players; Player++)
     {
-        const FWizardId Wizard = OldGameBridge::ToWizardId(Player);
-        const FTownTotals Totals = New.Towns->GetTotals(Wizard);
-        int SpareFood = 0;
-        int Research = 0;
-        int Upkeep = 0;
-        for(int16_t Slot = 0; Slot < _cities; Slot++)
+        FTownTotals Expected;
+        for(int Slot = 0; Slot < _cities; Slot++)
         {
             const s_CITY & City = _CITIES[Slot];
-            SpareFood += (City.owner_idx == Player) ? (City.food_units - City.population) : 0;
-            Research += (City.owner_idx == Player) ? static_cast<int>(City.research_units) : 0;
-            Upkeep += Player_City_Enchantments_Upkeep(Slot, Player);
+            if(City.owner_idx == Player)
+            {
+                const int SpareFood = City.food_units - City.population;
+                Expected.Gold += City.gold_units - City.building_maintenance;
+                Expected.SpareFood += SpareFood;
+                Expected.SpareFoodHalves += std::max(SpareFood, 0) / 2;
+                Expected.Power += City.mana_units;
+                Expected.Research += City.research_units;
+            }
         }
-        const FGoldIncomeInput Income = OldGameBridge::ReadGoldIncomeInput(Wizard);
-        EXPECT_EQ(Totals.Gold, Income.TownGold);
-        EXPECT_EQ(Totals.SpareFoodHalves, Income.TownFood);
-        EXPECT_EQ(Totals.SpareFood, SpareFood);
-        EXPECT_EQ(Totals.Research, Research);
-        EXPECT_EQ(Totals.Power, Power.Wizards[static_cast<size_t>(Player)].TownPower);
-        EXPECT_EQ(New.Towns->GetEnchantmentUpkeep(Wizard), Upkeep);
+        const FTownTotals Totals = New.Towns->GetTotals(OldGameBridge::ToWizardId(Player));
+        EXPECT_EQ(Totals.Gold, Expected.Gold);
+        EXPECT_EQ(Totals.SpareFood, Expected.SpareFood);
+        EXPECT_EQ(Totals.SpareFoodHalves, Expected.SpareFoodHalves);
+        EXPECT_EQ(Totals.Power, Expected.Power);
+        EXPECT_EQ(Totals.Research, Expected.Research);
     }
 }
 

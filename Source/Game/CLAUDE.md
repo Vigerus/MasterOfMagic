@@ -22,7 +22,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - A pointer to a field needs `TOldWizardField<...> *`, or `AsArray()` for reading. Do not cast it, that goes past the module. Cast to `int` when a field goes to `printf` or `LOG_...`.
 - `AreWizardsInStep()` checks both; the recorded games do it after every turn.
 - `OldGamePathfinding.h` has the module Pathfinding for old code, which keeps paths in its own arrays.
-- `OldGameWizards.h` has the rules of the module for old code that knows players by their index.
+- `OldGameWizards.h` has the rules of the module for old code that knows players by their index, and what a wizard gets and pays per turn (`GetIncome()`, `GetManaUpkeep()`).
 
 `_LAIRS` is `const`, because hardly anything writes it: changes go through `OldGameLairs.h`. `End_Of_Combat()` writes the surviving guards into `_LAIRS_writable`, and the module takes them from there at the end of the battle. `AreLairsInStep()` checks both.
 

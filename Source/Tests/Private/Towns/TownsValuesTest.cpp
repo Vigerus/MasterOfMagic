@@ -734,14 +734,21 @@ TEST_F(FTownsValuesTest, UpkeepOfEveryEnchantment)
         const ECityEnchantment Enchantment = static_cast<ECityEnchantment>(Index);
         Enchant(Enchantment);
         EXPECT_EQ(Towns->GetEnchantmentUpkeep(Raven), Expected[Index]) << Index;
+        EXPECT_EQ(Towns->GetEnchantmentUpkeep(Town, Raven), Expected[Index]) << Index;
+        EXPECT_EQ(Towns->GetEnchantmentUpkeep(Town, Merlin), 0);
         EXPECT_EQ(Towns->GetEnchantmentUpkeep(Merlin), 0);
         EXPECT_EQ(Towns->GetEnchantmentUpkeep(FWizardId()), 0);
         Disenchant(Enchantment);
     }
     Enchant(ECityEnchantment::Famine);
-    Towns->SetEnchantment(Add(1, FarAway), ECityEnchantment::EarthGate, Raven);
+    const FCityId Other = Add(1, FarAway);
+    Towns->SetEnchantment(Other, ECityEnchantment::EarthGate, Raven);
+    Towns->SetEnchantment(Other, ECityEnchantment::WallOfFire, Merlin);
     Towns->SetNightshadeCount(Town, static_cast<int>(Raven.GetValue()));
     EXPECT_EQ(Towns->GetEnchantmentUpkeep(Raven), 10);
+    EXPECT_EQ(Towns->GetEnchantmentUpkeep(Town, Raven), 5);
+    EXPECT_EQ(Towns->GetEnchantmentUpkeep(Other, Raven), 5);
+    EXPECT_EQ(Towns->GetEnchantmentUpkeep(Other, Merlin), 2);
 }
 
 

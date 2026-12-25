@@ -285,7 +285,7 @@ SAMB_ptr g_research_income_by_realm;
 // WZD dseg:C90E
 /*
 Build_Spellbook()
-WIZ_ManaPerTurn = (((_players[HUMAN_PLAYER_IDX].mana_ratio * _players[HUMAN_PLAYER_IDX].Power_Base) / 100) - Player_Armies_And_Enchantments_Mana_Upkeep(HUMAN_PLAYER_IDX));
+WIZ_ManaPerTurn = (((_players[HUMAN_PLAYER_IDX].mana_ratio * _players[HUMAN_PLAYER_IDX].Power_Base) / 100) - OldGameBridge::GetManaUpkeep(HUMAN_PLAYER_IDX));
 just used for the calculation for g_spellbook_cast_mana_limit
 no reason this is module scoped?
 */
@@ -618,9 +618,9 @@ void Build_Spellbook(int16_t spell_list_type, int16_t page_spell_count)
         g_research_income_by_realm[itr_magic_realms] = research_points + ((research_points * research_bonus_percentage) / 100);
     }
     _players[HUMAN_PLAYER_IDX].Nominal_Skill = OldGameBridge::GetCastingSkill(HUMAN_PLAYER_IDX);
-    // WIZ_ManaPerTurn = (((_players[HUMAN_PLAYER_IDX].mana_ratio * _players[HUMAN_PLAYER_IDX].Power_Base) / 100) - Player_Armies_And_Enchantments_Mana_Upkeep(HUMAN_PLAYER_IDX));
+    // WIZ_ManaPerTurn = (((_players[HUMAN_PLAYER_IDX].mana_ratio * _players[HUMAN_PLAYER_IDX].Power_Base) / 100) - OldGameBridge::GetManaUpkeep(HUMAN_PLAYER_IDX));
     /* OGBUG  the product is a 16-bit imul whose high word the cwd before idiv throws away: once mana_ratio x Power_Base passes 32767 (e.g. Power_Base 328+ at 100% mana) the dividend wraps negative, so WIZ_ManaPerTurn and the g_spellbook_cast_mana_limit / turns-to-cast figures built from it use a wrong, negative mana income */
-    /* CLAUDE */  /* REBUG */  WIZ_ManaPerTurn = (((int16_t)(_players[HUMAN_PLAYER_IDX].mana_ratio * _players[HUMAN_PLAYER_IDX].Power_Base) / 100) - Player_Armies_And_Enchantments_Mana_Upkeep(HUMAN_PLAYER_IDX));  /* asm: imul [Power_Base] / cwd / idiv bx */
+    /* CLAUDE */  /* REBUG */  WIZ_ManaPerTurn = (((int16_t)(_players[HUMAN_PLAYER_IDX].mana_ratio * _players[HUMAN_PLAYER_IDX].Power_Base) / 100) - OldGameBridge::GetManaUpkeep(HUMAN_PLAYER_IDX));  /* asm: imul [Power_Base] / cwd / idiv bx */
     hero_casting_skill = Player_Hero_Casting_Skill(HUMAN_PLAYER_IDX);
     // set g_spellbook_cast_mana_limit to min
     if((WIZ_ManaPerTurn + _players[HUMAN_PLAYER_IDX].mana_reserve) > (_players[HUMAN_PLAYER_IDX].Nominal_Skill + hero_casting_skill))
@@ -714,7 +714,7 @@ int16_t Player_Spell_Turns_To_Cast(int16_t player_idx, int16_t spell_idx)
 
     _players[player_idx].Nominal_Skill = OldGameBridge::GetCastingSkill(player_idx);
 
-    mana_income = (((_players[player_idx].mana_ratio * _players[player_idx].Power_Base) / 100) - Player_Armies_And_Enchantments_Mana_Upkeep(player_idx));
+    mana_income = (((_players[player_idx].mana_ratio * _players[player_idx].Power_Base) / 100) - OldGameBridge::GetManaUpkeep(player_idx));
 
     if((mana_income + _players[player_idx].mana_reserve) > _players[player_idx].Nominal_Skill)
     {

@@ -62,14 +62,13 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 |---|---|
 | [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md), [World](Source/World/CLAUDE.md) (lairs) | connected |
 | [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, lost units, hiring heroes, mercenaries and Chaos Channels come from the module, the rest is still calculated by the old code |
-| [Towns](Source/Towns/CLAUDE.md) | connected: owns `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race`, which are windows now. What a town earns, its rebels, needed farmers, largest size and growth come from the module, the other rules still from the old functions. Tasks 8b to 11 replace them |
+| [Towns](Source/Towns/CLAUDE.md) | connected: owns `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race`, which are windows now. What a town earns, its rebels, needed farmers, largest size and growth, and what a wizard gets from his towns, come from the module, the other rules still from the old functions. Tasks 8c to 11 replace them |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
 **The next tasks, in this order.** One is started when the one before is merged. The later ones may be cut again. For all of them: the tests pass with gcc and clang, the recorded games, the 40-turn games and the tactical battles are the same as before, no new warnings, documents up to date.
 
 | # | Task | Done when |
 |---|---|---|
-| 8b | **Towns: what a wizard gets** | `Player_Resource_Income_Total` and `Player_City_Enchantments_Upkeep` ask the module, and so do the inputs of Wizards in the bridge |
 | 8c | **Towns: the windows with the details** of food, production, gold, power and research | the five `City_..._Breakdown` functions and what only they use are gone, and the pictures are the same |
 | 9 | **Towns: production** | what can be built, costs, buying, selling and the queue come from the module, the old functions are gone |
 | 10 | **Towns: the turn** | growth, outposts and finished products come from the module, `Apply_City_Changes` keeps only the enchantments |

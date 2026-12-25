@@ -26,7 +26,6 @@
 
 #include "AdvsrScr.h"
 #include "ArmyList.h"
-#include "CITYCALC.h"   /* Player_Resource_Income_Total() */
 #include "CityList.h"
 #include "CityScr.h"
 #include "Combat.h"
@@ -55,6 +54,7 @@
 
 #include "MOM_SCR.h"
 #include "OldGameData.h"
+#include "OldGameWizards.h"
 
 
 
@@ -170,9 +170,6 @@ void Screen_Control(void)
     /*  END:  DEBUG */
     int quit_flag = 0;
     int16_t DBG_player_idx = 0;
-    int16_t DBG_gold_total = 0;
-    int16_t DBG_food_total = 0;
-    int16_t DBG_mana_total = 0;
 
     TRACE_ENTER();
 
@@ -331,8 +328,8 @@ void Screen_Control(void)
                 // for(DBG_player_idx = 0; DBG_player_idx < (_num_players + 1); DBG_player_idx++)
                 for(DBG_player_idx = 0; DBG_player_idx < _num_players; DBG_player_idx++)
                 {
-                    Player_Resource_Income_Total(DBG_player_idx, &DBG_gold_total, &DBG_food_total, &DBG_mana_total);
-                    LOG_DEBUG(LOG_CAT_GENERAL, "DBG_player_idx: %d, DBG_gold_total: %d, DBG_food_total: %d, DBG_mana_total: %d", DBG_player_idx, DBG_gold_total, DBG_food_total, DBG_mana_total);
+                    const OldGameBridge::FOldIncome income = OldGameBridge::GetIncome(DBG_player_idx);
+                    LOG_DEBUG(LOG_CAT_GENERAL, "DBG_player_idx: %d, DBG_gold_total: %d, DBG_food_total: %d, DBG_mana_total: %d", DBG_player_idx, income.Gold, income.Food, income.Mana);
                 }
 #endif
 

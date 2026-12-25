@@ -82,6 +82,7 @@
 
 #include "MainScr.h"
 #include "OldGameUnits.h"
+#include "OldGameWizards.h"
 
 
 
@@ -844,9 +845,7 @@ void Main_Screen(void)
     int16_t hotkey_idx_RightUp = 0;
     int16_t hotkey_idx_LeftUp = 0;
     int16_t hotkey_idx_Up = 0;
-    int16_t niu_eot_gold = 0;  // only used for 'Next Turn'; place-holder, not used; set by Player_Resource_Income_Total()
-    int16_t eot_food = 0;  // only used for 'Next Turn'; set by Player_Resource_Income_Total()
-    int16_t niu_eot_mana = 0;  // only used for 'Next Turn'; place-holder, not used; set by Player_Resource_Income_Total()
+    int16_t eot_food = 0;  // only used for 'Next Turn'
     int16_t hotkey_idx_Alt_N = 0;
     int16_t hotkey_idx_Shift_3 = 0;
     int16_t hotkey_idx_Alt_K = 0;
@@ -1613,7 +1612,7 @@ g_clog_fields_trace = 1;
 
             Play_Left_Click();
 
-            Player_Resource_Income_Total(_current_player_idx, &niu_eot_gold, &eot_food, &niu_eot_mana);
+            eot_food = OldGameBridge::GetIncome(_current_player_idx).Food;
 
             screen_changed = ST_TRUE;
 
@@ -4974,16 +4973,9 @@ void Main_Screen_Draw_Summary_Window(void)
 {
     int16_t uu_array[6] = { 0, 0, 0, 0, 0, 0 };
     uint8_t colors[4] = { 0, 0, 0, 0 };
-    int16_t mana = 0;
-    int16_t food = 0;
-    int16_t gold = 0;
     int16_t active_event_id = 0;  // _SI_
     int16_t itr = 0;  // _DI_
     uint8_t color_index = 0;
-
-    gold = 0;  // DNE in Dasm
-    food = 0;  // DNE in Dasm
-    mana = 0;  // DNE in Dasm
 
     _help_entries[15].help_idx = ST_UNDEFINED;
     _help_entries[16].help_idx = ST_UNDEFINED;
@@ -5005,7 +4997,7 @@ void Main_Screen_Draw_Summary_Window(void)
     
     Draw(240, 76, deselect_background);
 
-    Player_Resource_Income_Total(_current_player_idx, &gold, &food, &mana);
+    const OldGameBridge::FOldIncome income = OldGameBridge::GetIncome(_current_player_idx);
 
     colors[0] = 198;
     colors[1] = 198;
@@ -5015,7 +5007,7 @@ void Main_Screen_Draw_Summary_Window(void)
 
     Set_Outline_Color(ST_BLACK);
 
-    if(gold < 0)
+    if(income.Gold < 0)
     {
         if(cycle_incomes > ST_UNDEFINED)
         {
@@ -5032,10 +5024,10 @@ void Main_Screen_Draw_Summary_Window(void)
         Set_Font_Style_Outline(0, 4, 0, 0);
         Set_Alias_Color(184);  // 184d  B8h  ~"dark gold"
     }
-    Print_Integer_Right(273, 101, gold);
+    Print_Integer_Right(273, 101, income.Gold);
     Print(278, 101, cstr_Gold);
 
-    if(food < 0)
+    if(income.Food < 0)
     {
         if(cycle_incomes > ST_UNDEFINED)
         {
@@ -5052,11 +5044,11 @@ void Main_Screen_Draw_Summary_Window(void)
         Set_Font_Style_Outline(0, 4, 0, 0);
         Set_Alias_Color(184);
     }
-    Print_Integer_Right(273, 133, food);
+    Print_Integer_Right(273, 133, income.Food);
     Print(278, 133, cstr_Food);
 
 
-    if(mana < 0)
+    if(income.Mana < 0)
     {
         if(cycle_incomes > ST_UNDEFINED)
         {
@@ -5073,7 +5065,7 @@ void Main_Screen_Draw_Summary_Window(void)
         Set_Font_Style_Outline(0, 4, 0, 0);
         Set_Alias_Color(184);
     }
-    Print_Integer_Right(273, 165, mana);
+    Print_Integer_Right(273, 165, income.Mana);
     Print(278, 165, cstr_Mana);
 
     Set_Font_Spacing_Width(1);
