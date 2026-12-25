@@ -115,6 +115,7 @@ protected:
     int GrownCount = 0;
     int ShrunkCount = 0;
     int BuiltCount = 0;
+    int NewUnitCount = 0;
     int WarningCount = 0;
     int ManyUnitsCount = 0;
     int ManyWithDeadCount = 0;
@@ -323,6 +324,7 @@ private:
         ShrunkCount += MSG_CityDeath_Count;
         BecameTownCount += MSG_CityGained_Count;
         BuiltCount += g_bldg_msg_ctr;
+        NewUnitCount += _units - static_cast<int>(UnitsBefore.size());
         LostUnitCount += msg_unit_lost_ctr;
         for(size_t Slot = 0; Slot < TownsBefore.size(); Slot++)
         {
@@ -468,6 +470,7 @@ TEST_P(FTownsGrowthTest, IsAsTheOldCodeHadIt)
     ExpectSome("grown", GrownCount, 1);
     ExpectSome("shrunk", ShrunkCount, 1);
     ExpectSome("built", BuiltCount, 1);
+    ExpectSome("new units", NewUnitCount, 1);
     ExpectSome("warnings", WarningCount, 1);
     ExpectSome("many units", ManyUnitsCount, 1);
     ExpectSome("many units with dead ones", ManyWithDeadCount, 1);

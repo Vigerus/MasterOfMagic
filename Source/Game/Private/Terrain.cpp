@@ -784,59 +784,6 @@ int16_t Square_Unit_Cost_Reduction(int16_t wx, int16_t wy, int16_t wp, int16_t h
 }
 
 
-// WZD o161p20
-// drake178: CTY_GetWeaponQuality()
-// MoO2  Module: INITSHIP  Best_..._Weapon_()
-int16_t City_Best_Weapon(int16_t city_idx)
-{
-    int16_t wy_array[CITY_AREA_SIZE] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-    int16_t wx_array[CITY_AREA_SIZE] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-    int16_t weapon_quality = 0;
-    int16_t city_wp = 0;
-    int16_t useable_map_squares = 0;
-    int16_t terrain_special = 0;
-    int16_t itr = 0;  // _DI_
-
-    weapon_quality = wq_Normal;
-
-    if(
-        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AlchemistsGuild)] == bs_Built)
-        ||
-        (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::AlchemistsGuild)] == bs_Replaced)
-    )
-    {
-        weapon_quality = wq_Magic;
-
-        city_wp = _CITIES[city_idx].wp;
-
-        useable_map_squares = Get_Useable_City_Area(CITYX(), CITYY(), city_wp, &wx_array[0], &wy_array[0]);
-
-        for(itr = 0; itr < useable_map_squares; itr++)
-        {
-            terrain_special = GET_TERRAIN_SPECIAL(wx_array[itr], wy_array[itr], city_wp);
-
-            if(terrain_special == TS_ADAMANTIUM)
-            {
-                weapon_quality = wq_Adamantium;
-            }
-
-            if(
-                (terrain_special == TS_MITHRIL)
-                &&
-                (weapon_quality != wq_Adamantium)
-            )
-            {
-                weapon_quality = wq_Mithril;
-            }
-
-        }
-
-    }
-
-    return weapon_quality;
-}
-
-
 // WZD o161p21
 /*
 TABLE F

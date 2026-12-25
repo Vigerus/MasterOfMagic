@@ -164,9 +164,9 @@ FNewUnit Describe(EUnitType Type, int Player, int X, int Y, int Plane)
     return NewUnit;
 }
 
-void AddNewUnit(const FNewUnit & NewUnit)
+void AddNewUnit(const FNewUnit & NewUnit, const FOverlandEnchantmentSet & Enchantments)
 {
-    FUnit Unit = Module().Make(NewUnit, ReadOverlandEnchantments());
+    FUnit Unit = Module().Make(NewUnit, Enchantments);
     // The original keeps what an earlier unit had there, and saves it.
     Unit.RoadStart = FMapSquare{_UNITS[_units].Rd_From_X, _UNITS[_units].Rd_From_Y};
     WriteUnit(Unit, _units);
@@ -373,7 +373,7 @@ bool OldGameBridge::CreateUnit(EUnitType Type, int Player, int X, int Y, int Pla
     }
     FNewUnit NewUnit = Describe(Type, Player, X, Y, Plane);
     NewUnit.Experience = Experience;
-    AddNewUnit(NewUnit);
+    AddNewUnit(NewUnit, ReadOverlandEnchantments());
     return true;
 }
 
@@ -384,23 +384,19 @@ bool OldGameBridge::CreateUnitWithoutLimit(EUnitType Type, int Player, int X, in
     {
         return false;
     }
-    AddNewUnit(Describe(Type, Player, X, Y, Plane));
+    AddNewUnit(Describe(Type, Player, X, Y, Plane), ReadOverlandEnchantments());
     return true;
 }
 
 
-bool OldGameBridge::CreateUnitFromTown(EUnitType Type, int Player, int X, int Y, int Plane, int Experience, int Weapons)
+std::optional<FUnitId> OldGameBridge::CreateUnit(const FNewUnit & NewUnit, const FOverlandEnchantmentSet & Enchantments)
 {
-    if(!HasRoomForUnit(Player))
+    if((_units > NewUnit.Limit) || (_units >= MAX_UNIT_COUNT))
     {
-        return false;
+        return std::nullopt;
     }
-    FNewUnit NewUnit = Describe(Type, Player, X, Y, Plane);
-    NewUnit.Experience = Experience;
-    NewUnit.Weapons = Weapons;
-    NewUnit.bIsFromTown = true;
-    AddNewUnit(NewUnit);
-    return true;
+    AddNewUnit(NewUnit, Enchantments);
+    return ToUnitId(_units - 1);
 }
 
 
@@ -457,11 +453,17 @@ void OldGameBridge::KillUnit(int Slot, EUnitLoss Loss)
 int16_t OldGameBridge::FindWeakestOfTooMany(int Slot)
 {
     const s_UNIT & Unit = _UNITS[Slot];
+    return FindWeakestOfTooMany(Unit.wx, Unit.wy, Unit.wp);
+}
+
+
+int16_t OldGameBridge::FindWeakestOfTooMany(int X, int Y, int Plane)
+{
     std::vector<int16_t> Slots;
     for(int16_t Other = 0; Other < _units; Other++)
     {
         const s_UNIT & Old = _UNITS[Other];
-        if((Old.wx == Unit.wx) && (Old.wy == Unit.wy) && (Old.wp == Unit.wp) && (Old.owner_idx != ST_UNDEFINED))
+        if((Old.wx == X) && (Old.wy == Y) && (Old.wp == Plane) && (Old.owner_idx != ST_UNDEFINED))
         {
             Slots.push_back(Other);
         }

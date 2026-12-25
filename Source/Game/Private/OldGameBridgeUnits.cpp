@@ -3,10 +3,12 @@
 #include "OldGameBridge.h"
 #include "OldGameBridgeHelpers.h"
 #include "OldGameHeroes.h"
+#include "OldGameUnits.h"
 
 #include <algorithm>
 #include <cstring>
 #include <iterator>
+#include <optional>
 #include <vector>
 
 #include "LBX_Load.h"
@@ -71,7 +73,7 @@ class FLinkedUnits final : public IUnits
 public:
     std::optional<FUnitId> Create(const FNewUnit & Unit, const FOverlandEnchantmentSet & Enchantments) override
     {
-        return Change([&](IUnits & It) { return It.Create(Unit, Enchantments); });
+        return CreateUnit(Unit, Enchantments);
     }
     FUnit Make(const FNewUnit & Unit, const FOverlandEnchantmentSet & Enchantments) override { return Module().Make(Unit, Enchantments); }
     void Remove(FUnitId Unit, EUnitLoss Loss) override { Change([&](IUnits & It) { It.Remove(Unit, Loss); }); }
@@ -114,7 +116,12 @@ public:
     std::vector<FUnitId> GetBoatRiders(const std::vector<FUnitId> & Stack) const override { return Module().GetBoatRiders(Stack); }
     FStackMoves GetStackMoves(const std::vector<FUnit> & Stack) const override { return Module().GetStackMoves(Stack); }
     std::vector<size_t> FindBoatRiders(const std::vector<FUnit> & Stack) const override { return Module().FindBoatRiders(Stack); }
-    std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition Position) const override { return Module().FindWeakestOfTooMany(Position); }
+    // By slots, because the order decides between equals
+    std::optional<FUnitId> FindWeakestOfTooMany(FMapPosition Position) const override
+    {
+        const FUnitId Weakest = ToUnitId(OldGameBridge::FindWeakestOfTooMany(Position.Square.X, Position.Square.Y, static_cast<int>(Position.Plane)));
+        return Weakest.IsValid() ? std::optional(Weakest) : std::nullopt;
+    }
     size_t FindWeakest(const std::vector<FUnit> & Stack) const override { return Module().FindWeakest(Stack); }
 
     bool HasFreeHeroSlot(FWizardId Wizard) const override { return Module().HasFreeHeroSlot(Wizard); }

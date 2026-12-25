@@ -419,23 +419,6 @@ void FOldWorldTest::FillGarrisons()
 }
 
 
-void FOldWorldTest::MakeRoomInTowns()
-{
-    for(int Slot = 0; Slot < _units; Slot++)
-    {
-        s_UNIT & Unit = _UNITS[Slot];
-        if(IsTownAt(Unit.wx, Unit.wy, Unit.wp) && (Unit.owner_idx != NEUTRAL_PLAYER_IDX) && (CountUnitsAt(Unit.wx, Unit.wy) >= MAX_STACK))
-        {
-            while(IsTownAt(Unit.wx, Unit.wy, Unit.wp) || (CountUnitsAt(Unit.wx, Unit.wy) >= MAX_STACK))
-            {
-                Unit.wx = static_cast<int8_t>(Pick(WORLD_WIDTH));
-                Unit.wy = static_cast<int8_t>(Pick(WORLD_HEIGHT));
-            }
-        }
-    }
-}
-
-
 void FOldWorldTest::AddUnits(int Count)
 {
     while(_units < Count)

@@ -685,7 +685,7 @@ TEST(FOldGameTowns, SettlersCanEmptyTheLastTown)
         City.construction = ToIndex(EBuilding::FirstUnit) + ToIndex(EUnitType::HighManSettlers);
         City.Prod_Accu = 5000;
         const int UnitCount = _units;
-        City_Apply_Production(Last);
+        FOldGame::GrowOneTown(Last);
         EXPECT_EQ(_cities, Last);
         EXPECT_EQ(_units, UnitCount + 1);
         EXPECT_TRUE(OldGameBridge::AreTownsInStep());

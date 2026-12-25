@@ -16,6 +16,7 @@ namespace
 {
 
 constexpr int GrowthForCitizen = 100;
+constexpr int GrowthAfterSettlers = 3;      // when they are the last people
 constexpr int HousesOfTown = 10;
 
 // Of new units. As TBL_Experience of the original for the levels 1 to 3.
@@ -321,7 +322,11 @@ void FTownSubsystem::FinishUnit(size_t Index, const FTownInput & Input, const FT
     }
 
     const FMapPosition Position = Towns[Index].Position;
-    if(CreateUnit(Towns[Index], Input))
+    if(HaveSettlersToStay(Towns[Index]))
+    {
+        Towns[Index].Growth = GrowthAfterSettlers;
+    }
+    else if(CreateUnit(Towns[Index], Input))
     {
         Report(FTownReport::EKind::ProductFinished, Towns[Index], Towns[Index].Product);
         SendSettlers(Index, Calls);
@@ -330,6 +335,10 @@ void FTownSubsystem::FinishUnit(size_t Index, const FTownInput & Input, const FT
         {
             Calls.HasNoRoom(*Weakest);
         }
+    }
+    else
+    {
+        Report(FTownReport::EKind::TooManyUnits, Towns[Index], Towns[Index].Product);
     }
     // Original bug: when the settlers were the last people, the next town loses its product.
     if(Index < Towns.size())
@@ -340,7 +349,7 @@ void FTownSubsystem::FinishUnit(size_t Index, const FTownInput & Input, const FT
 }
 
 
-// Original bug: with more units than the limit, but less than MAX_UNIT_COUNT, the work is lost without a word.
+// False: there are too many, so the work is lost.
 bool FTownSubsystem::CreateUnit(const FTown & Town, const FTownInput & Input) const
 {
     FNewUnit Unit;
@@ -358,16 +367,32 @@ bool FTownSubsystem::CreateUnit(const FTown & Town, const FTownInput & Input) co
 }
 
 
+// The last people of a capital. Original bug: only in a town that belongs to nobody, so a wizard can lose his capital this way.
+bool FTownSubsystem::HaveSettlersToStay(const FTown & Town) const
+{
+    const bool bIsCapital = std::any_of(Capitals.begin(), Capitals.end(), [&Town](const FCapital & Capital) { return Capital.Position == Town.Position; });
+    const bool bHasRoom = (Units.GetCount() <= UnitLimitOfComputer);
+    return !Town.Owner.IsValid() && (Town.Population == 1) && bIsCapital && bHasRoom && IsSettlers(Town.Product.Unit);
+}
+
+
+bool FTownSubsystem::IsSettlers(EUnitType Type) const
+{
+    return (UnitTypes[static_cast<size_t>(ToIndex(Type))].Abilities & UA_CREATEOUTPOST) != 0;
+}
+
+
 void FTownSubsystem::SendSettlers(size_t Index, const FTownTurnCalls & Calls)
 {
     FTown & Town = Towns[Index];
-    if((UnitTypes[static_cast<size_t>(ToIndex(Town.Product.Unit))].Abilities & UA_CREATEOUTPOST) == 0)
+    if(!IsSettlers(Town.Product.Unit))
     {
         return;
     }
     Town.Population--;
     if(Town.IsOutpost())
     {
+        Town.Growth = GrowthAfterSettlers;
         Disappear(Index, Calls);
     }
 }

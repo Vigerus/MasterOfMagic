@@ -544,9 +544,13 @@ TEST_F(FTownsTurnTest, WithoutANewUnitNobodyHasToGo)
     Units.bIsFull = true;
     Units.Add(Soldier, Merlin, Home);
     Units.Add(Soldier, Merlin, Home);
-    AddWithProduct(FProduct::Make(Ship));
+    const FCityId Town = AddWithProduct(FProduct::Make(Ship));
     Towns->Grow(Input, {.AfterTown = {}, .HasNoRoom = [](FUnitId) { ADD_FAILURE() << "no unit was created"; }, .ChooseProduct = {}, .TownIsGone = {}});
     EXPECT_EQ(Units.Asked.size(), 1U);
+    ASSERT_EQ(GetReportKinds(), std::vector{EKind::TooManyUnits});
+    EXPECT_EQ(Reports[0].Town, Town);
+    EXPECT_EQ(Reports[0].Product, FProduct::Make(Ship));
+    EXPECT_EQ(Get(Town).Production, 0);
 }
 
 
@@ -691,15 +695,54 @@ TEST_F(FTownsTurnTest, WhoeverIsGoneIsNamed)
 }
 
 
-TEST_F(FTownsTurnTest, JustBelowTheLimitTheUnitIsLostWithoutAWord)
+TEST_F(FTownsTurnTest, JustBelowTheLimitTheUnitIsLostAndRepeated)
 {
     Units.bIsFull = true;
     const FCityId Town = AddWithProduct(FProduct::Make(Settlers), 1);
     Grow();
-    EXPECT_TRUE(Reports.empty());
+    EXPECT_EQ(GetReportKinds(), std::vector{EKind::TooManyUnits});
     EXPECT_EQ(Get(Town).Population, 1);
     EXPECT_EQ(Get(Town).Production, 0);
     EXPECT_EQ(Get(Town).Queue.back(), Repeat);
+}
+
+
+// Original bug: not for a town of a wizard. The fortress can be gone.
+TEST_F(FTownsTurnTest, TheLastPeopleOfAnIndependentCapitalStay)
+{
+    const auto DoStay = [this](FWizardId Owner, int Population, FMapPosition Position)
+    {
+        const FCityId Town = AddWithProduct(FProduct::Make(Settlers), Population, Position, Owner);
+        Units.Asked.clear();
+        Grow();
+        const bool bStay = Units.Asked.empty();
+        if(bStay)
+        {
+            EXPECT_EQ(Get(Town).Population, Population);
+            EXPECT_EQ(Get(Town).Growth, 3);
+            EXPECT_EQ(Get(Town).Production, 0);
+            EXPECT_EQ(Get(Town).Product, Undecided);
+            EXPECT_TRUE(Reports.empty());
+        }
+        if(Towns->Find(Town) != nullptr)
+        {
+            Towns->Destroy(Town);
+        }
+        return bStay;
+    };
+    for(const bool bHasFortress : {true, false})
+    {
+        Towns->SetCapital({Raven, Home, ERace::Barbarian, bHasFortress});
+        EXPECT_TRUE(DoStay(FWizardId(), 1, Home));
+        EXPECT_FALSE(DoStay(FWizardId(), 2, Home));
+        EXPECT_FALSE(DoStay(FWizardId(), 1, OnMyrror));
+        EXPECT_FALSE(DoStay(Raven, 1, Home));
+    }
+
+    // Without room for a unit nobody asks them.
+    Units.DeadCount = 951 - static_cast<int>(Units.Units.size());
+    Units.bIsFull = true;
+    EXPECT_FALSE(DoStay(FWizardId(), 1, Home));
 }
 
 

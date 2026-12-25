@@ -49,6 +49,10 @@ void Buy(int Player, int Slot);                     // the current product. Play
 FSellAnswer CanSell(int Slot, int Building);        // does not say when one was sold in this turn already
 void Sell(int Slot, int Building);                  // also what the town earns, as UpdateTown(), and that it has sold one in this turn
 
+// The turn of all towns: people, outposts, products, the enchantments of each town after its work, and the messages about them for a person.
+// Units can come, move out of a full town or be lost, and towns can disappear.
+void GrowTowns();
+
 // At the end of a turn, for all towns: forgets the buildings that were removed in it. The towns of the current player may sell one again.
 void ForgetRemovedBuildings();
 

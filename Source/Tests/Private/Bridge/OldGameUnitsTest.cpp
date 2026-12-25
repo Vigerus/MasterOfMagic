@@ -338,13 +338,31 @@ int16_t FindTown(int16_t Player)
     return static_cast<int16_t>(Town - _CITIES);
 }
 
+// As a town asks for it. False: there are too many.
+bool CreateFromTown(int Player, FMapPosition Position, int Experience, int Weapons)
+{
+    FNewUnit NewUnit;
+    NewUnit.Type = EUnitType::HighManSpearmen;
+    NewUnit.Owner = OldGameBridge::ToWizardId(Player);
+    NewUnit.Position = Position;
+    NewUnit.Experience = Experience;
+    NewUnit.Weapons = Weapons;
+    NewUnit.bIsFromTown = true;
+    NewUnit.Limit = (Player == Person) ? 980 : 950;
+    const int CountBefore = _units;
+    const std::optional<FUnitId> Id = OldGameBridge::CreateUnits()->Create(NewUnit, OldGameBridge::ReadOverlandEnchantments());
+    EXPECT_EQ(_units, CountBefore + (Id.has_value() ? 1 : 0));
+    EXPECT_TRUE(!Id.has_value() || (*Id == OldGameBridge::ToUnitId(CountBefore)));
+    return Id.has_value();
+}
+
 // Ends the production of the town. Gives the new unit, none when there is no new one.
 std::optional<FUnit> FinishInTown(int16_t Town, EUnitType Type)
 {
     const int CountBefore = _units;
     _CITIES[Town].construction = static_cast<int16_t>(100 + ToIndex(Type));
     _CITIES[Town].Prod_Accu = 10000;
-    City_Apply_Production(Town);
+    FOldGame::GrowOneTown(Town);
     EXPECT_TRUE(OldGameBridge::AreUnitsInStep());
     if(_units == CountBefore)
     {
@@ -1468,8 +1486,8 @@ TEST(FOldGameUnits, AreCreatedInEveryWay)
     Check({MYRROR_PLANE, UL_VETERAN + 1, 60}, [] { return OldGameBridge::CreateUnit(Type, Person, 10, 11, MYRROR_PLANE, 60); });
     Check({}, [] { return OldGameBridge::CreateUnitWithoutLimit(Type, Person, 10, 11, 0); });
     Check({BattlePlane}, [] { return OldGameBridge::CreateUnitWithoutLimit(Type, Person, 10, 11, BattlePlane); });
-    Check({0, 1, 0, wq_Magic}, [] { return OldGameBridge::CreateUnitFromTown(Type, Person, 10, 11, 0, 0, wq_Normal); });
-    Check({0, UL_REGULAR + 1, 20, wq_Mithril}, [] { return OldGameBridge::CreateUnitFromTown(Type, Person, 10, 11, 0, 20, wq_Mithril); });
+    Check({0, 1, 0, wq_Magic}, [] { return CreateFromTown(Person, {{10, 11}, EPlane::Arcanus}, 0, wq_Normal); });
+    Check({0, UL_REGULAR + 1, 20, wq_Mithril}, [] { return CreateFromTown(Person, {{10, 11}, EPlane::Arcanus}, 20, wq_Mithril); });
 }
 
 
@@ -1491,7 +1509,7 @@ TEST(FOldGameUnits, ThereIsALimitForSlots)
             const size_t CountInModuleBefore = CountInModule();
             const auto SlotBefore = LookBehindTheLastUnit();
             const uint32_t SeedBefore = Get_Random_Seed();
-            const bool bIsCreated = bIsFromTown ? OldGameBridge::CreateUnitFromTown(EUnitType::HighManSpearmen, Player, 10, 11, 0, 20, wq_Magic)
+            const bool bIsCreated = bIsFromTown ? CreateFromTown(Player, {{10, 11}, EPlane::Arcanus}, 20, wq_Magic)
                                                 : OldGameBridge::CreateUnit(EUnitType::HighManSpearmen, Player, 10, 11, 0, 20);
             EXPECT_EQ(bIsCreated, bCan);
             if(bIsCreated)
@@ -1657,14 +1675,45 @@ TEST(FOldGameUnits, TheLastSettlersStayWithAFortress)
         s_CITY & Town = _CITIES[Index];
         Town.owner_idx = NEUTRAL_PLAYER_IDX;
         Town.population = 1;
-        bool bIsFinished = true;
-        const std::string Pictures = FOldGame::UseWindows(
-            [&] { bIsFinished = FinishInTown(Index, EUnitType::HighManSettlers).has_value(); }, {});
-        EXPECT_FALSE(bIsFinished);
+        EXPECT_FALSE(FinishInTown(Index, EUnitType::HighManSettlers).has_value());
         EXPECT_EQ(Town.population, 1);
         EXPECT_EQ(Town.Pop_10s, 3);
         EXPECT_EQ(_cities, CityCount);
-        EXPECT_EQ(Pictures.empty(), Player != Person);      // only the person is told
+    }
+}
+
+
+// Nobody else has to leave, also not where the last unit of all stands with too many others.
+TEST(FOldGameUnits, OneTooManyIsLostAndOnlyThePersonIsTold)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(Seed);
+    struct FCase
+    {
+        int16_t Player = 0;
+        int UnitCount = 0;
+        bool bIsCreated = false;
+        bool bIsTold = false;
+    };
+    for(const FCase & Case : {FCase{Computer, 951, false, false}, FCase{Person, 951, true, false}, FCase{Person, 980, true, false},
+        FCase{Person, 981, false, true}, FCase{Computer, 998, false, false}, FCase{Person, 998, false, true}, FCase{Computer, 999, false, false},
+        FCase{Person, 999, false, true}})
+    {
+        SCOPED_TRACE(Case.UnitCount);
+        const int16_t Index = FindTown(Case.Player);
+        ASSERT_NO_FATAL_FAILURE(FillSlots(Case.UnitCount));
+        const size_t CountBefore = CountInModule();
+        bool bIsCreated = false;
+        const std::string Pictures = FOldGame::UseWindows(
+            [&] { bIsCreated = FinishInTown(Index, EUnitType::HighManSpearmen).has_value(); }, {});
+        EXPECT_EQ(bIsCreated, Case.bIsCreated);
+        EXPECT_EQ(!Pictures.empty(), Case.bIsTold);
+        EXPECT_EQ(CountInModule(), CountBefore + (bIsCreated ? 1U : 0U));
+        EXPECT_EQ(_CITIES[Index].Prod_Accu, 0);
+        if(bIsCreated)
+        {
+            OldGameBridge::DropLastUnitSlot();
+        }
     }
 }
 
@@ -1678,7 +1727,7 @@ TEST(FOldGameUnits, AreCreatedWithAChaosMutation)
     _players[Person].alchemy = 1;       // gives magic weapons, which have to stay
     const auto CreateInTown = [Town]
     {
-        EXPECT_TRUE(OldGameBridge::CreateUnitFromTown(EUnitType::HighManSpearmen, Person, Town->wx, Town->wy, Town->wp, 0, wq_Normal));
+        EXPECT_TRUE(CreateFromTown(Person, OldGameBridge::MakePosition(Town->wx, Town->wy, Town->wp), 0, wq_Normal));
         return _units - 1;
     };
     EXPECT_EQ(GetMutations(CreateInTown()), wq_Magic);

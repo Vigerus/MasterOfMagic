@@ -37,31 +37,6 @@ namespace
 
 const FWizardId Human(HUMAN_PLAYER_IDX + 1);
 
-// The old function chooses, in a world as the new modules have it at this moment.
-void LetVizierChoose(const FNewTowns & New, FCityId Id)
-{
-    FTown Town = *New.Towns->Find(Id);
-    ASSERT_EQ(Town.Owner, Human);
-    const FOldState Before;
-    const std::vector<FCityId> All = New.Towns->GetAll();
-    const auto Slot = static_cast<size_t>(std::find(All.begin(), All.end(), Id) - All.begin());
-    std::vector<FUnit> Units;
-    for(const FUnitId Unit : New.Units->GetAll())
-    {
-        Units.push_back(*New.Units->Find(Unit));
-    }
-    OldGameBridge::WriteUnits(Units);
-    OldGameBridge::WriteTowns(New.GetAll());
-    Reset_City_Area_Bitfields();
-    Player_Colony_Autobuild_HP(static_cast<int16_t>(Slot));
-    Town.Product = OldGameBridge::ReadTowns()[Slot].Product;
-    Town.BuildingCount = _CITIES[Slot].bldg_cnt;    // counted again while it looks for possible products
-    const uint32_t Seed = Get_Random_Seed();
-    Before.Restore();
-    Set_Random_Seed(Seed);
-    New.Towns->Overwrite(Town);
-}
-
 
 class FTownsAgainstOldGame : public FOldWorldTest
 {
@@ -119,18 +94,11 @@ protected:
     void CompareFounding();
     void CompareDestruction();
     void CompareOutposts();
-    void FillIndependentTown();
-    void CompareGrowth();
     void CompareAll();
 
     int DamagedCount = 0;
     int DestroyedCount = 0;
     int FoundedCount = 0;
-    int DesertedCount = 0;
-    int FinishedCount = 0;
-    int EvictedCount = 0;
-    int SettledCount = 0;
-    int TooManyCount = 0;
 };
 
 
@@ -306,117 +274,6 @@ void FTownsAgainstOldGame::CompareOutposts()
 }
 
 
-// One that finishes a unit, for which there is no room: only independent towns are full here.
-void FTownsAgainstOldGame::FillIndependentTown()
-{
-    s_CITY * const City = std::find_if(_CITIES, _CITIES + _cities,
-        [](const s_CITY & Other) { return (Other.owner_idx == NEUTRAL_PLAYER_IDX) && (Other.construction >= ToIndex(EBuilding::FirstUnit)); });
-    // With so many units none is created, but the old code sends one away all the same, where the last unit of all stands.
-    constexpr int UnitLimitOfComputer = 950;
-    if((City == _CITIES + _cities) || (_units + _cities >= UnitLimitOfComputer))
-    {
-        return;
-    }
-    const auto IsHere = [City](const s_UNIT & Unit) { return (Unit.wx == City->wx) && (Unit.wy == City->wy) && (Unit.wp == City->wp); };
-    if(std::any_of(_UNITS, _UNITS + _units, [&IsHere](const s_UNIT & Unit) { return IsHere(Unit) && (Unit.owner_idx != NEUTRAL_PLAYER_IDX); }))
-    {
-        return;     // the old code would send it away, see MakeRoomInTowns()
-    }
-    City->Prod_Accu = 2000;
-    auto Count = std::count_if(_UNITS, _UNITS + _units, IsHere);
-    for(int Slot = 0; (Slot < _units) && (Count < MAX_STACK); Slot++)
-    {
-        s_UNIT & Unit = _UNITS[Slot];
-        if((Unit.owner_idx == NEUTRAL_PLAYER_IDX) && !IsHere(Unit))
-        {
-            Unit.wx = City->wx;
-            Unit.wy = City->wy;
-            Unit.wp = City->wp;
-            Count++;
-        }
-    }
-}
-
-
-void FTownsAgainstOldGame::CompareGrowth()
-{
-    const FOldState Before;
-    MakeRoomInTowns();
-    if(Maybe(10))
-    {
-        constexpr std::array UnitCounts = {950, 951, 980, 981, 998, 999};
-        AddUnits(UnitCounts[static_cast<size_t>(Pick(static_cast<int>(UnitCounts.size())))]);
-    }
-    for(int16_t Slot = 0; Slot < _cities; Slot++)
-    {
-        // They belong to Spells, and the old code calls them in between.
-        for(const ECityEnchantment Enchantment : {ECityEnchantment::Consecration, ECityEnchantment::StreamOfLife, ECityEnchantment::ChaosRift,
-            ECityEnchantment::GaiasBlessing, ECityEnchantment::Nightshade})
-        {
-            _CITIES[Slot].enchantments[ToIndex(Enchantment)] = 0;
-        }
-        if(_CITIES[Slot].owner_idx == HUMAN_PLAYER_IDX)
-        {
-            OldGameBridge::SynchronizeQueue(Slot);      // or the town after one that disappears gets a product from memory that was never set
-        }
-    }
-    FillIndependentTown();
-    // When a town disappears, the old event goes on in another one. So it is in the first town here, which has enough people to stay.
-    events_table->Population_Boom_Data = 0;
-    _CITIES[0].population = std::max(static_cast<int>(_CITIES[0].population), 4);
-    Reset_City_Road_Connection_Bitfields();
-
-    std::array<int, 5> OldReports = {};
-    const int TownsBefore = _cities;
-    const int UnitsBefore = _units;
-    int TownsAfter = 0;
-    int UnitsAfter = 0;
-    Compare([&]
-    {
-        Apply_City_Changes();
-        OldReports = {MSG_CityGrowth_Count, MSG_CityDeath_Count, MSG_CityGained_Count, MSG_CityLost_Count, g_bldg_msg_ctr};
-        TownsAfter = _cities;
-        Delete_Dead_Units();
-        UnitsAfter = _units;
-    },
-    [&](const FNewTowns & New)
-    {
-        // Towns of wizards have room here, and a unit of a neutral town is lost in the old code, too.
-        int NoRoomCount = 0;
-        int GoneCount = 0;
-        New.Towns->Grow(New.Input, {.AfterTown = {}, .HasNoRoom = [&New, &NoRoomCount](FUnitId Unit)
-        {
-            EXPECT_FALSE(New.Units->Find(Unit)->Owner.IsValid());
-            New.Units->Remove(Unit, EUnitLoss::Dismissed);
-            NoRoomCount++;
-        }, .ChooseProduct = [&New](FCityId Town) { LetVizierChoose(New, Town); }, .TownIsGone = [&GoneCount](const FTown &) { GoneCount++; }});
-        EXPECT_EQ(GoneCount, TownsBefore - TownsAfter);
-        int Buildings = 0;
-        for(const FTownReport & Report : New.Reports)
-        {
-            const bool bIsBuilding = (Report.Kind == FTownReport::EKind::ProductFinished) && (Report.Product.Kind == FProduct::EKind::Building);
-            Buildings += (bIsBuilding && (Report.Owner == Human)) ? 1 : 0;
-        }
-        const std::array<int, 5> NewReports = {New.CountReports(FTownReport::EKind::Grew, Human), New.CountReports(FTownReport::EKind::Shrank, Human),
-            New.CountReports(FTownReport::EKind::BecameTown, Human), New.CountReports(FTownReport::EKind::Deserted, Human), Buildings};
-        EXPECT_EQ(NewReports, OldReports);
-
-        const int Deserted = static_cast<int>(std::count_if(New.Reports.begin(), New.Reports.end(),
-            [](const FTownReport & Report) { return Report.Kind == FTownReport::EKind::Deserted; }));
-        const int Finished = static_cast<int>(std::count_if(New.Reports.begin(), New.Reports.end(),
-            [](const FTownReport & Report) { return (Report.Kind == FTownReport::EKind::ProductFinished) && (Report.Product.Kind == FProduct::EKind::Unit); }));
-        DesertedCount += Deserted;
-        SettledCount += TownsBefore - TownsAfter - Deserted;
-        FinishedCount += Finished;
-        TooManyCount += static_cast<int>(std::count_if(New.Reports.begin(), New.Reports.end(),
-            [](const FTownReport & Report) { return Report.Kind == FTownReport::EKind::TooManyUnits; }));
-        EXPECT_EQ(NoRoomCount, (UnitsBefore + Finished) - UnitsAfter);
-        EvictedCount += NoRoomCount;
-    });
-    Before.Restore();
-}
-
-
 void FTownsAgainstOldGame::CompareAll()
 {
     CompareTotals();
@@ -426,7 +283,6 @@ void FTownsAgainstOldGame::CompareAll()
     CompareFounding();
     CompareDestruction();
     CompareOutposts();
-    CompareGrowth();
 }
 
 } // namespace
@@ -461,11 +317,6 @@ TEST_P(FTownsAgainstOldGame, EveryTurn)
     EXPECT_GT(DamagedCount, 500);
     EXPECT_GT(DestroyedCount, 50);
     EXPECT_GT(FoundedCount, 20);
-    EXPECT_GT(DesertedCount, 50);
-    EXPECT_GT(FinishedCount, 300);
-    EXPECT_GT(EvictedCount, 50);
-    EXPECT_GT(SettledCount, 10);
-    EXPECT_GT(TooManyCount, 5);
 }
 
 INSTANTIATE_TEST_SUITE_P(Seeds, FTownsAgainstOldGame, testing::Values(12345, 777, 42));

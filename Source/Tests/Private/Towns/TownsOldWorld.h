@@ -83,8 +83,6 @@ protected:
     bool Maybe(int Percent) { return Pick(100) < Percent; }
 
     void AddWhatIsRare();
-    // Full squares: the old code sends a unit of a wizard away to another square, which the new one can not do.
-    void MakeRoomInTowns();
     void FillQueue(int Slot);
     void AddUnits(int Count);       // until there are so many
 
