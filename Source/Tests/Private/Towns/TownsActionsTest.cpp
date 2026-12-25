@@ -312,6 +312,28 @@ TEST_F(FTownsTest, AQueueIsMadeWhenItIsNeeded)
 }
 
 
+TEST_F(FTownsTest, AQueueNeedsTheLandToo)
+{
+    const FCityId Town = Add(5);
+    const std::vector<FProduct> Queue = {FProduct::Make(EBuilding::Sawmill), Housing};
+    const FMapPosition Forest = {{9, 18}, EPlane::Arcanus};
+    EXPECT_FALSE(Towns->HasLandFor(Town, EBuilding::Sawmill, Map));
+    EXPECT_TRUE(Towns->HasLandFor(Town, EBuilding::Parthenon, Map));    // what else it needs does not count
+    EXPECT_EQ(Towns->SetQueue(Town, Queue, Input), EActionResult::NotPossible);
+
+    PutAt(Forest, [](FTownSquare & Square) { Square.Terrain = ETownTerrain::Forest; });
+    EXPECT_TRUE(Towns->HasLandFor(Town, EBuilding::Sawmill, Map));
+    EXPECT_EQ(Towns->SetQueue(Town, Queue, Input), EActionResult::Done);
+    Towns->DropImpossibleProducts(Town, Input);
+    EXPECT_EQ(Get(Town).Queue, Queue);
+
+    PutAt(Forest, [](FTownSquare & Square) { Square.bIsCorrupted = true; });
+    Towns->DropImpossibleProducts(Town, Input);
+    EXPECT_EQ(Get(Town).Queue, std::vector{Housing});
+    EXPECT_EQ(Get(Town).Product, Housing);
+}
+
+
 TEST_F(FTownsTest, BuyingCostsMoreAtTheStart)
 {
     const FCityId Town = Add(5);
