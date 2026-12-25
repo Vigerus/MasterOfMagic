@@ -579,6 +579,34 @@ int16_t OldGameBridge::GetPopulationGrowth(int Slot)
 }
 
 
+void OldGameBridge::GetDetails(int Slot, ETownResource Resource, int16_t * Lines)
+{
+    const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
+    const FTownDetails Details = Module().GetDetails(GetTownId(Slot), Resource, ReadTownInput(Enchantments));
+    std::transform(Details.begin(), Details.end(), Lines, [](int Line) { return static_cast<int16_t>(Line); });
+}
+
+
+int16_t OldGameBridge::GetCost(int Slot, int Product)
+{
+    const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
+    return static_cast<int16_t>(Module().GetCost(GetTownId(Slot), ToProduct(Product), ReadTownInput(Enchantments)));
+}
+
+
+int16_t OldGameBridge::GetCostLeft(int Slot, int Product)
+{
+    return std::max<int16_t>(static_cast<int16_t>(GetCost(Slot, Product) - _CITIES[Slot].Prod_Accu), 0);
+}
+
+
+int16_t OldGameBridge::GetCostToBuy(int Slot)
+{
+    // Original bug: 16 bits are not enough for the production that independent towns start with.
+    return static_cast<int16_t>(Ask(Slot, &ITowns::GetCostToBuy));
+}
+
+
 void OldGameBridge::AddTownSlot()
 {
     assert(_cities < NUM_CITIES);

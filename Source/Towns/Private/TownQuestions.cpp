@@ -10,6 +10,7 @@
 #include "IUnits.h"
 #include "IWizards.h"
 #include "TownBuildings.h"
+#include "TownDetails.h"
 #include "TownValues.h"
 
 namespace
@@ -184,6 +185,13 @@ FTownGrowth FTownSubsystem::GetPopulationGrowth(FCityId Town, const FTownInput &
 {
     const FTown & Asked = Get(Town);
     return CalculateGrowth(Asked, GetFacts(Asked, Input));
+}
+
+
+FTownDetails FTownSubsystem::GetDetails(FCityId Town, ETownResource Resource, const FTownInput & Input) const
+{
+    const FTown & Asked = Get(Town);
+    return CalculateDetails(Asked, Resource, GetFacts(Asked, Input));
 }
 
 

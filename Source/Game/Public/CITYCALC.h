@@ -19,76 +19,8 @@ extern "C" {
 
 
 
-/* the Resource Breakdown buffer: 15 2-byte lines (City_ovr55.c Resource_Breakdown() allocates and clears this many; every CTY_*_Breakdown() zeroes this many) */
+/* the Resource Breakdown buffer: 15 2-byte lines (City_ovr55.c Resource_Breakdown() allocates and clears this many; MaximumTownDetails in the module) */
 #define RESOURCE_BREAKDOWN_LINES  15
-
-//  ; (sizeof=0x10, standard type)
-struct s_FOOD_BREAKDOWN
-{
-    /* 0x00 */  int16_t Farmers;
-    /* 0x02 */  int16_t Animists_Guild;
-    /* 0x04 */  int16_t Granary;
-    /* 0x06 */  int16_t Farmers_Market;
-    /* 0x08 */  int16_t Foresters_Guild;
-    /* 0x0A */  int16_t Wild_Game;
-    /* 0x0C */  int16_t Gaias_Blessing;
-    /* 0x0E */  int16_t Famine;  /* the reduction, stored as a positive amount */
-    /* 0x10 */
-};
-
-//  ; (sizeof=0x16, standard type)
-struct s_GOLD_BREAKDOWN
-{
-    /* 0x00 */  int16_t Taxes;
-    /* 0x02 */  int16_t Trade_Goods;
-    /* 0x04 */  int16_t Silver_Ores;
-    /* 0x06 */  int16_t Gold_Ores;
-    /* 0x08 */  int16_t Gems;
-    /* 0x0A */  int16_t Miners_Guild;
-    /* 0x0C */  int16_t Road_River_Ocean;
-    /* 0x0E */  int16_t Marketplace;
-    /* 0x10 */  int16_t Bank;
-    /* 0x12 */  int16_t Merchants_Guild;
-    /* 0x14 */  int16_t Prosperity;
-    /* 0x16 */
-};
-
-//  ; (sizeof=0x14, standard type)
-struct s_PRODUCTION_BREAKDOWN
-{
-    /* 0x00 */  int16_t Workers;
-    /* 0x02 */  int16_t Farmers;
-    /* 0x04 */  int16_t Terrain;
-    /* 0x06 */  int16_t Sawmill;
-    /* 0x08 */  int16_t Foresters_Guild;
-    /* 0x0A */  int16_t Miners_Guild;
-    /* 0x0C */  int16_t Mechanicians_Guild;
-    /* 0x0E */  int16_t Gaias_Blessing;
-    /* 0x10 */  int16_t Inspirations;
-    /* 0x12 */  int16_t Cursed_Lands;  /* the reduction, stored as a positive amount */
-    /* 0x14 */
-};
-
-//  ; (sizeof=0x1E, standard type)
-struct s_POWER_BREAKDOWN
-{
-    /* 0x00 */  int16_t Fortress;
-    /* 0x02 */  int16_t Townsfolk;
-    /* 0x04 */  int16_t Shrine;
-    /* 0x06 */  int16_t Temple;
-    /* 0x08 */  int16_t Parthenon;
-    /* 0x0A */  int16_t Cathedral;
-    /* 0x0C */  int16_t Alchemists_Guild;
-    /* 0x0E */  int16_t Wizards_Guild;
-    /* 0x10 */  int16_t Mithril;
-    /* 0x12 */  int16_t Adamantium;
-    /* 0x14 */  int16_t Quork;
-    /* 0x16 */  int16_t Crysx;
-    /* 0x18 */  int16_t Miners_Guild;
-    /* 0x1A */  int16_t Dark_Rituals;
-    /* 0x1C */  int16_t Evil_Presence;  /* the reduction, stored as a positive amount */
-    /* 0x1E */
-};
 
 
 
@@ -147,17 +79,11 @@ int16_t City_House_Count(int16_t city_idx);
 // WZD o142p06
 int16_t City_Food_Terrain(int16_t city_idx);
 
-// WZD o142p07
-int16_t City_Food_WildGame(int16_t city_idx);
-
 // WZD o142p08
 int16_t Get_Useable_City_Area(int16_t city_wx, int16_t city_wy, int16_t city_wp, int16_t *wx_array, int16_t *wy_array);
 
 /* 0 if the city is not growing */
 int16_t City_N_Turns_To_Grow(int16_t city_idx);
-
-// WZD o142p16
-int16_t City_Current_Product_Cost(int16_t city_idx);
 
 // WZD o142p17
 // UU_AI_Fort_Defense()
@@ -196,21 +122,6 @@ int16_t City_Area_Square_Is_Shared(int16_t city_area_square_wx, int16_t city_are
 
 // WZD o142p31
 void City_Remove_Road(int16_t wx, int16_t wy, int16_t wp);
-
-// WZD o142p32
-int16_t City_Food_Breakdown(int16_t city_idx, struct s_FOOD_BREAKDOWN * breakdown);
-
-// WZD o142p33
-int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdown);
-
-// WZD o142p34
-int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOWN * breakdown);
-
-// WZD o142p35
-int16_t City_Research_Breakdown(int16_t city_idx, int16_t * breakdown);
-
-// WZD o142p36
-int16_t City_Power_Breakdown(int16_t city_idx, struct s_POWER_BREAKDOWN * breakdown);
 
 
 

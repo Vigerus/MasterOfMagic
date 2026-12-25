@@ -4,13 +4,13 @@ Towns and outposts: buildings, production and its queue, population, food, unres
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**State:** connected: the module of the session owns the towns, the capitals and who leads them. `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race` are windows onto it ([Game](../Game/CLAUDE.md)). What a town earns, its rebels, needed farmers, largest size and growth come from here; the old code asks through `OldGameTowns.h`. The other rules still come from the old functions in the table below, which are replaced next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
+**State:** connected: the module of the session owns the towns, the capitals and who leads them. `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race` are windows onto it ([Game](../Game/CLAUDE.md)). What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, and what products cost come from here; the old code asks through `OldGameTowns.h`. The other rules still come from the old functions in the table below, which are replaced next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
 ## Rules
 
-- What a town earns is calculated in one place, and the breakdown shown to the player comes from the same calculation.
+- What a town earns is calculated in one place, `CalculateWork()`. The windows with the details (`GetDetails`, `TownDetails.cpp`) have a calculation of their own, because the original shows other numbers than the town earns, and its bugs stay as long as the game must not change. Do not make one from the other. Only small parts that are the same in both are in `TownParts.h`.
 - A town has an `FCityId` that never changes. A destroyed town is gone at once.
 - What it needs from World and Spells, which come later in the order, is passed in: `FTownInput`.
 - Does not know who is a person. `SetLeader` says who decides about the products of a wizard (a person, a person with the Grand Vizier, a computer player), `SetBonus` who has the bonuses of the original AI. Nothing is guessed from a queue. Independent towns are always led by the computer.
@@ -19,7 +19,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - The settings belong to the session, and it changes them when a game is loaded. Do not keep a copy.
 - Never removes a unit. `Grow` says through `FTownTurnCalls::HasNoRoom` who has to go, and the caller finds a square for it, because only World knows the land.
 - `ITownMap` gives what a square is worth before it is shared, for food and for production. The module halves it.
-- `CalculateOutput` and `GetPopulationGrowth` are the only place where their parts are added up. The windows with the details (`City_..._Breakdown`) will get them from the same code later, so keep the parts apart inside.
+- `CalculateOutput` and `GetPopulationGrowth` are the only place where their parts are added up.
 - No drawing, no input, no waiting for anything except an answer from `IPlayerDecisions`.
 - `Public` has interfaces, plain data and the function that creates the module. Classes are in `Private`.
 - Data is private. It is saved and loaded with `Serialize(FArchive &)`, which works both ways.
@@ -39,13 +39,15 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 
 | New | Old |
 |---|---|
-| `CalculateOutput` | done. What is left is only for the windows with the details: `Terrain.cpp`: `City_Road_Trade_Bonus`, `Square_Gold_Income`, `Square_Magic_Power` |
+| `CalculateOutput` | done. What is left is only for the surveyor (`Compute_Base_Values_For_Map_Square`): `Terrain.cpp`: `City_Road_Trade_Bonus`, `Square_Gold_Income`, `Square_Magic_Power` |
+| `GetDetails` | done |
 | `GetRebels` | done |
-| `GetMaximumPopulation`, `GetMinimumFarmers`, `GetPopulationGrowth` | done. What is left is only for the windows with the details, and outposts: `CITYCALC.cpp`: `City_Food_Terrain`, `City_Food_WildGame` |
+| `GetMaximumPopulation`, `GetMinimumFarmers`, `GetPopulationGrowth` | done. What is left is only for outposts: `CITYCALC.cpp`: `City_Food_Terrain` |
 | which squares, and which are shared | `CITYCALC.cpp`: `Get_Useable_City_Area`, `Reset_City_Area_Bitfields`, `City_Area_Square_Is_Shared` |
 | `GetTotals`, `GetEnchantmentUpkeep` | done. Old code asks through `OldGameWizards.h`: `GetIncome()`, `GetManaUpkeep()`, `GetTownEnchantmentUpkeep()` |
 | `CanProduce` | `CityQueue.cpp`: `City_Can_Produce`; `ProdScr.cpp`: `City_Check_Terrain_Requisite` |
-| `GetCost`, `GetCostToBuy`, `Buy` | `CITYCALC.cpp`: `City_Current_Product_Cost`; `ProdScr.cpp`: `City_Production_Cost`; `Terrain.cpp`: `Square_Unit_Cost_Reduction`; `City_ovr55.cpp`: `City_Cost_To_Buy_Product`, `Player_City_Buy_Production` |
+| `GetCost`, `GetCostToBuy` | done. What is left is only for the surveyor: `Terrain.cpp`: `Square_Unit_Cost_Reduction` |
+| `Buy` | `City_ovr55.cpp`: `Player_City_Buy_Production` |
 | `CanSell`, `Sell`, `RemoveBuilding` | `City_ovr55.cpp`: `City_Building_Has_Requirement`, `City_Building_Not_Needed_For_Product`, `City_Sell_Building_Value`, `City_Sell_Building`, `City_Remove_Building` |
 | `SetQueue` and what happens to the queue | `CityQueue.cpp` (new, not from the original, so tests can be plain unit tests) |
 | `Found` | `City_ovr55.cpp`: `Init_Outpost`; `Outpost.cpp`: `Create_Outpost`, only the rules for the town. The name stays empty, the caller sets it |

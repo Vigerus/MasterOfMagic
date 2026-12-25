@@ -85,9 +85,6 @@ int16_t Player_Gold_Covers_Production_Cost__NIU(int16_t player_idx, int16_t city
 // WZD o55p20
 void Player_City_Buy_Production(int16_t player_idx, int16_t city_idx);
 
-// WZD o55p21
-int16_t City_Cost_To_Buy_Product(int16_t city_idx);
-
 // WZD o55p22
 void City_Screen_Add_Fields_Resource_Window(int16_t city_idx, int16_t xstart, int16_t ystart);
 

@@ -46,6 +46,7 @@
 #include "stu_compat.h"
 
 #include "UnitStat.h"
+#include "OldGameTowns.h"
 #include "OldGameUnits.h"
 
 
@@ -929,24 +930,7 @@ void Thing_View_Draw(int16_t x_start, int16_t y_start, int16_t CalledFromFlag, i
     if(CalledFromFlag == uvt_Prod)  /* on 'Production Screen' */
     {
 
-        product_idx = _CITIES[_city_idx].construction;
-
-        _CITIES[_city_idx].construction = thing_idx;
-
-        product_cost = City_Current_Product_Cost(_city_idx);  // Discount Cost
-
-        _CITIES[_city_idx].construction = product_idx;
-/* BEGIN:   REBUG */
-// if(_CITIES[_city_idx].construction < 0)
-// {
-//     STU_DEBUG_BREAK();
-// }
-// if(_CITIES[_city_idx].construction > 298)
-// {
-//     STU_DEBUG_BREAK();
-// }
-/* asm: none -- debug traps the reconstruction added */
-/* END:     REBUG */
+        product_cost = OldGameBridge::GetCost(_city_idx, thing_idx);  // Discount Cost
 
         UV_x_start_offset = 4;
 

@@ -17,6 +17,7 @@
 #include <assert.h>
 
 #include "AIBUILD.h"
+#include "OldGameTowns.h"
 
 #include "AI_METRICS.h"
 
@@ -626,7 +627,7 @@ void AI_Player_City_Buy_Production(int16_t player_idx, int16_t city_idx)
     if(_CITIES[city_idx].construction < 100)
     {
 
-        cost_to_buy_product = ((Random(4) + 1) * City_Cost_To_Buy_Product(city_idx));
+        cost_to_buy_product = ((Random(4) + 1) * OldGameBridge::GetCostToBuy(city_idx));
 
     }
     else
@@ -635,13 +636,13 @@ void AI_Player_City_Buy_Production(int16_t player_idx, int16_t city_idx)
         if((_unit_type_table[(_CITIES[city_idx].construction - 100)].Abilities & UA_CREATEOUTPOST) != 0)  // Settler
         {
 
-            cost_to_buy_product = (Random(4) * City_Cost_To_Buy_Product(city_idx));
+            cost_to_buy_product = (Random(4) * OldGameBridge::GetCostToBuy(city_idx));
 
         }
         else
         {
 
-            cost_to_buy_product = ((Random(5) + 3) * City_Cost_To_Buy_Product(city_idx));
+            cost_to_buy_product = ((Random(5) + 3) * OldGameBridge::GetCostToBuy(city_idx));
 
         }
     }

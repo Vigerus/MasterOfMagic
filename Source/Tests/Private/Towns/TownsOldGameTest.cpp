@@ -39,17 +39,6 @@ namespace
 
 const FWizardId Human(HUMAN_PLAYER_IDX + 1);
 
-// The old functions change the farmers even when they are only asked.
-template<typename TQuestion>
-int Ask(int Slot, TQuestion Question)
-{
-    const s_CITY Before = _CITIES[Slot];
-    const int Answer = Question(static_cast<int16_t>(Slot));
-    _CITIES[Slot] = Before;
-    return Answer;
-}
-
-
 FProduct ToProduct(int Old)
 {
     if(Old >= ToIndex(EBuilding::FirstUnit))
@@ -153,7 +142,6 @@ protected:
         }
     }
 
-    void CompareCosts();
     void ComparePossibleProducts();
     void CompareTotals();
     void CompareQueues();
@@ -181,35 +169,6 @@ protected:
     int TooManyCount = 0;
     int ImpossibleCount = 0;
 };
-
-
-void FTownsAgainstOldGame::CompareCosts()
-{
-    const FNewTowns New;
-    for(int Slot = 0; Slot < _cities; Slot += 3)
-    {
-        const FCityId Town = ToTownId(Slot);
-        for(const int Product : GetAllProducts())
-        {
-            const int Old = Ask(Slot, [Product](int16_t Index)
-            {
-                _CITIES[Index].construction = static_cast<int16_t>(Product);
-                return City_Current_Product_Cost(Index);
-            });
-            ASSERT_EQ(New.Towns->GetCost(Town, ToProduct(Product), New.Input), Old) << "town " << Slot << " product " << Product;
-            const int OldLeft = City_Production_Cost(static_cast<int16_t>(Product), static_cast<int16_t>(Slot));
-            ASSERT_EQ(std::max(New.Towns->GetCost(Town, ToProduct(Product), New.Input) - New.Towns->Find(Town)->Production, 0), OldLeft);
-        }
-    }
-    for(int Slot = 0; Slot < _cities; Slot++)
-    {
-        // The production of an independent town is whatever was in memory when the world was made, and buying it would not fit into 16 bits.
-        if((_CITIES[Slot].construction != ToIndex(EBuilding::Auto)) && (_CITIES[Slot].owner_idx != NEUTRAL_PLAYER_IDX))
-        {
-            ASSERT_EQ(New.Towns->GetCostToBuy(ToTownId(Slot), New.Input), City_Cost_To_Buy_Product(static_cast<int16_t>(Slot))) << Slot;
-        }
-    }
-}
 
 
 void FTownsAgainstOldGame::ComparePossibleProducts()
@@ -306,13 +265,13 @@ void FTownsAgainstOldGame::CompareBuying()
     for(int16_t Slot = 0; Slot < _cities; Slot++)
     {
         const s_CITY & City = _CITIES[Slot];
-        const bool bHasProduct = (City.construction >= ToIndex(EBuilding::Barracks)) && (City_Production_Cost(City.construction, Slot) > 0);
+        const bool bHasProduct = (City.construction >= ToIndex(EBuilding::Barracks)) && (OldGameBridge::GetCostLeft(Slot, City.construction) > 0);
         if((City.owner_idx == NEUTRAL_PLAYER_IDX) || (City.population == 0) || !bHasProduct || Maybe(60))
         {
             continue;
         }
         const int16_t Player = City.owner_idx;
-        if(City_Cost_To_Buy_Product(Slot) > _players[Player].gold_reserve)
+        if(OldGameBridge::GetCostToBuy(Slot) > _players[Player].gold_reserve)
         {
             const FNewTowns New;
             ASSERT_EQ(New.Towns->Buy(ToTownId(Slot), New.Input), EActionResult::NotEnoughGold);
@@ -590,7 +549,6 @@ void FTownsAgainstOldGame::CompareRemovedBuildings()
 
 void FTownsAgainstOldGame::CompareAll()
 {
-    CompareCosts();
     ComparePossibleProducts();
     CompareTotals();
     CompareQueues();

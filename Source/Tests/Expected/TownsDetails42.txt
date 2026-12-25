@@ -1,0 +1,12 @@
+turn 5 towns 153 food 75e3d54ad7558a02 production 977d77fbbb810cf5 gold b66b897e46c7ab4e power ddcf5ca5f6925704 research 322aaf0cb45e404d
+turn 10 towns 153 food aca8dbada9e900a4 production 6172fc887e9bf858 gold 950eeeb4e8514693 power 318210fde0b5f931 research 48cab03632ec6307
+turn 15 towns 153 food b17a9bb0cf7800ed production 377521696eae4c6e gold c92b8ee21a78c1c3 power 7fe35635a50fa7cb research c8ae0d60d68f87b9
+turn 20 towns 162 food a9aaacb9ec205d24 production 9ec6876955202fd8 gold 5d9513a300e63aee power d4ab138212805787 research 6604e4fc9bd38686
+turn 25 towns 162 food d9f4cd9676102f2a production d6c74a1f9f7768c3 gold 81515612defe68d3 power bf6850bf7d337830 research 11a433ca9a1e0f79
+turn 30 towns 162 food 979cbeac0e905292 production 7a99519a7a7fec42 gold 541f3fa6a3c1922b power 1f51f253cd9ff295 research bd1bb65d98ee2862
+turn 35 towns 171 food d6e51e372b9bf044 production 388f78ebdfb7b541 gold 66b3914ee51a43cb power 4eec7b8a92e34d9f research 5ee69ef1b3b4e922
+turn 40 towns 171 food 75a7e0e3d8cb633e production c0762f732ba069ae gold a8fff652f2b69248 power bfa8c1880b577646 research ebd79fdbefb43604
+turn 45 towns 189 food 848a0bf22fa9bfc2 production d8600842ef050996 gold 364c66e252c50c2d power 0cea82613cc7fac6 research 7bb2c19605679aed
+turn 50 towns 198 food 04fc49bc8326f96b production cfc195d19b6c1738 gold 8947aea35364f810 power 73c9bbb1881761d9 research c82e4f64bf09971a
+turn 55 towns 189 food 689b6bf14a16d5b4 production ce762d134b5d3e48 gold 67309225351b3cad power 7fbe9a263e809be5 research 27b335b035455b4b
+turn 60 towns 189 food 8e985066d4447bc1 production c5742c73b557aa3d gold 5679ff1e9c0ce9b9 power 20b596b811a10e61 research 01d2b068078a5ff0

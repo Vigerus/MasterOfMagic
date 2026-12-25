@@ -28,6 +28,7 @@ public:
     int GetMaximumPopulation(FCityId Town, const FTownInput & Input) const override;
     int GetMinimumFarmers(FCityId Town, const FTownInput & Input) const override;
     FTownGrowth GetPopulationGrowth(FCityId Town, const FTownInput & Input) const override;
+    FTownDetails GetDetails(FCityId Town, ETownResource Resource, const FTownInput & Input) const override;
     FTownTotals GetTotals(FWizardId Wizard) const override;
     int GetEnchantmentUpkeep(FWizardId Wizard) const override;
     int GetEnchantmentUpkeep(FCityId Town, FWizardId Wizard) const override;

@@ -294,7 +294,7 @@ void City_Screen(void)
     OldGameBridge::UpdateTown(_city_idx);
 
 
-    m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
+    m_city_production_cost = OldGameBridge::GetCostLeft(_city_idx, _CITIES[_city_idx].construction);
 
     m_city_n_turns_to_produce = City_N_Turns_To_Produce(m_city_production_cost, _city_idx);
 
@@ -336,7 +336,7 @@ void City_Screen(void)
 
     OldGameBridge::UpdateTown(_city_idx);
 
-    m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
+    m_city_production_cost = OldGameBridge::GetCostLeft(_city_idx, _CITIES[_city_idx].construction);
 
     m_city_n_turns_to_produce = City_N_Turns_To_Produce(m_city_production_cost, _city_idx);
 
@@ -552,7 +552,7 @@ void City_Screen(void)
                 Set_City_Screen_Help_List();
                 Assign_Auto_Function(City_Screen_Draw, 1);
                 OldGameBridge::UpdateTown(_city_idx);
-                m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
+                m_city_production_cost = OldGameBridge::GetCostLeft(_city_idx, _CITIES[_city_idx].construction);
                 m_city_n_turns_to_produce = City_N_Turns_To_Produce(m_city_production_cost, _city_idx);
                 City_Can_Buy_Product();
                 // if(_CITIES[_city_idx].construction < 100)
@@ -621,13 +621,13 @@ void City_Screen(void)
                 if(
                     (m_city_n_turns_to_produce > 1)
                     &&
-                    (City_Cost_To_Buy_Product(_city_idx) <= building_value)
+                    (OldGameBridge::GetCostToBuy(_city_idx) <= building_value)
                 )
                 {
                     Deactivate_Help_List();
                     Set_Mouse_List(1, mouse_list_default);
                     stu_strcpy(GUI_String_1, aDoYouWishToSpend);  // "Do you wish to spend \x02"
-                    stu_itoa(City_Cost_To_Buy_Product(_city_idx), GUI_String_2, 10);
+                    stu_itoa(OldGameBridge::GetCostToBuy(_city_idx), GUI_String_2, 10);
                     stu_strcat(GUI_String_1, GUI_String_2);
                     stu_strcat(GUI_String_1, aGold_3);  // " Gold"
                     stu_strcat(GUI_String_1, aByPurchasing);  // "\x01 by purchasing"
@@ -642,7 +642,7 @@ void City_Screen(void)
                     Deactivate_Auto_Function();
                     Assign_Auto_Function(City_Screen_Draw, 1);
                     OldGameBridge::UpdateTown(_city_idx);
-                    m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
+                    m_city_production_cost = OldGameBridge::GetCostLeft(_city_idx, _CITIES[_city_idx].construction);
                     m_city_n_turns_to_produce = City_N_Turns_To_Produce(m_city_production_cost, _city_idx);
                     City_Can_Buy_Product();
                     // ¿ BUG ? jmp     short $+2
@@ -713,7 +713,7 @@ void City_Screen(void)
 
                     OldGameBridge::UpdateTown(_city_idx);
 
-                    m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
+                    m_city_production_cost = OldGameBridge::GetCostLeft(_city_idx, _CITIES[_city_idx].construction);
 
                     m_city_n_turns_to_produce = City_N_Turns_To_Produce(m_city_production_cost, _city_idx);
 
@@ -815,7 +815,7 @@ void City_Screen(void)
 
                                 City_Screen_Required_Buildings_List(_city_idx);
                                 OldGameBridge::UpdateTown(_city_idx);
-                                m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
+                                m_city_production_cost = OldGameBridge::GetCostLeft(_city_idx, _CITIES[_city_idx].construction);
                                 m_city_n_turns_to_produce = City_N_Turns_To_Produce(m_city_production_cost, _city_idx);
                                 City_Can_Buy_Product();
                                 if(_CITIES[_city_idx].construction >= ToIndex(EBuilding::FirstUnit))
@@ -976,7 +976,7 @@ void City_Screen(void)
                     }
                 }
                 OldGameBridge::UpdateTown(_city_idx);
-                m_city_production_cost = City_Production_Cost(_CITIES[_city_idx].construction, _city_idx);
+                m_city_production_cost = OldGameBridge::GetCostLeft(_city_idx, _CITIES[_city_idx].construction);
                 m_city_n_turns_to_produce = City_N_Turns_To_Produce(m_city_production_cost, _city_idx);
                 OldGameBridge::UpdateTown(_city_idx);
                 City_Can_Buy_Product();
@@ -2125,7 +2125,7 @@ int16_t City_Can_Buy_Product(void)
     }
     else
     {
-        if(City_Cost_To_Buy_Product(_city_idx) > _players[_current_player_idx].gold_reserve)
+        if(OldGameBridge::GetCostToBuy(_city_idx) > _players[_current_player_idx].gold_reserve)
         {
             m_city_no_buy = ST_TRUE;
         }

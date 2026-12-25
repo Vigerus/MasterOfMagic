@@ -1414,7 +1414,7 @@ int16_t City_Sell_Building_Value(int16_t bldg_idx, int16_t city_idx)
 /*
 NIU  nothing in WIZARDS.EXE calls it
 can player_idx pay the base production cost of city_idx's current product out of its gold reserve?
-    compares City_Production_Cost(), not City_Cost_To_Buy_Product()
+    compares GetCostLeft(), not GetCostToBuy()
 returns {ST_FALSE,ST_TRUE}
 */
 int16_t Player_Gold_Covers_Production_Cost__NIU(int16_t player_idx, int16_t city_idx)
@@ -1423,7 +1423,7 @@ int16_t Player_Gold_Covers_Production_Cost__NIU(int16_t player_idx, int16_t city
     int16_t gold_reserve = 0;
     int16_t can_afford = 0;  // _DI_
 
-    production_cost = City_Production_Cost(_CITIES[city_idx].construction, city_idx);
+    production_cost = OldGameBridge::GetCostLeft(city_idx, _CITIES[city_idx].construction);
 
     gold_reserve = _players[player_idx].gold_reserve;  /* asm: mov ax, [bx-5DE0h] - the word at _players + gold_reserve */
 
@@ -1453,47 +1453,12 @@ void Player_City_Buy_Production(int16_t player_idx, int16_t city_idx)
 {
     int16_t cost = 0;
 
-    cost = City_Cost_To_Buy_Product(city_idx);
+    cost = OldGameBridge::GetCostToBuy(city_idx);
 
     _players[player_idx].gold_reserve -= cost;
 
-    _CITIES[city_idx].Prod_Accu += City_Production_Cost(_CITIES[city_idx].construction, city_idx);
+    _CITIES[city_idx].Prod_Accu += OldGameBridge::GetCostLeft(city_idx, _CITIES[city_idx].construction);
 
-}
-
-
-// WZD o55p21
-// drake178: CTY_GetProdBuyCost()
-// MoO2  Module: COLCALC  Colony_Cost_To_Buy_Product_()
-/*
-    Production Cost:
-        0%: 4x
-    <  50%: 3x
-    < 100%: 2x
-*/
-int16_t City_Cost_To_Buy_Product(int16_t city_idx)
-{
-    int16_t production_cost = 0;  // _SI_
-
-    production_cost = City_Production_Cost(_CITIES[city_idx].construction, city_idx);
-
-    if(_CITIES[city_idx].Prod_Accu >= 1)
-    {
-        if(_CITIES[city_idx].Prod_Accu < (production_cost / 2))
-        {
-            production_cost = (production_cost * 3);
-        }
-        else
-        {
-            production_cost = (production_cost * 2);
-        }
-    }
-    else
-    {
-        production_cost = (production_cost * 4);
-    }
-
-    return production_cost;
 }
 
 
@@ -1929,7 +1894,7 @@ void City_Screen_Draw_Production_Coins(int16_t city_idx)
 
     accumulated_partial_coin = (_CITIES[city_idx].Prod_Accu % points_per_coin);
 
-    product_coin_count = (City_Current_Product_Cost(city_idx) / points_per_coin);
+    product_coin_count = (OldGameBridge::GetCost(city_idx, _CITIES[city_idx].construction) / points_per_coin);
 
     if(product_coin_count == 0)
     {
@@ -2517,7 +2482,7 @@ void Resource_Breakdown(int16_t resource_id)
 
             }
 
-            City_Food_Breakdown(_city_idx, (struct s_FOOD_BREAKDOWN *)m_resource_breakdown);
+            OldGameBridge::GetDetails(_city_idx, ETownResource::Food, m_resource_breakdown);
 
             for(itr = 0; itr < RESOURCE_BREAKDOWN_LINES; itr++)
             {
@@ -2547,7 +2512,7 @@ void Resource_Breakdown(int16_t resource_id)
 
             }
 
-            City_Production_Breakdown(_city_idx, (struct s_PRODUCTION_BREAKDOWN *)m_resource_breakdown);
+            OldGameBridge::GetDetails(_city_idx, ETownResource::Production, m_resource_breakdown);
 
             for(itr = 0; itr < RESOURCE_BREAKDOWN_LINES; itr++)
             {
@@ -2564,7 +2529,7 @@ void Resource_Breakdown(int16_t resource_id)
         } break;
 
         // case 3:
-        /* CLAUDE */ /* REBUG */  /* asm: off_4DA0B[3] = loc_4D8DC, the end of the switch -- Building Maintenance has no case: no labels, no City_Gold_Breakdown(); the m_resource_id == 3 block below fills the list */
+        /* CLAUDE */ /* REBUG */  /* asm: off_4DA0B[3] = loc_4D8DC, the end of the switch -- Building Maintenance has no case: no labels, no gold breakdown; the m_resource_id == 3 block below fills the list */
         case 4:
         {
 
@@ -2579,7 +2544,7 @@ void Resource_Breakdown(int16_t resource_id)
 
             }
 
-            City_Gold_Breakdown(_city_idx, (struct s_GOLD_BREAKDOWN *)m_resource_breakdown);
+            OldGameBridge::GetDetails(_city_idx, ETownResource::Gold, m_resource_breakdown);
 
             for(itr = 0; itr < RESOURCE_BREAKDOWN_LINES; itr++)
             {
@@ -2609,7 +2574,7 @@ void Resource_Breakdown(int16_t resource_id)
 
             }
 
-            City_Power_Breakdown(_city_idx, (struct s_POWER_BREAKDOWN *)m_resource_breakdown);
+            OldGameBridge::GetDetails(_city_idx, ETownResource::Power, m_resource_breakdown);
 
             for(itr = 0; itr < RESOURCE_BREAKDOWN_LINES; itr++)
             {
@@ -2639,7 +2604,7 @@ void Resource_Breakdown(int16_t resource_id)
 
             }
 
-            City_Research_Breakdown(_city_idx, m_resource_breakdown);
+            OldGameBridge::GetDetails(_city_idx, ETownResource::Research, m_resource_breakdown);
 
             for(itr = 0; itr < RESOURCE_BREAKDOWN_LINES; itr++)
             {

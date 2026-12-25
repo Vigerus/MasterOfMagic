@@ -48,6 +48,8 @@ public:
     int GetProductionPercent(bool bHasGaiasBlessing) const;
     int GetGold(const FMiners & Miners) const;
     int GetPower(const FMiners & Miners) const;
+    int GetGoldFrom(EMineral Mineral, const FMiners & Miners) const;        // of one kind only
+    int GetPowerFrom(EMineral Mineral, const FMiners & Miners) const;
     int GetUnitCostReduction(const FMiners & Miners) const;     // percent
     bool HasMineral(EMineral Mineral) const;                    // for weapons
     bool HasTerrain(ETownTerrain Terrain) const;
