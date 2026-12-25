@@ -164,6 +164,7 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `City_ovr55.cpp`, `City_Screen_Draw_Resource_Icons`: drawing the gold row adds its field for the upkeep again, so a click on the upkeep never opens its window.
 - `Outpost.cpp`, `Outpost_Screen`: asks whether an enchantment shall be turned off, but the call that does it is missing. A gap of ReMoM.
 - `City_ovr55.cpp`, `Build_City_Enchantment_List`: takes the owner of the town as the owner of every enchantment. So a person can turn off a hostile Famine in his town, but not his own in the town of an enemy.
+- `City_ovr55.cpp`, `Destroy_City`: does not correct `Population_Boom_Data` in the events, the number of a town. When a town before it goes, another town gets the boom. `ReadTownInput()` in the bridge does the same. From reading the code.
 - `UnitValues.cpp`, `GetManaUpkeep`: the test for The Chosen (`type & 0x22`) also hits other heroes and many normal units, which then cost mana as well as gold.
 - `StackMoves.cpp`, `NeedsShip`: ghosts and units in Wraith Form still need a ship.
 - `ItemMake.cpp`, `Get_Item_Cost`: the number of a spell is a signed byte, so the cost of spell charges for spells from 128 on is read from memory before the table.
