@@ -85,6 +85,8 @@ private:
 - An action names what the player has seen, for example the product he buys. When it has changed in the meantime, the server refuses.
 - `IGameServer` is an interface, because it has two implementations: `FLocalGameServer`, and `FRemoteGameServer` with the network. `Submit(Action)`, and `TakeUpdates()` for results and changes.
 - There are two views, and they are separate types: `FWorldView` for the rules on the server, which see everything, and `FPlayerView` for the client, with only what this player may see. So client code that asks for something hidden does not compile.
+- **Fog of war in `FPlayerView`** (Łukasz, 2026-12-25): terrain that was revealed once stays visible for ever. What changes on it, such as new constructions and the movement of others, is only updated where the player sees it now: within a fixed distance of his towns, and around his units. Elsewhere he keeps what he saw last. The server decides what is in sight and sends nothing else.
+    - Not decided: the distance of a town, whether units of others disappear when they are out of sight or stay where they were seen last, and what the spells that reveal the map do.
 - An update holds the whole object that has changed, for example the town, and only what this player may see. Single fields come later, if they are needed at all.
 - The UI must be able to wait for the answer. It comes in screen by screen, the town window first.
 - Actions are plain C++ structs in GameApi. **Protobuf stays inside the Network module**, which translates between messages and actions. Game, UI and AI never include a Protobuf header.
