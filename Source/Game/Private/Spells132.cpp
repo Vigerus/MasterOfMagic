@@ -1680,7 +1680,7 @@ void Apply_Nightshade_Dispel(int16_t city_idx)
 {
     int16_t dispel_chance = 0;
     int16_t caster_idx = 0;
-    int8_t * city_enchantments = NULL;
+    TOldTownField<int8_t> * city_enchantments = NULL;
     int16_t spell_idx = 0;
     int16_t itr = 0;  // _SI_
 

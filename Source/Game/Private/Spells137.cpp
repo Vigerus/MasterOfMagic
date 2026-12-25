@@ -524,7 +524,7 @@ void Load_City_Enchantment_Anim(int16_t spell_idx,int16_t  player_idx)
 
     stu_strcat(GUI_NearMsgString, cnst_Sp_Of_Sp_5);  // " of "
 
-    String_Copy_Far(string, _CITIES[_osc_city_idx].name);  // [YOUR CITY NAME HERE]
+    String_Copy_Far(string, _CITIES[_osc_city_idx].name.AsOldText());  // [YOUR CITY NAME HERE]
 
     stu_strcat(GUI_NearMsgString, string);
 

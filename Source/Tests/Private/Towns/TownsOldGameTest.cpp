@@ -284,7 +284,7 @@ void FTownsAgainstOldGame::CompareTotals()
         {
             const s_CITY & City = _CITIES[Slot];
             SpareFood += (City.owner_idx == Player) ? (City.food_units - City.population) : 0;
-            Research += (City.owner_idx == Player) ? City.research_units : 0;
+            Research += (City.owner_idx == Player) ? static_cast<int>(City.research_units) : 0;
             Upkeep += Player_City_Enchantments_Upkeep(Slot, Player);
         }
         const FGoldIncomeInput Income = OldGameBridge::ReadGoldIncomeInput(Wizard);
@@ -311,7 +311,7 @@ void FTownsAgainstOldGame::CompareQueues()
         FillQueue(Slot);
         for(int Index = ToIndex(EBuilding::Barracks); Index < NUM_BUILDINGS; Index++)
         {
-            _CITIES[Slot].bldg_status[Index] = Maybe(5) ? int8_t{bs_NotBuilt} : _CITIES[Slot].bldg_status[Index];
+            _CITIES[Slot].bldg_status[Index] = Maybe(5) ? int{bs_NotBuilt} : static_cast<int>(_CITIES[Slot].bldg_status[Index]);
         }
         const std::vector<FProduct> Queue = OldGameBridge::ReadTowns()[static_cast<size_t>(Slot)].Queue;
         s_CITY_QUEUE OldQueue = _city_queues[Slot];
@@ -503,7 +503,7 @@ void FTownsAgainstOldGame::CompareOutposts()
     // From here on the old code looks at the wrong memory.
     for(int Slot = CITY_AREA_SIZE; Slot < _cities; Slot++)
     {
-        _CITIES[Slot].population = std::max(_CITIES[Slot].population, int8_t{1});
+        _CITIES[Slot].population = std::max(static_cast<int>(_CITIES[Slot].population), 1);
     }
     Compare([] { All_Outpost_Population_Growth(); }, [](const FNewTowns & New) { New.Towns->GrowOutposts(New.Input); });
     Before.Restore();
@@ -534,7 +534,7 @@ void FTownsAgainstOldGame::CompareGrowth()
     }
     // When a town disappears, the old event goes on in another one. So it is in the first town here, which has enough people to stay.
     events_table->Population_Boom_Data = 0;
-    _CITIES[0].population = std::max(_CITIES[0].population, int8_t{4});
+    _CITIES[0].population = std::max(static_cast<int>(_CITIES[0].population), 4);
     Reset_City_Road_Connection_Bitfields();
 
     std::array<int, 5> OldReports = {};
@@ -593,8 +593,8 @@ void FTownsAgainstOldGame::CompareRemovedBuildings()
     {
         for(int Index = ToIndex(EBuilding::Barracks); Index < NUM_BUILDINGS; Index++)
         {
-            int8_t & Status = _CITIES[Slot].bldg_status[Index];
-            Status = ((Status == bs_Built) && Maybe(20)) ? int8_t{bs_Removed} : Status;
+            TOldTownField<int8_t> & Status = _CITIES[Slot].bldg_status[Index];
+            Status = ((Status == bs_Built) && Maybe(20)) ? int{bs_Removed} : static_cast<int>(Status);
         }
     }
     Compare([&]

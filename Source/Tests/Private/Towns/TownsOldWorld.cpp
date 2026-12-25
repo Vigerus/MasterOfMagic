@@ -411,8 +411,8 @@ void FOldWorldTest::FillGarrisons()
         {
             Unit.wx = City.wx;
             Unit.wy = City.wy;
-            Unit.wp = Maybe(95) ? City.wp : static_cast<int8_t>(1 - City.wp);
-            Unit.owner_idx = Maybe(95) ? City.owner_idx : Unit.owner_idx;
+            Unit.wp = Maybe(95) ? static_cast<int>(City.wp) : (1 - City.wp);
+            Unit.owner_idx = Maybe(95) ? static_cast<int>(City.owner_idx) : static_cast<int>(Unit.owner_idx);
         }
         Unit.in_tower = Maybe(5) ? ST_TRUE : ST_FALSE;
     }

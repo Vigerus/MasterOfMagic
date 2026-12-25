@@ -67,6 +67,15 @@ template<int TSize, void (*OnChanged)(const void *)>
 class TOldText
 {
 public:
+    TOldText() = default;
+    TOldText(const TOldText & Other) = default;
+
+    TOldText & operator=(const TOldText & Other)
+    {
+        SetBytes(Other.Value);
+        return *this;
+    }
+
     operator const char *() const { return Value; }
     // For old functions that only print it but take no const. Never write through it.
     char * AsOldText() const { return const_cast<char *>(Value); }

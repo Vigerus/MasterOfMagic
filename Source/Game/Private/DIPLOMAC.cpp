@@ -4887,7 +4887,7 @@ static void Diplomacy_Exchange_Spell(void)
 */
 static void Cancel_Players_City_Enchantments(int16_t player1, int16_t player2)
 {
-    int8_t * enchantments = 0;
+    TOldTownField<int8_t> * enchantments = 0;
     int16_t city_idx = 0;  // _SI_
     int16_t ench_idx = 0;  // _CX_
 
@@ -6019,7 +6019,7 @@ void Get_Diplomacy_Statement(int16_t diplomsg_0_record_number, int16_t player_id
                     case 3:
                     {
 
-                        String_Copy_Far(&m_diplomacy_message[pos], _CITIES[_players[HUMAN_PLAYER_IDX].Dipl.DA_City[player_idx]].name);
+                        String_Copy_Far(&m_diplomacy_message[pos], _CITIES[_players[HUMAN_PLAYER_IDX].Dipl.DA_City[player_idx]].name.AsOldText());
 
                         pos = (int16_t)strlen(m_diplomacy_message);
 

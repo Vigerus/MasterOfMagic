@@ -4712,7 +4712,7 @@ int16_t AITP_City_Enchantment(int16_t spell_target_type, int16_t * city_idx, int
                         )
                         &&
                         // (Test_Bit_Field(player_idx, &_CITIES[itr_cities].contacts) == 0)
-                        /* CLAUDE */  /* REBUG */  (Test_Bit_Field(player_idx, &_CITIES[itr_cities].contacts) != 0)
+                        /* CLAUDE */  /* REBUG */  (Test_Bit_Field(player_idx, _CITIES[itr_cities].contacts.AsArray()) != 0)
                     )
                     {
 
@@ -4846,7 +4846,7 @@ int16_t AI_Has_Targetable_City(int16_t player_idx)
     int16_t itr_cities = 0;
     for(itr_cities = 0; itr_cities < _cities; itr_cities++)
     {
-        if(Test_Bit_Field(player_idx, (uint8_t *)&_CITIES[itr_cities].contacts) != ST_FALSE)
+        if(Test_Bit_Field(player_idx, _CITIES[itr_cities].contacts.AsArray()) != ST_FALSE)
         {
             return ST_TRUE;
         }
@@ -6177,7 +6177,7 @@ int16_t AITP_Attack_Terrain(int16_t player_idx, int16_t * targeted_wx, int16_t *
             continue;
         }
 
-        if(Test_Bit_Field(player_idx, &_CITIES[itr_cities].contacts) == 0)
+        if(Test_Bit_Field(player_idx, _CITIES[itr_cities].contacts.AsArray()) == 0)
         {
             continue;
         }
@@ -6342,7 +6342,7 @@ int16_t AITP_Corruption(int16_t player_idx, int16_t * targeted_wx, int16_t * tar
             continue;
         }
 
-        if(Test_Bit_Field(player_idx, (uint8_t *)&_CITIES[itr_cities].contacts) == 0)
+        if(Test_Bit_Field(player_idx, _CITIES[itr_cities].contacts.AsArray()) == 0)
         {
             continue;
         }

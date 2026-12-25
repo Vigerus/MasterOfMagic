@@ -2422,7 +2422,7 @@ int16_t Remove_City_Enchantments_For_Upkeep(int16_t player_idx, int16_t mana_upk
 {
     int16_t city_idx = 0;
     int16_t enchantments_upkeep = 0;
-    int8_t * city_enchantments = NULL;
+    TOldTownField<int8_t> * city_enchantments = NULL;
     int16_t channeler_divisor = 0;
     int16_t itr_enchantments = 0;  // _DI_
 

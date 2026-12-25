@@ -1146,7 +1146,9 @@ Loop_Location_1:
                 _CITIES[_cities].bldg_status[ToIndex(EBuilding::Barracks)] = bs_Built;
                 _CITIES[_cities].bldg_status[ToIndex(EBuilding::BuildersHall)] = bs_Built;
 
-                Random_City_Name_By_Race_NewGame(_CITIES[_cities].race, _CITIES[_cities].name);
+                char city_name[LEN_CITY_NAME] = {};
+                Random_City_Name_By_Race_NewGame(_CITIES[_cities].race, city_name);
+                _CITIES[_cities].name.Set(city_name);
 
                 OldGameBridge::AddTownSlot();
 
@@ -4721,7 +4723,9 @@ void Generate_Neutral_Cities(int16_t wp)
 */
 
         /* Phase 7: Finalize City */
-        Random_City_Name_By_Race_NewGame(_CITIES[_cities].race, _CITIES[_cities].name);
+        char city_name[LEN_CITY_NAME] = {};
+        Random_City_Name_By_Race_NewGame(_CITIES[_cities].race, city_name);
+        _CITIES[_cities].name.Set(city_name);
         OldGameBridge::AddTownSlot();
 
     }

@@ -2003,7 +2003,7 @@ int16_t Cast_Enchant_Road(int16_t player_idx)
 // WZD o130p14
 int16_t Cast_Spell_Ward(int16_t player_idx)
 {
-    int8_t * city_enchantments = 0;
+    TOldTownField<int8_t> * city_enchantments = 0;
     int8_t ward_pos[NUM_MAGIC_TYPES] = { 0, 0, 0, 0, 0 };  // 1-byte, signed
     /* HACK */  char * ward_list[(NUM_MAGIC_TYPES + 1)] = { 0, 0, 0, 0, 0, 0 };
     char * strings[NUM_MAGIC_TYPES] = { 0, 0, 0, 0, 0 };

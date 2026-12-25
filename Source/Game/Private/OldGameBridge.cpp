@@ -511,7 +511,7 @@ FPowerInput OldGameBridge::ReadPowerInput()
         Wizard.Wizard = ToWizardId(Player);
         for(int City = 0; City < _cities; City++)
         {
-            Wizard.TownPower += (_CITIES[City].owner_idx == Player) ? _CITIES[City].mana_units : 0;
+            Wizard.TownPower += (_CITIES[City].owner_idx == Player) ? static_cast<int>(_CITIES[City].mana_units) : 0;
         }
         Wizard.bIsBanished = (_players[Player].casting_spell_idx == ToIndex(ESpell::SpellOfReturn));
         Wizard.NodePercent = (Player == HUMAN_PLAYER_IDX) ? 100 : difficulty_modifiers_table[_difficulty].mana;
@@ -550,7 +550,7 @@ FMagicIncomeInput OldGameBridge::ReadMagicIncomeInput(FWizardId Wizard)
     Input.ExtraResearch = CreateUnits()->GetTotals(Wizard).SageResearch;
     for(int Index = 0; Index < _cities; Index++)
     {
-        Input.ExtraResearch += (_CITIES[Index].owner_idx == Player) ? _CITIES[Index].research_units : 0;
+        Input.ExtraResearch += (_CITIES[Index].owner_idx == Player) ? static_cast<int>(_CITIES[Index].research_units) : 0;
     }
     Input.Research = FOldSpells().GetResearch(Wizard);
     Input.bIsBanished = FOldSpells().IsBanished(Wizard);

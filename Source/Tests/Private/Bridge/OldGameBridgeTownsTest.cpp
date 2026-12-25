@@ -42,7 +42,7 @@ TEST_F(FOldGameBridgeTownsTest, KeepsTheTowns)
     for(size_t Slot = 0; Slot < Towns.size(); Slot++)
     {
         s_CITY After = _CITIES[Slot];
-        std::memcpy(After.name, Before[Slot].name, sizeof(After.name));     // what is behind the end of the name means nothing
+        After.name = Before[Slot].name;     // what is behind the end of the name means nothing
         // In a new world these two have what was in memory: the flag is any number, the contacts have bits of players that do not exist.
         After.sold_building = Before[Slot].sold_building;
         After.contacts = Before[Slot].contacts;

@@ -6613,7 +6613,9 @@ int16_t Contact_Players_In_Scouting_Range(int16_t player_idx, int16_t wx, int16_
             (distance <= 3)
         )
         {
-            Set_Bit_Field(player_idx, &_CITIES[itr].contacts);
+            uint8_t contacts = _CITIES[itr].contacts;
+            Set_Bit_Field(player_idx, &contacts);
+            _CITIES[itr].contacts = contacts;
             if(
                 (player_idx != _current_player_idx)
                 &&

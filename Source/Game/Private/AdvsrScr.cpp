@@ -1277,7 +1277,7 @@ void Cartographer_Screen_Draw(void)
 
                 Set_Font_Style_Outline(0, 15, 0, 0);
 
-                Print_Centered((city_dot_x + 2), (city_dot_y - 6), _CITIES[itr_cities].name);
+                Print_Centered((city_dot_x + 2), (city_dot_y - 6), _CITIES[itr_cities].name.AsOldText());
 
                 return;
             }
