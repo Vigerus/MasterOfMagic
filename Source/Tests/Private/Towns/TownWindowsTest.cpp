@@ -261,6 +261,7 @@ std::string PlayVisit(const FVisit & Visit, const std::function<void()> & ShowWi
     std::string Text = "== " + Visit.Name + "\n";
     const std::string Pictures = FOldGame::UseWindows(ShowWindow, Visit.Inputs, FramesPerInput);
     EXPECT_EQ(static_cast<size_t>(std::count(Pictures.begin(), Pictures.end(), '\n')), Visit.Inputs.size()) << "closed too early or too late";
+    EXPECT_TRUE(OldGameBridge::AreTownsInStep());
     const int Slot = _city_idx;
     Text += Pictures + DescribeTown(Slot);
     if(Visit.Check)
@@ -270,6 +271,7 @@ std::string PlayVisit(const FVisit & Visit, const std::function<void()> & ShowWi
     for(int Turn = 0; Turn < Visit.TurnCount; Turn++)
     {
         FOldGame::PlayTurn();
+        EXPECT_TRUE(OldGameBridge::AreTownsInStep()) << "after turn " << Turn;
         Text += "turn\n" + DescribeTown(Slot);
     }
     if(Visit.CheckAfterTurns)
