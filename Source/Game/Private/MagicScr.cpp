@@ -724,7 +724,7 @@ void Magic_Screen(void)
         */
         for(itr = 0; itr < gem_count; itr++)
         {
-            if((magic_gem_fields[itr] == input_field_idx) && (gem_player_nums[itr] > 0))
+            if((magic_gem_fields[itr] == input_field_idx) && (gem_player_nums[itr] > 0) && !Is_Person(gem_player_nums[itr]))
             {
                 if(_players[_current_player_idx].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
                 {

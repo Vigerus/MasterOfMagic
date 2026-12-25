@@ -1039,7 +1039,7 @@ Loop_Location_1:
 */
                 if(Is_Person(itr_players))
                 {
-                    _CITIES[_cities].race = (int8_t)_person_races[itr_players];
+                    _CITIES[_cities].race = (int8_t)((_person_count == 1) ? NEWG_Clicked_Race : _person_races[itr_players]);
                 }
                 else
                 {

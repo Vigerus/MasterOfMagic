@@ -479,36 +479,39 @@ void Init_Magic_Personalities_Objectives(void)
 
     /* Phase 1 */
     /* Determine human player's primary and secondary realms */
-    Primary_Realm = 0;
-    spellranks = _players[HUMAN_PLAYER_IDX].spellranks[0];
-    for(itr = 1; itr < NUM_MAGIC_TYPES; itr++)
+    for(int16_t person = 0; person < _person_count; person++)
     {
-        if(_players[HUMAN_PLAYER_IDX].spellranks[itr] > spellranks)
+        Primary_Realm = 0;
+        spellranks = _players[person].spellranks[0];
+        for(itr = 1; itr < NUM_MAGIC_TYPES; itr++)
         {
-            Primary_Realm = itr;
-            spellranks = _players[HUMAN_PLAYER_IDX].spellranks[itr];
-        }
-    }
-    /* OGBUG  the secondary scan starts from Nature (0) with Nature's book count and takes only a realm with MORE books that is not the primary: with a Nature primary nothing can beat it, so Sec_Realm is always Nature too; a tie with Nature for second place also goes to Nature */
-    Secondary_Realm = 0;
-    spellranks = _players[HUMAN_PLAYER_IDX].spellranks[0];
-    for(itr = 1; itr < NUM_MAGIC_TYPES; itr++)
-    {
-        if(_players[HUMAN_PLAYER_IDX].spellranks[itr] > spellranks)
-        {
-            if(itr != Primary_Realm)
+            if(_players[person].spellranks[itr] > spellranks)
             {
-                Secondary_Realm = itr;
-                spellranks = _players[HUMAN_PLAYER_IDX].spellranks[itr];
+                Primary_Realm = itr;
+                spellranks = _players[person].spellranks[itr];
             }
         }
+        /* OGBUG  the secondary scan starts from Nature (0) with Nature's book count and takes only a realm with MORE books that is not the primary: with a Nature primary nothing can beat it, so Sec_Realm is always Nature too; a tie with Nature for second place also goes to Nature */
+        Secondary_Realm = 0;
+        spellranks = _players[person].spellranks[0];
+        for(itr = 1; itr < NUM_MAGIC_TYPES; itr++)
+        {
+            if(_players[person].spellranks[itr] > spellranks)
+            {
+                if(itr != Primary_Realm)
+                {
+                    Secondary_Realm = itr;
+                    spellranks = _players[person].spellranks[itr];
+                }
+            }
+        }
+        if(_players[person].spellranks[Secondary_Realm] == 0)
+        {
+            Secondary_Realm = Primary_Realm;
+        }
+        _players[person].Prim_Realm = Primary_Realm;
+        _players[person].Sec_Realm = Secondary_Realm;
     }
-    if(_players[HUMAN_PLAYER_IDX].spellranks[Secondary_Realm] == 0)
-    {
-        Secondary_Realm = Primary_Realm;
-    }
-    _players[HUMAN_PLAYER_IDX].Prim_Realm = Primary_Realm;
-    _players[HUMAN_PLAYER_IDX].Sec_Realm = Secondary_Realm;
 
 
     /* Phase 2 */

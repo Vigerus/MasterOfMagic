@@ -5,7 +5,17 @@
 #include "MOM_DAT.h"
 #include "MOX_SET.h"
 
+#include "Fields.h"
 #include "Hotseat.h"
+#include "Input.h"
+#include "LOADSAVE.h"
+#include "LoadScr.h"
+#include "Fonts.h"
+#include "MOM_SCR.h"
+#include "MOX_T4.h"
+#include "MainScr.h"
+#include "MainScr_Maps.h"
+#include "VideoPages.h"
 #include "NEXTTURN.h"
 #include "NewGame.h"
 #include "MOX_DAT.h"
@@ -62,5 +72,54 @@ TEST(FHotseatWindows, TwoPeopleTakeTurns)
         ASSERT_EQ(_person_at_screen, 0);
     }
     EXPECT_EQ(_turn, FirstTurn + 30);
+    Start_Hotseat(1);
+}
+
+
+// As a person starts a game: two people, both with a wizard from the list
+TEST(FHotseatWindows, NewGameForTwo)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(4711);
+    constexpr FInput Human{0, 282, 100};
+    constexpr FInput Ok{0, 283, 185};
+    constexpr FInput FirstWizard{0, 205, 34};
+    constexpr FInput SecondWizard{0, 205, 56};
+    constexpr FInput Enter{13};
+    constexpr FInput Done{0, 262, 181};
+    constexpr FInput NextTurn{0, 280, 186};
+    constexpr FInput FirstRace{0, 232, 52};
+    constexpr FInput SecondRace{0, 232, 62};
+    constexpr FInput FirstBanner{0, 240, 50};
+    constexpr FInput SecondBanner{0, 240, 85};
+    FOldGame::UseWindows([] { EXPECT_EQ(Newgame_Control(), ST_TRUE); },
+        {Human, Ok, FirstWizard, Enter, FirstRace, FirstRace, FirstBanner, SecondWizard, Enter, SecondRace, SecondRace, SecondBanner});
+    EXPECT_EQ(_person_count, 2);
+    EXPECT_EQ(_person_at_screen, 0);
+    EXPECT_NE(_players[0].wizard_id, _players[1].wizard_id);
+    EXPECT_NE(_players[0].banner_id, _players[1].banner_id);
+    EXPECT_NE(_CITIES[0].race, _CITIES[1].race);
+    EXPECT_EQ(_players[0].gold_reserve, _players[1].gold_reserve);
+    FOldGame::UseWindows([]
+    {
+        Load_SAVE_GAM(8);
+        Load_Hotseat(8);
+        Loaded_Game_Update();
+        const auto ShowMap = []
+        {
+            current_screen = scr_Main_Screen;
+            Load_Palette(0, -1, 0);
+            Apply_Palette();
+            Main_Screen();
+        };
+        EXPECT_EQ(_person_count, 2);
+        ShowMap();
+        EXPECT_TRUE(Pass_Seat_To_Next_Person());
+        const s_FORTRESS & Fortress = _FORTRESSES[1];
+        EXPECT_EQ(_map_plane, Fortress.wp);
+        EXPECT_NE(_square_explored[(Fortress.wp * WORLD_SIZE) + (Fortress.wy * WORLD_WIDTH) + Fortress.wx], 0);
+        ShowMap();
+        EXPECT_FALSE(Pass_Seat_To_Next_Person());
+    }, {Done, NextTurn, Enter, Done, NextTurn}, 40);
     Start_Hotseat(1);
 }

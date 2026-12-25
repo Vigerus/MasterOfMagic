@@ -71,6 +71,8 @@ void Start_Turn(int16_t player_idx)
 {
     Take_Seat(player_idx);
     Hand_Over_Popup(player_idx);
+    _prev_world_x = _map_x;
+    _prev_world_y = _map_y;
     _unit_stack_count = 0;
     Set_Unit_Draw_Priority();
     Reset_Stack_Draw_Priority();
@@ -79,6 +81,8 @@ void Start_Turn(int16_t player_idx)
     Cache_Graphics_Overland();
     all_units_moved = ST_FALSE;
     WIZ_NextIdleStack(player_idx, &_map_x, &_map_y, &_map_plane);
+    _prev_world_x = _map_x;         // the drawing goes by these
+    _prev_world_y = _map_y;
     Reset_Draw_Active_Stack();
     current_screen = scr_Main_Screen;
 }
