@@ -8,6 +8,7 @@
 
 #include <gtest/gtest.h>
 
+#include "TownQueue.h"
 #include "Towns/TownsFixture.h"
 
 namespace
@@ -238,6 +239,76 @@ TEST_F(FTownsTest, TheQueueMustBePossibleInItsOrder)
     EXPECT_EQ(Set(Longest), EActionResult::NotPossible);
     EXPECT_EQ(Towns->SetQueue(FCityId(999), {Housing}, Input), EActionResult::NotPossible);
     EXPECT_EQ(Towns->SetQueue(Add(0, FarAway), {Housing}, Input), EActionResult::NotPossible);
+}
+
+
+TEST_F(FTownsTest, EditingAQueue)
+{
+    const FProduct Shrine = FProduct::Make(EBuilding::Shrine);
+    const FProduct Unit = FProduct::Make(Ship);
+    std::vector<FProduct> Queue = {Housing};
+    ChangeLast(Queue);
+    EXPECT_EQ(Queue, std::vector{TradeGoods});
+    ChangeLast(Queue);
+    EXPECT_EQ(Queue, std::vector{Housing});     // no unit to repeat
+    RemoveProduct(Queue, 0);
+    EXPECT_EQ(Queue, std::vector{Housing});
+
+    EXPECT_TRUE(AddProduct(Queue, Unit));
+    ChangeLast(Queue);
+    EXPECT_EQ(Queue, (std::vector{Unit, Repeat}));
+    ChangeLast(Queue);
+    EXPECT_EQ(Queue, (std::vector{Unit, TradeGoods}));
+    Queue.back() = Repeat;
+    EXPECT_TRUE(AddProduct(Queue, Shrine));
+    EXPECT_EQ(Queue, (std::vector{Unit, Shrine, TradeGoods}));
+
+    Queue = {Shrine, Unit, Repeat};
+    RemoveProduct(Queue, 0);
+    EXPECT_EQ(Queue, (std::vector{Unit, Repeat}));
+    RemoveProduct(Queue, 1);
+    EXPECT_EQ(Queue, (std::vector{Unit, Repeat}));
+    RemoveProduct(Queue, 0);
+    EXPECT_EQ(Queue, std::vector{TradeGoods});
+
+    while(Queue.size() < MaximumQueueLength)
+    {
+        EXPECT_TRUE(AddProduct(Queue, Unit));
+    }
+    const std::vector<FProduct> Full = Queue;
+    EXPECT_FALSE(AddProduct(Queue, Unit));
+    EXPECT_EQ(Queue, Full);
+}
+
+
+TEST_F(FTownsTest, AQueueIsMadeWhenItIsNeeded)
+{
+    const FCityId Town = Add(5);
+    const auto Synchronize = [&](const FProduct & Product, const std::vector<FProduct> & Queue)
+    {
+        Edit(Town, [&](FTown & Edited) { Edited.Product = Product; Edited.Queue = Queue; });
+        Towns->SynchronizeQueue(Town);
+        EXPECT_EQ(Get(Town).Product, Product);
+        return Get(Town).Queue;
+    };
+    const FProduct Bank = FProduct::Make(EBuilding::Bank);
+    const FProduct Unit = FProduct::Make(Ship);
+    EXPECT_EQ(Synchronize(Bank, {}), (std::vector{Bank, Housing}));
+    EXPECT_EQ(Synchronize(Bank, {Bank, Unit, Repeat}), (std::vector{Bank, Unit, Repeat}));
+    EXPECT_EQ(Synchronize(TradeGoods, {Bank, Housing}), std::vector{TradeGoods});
+    EXPECT_EQ(Synchronize(Undecided, {}), std::vector{Housing});
+    EXPECT_EQ(Synchronize(Unit, {}), (std::vector{Unit, Repeat}));
+    Towns->SetLeader(Merlin, ETownLeader::PersonWithVizier);
+    EXPECT_EQ(Synchronize(Unit, {}), (std::vector{Unit, Housing}));
+
+    // Nothing is said about the product, as long as the queue has nothing impossible.
+    EXPECT_EQ(Synchronize(Undecided, {}), std::vector{Housing});
+    Towns->DropImpossibleProducts(Town, Input);
+    EXPECT_EQ(Get(Town).Product, Undecided);
+    Edit(Town, [&](FTown & Edited) { Edited.Queue = {FProduct::Make(EBuilding::Parthenon), Housing}; Edited.Product = Edited.Queue.front(); });
+    Towns->DropImpossibleProducts(Town, Input);
+    EXPECT_EQ(Get(Town).Queue, std::vector{Housing});
+    EXPECT_EQ(Get(Town).Product, Housing);
 }
 
 

@@ -12,6 +12,8 @@
 
 #include "ITowns.h"
 
+struct s_CITY_QUEUE;
+
 namespace OldGameBridge
 {
 
@@ -26,6 +28,21 @@ void GetDetails(int Slot, ETownResource Resource, int16_t * Lines);
 int16_t GetCost(int Slot, int Product);
 int16_t GetCostLeft(int Slot, int Product);     // after what the town has produced so far, never less than 0
 int16_t GetCostToBuy(int Slot);                 // the current product, in gold
+
+// What a town can produce. Queue: with its first QueuedCount products.
+bool CanProduce(int Slot, int Product, const s_CITY_QUEUE & Queue, int QueuedCount);
+bool HasLandFor(int Slot, int Building);
+
+// Editing a queue: one of a window, or the one of a town. The product of the town does not follow.
+bool AddToQueue(s_CITY_QUEUE & Queue, int Product);     // false: it is full
+void RemoveFromQueue(s_CITY_QUEUE & Queue, int Place);  // not the last one
+void ChangeLastInQueue(s_CITY_QUEUE & Queue);
+void RemoveImpossible(s_CITY_QUEUE & Queue, int Slot);  // what the town can not produce
+
+// The queue of a town, and its product, which is always the first one
+void SetQueue(int Slot, const s_CITY_QUEUE & Queue);    // it must be possible. Also what the town earns, as UpdateTown().
+void SynchronizeQueue(int Slot);                        // when it is missing (old save, new town), or something else has changed the product
+void DropImpossibleProducts(int Slot);                  // the town has lost buildings
 
 } // namespace OldGameBridge
 

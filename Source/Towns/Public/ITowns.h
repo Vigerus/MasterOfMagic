@@ -210,6 +210,8 @@ public:
 
     // Products. Queue: what is finished before it.
     virtual bool CanProduce(FCityId Town, const FProduct & Product, const std::vector<FProduct> & Queue, const FTownInput & Input) const = 0;
+    // Only the land: whether the town has it already, or what it needs besides, does not count.
+    virtual bool HasLandFor(FCityId Town, EBuilding Building, const ITownMap & Map) const = 0;
     virtual int GetCost(FCityId Town, const FProduct & Product, const FTownInput & Input) const = 0;
     virtual int GetCostToBuy(FCityId Town, const FTownInput & Input) const = 0;
     virtual FSellAnswer CanSell(FCityId Town, EBuilding Building) const = 0;
@@ -217,6 +219,10 @@ public:
     // What a player can do with a town
     virtual EActionResult SetFarmers(FCityId Town, int Farmers, const FTownInput & Input) = 0;
     virtual EActionResult SetQueue(FCityId Town, const std::vector<FProduct> & Queue, const FTownInput & Input) = 0;
+    // Makes a queue from the product when the town has none that starts with it.
+    virtual void SynchronizeQueue(FCityId Town) = 0;
+    // After losing buildings: the queue without what the town can not make any more. Not for computer players, who choose anew.
+    virtual void DropImpossibleProducts(FCityId Town, const FTownInput & Input) = 0;
     virtual EActionResult Buy(FCityId Town, const FTownInput & Input) = 0;
     virtual EActionResult Sell(FCityId Town, EBuilding Building, const FTownInput & Input) = 0;
     virtual void SetName(FCityId Town, const std::string & Name) = 0;

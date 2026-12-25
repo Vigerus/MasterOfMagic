@@ -9,7 +9,7 @@
 
 #include "ITowns.h"
 #include "TownFacts.h"
-#include "TownQueue.h"
+#include "TownQueueRules.h"
 
 class FTownSubsystem final : public ITowns
 {
@@ -34,12 +34,15 @@ public:
     int GetEnchantmentUpkeep(FCityId Town, FWizardId Wizard) const override;
 
     bool CanProduce(FCityId Town, const FProduct & Product, const std::vector<FProduct> & Queue, const FTownInput & Input) const override;
+    bool HasLandFor(FCityId Town, EBuilding Building, const ITownMap & Map) const override;
     int GetCost(FCityId Town, const FProduct & Product, const FTownInput & Input) const override;
     int GetCostToBuy(FCityId Town, const FTownInput & Input) const override;
     FSellAnswer CanSell(FCityId Town, EBuilding Building) const override;
 
     EActionResult SetFarmers(FCityId Town, int Farmers, const FTownInput & Input) override;
     EActionResult SetQueue(FCityId Town, const std::vector<FProduct> & Queue, const FTownInput & Input) override;
+    void SynchronizeQueue(FCityId Town) override;
+    void DropImpossibleProducts(FCityId Town, const FTownInput & Input) override;
     EActionResult Buy(FCityId Town, const FTownInput & Input) override;
     EActionResult Sell(FCityId Town, EBuilding Building, const FTownInput & Input) override;
     void SetName(FCityId Town, const std::string & Name) override;
@@ -118,6 +121,7 @@ private:
     void SkipProduct(FTown & Town) const;
     void TakeFromQueue(FTown & Town) const;
     void BecomeUndecided(FTown & Town) const;
+    void DropFromQueue(FTown & Town, const FTownInput & Input) const;
     void DropImpossibleProducts(FTown & Town, const FTownInput & Input) const;
     void DropProductWithoutBuildings(FTown & Town) const;
 

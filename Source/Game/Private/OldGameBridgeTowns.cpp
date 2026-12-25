@@ -23,11 +23,13 @@
 #include "CITYCALC.h"
 #include "RACETYPE.h"
 #include "Terrain.h"
+#include "TownQueue.h"
 #include "UNITTYPE.h"
 
 static_assert(sizeof(s_CITY) == 114);
 static_assert(sizeof(s_CITY_QUEUE) == 28);
 static_assert(sizeof(s_FORTRESS) == 4);
+static_assert(MaximumQueueLength == CITY_QUEUE_SIZE);
 static_assert(ToIndex(ECityEnchantment::Nightshade) == NUM_CITY_ENCHANTMENTS - 1);
 
 namespace
@@ -108,6 +110,14 @@ std::string ReadName(const s_CITY & Old)
     return std::string(Old.name, strnlen(Old.name, LEN_CITY_NAME));
 }
 
+std::vector<FProduct> ReadQueue(const s_CITY_QUEUE & Old, int Count)
+{
+    assert((Count >= 0) && (Count <= CITY_QUEUE_SIZE));
+    std::vector<FProduct> Queue;
+    std::transform(Old.products, Old.products + Count, std::back_inserter(Queue), ToProduct);
+    return Queue;
+}
+
 FTown ReadTown(int Slot)
 {
     const s_CITY & Old = _CITIES[Slot];
@@ -131,7 +141,7 @@ FTown ReadTown(int Slot)
     Town.NightshadeCount = Old.enchantments[ToIndex(ECityEnchantment::Nightshade)];
     Town.Product = ToProduct(Old.construction);
     Town.Production = Old.Prod_Accu;
-    std::transform(_city_queues[Slot].products, _city_queues[Slot].products + _city_queues[Slot].count, std::back_inserter(Town.Queue), ToProduct);
+    Town.Queue = ReadQueue(_city_queues[Slot], _city_queues[Slot].count);
     Town.Output = FTownOutput{Old.food_units, Old.production_units, Old.gold_units, Old.building_maintenance, Old.research_units, Old.mana_units};
     for(int Player = 0; Player < _num_players; Player++)
     {
@@ -184,6 +194,14 @@ uint8_t ToOldContacts(const FTown & Town, uint8_t Before)
     return Contacts;
 }
 
+// One of a window, or one of a town: then the module hears of it.
+void ChangeQueue(const std::vector<FProduct> & Queue, s_CITY_QUEUE & Old)
+{
+    std::transform(Queue.begin(), Queue.end(), Old.products, ToOldProduct);
+    Old.count = static_cast<int16_t>(Queue.size());
+}
+
+// Only the window
 void WriteQueue(const std::vector<FProduct> & Queue, s_CITY_QUEUE & Old)
 {
     const size_t Count = std::min<size_t>(Queue.size(), CITY_QUEUE_SIZE);
@@ -244,6 +262,13 @@ void WriteTown(const FTown & Town, int Slot)
     WriteQueue(Town.Queue, _city_queues[Slot]);
     WriteWork(Town, Old);
     Old.contacts.Refresh(ToOldContacts(Town, Old.contacts));
+}
+
+void WriteProducts(int Slot)
+{
+    const FTown & Town = *Module().Find(TownIds[static_cast<size_t>(Slot)]);
+    _CITIES[Slot].construction.Refresh(ToOldProduct(Town.Product));
+    WriteQueue(Town.Queue, _city_queues[Slot]);
 }
 
 // The old code has changed this slot.
@@ -604,6 +629,82 @@ int16_t OldGameBridge::GetCostToBuy(int Slot)
 {
     // Original bug: 16 bits are not enough for the production that independent towns start with.
     return static_cast<int16_t>(Ask(Slot, &ITowns::GetCostToBuy));
+}
+
+
+bool OldGameBridge::CanProduce(int Slot, int Product, const s_CITY_QUEUE & Queue, int QueuedCount)
+{
+    const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
+    return Module().CanProduce(GetTownId(Slot), ToProduct(Product), ReadQueue(Queue, QueuedCount), ReadTownInput(Enchantments));
+}
+
+
+bool OldGameBridge::HasLandFor(int Slot, int Building)
+{
+    return Module().HasLandFor(GetTownId(Slot), static_cast<EBuilding>(Building), GetTownMap());
+}
+
+
+bool OldGameBridge::AddToQueue(s_CITY_QUEUE & Queue, int Product)
+{
+    std::vector<FProduct> Products = ReadQueue(Queue, Queue.count);
+    const bool bIsAdded = AddProduct(Products, ToProduct(Product));
+    ChangeQueue(Products, Queue);
+    return bIsAdded;
+}
+
+
+void OldGameBridge::RemoveFromQueue(s_CITY_QUEUE & Queue, int Place)
+{
+    assert(Place >= 0);
+    std::vector<FProduct> Products = ReadQueue(Queue, Queue.count);
+    RemoveProduct(Products, static_cast<size_t>(Place));
+    ChangeQueue(Products, Queue);
+}
+
+
+void OldGameBridge::ChangeLastInQueue(s_CITY_QUEUE & Queue)
+{
+    std::vector<FProduct> Products = ReadQueue(Queue, Queue.count);
+    ChangeLast(Products);
+    ChangeQueue(Products, Queue);
+}
+
+
+void OldGameBridge::RemoveImpossible(s_CITY_QUEUE & Queue, int Slot)
+{
+    const FCityId Id = GetTownId(Slot);
+    const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
+    const FTownInput Input = ReadTownInput(Enchantments);
+    std::vector<FProduct> Products = ReadQueue(Queue, Queue.count);
+    ::RemoveImpossible(Products, [&](const FProduct & Product, const std::vector<FProduct> & Before) { return Module().CanProduce(Id, Product, Before, Input); });
+    ChangeQueue(Products, Queue);
+}
+
+
+void OldGameBridge::SetQueue(int Slot, const s_CITY_QUEUE & Queue)
+{
+    const FCityId Id = GetTownId(Slot);
+    const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
+    [[maybe_unused]] const EActionResult Result = Module().SetQueue(Id, ReadQueue(Queue, Queue.count), ReadTownInput(Enchantments));
+    assert((Result == EActionResult::Done) && "the window drops what is impossible");
+    WriteProducts(Slot);
+    WriteWork(*Module().Find(Id), _CITIES[Slot]);
+}
+
+
+void OldGameBridge::SynchronizeQueue(int Slot)
+{
+    Module().SynchronizeQueue(GetTownId(Slot));
+    WriteProducts(Slot);
+}
+
+
+void OldGameBridge::DropImpossibleProducts(int Slot)
+{
+    const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
+    Module().DropImpossibleProducts(GetTownId(Slot), ReadTownInput(Enchantments));
+    WriteProducts(Slot);
 }
 
 
