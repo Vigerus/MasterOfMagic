@@ -17,7 +17,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 | Movement, turns, the end and the result, spells | to do, the headers are discussed first |
 | The game uses it | not yet. All battles are fought by the old code, those in lairs through `UBattleSubsystem::FightMonsters` |
 
-**Spells (asked for by Łukasz, 2026-12-25, not built yet):** both the wizard and a unit can cast. The target is a unit, a square or the whole battlefield. A unit casts instead of moving: it has no moves left afterwards, as in the original.
+**Spells (asked for by Łukasz, 2026-12-25, not built yet):** both the wizard and a unit can cast. The target is a unit, a square or the whole battlefield. A unit casts instead of moving: it has no moves left afterwards, as in the original. It may walk before it casts. A wizard casts once per turn, for mana and casting skill. Built after turns and movement.
 
 ```cpp
 using FSpellTarget = std::variant<std::monostate, FBattleUnitId, FBattleSquare>;     // monostate: the whole battlefield
