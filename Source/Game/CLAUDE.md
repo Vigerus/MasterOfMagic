@@ -38,7 +38,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - `_units` is read-only. `AddUnitSlot()` makes a unit of the slot behind the last one, which can be filled freely before. `DropLastUnitSlot()` and `RemoveUnitSlot()` take units away.
 - After writing past the fields (`memcpy`, `fread`, `Refresh()`, `_units_writable`) call `TakeOverGame()`.
 
-`_CITIES`, `_city_queues`, `_FORTRESSES` and `_players[].capital_race` can be written as before, too: every write tells Towns about the whole town, or the whole capital (`OnOldTownChanged()`). What a town earns, its rebels, needed farmers, largest size and growth come from the module (`OldGameTowns.h`), the other rules still from the old functions. `AreTownsInStep()` checks both:
+`_CITIES`, `_city_queues`, `_FORTRESSES` and `_players[].capital_race` can be written as before, too: every write tells Towns about the whole town, or the whole capital (`OnOldTownChanged()`). What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, and what products cost come from the module (`OldGameTowns.h`), the other rules still from the old functions. `AreTownsInStep()` checks both:
 
 - Their fields are `TOldTownField` and `TOldTownText`. The padding and `road_connections`, which belongs to World, stay raw. A field tells nothing when the value is there already, because the old code writes towns millions of times.
 - The slots are in the order of the module. The bridge keeps a table of which `FCityId` is in which slot (`ToTownId()`). A town keeps its ID when the slots move. Loading numbers them anew.
