@@ -473,7 +473,6 @@ TEST(FTownWindows, SellingWhatIsRare)
         {"city walls", {Walls, Yes, Escape}, [] { Build(EBuilding::CityWalls); }, [] { EXPECT_EQ(GetBuilding(EBuilding::CityWalls), bs_Removed); }},
         {"needed by the unit", {Barracks, Escape, Yes, Escape}, [] { SetQueue({FindUnitOfTown("Swordsmen"), ToIndex(EBuilding::Repeat)}); },
             [] { EXPECT_EQ(GetGold(), 3000 + 10); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::TradeGoods)); }},
-        // It earns gold with the production that the town had before.
         {"a sawmill, while the town makes trade goods", {Sawmill, Yes, Escape}, [] { Build(EBuilding::Sawmill); SetQueue({ToIndex(EBuilding::TradeGoods)}); },
             [] { EXPECT_EQ(GetBuilding(EBuilding::Sawmill), bs_Removed); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::TradeGoods)); }},
         {"needed by the product, under the grand vizier", {Barracks, Escape, Yes, Escape},
@@ -493,6 +492,18 @@ TEST(FTownWindows, SellingWhatIsRare)
             [] { EXPECT_EQ(GetGold(), 3000); EXPECT_EQ(GetBuilding(EBuilding::Barracks), bs_Removed); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Housing)); }},
         {"an independent town", {Granary, Yes, Escape}, [] { _CITIES[Town].owner_idx = NEUTRAL_PLAYER_IDX; },
             [] { EXPECT_EQ(GetGold(), 3000); EXPECT_EQ(GetBuilding(EBuilding::Granary), bs_Removed); }},
+    });
+}
+
+
+// Without the shrine there is one more rebel, and too few people for all the farmers. The town is calculated once, a second time gives other numbers.
+TEST(FTownWindows, RebelsAfterSelling)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    CheckVisits("TownWindowsSellingRebels",
+    {
+        {"a shrine", {Shrine, Yes, Escape}, [] { MakeRebels(); _CITIES[Town].farmer_count = 6; },
+            [] { EXPECT_EQ(GetBuilding(EBuilding::Shrine), bs_Removed); EXPECT_EQ(GetFarmers(), 5); EXPECT_EQ(CountRebels(), 3); }},
     });
 }
 
