@@ -85,6 +85,7 @@
 #include "OldGameWizards.h"
 #include "OldGameHeroes.h"
 #include "OldGameItems.h"
+#include "OldGameTowns.h"
 #include "OldGameUnits.h"
 
 
@@ -993,13 +994,13 @@ void All_Colony_Calculations(void)
     int16_t itr_cities = 0;
     for(itr_cities = 0; itr_cities < _cities; itr_cities++)
     {
-        Do_City_Calculations(itr_cities);
-        minimum_farmer_count = City_Minimum_Farmers(itr_cities);
+        OldGameBridge::UpdateTown(itr_cities);
+        minimum_farmer_count = OldGameBridge::CountMinimumFarmers(itr_cities);
         if(_CITIES[itr_cities].farmer_count < minimum_farmer_count)
         {
             _CITIES[itr_cities].farmer_count = (int8_t)minimum_farmer_count;
         }
-        City_Rebel_Count(itr_cities);
+        OldGameBridge::CountRebels(itr_cities);
     }
 }
 
@@ -1601,7 +1602,7 @@ void All_City_Calculations(void)
 
     for(itr_cities = 0; itr_cities < _cities; itr_cities++)
     {
-        Do_City_Calculations(itr_cities);
+        OldGameBridge::UpdateTown(itr_cities);
     }
 
 }
@@ -2801,9 +2802,9 @@ void Apply_City_Changes(void)
 
                 _CITIES[itr_cities].size = 1;  /* CTY_Hamlet */
 
-                _CITIES[itr_cities].farmer_count = (int8_t)City_Minimum_Farmers(itr_cities);
+                _CITIES[itr_cities].farmer_count = (int8_t)OldGameBridge::CountMinimumFarmers(itr_cities);
 
-                Do_City_Calculations(itr_cities);
+                OldGameBridge::UpdateTown(itr_cities);
 
                 if(
                     (_CITIES[itr_cities].owner_idx == HUMAN_PLAYER_IDX)
@@ -2825,7 +2826,7 @@ void Apply_City_Changes(void)
         {
 
             // apply population growth
-            Population_Growth = City_Growth_Rate(itr_cities);
+            Population_Growth = OldGameBridge::GetPopulationGrowth(itr_cities);
 
             _CITIES[(itr_cities)].Pop_10s += Population_Growth;
 
@@ -2833,7 +2834,7 @@ void Apply_City_Changes(void)
             if((_CITIES[itr_cities].Pop_10s >= 100) && (_CITIES[itr_cities].population < 25))
             {
 
-                excess_farmer_count = City_Minimum_Farmers(itr_cities);
+                excess_farmer_count = OldGameBridge::CountMinimumFarmers(itr_cities);
 
                 excess_farmer_count = (_CITIES[itr_cities].farmer_count - excess_farmer_count);
 
@@ -2843,7 +2844,7 @@ void Apply_City_Changes(void)
                 _CITIES[itr_cities].Pop_10s = 0;
 
 
-                New_Min_Farmers = City_Minimum_Farmers(itr_cities);
+                New_Min_Farmers = OldGameBridge::CountMinimumFarmers(itr_cities);
 
                 _CITIES[itr_cities].farmer_count = (New_Min_Farmers + excess_farmer_count);  /* new minimum farmers +/- too many/few */
 

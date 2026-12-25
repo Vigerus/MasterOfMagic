@@ -36,6 +36,7 @@
 #include "WZD_o059.h"
 
 #include "ProdScr.h"
+#include "OldGameTowns.h"
 
 
 
@@ -480,7 +481,7 @@ void Production_Screen(void)
             City_Queue_Assign(_city_idx, &production_queue);
             leave_screen = ST_TRUE;
             current_screen = scr_City_Screen;
-            Do_City_Calculations(_city_idx);
+            OldGameBridge::UpdateTown(_city_idx);
         }
 
         if(input_field_idx == production_screen_toggle_button)

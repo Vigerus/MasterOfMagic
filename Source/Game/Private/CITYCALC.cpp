@@ -42,6 +42,7 @@
 #include "OldGameWizards.h"
 #include "OldGameHeroes.h"
 #include "OldGameItems.h"
+#include "OldGameTowns.h"
 
 
 
@@ -1719,7 +1720,7 @@ Done:
 
 int16_t City_N_Turns_To_Grow(int16_t city_idx)
 {
-    int16_t growth_rate = City_Growth_Rate(city_idx);
+    int16_t growth_rate = OldGameBridge::GetPopulationGrowth(city_idx);
     int16_t turns = 0;
 
     if(growth_rate <= 0)
@@ -2920,7 +2921,7 @@ void Compute_Base_Values_For_Map_Square(int16_t wx, int16_t wy, int16_t wp, int1
     if(map_square_has_city == ST_TRUE)
     {
 
-        *MaxPop = City_Maximum_Size(city_idx);
+        *MaxPop = OldGameBridge::GetMaximumPopulation(city_idx);
 
         if(
             (_CITIES[city_idx].bldg_status[ToIndex(EBuilding::ForestersGuild)] == bs_Built)
@@ -3508,13 +3509,13 @@ int16_t City_Gold_Breakdown(int16_t city_idx, struct s_GOLD_BREAKDOWN * breakdow
     if(city_owner_idx == NEUTRAL_PLAYER_IDX)
     {
 
-        gold_income = (_CITIES[city_idx].population - City_Rebel_Count(city_idx));
+        gold_income = (_CITIES[city_idx].population - OldGameBridge::CountRebels(city_idx));
 
     }
     else
     {
 
-        gold_income = (((_CITIES[city_idx].population - City_Rebel_Count(city_idx)) * _players[city_owner_idx].tax_rate) / 2);
+        gold_income = (((_CITIES[city_idx].population - OldGameBridge::CountRebels(city_idx)) * _players[city_owner_idx].tax_rate) / 2);
 
     }
 
@@ -3746,7 +3747,7 @@ int16_t City_Production_Breakdown(int16_t city_idx, struct s_PRODUCTION_BREAKDOW
 
     }
 
-    worker_count = ((_CITIES[city_idx].population - _CITIES[city_idx].farmer_count) - City_Rebel_Count(city_idx));
+    worker_count = ((_CITIES[city_idx].population - _CITIES[city_idx].farmer_count) - OldGameBridge::CountRebels(city_idx));
 
     if(
         (_CITIES[city_idx].race == ToIndex(ERace::Dwarf))
