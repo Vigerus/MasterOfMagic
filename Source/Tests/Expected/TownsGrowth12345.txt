@@ -1,0 +1,120 @@
+turn 5
+as it is units 20 towns 11 windows 0 243994bf8bb2fc91 bf4615b7969d03eb
+world 0 vizier units 26 towns 10 windows 0 ca5179b5b91f3d31 967359b0ee29a7ef
+world 1 units 23 towns 8 windows 0 efda086bf611bbbe 1999140865251df6
+world 2 vizier units 951 towns 11 windows 0 3ac5f280038d4304 f1af122552534800
+world 3 units 951 towns 11 windows 0 aab8097232089ff3 9447184e7bdcc0e2
+world 4 vizier units 21 towns 11 windows 0 2fab6587602c39e4 df301e47de9f1f55
+world 5 units 23 towns 8 windows 0 1e5dda7ca1e239c8 3d282dbce61b89a2
+world 6 vizier units 952 towns 10 windows 0 013a4469b8fa0fd9 8bd88610d97d8c59
+world 7 units 952 towns 10 windows 0 d53e9e663e6f977e da2d7f4289cb4ef4
+turn 10
+as it is units 27 towns 11 windows 0 7d7e9a648e1cdc26 455566a09f151c0a
+world 0 vizier units 30 towns 8 windows 0 c0368fdadae4fdda 9b58283bb16ed05e
+world 1 units 30 towns 9 windows 0 dde6d9dbda5a66d8 a034505c655d491e
+world 2 vizier units 981 towns 10 windows 0 ede33b2113eb18dc f6ff303b914cee41
+world 3 units 981 towns 11 windows 0 e21cfe40d84557e9 e31d93c0d025bd08
+world 4 vizier units 31 towns 9 windows 0 710f43069331cb6f 1c14c4957eca5ff0
+world 5 units 31 towns 11 windows 0 cb3d4710954acced 0a325ab27632509a
+world 6 vizier units 981 towns 10 windows 0 b9b38831a83f0700 e03ac5ae050f4b84
+world 7 units 981 towns 10 windows 0 890786710e7dbfe6 b755276d55790558
+turn 15
+as it is units 32 towns 11 windows 0 683a3ae5a498c7a1 1f4bbc7848798081
+world 0 vizier units 36 towns 9 windows 0 f028458115171268 6db32c14fef3ab1a
+world 1 units 36 towns 10 windows 0 43e6d214eceabf50 65c236c0924fc6d5
+world 2 vizier units 998 towns 10 windows 0 389877cf6bad972e 46ded6b5cae49de9
+world 3 units 998 towns 10 windows 0 55fc49d1e2939138 dacba95650767ed1
+world 4 vizier units 32 towns 11 windows 0 aa5de0e90d730ad4 fe64b9418665f772
+world 5 units 34 towns 9 windows 0 fe605c93dc0481ef 41dae091fb3fdcfb
+world 6 vizier units 999 towns 9 windows 0 17490160c0ca0cde bccaea678b01b486
+world 7 units 999 towns 11 windows 0 fb22abe4d3cd4db6 812d0c4c5b4b3294
+turn 20
+as it is units 37 towns 12 windows 0 ac5c74b239415861 5becfb849a74bc71
+world 0 vizier units 40 towns 9 windows 0 9b983007093150b1 c897c4b7a83947b0
+world 1 units 43 towns 8 windows 0 015d884b8347599f 4e586110d0e8325b
+world 2 vizier units 951 towns 11 windows 0 0d0ca7857fe599eb 521bcb4c6a9839ea
+world 3 units 951 towns 12 windows 0 c9ffcd47183a1f8a 31bcfac8b808866e
+world 4 vizier units 39 towns 9 windows 0 f159f3f539aa91df ccdcaece72691414
+world 5 units 40 towns 10 windows 0 2075e8d2f4468b2e f255ed4106f5e4f6
+world 6 vizier units 951 towns 11 windows 0 f79c2f017c906bdd 6e05150425da587e
+world 7 units 951 towns 11 windows 0 31495c10ccccdfbd 34dacde508fc79cf
+turn 25
+as it is units 34 towns 13 windows 0 b518cb669510f682 08df2cbf8133743a
+world 0 vizier units 38 towns 11 windows 0 20928510b962fa33 710f871c4e7f397d
+world 1 units 36 towns 12 windows 0 de65a5bc11a1a6cd 0cba5215078d3248
+world 2 vizier units 980 towns 12 windows 0 5f6007cf4ab51d55 0450203622291d37
+world 3 units 980 towns 12 windows 0 136197ca9f1db2b5 784f2c7960d2384c
+world 4 vizier units 36 towns 11 windows 0 e131e614f4fd9bb8 a6965f7ee47dd494
+world 5 units 38 towns 12 windows 0 0ed86a6435067012 420237575e0ce50f
+world 6 vizier units 981 towns 12 windows 0 20aae4e9ff71e85a c9358c75faa0f67f
+world 7 units 981 towns 12 windows 0 ed92bda66cd172aa 6c4737ff78299836
+turn 30
+as it is units 41 towns 14 windows 0 3e23e52a1a4aa85f b9f4bd42014596a7
+world 0 vizier units 48 towns 12 windows 0 c0f9d0aa93aeb869 1d1567cb09503bc7
+world 1 units 48 towns 12 windows 0 f5090677d0f811f6 e691e09356382e7b
+world 2 vizier units 998 towns 14 windows 0 01d15b12594112bd 38f1e7cd72028f89
+world 3 units 998 towns 14 windows 0 71c434dfe60acf83 c5f6480672993bdc
+world 4 vizier units 48 towns 12 windows 0 8e94e271379bca01 5821fd3ebb1b7d24
+world 5 units 47 towns 12 windows 0 9a8d97b6d96f5d0a 04cabd44038dfc79
+world 6 vizier units 999 towns 13 windows 1 d1209154feb16cc3 6c83cfd6bbda3293
+world 7 units 999 towns 12 windows 2 258b7e5e2ab13aa1 8ce4138d1de2bb73
+turn 35
+as it is units 42 towns 16 windows 0 9c6735671843e708 b757a1ad0adf007f
+world 0 vizier units 46 towns 14 windows 0 03dbaae191d6db43 2db3d3d6a371ebd2
+world 1 units 46 towns 14 windows 0 2540b1c03c110de7 67c8f3ba49f5d5f1
+world 2 vizier units 951 towns 15 windows 0 657b48d37ba95806 d17e6493e741f6e3
+world 3 units 951 towns 14 windows 0 7a99e50f938db36f e728b30c5b766cce
+world 4 vizier units 46 towns 15 windows 0 938a7518fd0f9ba9 94d3cf8ec27841bb
+world 5 units 48 towns 13 windows 0 63d3b45a786cf58c e597efee28a5cb89
+world 6 vizier units 954 towns 15 windows 0 a14251d1f5df1231 fc9c91d67bc50256
+world 7 units 953 towns 15 windows 0 b4708956ceda9f50 ef6d90ade9b5d3c7
+turn 40
+as it is units 49 towns 16 windows 0 3b7e83c816dfc9ad c4617c89dff41f7a
+world 0 vizier units 53 towns 15 windows 0 685c17993e1594c2 407608dca30aa037
+world 1 units 52 towns 14 windows 0 11b842075699567b 55189f5ba6eacf7e
+world 2 vizier units 981 towns 15 windows 0 808e3aae75dfb832 fce923edb4e09b95
+world 3 units 980 towns 14 windows 0 f0961aede66f56f5 1942c72f0d55990f
+world 4 vizier units 53 towns 13 windows 0 c89072f784e4f570 64f1c97ec920d6dd
+world 5 units 56 towns 15 windows 0 cf0f4f3a6c7851c8 ef34189228081b87
+world 6 vizier units 981 towns 15 windows 0 d61724ef672b44af 049799df708f9a53
+world 7 units 981 towns 15 windows 0 74be3892a4602b2c ed093c03fe91d356
+turn 45
+as it is units 56 towns 16 windows 0 20503215bf2f7aa7 487127589faf1d15
+world 0 vizier units 58 towns 13 windows 0 c9ebab494d841cba 308dca6e36b75ef0
+world 1 units 58 towns 14 windows 0 a04f607de062532c f262f67350561af9
+world 2 vizier units 998 towns 15 windows 0 a667dd000d5b5c8a 02918d571fea4781
+world 3 units 998 towns 15 windows 0 ed0d7458ba15b10e 14d033af78889ac5
+world 4 vizier units 59 towns 13 windows 0 e9c7ff303359a8d5 2c7d08258b0a0d04
+world 5 units 59 towns 15 windows 0 268f3eab3706a3cb 27fb32d6123bcc14
+world 6 vizier units 999 towns 14 windows 0 160725e80ae39a1b 61c4a39fba24b1a7
+world 7 units 999 towns 15 windows 1 8739550ea7c67657 7bf05d552af77043
+turn 50
+as it is units 64 towns 17 windows 0 1e0d1ee2d7e148f9 51dff06672fad7d0
+world 0 vizier units 69 towns 15 windows 0 248cbcc9e782f7c0 2f2a6ee7ca6a185e
+world 1 units 68 towns 16 windows 0 f8170bfcc8851cb7 14bd296a858534fb
+world 2 vizier units 952 towns 16 windows 0 98eb8de7697b24cf 5b3e595b635a5fa1
+world 3 units 951 towns 16 windows 0 12c232f8041fa2c0 727173805dbdb63b
+world 4 vizier units 65 towns 13 windows 0 bed159afa4bf6037 4ac1279b2f645cee
+world 5 units 69 towns 15 windows 0 0a18501fd5720874 5a75748c4ff9c813
+world 6 vizier units 952 towns 13 windows 0 1fbb24d60e3d05ad a79504317101ce1c
+world 7 units 952 towns 16 windows 0 8c1dc3bfe3964cbf 54fc8435a41ecf02
+turn 55
+as it is units 71 towns 17 windows 0 b20ee8d92559e15a b3e036f15b9fb4f6
+world 0 vizier units 77 towns 14 windows 0 02849cd4e6c64355 da808dfc464c86d8
+world 1 units 80 towns 16 windows 0 27bcc37b613911c6 d73fdceb5921cfd4
+world 2 vizier units 980 towns 17 windows 0 e990d009067bb729 f20611d6ce3614d3
+world 3 units 981 towns 16 windows 0 fec21affdc4b9c14 c2b2c3714b5df062
+world 4 vizier units 75 towns 16 windows 0 6d844413b51c19a8 844785eeb8dd9caf
+world 5 units 76 towns 17 windows 0 e655c3ff4cefd7f6 ead42f35f0a598a3
+world 6 vizier units 981 towns 17 windows 0 82d8327feeb37cd0 a9ea6c74ff9bb41a
+world 7 units 981 towns 16 windows 0 8d1f74d614609235 97c8dad0bab637be
+turn 60
+as it is units 75 towns 17 windows 0 0c63ab72c2cf300c 3a9663e7225dacfa
+world 0 vizier units 80 towns 16 windows 0 76eb08baea41152a 1788b30007ae9664
+world 1 units 78 towns 16 windows 0 fd5dca7b4fee936e f48fb7c31a317e0c
+world 2 vizier units 998 towns 15 windows 0 2afd4a81b60c5986 1b87bd50c91a8b6a
+world 3 units 998 towns 16 windows 0 5c1439582cee2194 4e672e53e17ecbb1
+world 4 vizier units 81 towns 17 windows 0 fa776033b42273dd af4487c3eb1681d2
+world 5 units 78 towns 16 windows 0 de7c6de1e10addc0 f253cc6e9c3bd8e0
+world 6 vizier units 999 towns 15 windows 1 07a8b80806ac1c73 b09132dbee5f252f
+world 7 units 999 towns 14 windows 0 2582a9201ccd97f4 90a99dcc80c91f99
