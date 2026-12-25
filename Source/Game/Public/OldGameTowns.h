@@ -44,6 +44,11 @@ void SetQueue(int Slot, const s_CITY_QUEUE & Queue);    // also what the town ea
 void SynchronizeQueue(int Slot);                        // when it is missing (old save, new town), or something else has changed the product
 void DropImpossibleProducts(int Slot);                  // the town has lost buildings
 
+// Buying and selling as the window does it. It has to look first: at the gold and the turns that are left, or at sold_building and CanSell().
+void Buy(int Player, int Slot);                     // the current product. Player pays, also when he has too little, or when it is not his town
+FSellAnswer CanSell(int Slot, int Building);        // does not say when one was sold in this turn already
+void Sell(int Slot, int Building);                  // also what the town earns, as UpdateTown(), and that it has sold one in this turn
+
 } // namespace OldGameBridge
 
 #endif // GAME_OLD_GAME_TOWNS_H

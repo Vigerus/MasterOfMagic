@@ -1,6 +1,7 @@
 #include "OldGameBridge.h"
 #include "OldGameBridgeHelpers.h"
 #include "OldGameTowns.h"
+#include "OldGameWizards.h"
 
 #include <algorithm>
 #include <array>
@@ -21,6 +22,7 @@
 #include "Util.h"
 
 #include "CITYCALC.h"
+#include "City_ovr55.h"
 #include "RACETYPE.h"
 #include "Terrain.h"
 #include "TownQueue.h"
@@ -711,6 +713,65 @@ void OldGameBridge::DropImpossibleProducts(int Slot)
     const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
     Module().DropImpossibleProducts(GetTownId(Slot), ReadTownInput(Enchantments));
     WriteProducts(Slot);
+}
+
+
+void OldGameBridge::Buy(int Player, int Slot)
+{
+    const FCityId Id = GetTownId(Slot);
+    const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
+    if((_CITIES[Slot].owner_idx == Player) && (Module().Buy(Id, ReadTownInput(Enchantments)) == EActionResult::Done))
+    {
+        _CITIES[Slot].Prod_Accu.Refresh(static_cast<int16_t>(Module().Find(Id)->Production));
+        return;
+    }
+    // The module refuses, but the original goes on: a computer player looks at his gold with 16 bits and can end up with too little,
+    // a late message can open the window of a town of somebody else, and what has no price costs nothing.
+    const int16_t Price = GetCostToBuy(Slot);
+    _players[Player].gold_reserve -= Price;
+    _CITIES[Slot].Prod_Accu += GetCostLeft(Slot, _CITIES[Slot].construction);
+}
+
+
+FSellAnswer OldGameBridge::CanSell(int Slot, int Building)
+{
+    const FCityId Id = GetTownId(Slot);
+    // As the old code sees the town, only for this question:
+    const FTown Town = *Module().Find(Id);
+    FTown Asked = Town;
+    Asked.bHasSoldBuilding = false;     // a new world has neither yes nor no there until the first turn is over, which is no reason to refuse
+    if(_CITIES[Slot].bldg_status[Building] > bs_Removed)
+    {
+        Asked.Buildings[static_cast<size_t>(Building)] = EBuildingState::Built;     // status 3 is still in the picture of the town
+    }
+    Module().Overwrite(Asked);
+    const FSellAnswer Answer = Module().CanSell(Id, static_cast<EBuilding>(Building));
+    Module().Overwrite(Town);
+    return Answer;
+}
+
+
+void OldGameBridge::Sell(int Slot, int Building)
+{
+    const FCityId Id = GetTownId(Slot);
+    s_CITY & Old = _CITIES[Slot];
+    const FOverlandEnchantmentSet Enchantments = ReadOverlandEnchantments();
+    Old.sold_building = ST_FALSE;       // see CanSell()
+    const bool bIsLedByComputer = (Module().GetLeader(ToWizardId(Old.owner_idx)) == ETownLeader::Computer);
+    if(!bIsLedByComputer && (Module().Sell(Id, static_cast<EBuilding>(Building), ReadTownInput(Enchantments)) == EActionResult::Done))
+    {
+        WriteTown(*Module().Find(Id), Slot);
+        return;
+    }
+    // Building status 3, or a late message has opened the window of a town of somebody else: the original treats it as one of a person.
+    const int Price = CanSell(Slot, Building).Gold;
+    if(City_Remove_Building(static_cast<int16_t>(Building), static_cast<int16_t>(Slot)) == ST_TRUE)
+    {
+        AddGold(Old.owner_idx, Price);
+    }
+    DropImpossibleProducts(Slot);
+    UpdateTown(Slot);
+    Old.sold_building = ST_TRUE;
 }
 
 
