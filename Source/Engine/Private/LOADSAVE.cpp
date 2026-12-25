@@ -114,7 +114,7 @@ static int16_t Read_City_Queues(FILE * file_pointer)
     return ST_TRUE;
 }
 
-/* Cities left without a queue get one from what they produce, see City_Queue_Sync(). */
+/* Cities left without a queue get one from what they produce, see ITowns::SynchronizeQueue(). */
 static void Read_SAVE_GAM_Extension(FILE * file_pointer)
 {
     int16_t version = 0;

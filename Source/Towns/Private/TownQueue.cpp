@@ -139,6 +139,10 @@ void RemoveFinished(std::vector<FProduct> & Queue)
 
 bool RemoveImpossible(std::vector<FProduct> & Queue, const FCanProduce & CanProduce)
 {
+    if(Queue.empty())
+    {
+        return false;
+    }
     std::vector<FProduct> Possible;
     for(size_t Index = 0; Index + 1 < Queue.size(); Index++)
     {

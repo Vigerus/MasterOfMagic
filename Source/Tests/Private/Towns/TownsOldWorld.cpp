@@ -11,10 +11,9 @@
 #include "random.h"
 
 #include "CITYCALC.h"
-#include "CityQueue.h"
 #include "OldGameBridgeHelpers.h"
+#include "OldGameTowns.h"
 #include "OldGameUnits.h"
-#include "ProdScr.h"
 #include "Terrain.h"
 #include "UNITTYPE.h"
 #include "WZD_o143.h"
@@ -225,7 +224,7 @@ void FOldWorldTest::ChangeWizards()
         }
     }
     _difficulty = static_cast<int16_t>(Pick(NUM_DIFFICULTY_LEVEL));
-    grand_vizier = Maybe(25) ? ST_TRUE : ST_FALSE;
+    OldGameBridge::SetGrandVizier(Maybe(25));
 }
 
 
@@ -300,7 +299,7 @@ int FOldWorldTest::PickProduct(int Slot)
         const int Product = Maybe(40) ? (ToIndex(EBuilding::Barracks) + Pick(NUM_BUILDINGS - ToIndex(EBuilding::Barracks)))
             : (ToIndex(EBuilding::FirstUnit) + ToIndex(EUnitType::Trireme) + Pick(ToIndex(EUnitType::MagicSpirit) - ToIndex(EUnitType::Trireme)));
         const bool bIsForAnyone = (_CITIES[Slot].owner_idx != HUMAN_PLAYER_IDX) && Maybe(10);
-        if(bIsForAnyone || (City_Can_Produce(static_cast<int16_t>(Slot), static_cast<int16_t>(Product), &_city_queues[Slot], _city_queues[Slot].count) != ST_FALSE))
+        if(bIsForAnyone || OldGameBridge::CanProduce(Slot, Product, _city_queues[Slot], _city_queues[Slot].count))
         {
             return Product;
         }
@@ -319,12 +318,12 @@ void FOldWorldTest::FillQueue(int Slot)
         const int Product = PickProduct(Slot);
         if(Product >= ToIndex(EBuilding::Barracks))
         {
-            City_Queue_Add(&Queue, static_cast<int16_t>(Product));
+            OldGameBridge::AddToQueue(Queue, Product);
         }
     }
     for(int Count = Pick(3); Count > 0; Count--)
     {
-        City_Queue_Toggle_Last(&Queue);
+        OldGameBridge::ChangeLastInQueue(Queue);
     }
     _CITIES[Slot].construction = Queue.products[0];
 }
@@ -389,7 +388,7 @@ void FOldWorldTest::ChangeTown(int Slot)
     }
     if(City.owner_idx == HUMAN_PLAYER_IDX)
     {
-        City_Queue_Sync(static_cast<int16_t>(Slot));
+        OldGameBridge::SynchronizeQueue(Slot);
     }
     City.Prod_Accu = static_cast<int16_t>(Maybe(30) ? 0 : Pick(400));
 }

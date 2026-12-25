@@ -15,7 +15,7 @@ constexpr size_t MaximumQueueLength = 13;
 // Queue: what is finished before the product
 using FCanProduce = std::function<bool(const FProduct & Product, const std::vector<FProduct> & Queue)>;
 
-// Before the last one. Gives false when the queue is full. No queue here may be empty.
+// Before the last one. Gives false when the queue is full, which has at least a last one.
 bool AddProduct(std::vector<FProduct> & Queue, const FProduct & Product);
 // The last one stays: it is changed, not removed.
 void RemoveProduct(std::vector<FProduct> & Queue, size_t Index);

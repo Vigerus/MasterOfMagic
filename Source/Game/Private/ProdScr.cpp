@@ -23,7 +23,6 @@
 #include "VideoPages.h"
 
 #include "CITYCALC.h"
-#include "CityQueue.h"
 #include "LOADER.h"
 #include "MainScr.h"
 #include "MOM_SCR.h"
@@ -162,7 +161,7 @@ static void Production_Screen_Fill_List(int16_t show_units, int16_t skip_basic_u
 
     for(; product_idx <= last_product_idx; product_idx++)
     {
-        if(City_Can_Produce(_city_idx, product_idx, &production_queue, (production_queue.count - 1)) == ST_FALSE)
+        if(!OldGameBridge::CanProduce(_city_idx, product_idx, production_queue, (production_queue.count - 1)))
         {
             continue;
         }
@@ -183,7 +182,7 @@ static void Production_Screen_Fill_List(int16_t show_units, int16_t skip_basic_u
         if(production_list_count < PRODUCTION_LIST_MAX)
         {
             production_list[production_list_count] = product_idx;
-            production_list_unlocked[production_list_count] = !City_Can_Produce(_city_idx, product_idx, &production_queue, 0);
+            production_list_unlocked[production_list_count] = !OldGameBridge::CanProduce(_city_idx, product_idx, production_queue, 0);
         }
         production_list_count++;
     }
@@ -272,12 +271,12 @@ static void Production_Screen_Click_Queue(int16_t queue_idx)
 {
     if(queue_idx == (production_queue.count - 1))
     {
-        City_Queue_Toggle_Last(&production_queue);
+        OldGameBridge::ChangeLastInQueue(production_queue);
     }
     else
     {
-        City_Queue_Remove(&production_queue, queue_idx);
-        City_Queue_Remove_Unavailable(&production_queue, _city_idx);
+        OldGameBridge::RemoveFromQueue(production_queue, queue_idx);
+        OldGameBridge::RemoveImpossible(production_queue, _city_idx);
     }
 
     Production_Screen_Build_List();
@@ -293,7 +292,7 @@ static void Production_Screen_Click_List(int16_t list_idx)
         return;
     }
 
-    if(City_Queue_Add(&production_queue, product_idx) == ST_FALSE)
+    if(!OldGameBridge::AddToQueue(production_queue, product_idx))
     {
         Production_Screen_Warn("The production queue of this city is full.");
         return;
@@ -351,9 +350,9 @@ void Production_Screen(void)
         garrison_full = ST_TRUE;
     }
 
-    City_Queue_Sync(_city_idx);
+    OldGameBridge::SynchronizeQueue(_city_idx);
     production_queue = _city_queues[_city_idx];
-    City_Queue_Remove_Unavailable(&production_queue, _city_idx);
+    OldGameBridge::RemoveImpossible(production_queue, _city_idx);
 
     production_show_units = (production_queue.products[0] >= ToIndex(EBuilding::FirstUnit));
     Production_Screen_Build_List();
@@ -478,10 +477,9 @@ void Production_Screen(void)
         if(input_field_idx == production_screen_ok_button)
         {
             Play_Left_Click();
-            City_Queue_Assign(_city_idx, &production_queue);
+            OldGameBridge::SetQueue(_city_idx, production_queue);
             leave_screen = ST_TRUE;
             current_screen = scr_City_Screen;
-            OldGameBridge::UpdateTown(_city_idx);
         }
 
         if(input_field_idx == production_screen_toggle_button)
@@ -817,7 +815,6 @@ void Production_Screen_Draw_(void)
 void Building_Allows_List(int16_t bldg_idx, int16_t * allows_list_count, int16_t allows_list[])
 {
     int16_t allowed_bldg_idx = 0;
-    int16_t reqd_terrtype = 0;
     int16_t cant_build = 0;
     int16_t city_race = 0;
     int16_t itr_cantbuild = 0;
@@ -850,10 +847,9 @@ void Building_Allows_List(int16_t bldg_idx, int16_t * allows_list_count, int16_t
             {
                 if(bldg_data_table[itr].reqd_bldg_1 > 100)
                 {
-                    reqd_terrtype = bldg_data_table[itr].reqd_terrain;
                     if(
                         /* enum e_BUILDING_TYPE_PREREQUISITE {} */
-                        (City_Check_Terrain_Requisite(_city_idx, reqd_terrtype) == ST_TRUE) &&
+                        OldGameBridge::HasLandFor(_city_idx, itr) &&
                         (_CITIES[_city_idx].bldg_status[bldg_data_table[itr].reqd_bldg_2] != bs_Built)  // BUGBUG: drake178: may add replaced buildings to the list  /* CLAUDE: asm: cmp [es:bx+s_CITY.bldg_status], bs_Built / jz -- matches; reqd_bldg_1 is a terrain here, so the match was reqd_bldg_2 == bldg_idx and this reads the status of the building being viewed, not of itr; a Replaced bldg_idx passes, but the only caller is the Production Screen's view of a building not yet built */
                     )
                     {
@@ -928,7 +924,6 @@ void Calculate_Product_Array(int16_t city_idx, int16_t * total_count, int16_t * 
     int16_t UU_bldg_built_count;
     int16_t city_race;
     int16_t cant_build_flag;
-    int16_t reqd_terrtype;
     int16_t itr_cant_build;
     int16_t itr;  // _SI_
     int16_t product_count;  // _DI_
@@ -1135,10 +1130,8 @@ void Calculate_Product_Array(int16_t city_idx, int16_t * total_count, int16_t * 
                 if(bldg_data_table[itr].reqd_bldg_1 > 100)
                 {
 
-                    reqd_terrtype = bldg_data_table[itr].reqd_terrain;
-
                     /* enum e_BUILDING_TYPE_PREREQUISITE {} */
-                    if(City_Check_Terrain_Requisite(city_idx, reqd_terrtype) == ST_TRUE)
+                    if(OldGameBridge::HasLandFor(city_idx, itr))
                     {
 
                         if(
@@ -1217,108 +1210,6 @@ void Calculate_Product_Array(int16_t city_idx, int16_t * total_count, int16_t * 
 
     *total_count = product_count;  /* CLAUDE */  /* REBUG */  // asm: depr_count@ is stored before total_count@
 
-}
-
-
-// WZD o56p09
-/**
- * @brief Checks whether a city satisfies a terrain prerequisite for construction.
- *
- * Evaluates the city surroundings for a required building terrain prerequisite.
- * For @p btp_BREQ_Water, this scans the 3x3 area centered on the city for any
- * ocean-like square, handling horizontal world wrap and vertical bounds.
- * For all other prerequisite types, this scans the useable city area and checks
- * each square's derived building terrain prerequisite.
- *
- * @param city_idx Index of the city in the global city table.
- * @param btp_idx Required terrain prerequisite identifier (enum e_BUILDING_TYPE_PREREQUISITE).
- * @return int16_t ST_TRUE if at least one qualifying square is found; otherwise ST_FALSE.
- */
-int16_t City_Check_Terrain_Requisite(int16_t city_idx, int16_t btp_idx)
-{
-    int16_t wy_array[CITY_AREA_SIZE] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-    int16_t wx_array[CITY_AREA_SIZE] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-    int16_t itr_wy = 0;
-    int16_t itr_wx = 0;
-    int16_t useable_city_area = 0;
-    int16_t wy = 0;
-    int16_t wx = 0;
-    int16_t can_build_flag = ST_FALSE;
-    int16_t square_wx = 0;
-    int16_t building_terrain_type_prerequisite = 0;
-    int16_t square_wy = 0;
-    int16_t itr = 0;
-
-    if(btp_idx == btp_BREQ_Water)
-    {
-        itr_wy = (_CITIES[city_idx].wy - 1);
-        SETMIN(itr_wy, 0);
-
-        itr_wx = (_CITIES[city_idx].wx - 1);
-        // SETMIN(itr_wx, (itr_wx + WORLD_WIDTH));
-        /* CLAUDE */  /* REBUG */  if(itr_wx < 0) { itr_wx = (itr_wx + WORLD_WIDTH); }  /* asm: cmp [bp+itr_wx], 0 / jge / add ax, WORLD_WIDTH (SETMIN() always added 60) */
-
-        for(square_wy = itr_wy; square_wy < (itr_wy + 3); square_wy++)
-        {
-            // if(square_wy >= WORLD_HEIGHT)
-            // {
-            //     break;
-            // }
-            /* CLAUDE */  /* REBUG */  if(square_wy < WORLD_HEIGHT)  /* asm loc_4F7A7: cmp [bp+square_wy], e_WORLD_HEIGHT / jge loc_4F7FC (the row increment, not out of the loop) */
-            {  /* CLAUDE */
-                for(itr = itr_wx; itr < (itr_wx + 3); itr++)
-                {
-                    if(itr >= WORLD_WIDTH)
-                    {
-                        square_wx = (itr - WORLD_WIDTH);
-                    }
-                    else
-                    {
-                        square_wx = itr;
-                    }
-
-                    /* OGBUG  the break leaves only the column loop (jmp loc_4F7FC, the row increment): the row loop goes on testing the remaining rows after water is found; the result is the same, only extra Square_Is_OceanLike() calls */
-                    if(Square_Is_OceanLike(square_wx, square_wy, _CITIES[city_idx].wp) == ST_TRUE)
-                    {
-                        can_build_flag = ST_TRUE;
-                        break;
-                    }
-                }
-            }  /* CLAUDE */
-
-            // DNE  if(can_build_flag != ST_FALSE)
-            // DNE  {
-            // DNE      break;
-            // DNE  }
-        }
-    }
-    else
-    {
-
-        useable_city_area = Get_Useable_City_Area(_CITIES[city_idx].wx, _CITIES[city_idx].wy, _CITIES[city_idx].wp, &wx_array[0], &wy_array[0]);
-
-        // for(itr = 0; itr < useable_city_area; itr++)
-        /* CLAUDE */  /* REBUG */  for(itr = 0; ((itr < useable_city_area) && (can_build_flag == ST_FALSE)); itr++)  /* asm loc_4F8AB: cmp itr, [bp+useable_city_area] / jge / cmp [bp+can_build_flag], e_ST_FALSE / jz */
-        {
-            wx = wx_array[itr];
-            wy = wy_array[itr];
-
-            building_terrain_type_prerequisite = Building_Terrain_Type_Prerequisite(wx, wy, _CITIES[city_idx].wp);
-
-            if(building_terrain_type_prerequisite == btp_idx)
-            {
-                can_build_flag = ST_TRUE;
-            }
-
-            // DNE  if(can_build_flag != ST_FALSE)
-            // DNE  {
-            // DNE      break;
-            // DNE  }
-        }
-    }
-
-    return can_build_flag;
-    
 }
 
 

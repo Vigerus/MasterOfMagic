@@ -414,7 +414,7 @@ void Next_Turn_Proc(void)
                         }
                         stu_strcat(GUI_NearMsgString, ".");
                         Warn0(GUI_NearMsgString);
-                        City_Queue_Refresh(_city_idx);
+                        OldGameBridge::DropImpossibleProducts(_city_idx);
                     }
                 }
 
@@ -1909,7 +1909,7 @@ void City_Apply_Production(int16_t city_idx)
 
     if(_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX)
     {
-        City_Queue_Sync(city_idx);
+        OldGameBridge::SynchronizeQueue(city_idx);
     }
 
     if(_CITIES[city_idx].construction < 100)  /* *Product* is 'Building' */

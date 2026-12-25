@@ -38,7 +38,6 @@
 #include "Explore.h"
 #include "MOM_DEF.h"
 #include "UNITTYPE.h"
-#include "CityQueue.h"
 #include "CityScr.h"
 #include "Help.h"
 #include "ProdScr.h"
@@ -1359,7 +1358,7 @@ void City_Cancel_Production(int16_t city_idx)
         else
         {
 
-            City_Queue_Refresh(city_idx);
+            OldGameBridge::DropImpossibleProducts(city_idx);
 
         }
         
