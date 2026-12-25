@@ -64,7 +64,7 @@ struct FTown
     std::vector<FProduct> Queue;                                        // starts with the product. Empty: made from the product when it is needed.
 
     FTownOutput Output;                                                 // as of the last Update()
-    std::vector<FWizardId> KnownBy;                                     // computer players that have found the town
+    std::vector<FWizardId> KnownBy;                                     // computer players that have found the town, sorted
 
     bool IsOutpost() const { return Population == 0; }
     // Built or replaced by a better one
@@ -221,12 +221,16 @@ public:
     virtual std::vector<FCityId> GetUndecided(FWizardId Wizard) const = 0;
     // Person when nothing was set. Independent towns are always led by Computer.
     virtual void SetLeader(FWizardId Wizard, ETownLeader Leader) = 0;
+    virtual ETownLeader GetLeader(FWizardId Wizard) const = 0;
 
     virtual void SetBonus(FWizardId Wizard, const FTownBonus & Bonus) = 0;
 
     // Only for the old code: everything after loading or starting a game, and one town whose data was written directly.
     virtual void TakeOver(std::vector<FTown> Towns, std::vector<FCapital> Capitals) = 0;
     virtual void Overwrite(const FTown & Town) = 0;
+    // Without what Found() and Destroy() do besides. The ID is new, whatever the town has.
+    virtual FCityId Adopt(const FTown & Town) = 0;
+    virtual void Forget(FCityId Town) = 0;
 
     virtual void Serialize(FArchive & Archive) = 0;
 };
