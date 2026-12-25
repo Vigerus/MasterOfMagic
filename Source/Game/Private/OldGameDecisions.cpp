@@ -125,7 +125,7 @@ private:
 
 std::unique_ptr<IDecisionMaker> MakeDecisionMaker(int Player)
 {
-    if(Player == HUMAN_PLAYER_IDX)
+    if(Is_Person(Player))
     {
         return std::make_unique<FPersonAtTheScreen>();
     }

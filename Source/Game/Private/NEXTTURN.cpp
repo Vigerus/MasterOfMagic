@@ -193,7 +193,7 @@ void Delete_Dead_Units(void)
     {
         unit_type = _UNITS[itr_units].type;
         if(
-            (_UNITS[itr_units].owner_idx < HUMAN_PLAYER_IDX)
+            (_UNITS[itr_units].owner_idx < 0)
             ||
             (_UNITS[itr_units].owner_idx > NEUTRAL_PLAYER_IDX)
         )
@@ -2663,7 +2663,7 @@ void Determine_Offer(void)
             offer_chance_pct *= 2;
         }
         SETMAX(offer_chance_pct, 10);
-        if(itr_players > 0)
+        if(!Is_Person(itr_players))
         {
             offer_chance_pct += 10;
         }
@@ -2686,7 +2686,7 @@ void Determine_Offer(void)
             offer_chance_pct *= 2;
         }
         SETMAX(offer_chance_pct, 10);
-        if(itr_players > HUMAN_PLAYER_IDX)
+        if(!Is_Person(itr_players))
         {
             offer_chance_pct += 10;
         }
@@ -3267,7 +3267,7 @@ void AI_Kill_Lame_Units(void)
         unit_type = _UNITS[itr_units].type;
 
         if(
-            (unit_owner > HUMAN_PLAYER_IDX)
+            (!Is_Person(unit_owner))
             &&
             (unit_owner < NEUTRAL_PLAYER_IDX)
         )
@@ -3345,7 +3345,7 @@ void AI_Calculate_Average_Unit_Cost(void)
         unit_type = _UNITS[itr_units].type;
 
         if(
-            (unit_owner > HUMAN_PLAYER_IDX)
+            (!Is_Person(unit_owner))
             &&
             (unit_owner < NEUTRAL_PLAYER_IDX)
         )

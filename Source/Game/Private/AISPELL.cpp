@@ -1053,7 +1053,7 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
         }
         for(itr = 0; itr < _cp_hostile_opponent_count; itr++)
         {
-            /* OGBUG  reads _players[player_idx].Dipl.Hidden_Rel[opponent], the row of the AI, where the diplomacy code keeps a wizard's hidden opinion of another in the other wizard's row (Diplomacy_Break_Treaty() reads _players[0].Hidden_Rel[partner] for the partner's opinion of the human): the hostile-spell target weight follows the opponent's hidden opinion of the AI, not the AI's of the opponent */
+            /* OGBUG  reads _players[player_idx].Dipl.Hidden_Rel[opponent], the row of the AI, where the diplomacy code keeps a wizard's hidden opinion of another in the other wizard's row (Diplomacy_Break_Treaty() reads _players[HUMAN_PLAYER_IDX].Hidden_Rel[partner] for the partner's opinion of the human): the hostile-spell target weight follows the opponent's hidden opinion of the AI, not the AI's of the opponent */
             Opponent_Weights[itr] = (
                 (100 - _players[player_idx].Dipl.Visible_Rel[_cp_hostile_opponents[itr]]) -
                 (_players[player_idx].Dipl.Hidden_Rel[_cp_hostile_opponents[itr]] * 2)
@@ -1158,8 +1158,8 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
     if(players_spell_list[ToIndex(ESpell::NaturesWrath)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::NaturesWrath)] == 0)
     {
         /* Assembly checks against human player's realms (player 0) */
-        if(_players[0].Prim_Realm == sbr_Death || _players[0].Sec_Realm == sbr_Death ||
-            _players[0].Prim_Realm == sbr_Chaos || _players[0].Sec_Realm == sbr_Chaos) {
+        if(_players[HUMAN_PLAYER_IDX].Prim_Realm == sbr_Death || _players[HUMAN_PLAYER_IDX].Sec_Realm == sbr_Death ||
+            _players[HUMAN_PLAYER_IDX].Prim_Realm == sbr_Chaos || _players[HUMAN_PLAYER_IDX].Sec_Realm == sbr_Chaos) {
             modifiers[8] += 100;
         }
     }
@@ -1184,18 +1184,18 @@ int16_t AI_Select_Spell_Group(int16_t player_idx)
 
     if(players_spell_list[ToIndex(ESpell::LifeForce)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::LifeForce)] == 0)
     {
-        if(_players[0].Prim_Realm == sbr_Death || _players[0].Sec_Realm == sbr_Death) modifiers[8] += 100;
+        if(_players[HUMAN_PLAYER_IDX].Prim_Realm == sbr_Death || _players[HUMAN_PLAYER_IDX].Sec_Realm == sbr_Death) modifiers[8] += 100;
     }
     if(players_spell_list[ToIndex(ESpell::Tranquility)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::Tranquility)] == 0)
     {
-        if(_players[0].Prim_Realm == sbr_Chaos || _players[0].Sec_Realm == sbr_Chaos) modifiers[8] += 100;
+        if(_players[HUMAN_PLAYER_IDX].Prim_Realm == sbr_Chaos || _players[HUMAN_PLAYER_IDX].Sec_Realm == sbr_Chaos) modifiers[8] += 100;
     }
 
     if(players_spell_list[ToIndex(ESpell::EternalNight)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::EternalNight)] == 0) modifiers[9] += 100;
 
     if(players_spell_list[ToIndex(ESpell::EvilOmens)] == sls_Known && _players[player_idx].Globals[ToIndex(EOverlandEnchantment::EvilOmens)] == 0) {
-        if(_players[0].Prim_Realm == sbr_Life || _players[0].Sec_Realm == sbr_Life ||
-            _players[0].Prim_Realm == sbr_Nature || _players[0].Sec_Realm == sbr_Nature) {
+        if(_players[HUMAN_PLAYER_IDX].Prim_Realm == sbr_Life || _players[HUMAN_PLAYER_IDX].Sec_Realm == sbr_Life ||
+            _players[HUMAN_PLAYER_IDX].Prim_Realm == sbr_Nature || _players[HUMAN_PLAYER_IDX].Sec_Realm == sbr_Nature) {
             modifiers[8] += 100;
         }
     }
@@ -1816,7 +1816,7 @@ int16_t AI_Select_Spell_Group_Unit_Enchantment(int16_t player_idx)
     }
     /* OGBUG: fails to check all wizards, should iter over _num_players */
     if(players_spell_list[ToIndex(ESpell::PlaneShift)] == sls_Known &&
-        _players[0].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] == 0 &&
+        _players[HUMAN_PLAYER_IDX].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] == 0 &&
         _players[1].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] == 0 &&
         _players[2].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] == 0 &&
         _players[3].Globals[ToIndex(EOverlandEnchantment::PlanarSeal)] == 0) {
@@ -4386,8 +4386,8 @@ int16_t AITP_Consecration(int16_t player_idx, int16_t * targeted_city_idx)
     best_city_idx = ST_UNDEFINED;
     highest_value = 0;
 
-    human_player_primary_realm = _players[0].Prim_Realm;
-    human_player_secondary_realm = _players[0].Sec_Realm;
+    human_player_primary_realm = _players[HUMAN_PLAYER_IDX].Prim_Realm;
+    human_player_secondary_realm = _players[HUMAN_PLAYER_IDX].Sec_Realm;
 
     if(human_player_primary_realm == sbr_Death ||
         human_player_secondary_realm == sbr_Death ||
@@ -6021,7 +6021,7 @@ int16_t AITP_Disenchant(int16_t player_idx, int16_t * targeted_wx, int16_t * tar
 
     for(itr = 0; itr < _cities; itr++)
     {
-        if(_CITIES[itr].owner_idx == HUMAN_PLAYER_IDX)
+        if(Is_Person(_CITIES[itr].owner_idx))
         {
             if(_CITIES[itr].enchantments[ToIndex(ECityEnchantment::FlyingFortress)] != 0)
             {
@@ -6102,7 +6102,7 @@ int16_t AITP_Disenchant(int16_t player_idx, int16_t * targeted_wx, int16_t * tar
 
     for(itr = 0; itr < _units; itr++)
     {
-        if(_UNITS[itr].owner_idx == HUMAN_PLAYER_IDX)
+        if(Is_Person(_UNITS[itr].owner_idx))
         {
             if(_UNITS[itr].enchantments != 0)
             {
@@ -6666,7 +6666,7 @@ int16_t AI_Has_More_Myrror_Cities(int16_t player_idx)
 
     for(city_idx = 0; city_idx < _cities; city_idx++)
     {
-        if(_CITIES[city_idx].owner_idx == HUMAN_PLAYER_IDX)
+        if(Is_Person(_CITIES[city_idx].owner_idx))
         {
             if(_CITIES[city_idx].wp == ARCANUS_PLANE)
             {

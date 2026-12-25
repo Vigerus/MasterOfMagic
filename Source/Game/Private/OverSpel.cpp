@@ -1718,7 +1718,7 @@ void Cast_Spell_Overland(int16_t player_idx)
                         spell_target_idx = ST_FALSE;
                         // ; check if there are any valid targets for wizard
                         // ; spells (contacted and not banished)
-                        for(itr_players = 1; itr_players < _num_players; itr_players++)
+                        for(itr_players = Next_Opponent(-1); itr_players < _num_players; itr_players = Next_Opponent(itr_players))
                         {
 
                             if(

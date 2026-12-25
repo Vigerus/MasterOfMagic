@@ -7980,7 +7980,7 @@ int16_t Strategic_Combat(int16_t troops[], int16_t troop_count, int16_t wx, int1
     /*
         BEGIN:  Not a real player  (ST_UNDEFINED, MOO_MONSTER_PLAYER_IDX, etc.)
     */
-    if((_combat_attacker_player < HUMAN_PLAYER_IDX) || (_combat_attacker_player > NEUTRAL_PLAYER_IDX))
+    if((_combat_attacker_player < 0) || (_combat_attacker_player > NEUTRAL_PLAYER_IDX))
     {
         for(itr_battle_units = 0; itr_battle_units < _combat_total_unit_count; itr_battle_units++)
         {
@@ -7990,7 +7990,7 @@ int16_t Strategic_Combat(int16_t troops[], int16_t troop_count, int16_t wx, int1
             }
         }
     }
-    if((_combat_defender_player < HUMAN_PLAYER_IDX) || (_combat_defender_player > NEUTRAL_PLAYER_IDX))
+    if((_combat_defender_player < 0) || (_combat_defender_player > NEUTRAL_PLAYER_IDX))
     {
         for(itr_battle_units = 0; itr_battle_units < _combat_total_unit_count; itr_battle_units++)
         {
@@ -12809,7 +12809,7 @@ void Apply_Mana_Leak(void)
             player_idx = _combat_attacker_player;
         }
     }
-    if(player_idx >= HUMAN_PLAYER_IDX)
+    if(player_idx >= 0)
     {
         for(battle_unit_idx = 0; battle_unit_idx < _combat_total_unit_count; battle_unit_idx++)
         {
@@ -15822,7 +15822,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
     combat_results_buildings_lost = 0;
     combat_results_gold = 0;
     // ~ Monsters
-    if((winner_player_idx < HUMAN_PLAYER_IDX) || (winner_player_idx > NEUTRAL_PLAYER_IDX))
+    if((winner_player_idx < 0) || (winner_player_idx > NEUTRAL_PLAYER_IDX))
     {
         for(itr_battle_units = 0; itr_battle_units < _combat_total_unit_count; itr_battle_units++)
         {
@@ -16022,7 +16022,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
         /* OGBUG  winner_player_idx can be Strategic_Combat()'s uninitialized value (out of 0..5): the OG reads _players[] out of bounds here and at the other HACKs in this function */
         if(
             // (_players[winner_player_idx].Globals[EOverlandEnchantment::ZombieMastery] > 0)
-            /* HACK */  (((winner_player_idx >= HUMAN_PLAYER_IDX) && (winner_player_idx <= NEUTRAL_PLAYER_IDX)) && (_players[winner_player_idx].Globals[ToIndex(EOverlandEnchantment::ZombieMastery)] > 0))
+            /* HACK */  (((winner_player_idx >= 0) && (winner_player_idx <= NEUTRAL_PLAYER_IDX)) && (_players[winner_player_idx].Globals[ToIndex(EOverlandEnchantment::ZombieMastery)] > 0))
             &&
             (battle_units[itr_battle_units].status == bus_Dead)
             &&
@@ -16127,7 +16127,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
             {
                 combat_results_gold = (_CITIES[_combat_environ_idx].size - 2);
                 SETMIN(combat_results_gold, 0);
-                /* HACK */  if((winner_player_idx >= HUMAN_PLAYER_IDX) && (winner_player_idx <= NEUTRAL_PLAYER_IDX))
+                /* HACK */  if((winner_player_idx >= 0) && (winner_player_idx <= NEUTRAL_PLAYER_IDX))
                 /* HACK */  {
                     _players[winner_player_idx].fame += combat_results_gold;
                 /* HACK */  }
@@ -16154,11 +16154,11 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
                 {
                     GUI_Multipurpose_Int -= combat_results_gold;
                 }
-                /* HACK */  if((winner_player_idx >= HUMAN_PLAYER_IDX) && (winner_player_idx <= NEUTRAL_PLAYER_IDX))
+                /* HACK */  if((winner_player_idx >= 0) && (winner_player_idx <= NEUTRAL_PLAYER_IDX))
                 /* HACK */  {
                     _players[winner_player_idx].fame -= combat_results_gold;
                 /* HACK */  }
-                /* HACK */  if((winner_player_idx >= HUMAN_PLAYER_IDX) && (winner_player_idx <= NEUTRAL_PLAYER_IDX))
+                /* HACK */  if((winner_player_idx >= 0) && (winner_player_idx <= NEUTRAL_PLAYER_IDX))
                 /* HACK */  {
                     SETMIN(_players[winner_player_idx].fame, 0);
                 /* HACK */  }
@@ -16568,7 +16568,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
         {
             GUI_Multipurpose_Int++;
         }
-        /* HACK */  if((winner_player_idx >= HUMAN_PLAYER_IDX) && (winner_player_idx <= NEUTRAL_PLAYER_IDX))
+        /* HACK */  if((winner_player_idx >= 0) && (winner_player_idx <= NEUTRAL_PLAYER_IDX))
         /* HACK */  {
             _players[winner_player_idx].fame++;
         /* HACK */  }
@@ -16628,7 +16628,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
         GUI_Multipurpose_Int += rare_foe_defeated;
     }
     /* OGBUG  unconditional: with an out-of-range winner_player_idx the OG adds rare_foe_defeated to an arbitrary DGROUP word (16-bit imul offset from _players.fame); ReMoM skips the write */
-    /* HACK */  if((winner_player_idx >= HUMAN_PLAYER_IDX) && (winner_player_idx <= NEUTRAL_PLAYER_IDX))
+    /* HACK */  if((winner_player_idx >= 0) && (winner_player_idx <= NEUTRAL_PLAYER_IDX))
     /* HACK */  {
         _players[winner_player_idx].fame += rare_foe_defeated;
     /* HACK */  }
@@ -16727,7 +16727,7 @@ void End_Of_Combat(int16_t winner_player_idx, int16_t * item_count, int16_t item
                 /* CLAUDE */  /* REBUG */  /* asm 2434-2435: cmp winner, e_NEUTRAL_PLAYER_IDX; jz Msg_4/5 - the wizard-name arm falls through first */
                 if(winner_player_idx != NEUTRAL_PLAYER_IDX)
                 {
-                    /* HACK */  if((winner_player_idx >= HUMAN_PLAYER_IDX) && (winner_player_idx <= NEUTRAL_PLAYER_IDX))
+                    /* HACK */  if((winner_player_idx >= 0) && (winner_player_idx <= NEUTRAL_PLAYER_IDX))
                     /* HACK */  {
                         stu_strcat(GUI_NearMsgString, _players[winner_player_idx].name);
                     /* HACK */  }
@@ -20038,7 +20038,7 @@ int16_t AI_Score_Combat_Spell(int16_t player_idx, int16_t spell_idx, int16_t pla
                     &&
                     ((_UNITS[battle_units[battle_unit_idx].unit_idx].enchantments & UE_INVISIBILITY) == 0)
                     &&
-                    (battle_units[battle_unit_idx].controller_idx != 0)
+                    (battle_units[battle_unit_idx].controller_idx != HUMAN_PLAYER_IDX)
                 )
                 {
                     local_var++;

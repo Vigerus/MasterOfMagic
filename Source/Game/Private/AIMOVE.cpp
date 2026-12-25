@@ -2226,7 +2226,7 @@ void AI_Build_Target_List(int16_t player_idx, int16_t landmass_idx, int16_t wp)
         }
         /* OGBUG  the fortress strength is read from g_ai_evaluation_map at fortress_wx / fortress_wy BEFORE they are loaded for this fortress: it is the strength at the previous fortress on this plane, and for the first one at an uninitialised (stack garbage) square */
         /* Human Player Fortress is 25% more difficult/tougher */
-        if(itr_players == HUMAN_PLAYER_IDX)
+        if(Is_Person(itr_players))
         {
             /* OGBUG: unset fortress_wx, fortress_wy */
             /* CLAUDE */  // target_strength = ((g_ai_evaluation_map[wp][((fortress_wy * WORLD_WIDTH) + fortress_wx)] & AI_TARGET_STRENGTH_MASK) * 5 / 4);
@@ -2280,7 +2280,7 @@ void AI_Build_Target_List(int16_t player_idx, int16_t landmass_idx, int16_t wp)
         }
         /* Human Player Fortress is 25% more difficult/tougher */
         /* OGBUG  tests the CITY index, not the owner (a copy of the fortress loop, where the index is the player): the x5/4 strength factor is applied to city 0 whoever owns it, and never to the human's other cities */
-        if(itr_cities == HUMAN_PLAYER_IDX)
+        if(Is_Person(itr_cities))
         {
             /* CLAUDE */  // target_strength = ((g_ai_evaluation_map[wp][((city_wy * WORLD_WIDTH) + city_wx)] & AI_TARGET_STRENGTH_MASK) * 5 / 4);
             /* CLAUDE */  /* REBUG */  // asm (ovr158/AI_Build_Target_List.asm 212-216 'imul dx / shr ax, 2'): 16-bit product, unsigned divide
@@ -2332,7 +2332,7 @@ void AI_Build_Target_List(int16_t player_idx, int16_t landmass_idx, int16_t wp)
             }
 /* DEAD */  else if(_players[player_idx].Hostility[target_owner_idx] >= 2)
 /* DEAD */  {
-/* DEAD */      if(target_owner_idx != HUMAN_PLAYER_IDX)
+/* DEAD */      if(!Is_Person(target_owner_idx))
 /* DEAD */      {
 /* DEAD */          // AI_Add_Target(city_wx, city_wy, target_strength, (((_CITIES[itr_cities].population + _CITIES[itr_cities].bldg_cnt) * 5) + 50));
 /* DEAD */          /* CLAUDE */  /* REBUG */  AI_Add_Target(city_wx, city_wy, target_strength, ((((_CITIES[itr_cities].population + _CITIES[itr_cities].bldg_cnt) * 5) + 50) * target_value_base));  /* asm 402-405, 429: imul 5 / add 50 / jmp loc_EE3E0 / imul [bp+target_value_base] */
@@ -7672,7 +7672,7 @@ DEDU  doesn't include Transports and Settlers because they have their ordering f
 void Player_Clear_All_Unit_Orders(int16_t player_idx)
 {
     int16_t itr = 0;
-    if(player_idx == HUMAN_PLAYER_IDX)
+    if(Is_Person(player_idx))
     {
         return;
     }

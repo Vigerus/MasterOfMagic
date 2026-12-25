@@ -1995,7 +1995,7 @@ void Spell_Of_Mastery(int16_t player_idx)
     Clear_Fields();
     full_screen_esc = Add_Hidden_Field(SCREEN_XMIN, SCREEN_YMIN, SCREEN_XMAX, SCREEN_YMAX, str_hotkey_ESC__ovr138, ST_UNDEFINED);
     parade_frame_total = (12 + ((_num_players - 1) * 60));
-    for(itr_players = 1; itr_players < _num_players; itr_players++)
+    for(itr_players = Next_Opponent(-1); itr_players < _num_players; itr_players = Next_Opponent(itr_players))
     {
         if(_players[itr_players].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
         {

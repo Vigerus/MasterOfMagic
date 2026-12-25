@@ -27,7 +27,7 @@ FOldMagicIncome ToOld(const FMagicIncome & Income)
 // Computer players pay less, and each kind of upkeep is rounded down alone.
 int16_t ApplyDifficulty(int Player, int Upkeep)
 {
-    const int Percent = (Player == HUMAN_PLAYER_IDX) ? 100 : static_cast<int>(difficulty_modifiers_table[_difficulty].maintenance);
+    const int Percent = (Is_Person(Player)) ? 100 : static_cast<int>(difficulty_modifiers_table[_difficulty].maintenance);
     return static_cast<int16_t>((Percent * Upkeep) / 100);
 }
 

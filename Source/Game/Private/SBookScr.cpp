@@ -695,7 +695,7 @@ void Questionable_Spell_Cast(int16_t spell_idx, int16_t * confirm_result)
     if(spell_idx == ToIndex(ESpell::DisjunctionTrue) || spell_idx == ToIndex(ESpell::Disjunction) || spell_idx == ToIndex(ESpell::SpellBinding))
     {
         has_target = ST_FALSE;
-        for(player_idx = 1; player_idx < _num_players && !has_target; player_idx++)
+        for(player_idx = Next_Opponent(-1); player_idx < _num_players && !has_target; player_idx = Next_Opponent(player_idx))
         {
             player_globals = (uint8_t *)&_players[player_idx].Globals[0];
             for(i = 0; i < NUM_OVERLAND_ENCHANTMENTS && !has_target; i++)
@@ -716,7 +716,7 @@ void Questionable_Spell_Cast(int16_t spell_idx, int16_t * confirm_result)
     if(spell_data_table[spell_idx].type == scc_Target_Wizard || spell_data_table[spell_idx].type == scc_Infusable_Spell)
     {
         has_target = ST_FALSE;
-        for(player_idx = 1; player_idx < _num_players; player_idx++)
+        for(player_idx = Next_Opponent(-1); player_idx < _num_players; player_idx = Next_Opponent(player_idx))
         {
             if(_players[player_idx].Dipl.Contacted[HUMAN_PLAYER_IDX] == ST_TRUE)
             {

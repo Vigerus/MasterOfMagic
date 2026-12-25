@@ -167,7 +167,7 @@ FTown ReadTown(int Slot)
 
 ETownLeader ReadLeader(int Player)
 {
-    if(Player != HUMAN_PLAYER_IDX)
+    if(!Is_Person(Player))
     {
         return ETownLeader::Computer;
     }
@@ -1086,7 +1086,7 @@ FTownInput OldGameBridge::ReadTownInput(const FOverlandEnchantmentSet & Enchantm
 
 FTownBonus OldGameBridge::ReadTownBonus(FWizardId Wizard)
 {
-    if(!Wizard.IsValid() || (ToPlayerIndex(Wizard) == HUMAN_PLAYER_IDX))
+    if(!Wizard.IsValid() || (Is_Person(ToPlayerIndex(Wizard))))
     {
         return {};
     }

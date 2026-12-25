@@ -346,7 +346,7 @@ void Item_Screen(void)
                                 Set_Mouse_List(1, mouse_list_default);
                             }
                             Sandbox_Paragraph = Allocate_First_Block(_screen_seg, 1);
-                            /* OGBUG  the popup's item is read from _players[0].Heroes[] (no player index), the test above from _players[[_human_player_idx]]; the same wizard in 1.31, where the human is player 0 */
+                            /* OGBUG  the popup's item is read from _players[HUMAN_PLAYER_IDX].Heroes[] (no player index), the test above from _players[[_human_player_idx]]; the same wizard in 1.31, where the human is player 0 */
                             Item_View_Popup(_players[HUMAN_PLAYER_IDX].Heroes[itr_hero_slots].Items[itr_item_slots], (item_slot_x + 8), (item_slot_y + 8));
                             if(m_cursor_item_idx != ST_UNDEFINED)
                             {
@@ -381,7 +381,7 @@ void Item_Screen(void)
                             Set_Mouse_List(1, mouse_list_default);
                         }
                         Sandbox_Paragraph = Allocate_First_Block(_screen_seg, 1);
-                        /* OGBUG  as for the hero items: the popup reads _players[0].Vault_Items[] (no player index) */
+                        /* OGBUG  as for the hero items: the popup reads _players[HUMAN_PLAYER_IDX].Vault_Items[] (no player index) */
                         Item_View_Popup(_players[HUMAN_PLAYER_IDX].Vault_Items[itr_vault_item_slots], (_item_window_start_x + 59 + (itr_vault_item_slots * 21)), (_item_window_start_y + 179));
                         if(m_cursor_item_idx != ST_UNDEFINED)
                         {

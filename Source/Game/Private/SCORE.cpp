@@ -469,7 +469,7 @@ void End_Of_Game_Score(void)
     /* If SoM Win, make all other Wizards as Banished */
     if(m_magic_winner_idx == _current_player_idx)
     {
-        for(itr = 1; itr < _num_players; itr++)
+        for(itr = _person_count; itr < _num_players; itr++)
         {
             if(_FORTRESSES[itr].active == ST_TRUE)
             {

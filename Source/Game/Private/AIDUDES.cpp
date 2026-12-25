@@ -141,7 +141,7 @@ static void AI_Log_Metrics(void)
         (int)_players[HUMAN_PLAYER_IDX].gold_reserve,
         (int)_players[HUMAN_PLAYER_IDX].mana_reserve);
 
-    for (player_idx = 1; player_idx < _num_players; player_idx++)
+    for (player_idx = _person_count; player_idx < _num_players; player_idx++)
     {
         LOG_DEBUG(LOG_CAT_AIMOVE, "AI_METRICS: P%d %-20s units=%-4d cities=%-3d gold=%-5d mana=%-5d active=%d",
             player_idx,
@@ -219,7 +219,7 @@ void AI_Next_Turn(void)
     PERF_CALL(Allocate_AI_Data());
 
     /* Main AI Player processing loop (Skip Human Player 0) */
-    for (player_idx = 1; player_idx < _num_players; player_idx++)
+    for (player_idx = _person_count; player_idx < _num_players; player_idx++)
     {
 
         /* The planning loop runs Cast_Spell_Overland @262 (AI SoM), which can end the game before movement even starts. */
@@ -322,7 +322,7 @@ void AI_Next_Turn(void)
     /* Reset Move_Failed flag for all non-human units */
     for (i = 0; i < _units; i++)
     {
-        if(_UNITS[i].owner_idx != HUMAN_PLAYER_IDX)
+        if(!Is_Person(_UNITS[i].owner_idx))
         {
             _UNITS[i].Move_Failed = ST_FALSE;
         }
@@ -330,7 +330,7 @@ void AI_Next_Turn(void)
 
     /* AI Unit Movement Phase */
     LOG_DEBUG(LOG_CAT_AIMOVE, "AI_TURN: === Movement Phase ===");
-    for (player_idx = 1; player_idx < _num_players; player_idx++)
+    for (player_idx = _person_count; player_idx < _num_players; player_idx++)
     {
 
         /* Stops the remaining AI players' movement/combat. */
@@ -992,7 +992,7 @@ void AI_Player_Calculate_Target_Values(int16_t player_idx)
                 
                 /* The Human Player is our favorite Enemy */
                 /* OGBUG: should use itr_cities, not itr_units */
-                if(_CITIES[itr_units].owner_idx == HUMAN_PLAYER_IDX)
+                if(Is_Person(_CITIES[itr_units].owner_idx))
                 {
 
                     _ai_all_enemy_city_values[itr_cities] *= 2;
@@ -2022,7 +2022,7 @@ void AI_Hopeless_Stasis(void)
     int16_t unit_idx = 0;
     for (unit_idx = 0; unit_idx < _units; unit_idx++)
     {
-        if(_UNITS[unit_idx].owner_idx == HUMAN_PLAYER_IDX)
+        if(Is_Person(_UNITS[unit_idx].owner_idx))
         {
             continue;
         }

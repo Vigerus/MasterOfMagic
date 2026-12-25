@@ -110,7 +110,7 @@ void Init_Computer_Players(void)
                 _default_spells[sbr_Death].spells[itr2]);
     }
 
-    for(itr_players = 1; itr_players < _num_players; itr_players++)
+    for(itr_players = _person_count; itr_players < _num_players; itr_players++)
     {
 
         for(itr2 = 0; itr2 < 13; itr2++)
@@ -126,7 +126,7 @@ void Init_Computer_Players(void)
 
     }
 
-    for(itr_players = 1; itr_players < _num_players; itr_players++)
+    for(itr_players = _person_count; itr_players < _num_players; itr_players++)
     {
         for(itr2 = 0; itr2 < 13; itr2++)
         {
@@ -227,7 +227,7 @@ void Init_Runtime(void)
     STU_GD_DO(STU_GD_Dump_Players("208_Init_Diplomatic_Relations_P"));  /* CLAUDE */
 
     _players[HUMAN_PLAYER_IDX].gold_reserve = ((5 - _difficulty) * 25);
-    for(itr_players = 1; itr_players < _num_players; itr_players++)
+    for(itr_players = _person_count; itr_players < _num_players; itr_players++)
     {
         _players[itr_players].gold_reserve = 150;
         _ai_reevaluate_summoning_circle_countdown[itr_players] = (80 + Random(40));
@@ -510,7 +510,7 @@ void Init_Magic_Personalities_Objectives(void)
 
     /* Phase 2 */
     /* Loop through AI players */
-    for(itr_players = 1; itr_players < _num_players; itr_players++)
+    for(itr_players = _person_count; itr_players < _num_players; itr_players++)
     {
         Primary_Realm = 0;
         spellranks = _players[itr_players].spellranks[0];
@@ -965,7 +965,7 @@ BeginTopLevelPlayerLoop:
 
 
     /* Phase 2 */
-    for(itr2 = 1; itr2 < _num_players; itr2++)
+    for(itr2 = _person_count; itr2 < _num_players; itr2++)
     {
         do {
             Portrait_Taken = ST_FALSE;
@@ -980,14 +980,14 @@ BeginTopLevelPlayerLoop:
         } while(Portrait_Taken != ST_FALSE);
         _players[itr2].wizard_id = (uint8_t)Random_Result;
     }
-    for(itr2 = 1; itr2 < _num_players; itr2++)
+    for(itr2 = _person_count; itr2 < _num_players; itr2++)
     {
         stu_strcpy(_players[itr2].name, _wizard_presets_table[_players[itr2].wizard_id].name);
     }
 
 
     /* Phase 3 */
-    for(itr2 = 1; itr2 < _num_players; itr2++)
+    for(itr2 = _person_count; itr2 < _num_players; itr2++)
     {
         _players[itr2].spellranks[sbr_Life] = _wizard_presets_table[_players[itr2].wizard_id].life;
         _players[itr2].spellranks[sbr_Death] = _wizard_presets_table[_players[itr2].wizard_id].death;
@@ -1015,7 +1015,7 @@ BeginTopLevelPlayerLoop:
 
 
     /* Phase 4 */
-    for(itr2 = 1; itr2 < _num_players; itr2++)
+    for(itr2 = _person_count; itr2 < _num_players; itr2++)
     {
         /* Calculate "Erasure Dice" to randomize/reduce AI starting power */
         switch(_difficulty)
@@ -1047,7 +1047,7 @@ BeginTopLevelPlayerLoop:
 
 
     /* Phase 5 */
-    for(itr2 = 1; itr2 < _num_players; itr2++)
+    for(itr2 = _person_count; itr2 < _num_players; itr2++)
     {
         wsa_ptr = &_players[itr2].alchemy;
         Picks_Used = (
@@ -1337,7 +1337,7 @@ BeginTopLevelPlayerLoop:
 
     /* Phase 6: Myrran count sanity check */
     myrran_count = 0;
-    for(itr1 = 1; itr1 < _num_players; itr1++)
+    for(itr1 = _person_count; itr1 < _num_players; itr1++)
     {
         if(_players[itr1].myrran != ST_FALSE)
         {
@@ -1363,7 +1363,7 @@ END:  ¿ jmp     @@BeginTopLevelPlayerLoop ?
 
 
     /* Phase ? */
-    for(itr2 = 1; itr2 < _num_players; itr2++)
+    for(itr2 = _person_count; itr2 < _num_players; itr2++)
     {
         if(
             (_players[itr2].spellranks[sbr_Nature] > 3)

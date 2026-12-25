@@ -118,7 +118,7 @@ void Volcano_Counts(void)
             for(itr_wx = 0; itr_wx < WORLD_WIDTH; itr_wx++)
             {
                 player_idx = (GET_MAP_SQUARE_FLAG(itr_wx, itr_wy, itr_wp) & 7 /*0b00000111*/);
-                if(player_idx > HUMAN_PLAYER_IDX)
+                if(!Is_Person(player_idx))
                 {
                     volcano_count_array[(player_idx - 1)] += 1;
                 }

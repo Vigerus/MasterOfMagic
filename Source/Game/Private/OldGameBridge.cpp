@@ -47,7 +47,7 @@ constexpr int FoughtFlag = 4;
 
 ISession * Session = nullptr;
 
-const FWizardId Human(HUMAN_PLAYER_IDX + 1);
+FWizardId GetPersonAtTheScreen() { return FWizardId(static_cast<uint32_t>(HUMAN_PLAYER_IDX + 1)); }
 
 TOldWizardField<int8_t> * GetRetorts(s_WIZARD & Wizard)
 {
@@ -346,8 +346,8 @@ std::vector<FLair> OldGameBridge::ReadLairs()
             Lair.SpecialCount = (Old.Spell_n_Special > 4) ? (Old.Spell_n_Special - 4) : 0;
             Lair.bHasPrisoner = ((Old.Misc_Flags & PrisonerFlag) != 0);
             Lair.ItemValues.assign(std::begin(Old.Item_Values), std::begin(Old.Item_Values) + Old.Item_Count);
-            if((Old.Misc_Flags & FoundFlag) != 0) { Lair.FoundBy.push_back(Human); }
-            if((Old.Misc_Flags & FoughtFlag) != 0) { Lair.FoughtBy.push_back(Human); }
+            if((Old.Misc_Flags & FoundFlag) != 0) { Lair.FoundBy.push_back(GetPersonAtTheScreen()); }
+            if((Old.Misc_Flags & FoughtFlag) != 0) { Lair.FoughtBy.push_back(GetPersonAtTheScreen()); }
         }
         Lairs.push_back(std::move(Lair));
     }
@@ -379,8 +379,8 @@ void OldGameBridge::WriteLairs(const std::vector<FLair> & Lairs)
         Old.Loot_Gold = static_cast<int16_t>(Lair.Gold);
         Old.Loot_Mana = static_cast<int16_t>(Lair.Mana);
         Old.Spell_n_Special = static_cast<int8_t>((Lair.SpecialCount > 0) ? (Lair.SpecialCount + 4) : Lair.SpellRarity);
-        Old.Misc_Flags = static_cast<uint8_t>((Lair.bHasPrisoner ? PrisonerFlag : 0) | (Contains(Lair.FoundBy, Human) ? FoundFlag : 0)
-            | (Contains(Lair.FoughtBy, Human) ? FoughtFlag : 0));
+        Old.Misc_Flags = static_cast<uint8_t>((Lair.bHasPrisoner ? PrisonerFlag : 0) | (Contains(Lair.FoundBy, GetPersonAtTheScreen()) ? FoundFlag : 0)
+            | (Contains(Lair.FoughtBy, GetPersonAtTheScreen()) ? FoughtFlag : 0));
         Old.Item_Count = static_cast<int8_t>(Lair.ItemValues.size());
         std::transform(Lair.ItemValues.begin(), Lair.ItemValues.end(), std::begin(Old.Item_Values), [](int Value) { return static_cast<int16_t>(Value); });
     }
@@ -472,7 +472,7 @@ FPowerInput OldGameBridge::ReadPowerInput()
         Wizard.Wizard = ToWizardId(Player);
         Wizard.TownPower = GetSession().GetTowns().GetTotals(Wizard.Wizard).Power;
         Wizard.bIsBanished = (_players[Player].casting_spell_idx == ToIndex(ESpell::SpellOfReturn));
-        Wizard.NodePercent = (Player == HUMAN_PLAYER_IDX) ? 100 : difficulty_modifiers_table[_difficulty].mana;
+        Wizard.NodePercent = (Is_Person(Player)) ? 100 : difficulty_modifiers_table[_difficulty].mana;
         Input.Wizards.push_back(Wizard);
     }
     return Input;

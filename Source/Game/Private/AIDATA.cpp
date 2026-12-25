@@ -226,7 +226,7 @@ void Make_Monsters(void)
     /* OGBUG  _landmasses ids restart at 1 on each plane (Init_Landmasses()), and neither test below checks wp: a human fortress on the other plane with the same id skips the AI search (ai_home_continent stays 0), and an AI fortress on the other plane with the same id sets it */
     if(_landmasses[_FORTRESSES[HUMAN_PLAYER_IDX].wp * WORLD_SIZE + _FORTRESSES[HUMAN_PLAYER_IDX].wy * WORLD_WIDTH + _FORTRESSES[HUMAN_PLAYER_IDX].wx] != lair_landmass_idx)
     {
-        for(itr = 1; itr < _num_players; itr++)
+        for(itr = _person_count; itr < _num_players; itr++)
         {
             if(_landmasses[_FORTRESSES[itr].wp * WORLD_SIZE + _FORTRESSES[itr].wy * WORLD_WIDTH + _FORTRESSES[itr].wx] == lair_landmass_idx)
             {
@@ -394,7 +394,7 @@ void Make_Raiders(void)
 
         /* Check for presence of AI fortresses on the same landmass */
         have_ai_fortress = 0;
-        for(itr = 1; itr < _num_players; itr++)
+        for(itr = _person_count; itr < _num_players; itr++)
         {
             fortress_ptr = &_FORTRESSES[itr];
             /* BUG: Uses wp/wy/wx to index landmasses but doesn't strictly verify wp matches city_wp */
@@ -614,16 +614,16 @@ int16_t NPC_Destinations(void)
                 /* ¿ OGBUG: Delta_XY_With_Wrap() is always 1 here ?  ... adj_city_idx */
                 adj_city_val = 10 - troop_count - Delta_XY_With_Wrap(_CITIES[adj_city_idx].wx, _CITIES[adj_city_idx].wy, stack_wx, stack_wy, WORLD_WIDTH);
                 
-                if(_difficulty > god_Normal && _CITIES[adj_city_idx].owner_idx == HUMAN_PLAYER_IDX) adj_city_val += 5;
-                if(_difficulty > god_Hard   && _CITIES[adj_city_idx].owner_idx == HUMAN_PLAYER_IDX) adj_city_val += 5;
+                if(_difficulty > god_Normal && Is_Person(_CITIES[adj_city_idx].owner_idx)) adj_city_val += 5;
+                if(_difficulty > god_Hard   && Is_Person(_CITIES[adj_city_idx].owner_idx)) adj_city_val += 5;
 
                 /* Evaluate the worth of continuing to current target */
                 Army_At_Square_1(dst_wx, dst_wy, stack_wp, &troop_count, troops);
                 cur_target_val = 10 - troop_count - Delta_XY_With_Wrap(dst_wx, dst_wy, stack_wx, stack_wy, WORLD_WIDTH);
                 
                 /* OGBUG: OOB AVRL  target_city_idx can be -1 at `_CITIES[target_city_idx]` */
-                if(_difficulty > god_Normal && _CITIES[target_city_idx].owner_idx == HUMAN_PLAYER_IDX) cur_target_val += 5;
-                if(_difficulty > god_Hard   && _CITIES[target_city_idx].owner_idx == HUMAN_PLAYER_IDX) cur_target_val += 5;
+                if(_difficulty > god_Normal && Is_Person(_CITIES[target_city_idx].owner_idx)) cur_target_val += 5;
+                if(_difficulty > god_Hard   && Is_Person(_CITIES[target_city_idx].owner_idx)) cur_target_val += 5;
 
                 if(adj_city_val > cur_target_val)
                 {
@@ -660,8 +660,8 @@ int16_t NPC_Destinations(void)
                 Army_At_Square_1(_CITIES[itr].wx, _CITIES[itr].wy, _CITIES[itr].wp, &troop_count, troops);
                 cur_target_val = 10 - troop_count - Delta_XY_With_Wrap(_CITIES[itr].wx, _CITIES[itr].wy, stack_wx, stack_wy, WORLD_WIDTH);
                 
-                if(_difficulty > god_Normal && _CITIES[itr].owner_idx == HUMAN_PLAYER_IDX) cur_target_val += 5;
-                if(_difficulty > god_Hard   && _CITIES[itr].owner_idx == HUMAN_PLAYER_IDX) cur_target_val += 5;
+                if(_difficulty > god_Normal && Is_Person(_CITIES[itr].owner_idx)) cur_target_val += 5;
+                if(_difficulty > god_Hard   && Is_Person(_CITIES[itr].owner_idx)) cur_target_val += 5;
 
                 if(cur_target_val > adj_city_val)
                 {

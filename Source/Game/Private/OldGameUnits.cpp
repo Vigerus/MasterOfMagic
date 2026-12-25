@@ -360,7 +360,7 @@ bool OldGameBridge::HasRoomForUnit(int Player)
 {
     constexpr int LimitForComputer = 950;
     constexpr int LimitForAll = 980;
-    return _units <= ((Player == HUMAN_PLAYER_IDX) ? LimitForAll : LimitForComputer);
+    return _units <= ((Is_Person(Player)) ? LimitForAll : LimitForComputer);
 }
 
 
@@ -663,7 +663,7 @@ void OldGameBridge::TakeOverUnits()
     const int Percent = (_difficulty == god_Impossible) ? 50 : ((_difficulty == god_Hard) ? 75 : 100);
     for(const FWizardId Wizard : GetWizards().GetAll())
     {
-        Module().SetUpkeepPercent(Wizard, (ToPlayerIndex(Wizard) == HUMAN_PLAYER_IDX) ? 100 : Percent);
+        Module().SetUpkeepPercent(Wizard, (Is_Person(ToPlayerIndex(Wizard))) ? 100 : Percent);
     }
     Module().SetUpkeepPercent(ToWizardId(NEUTRAL_PLAYER_IDX), Percent);
 }

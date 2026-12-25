@@ -478,7 +478,7 @@ void Magic_Screen(void)
 
     gem_count = 0;
 
-    for(itr_players = 1; itr_players < _num_players; itr_players++)
+    for(itr_players = Next_Opponent(-1); itr_players < _num_players; itr_players = Next_Opponent(itr_players))
     {
         gem_player_nums[gem_count] = -2;
         _help_entries[gem_count].help_idx = HLP_SHATTERED_GEM;
@@ -874,7 +874,7 @@ void Magic_Screen_Draw(void)
         _help_entries[(43 + itr_help_entries)].help_idx = ST_UNDEFINED;
     }
 
-    for(itr_players_help = 0, itr_players = 1; itr_players < _num_players; itr_players_help++, itr_players++)
+    for(itr_players_help = 0, itr_players = Next_Opponent(-1); itr_players < _num_players; itr_players_help++, itr_players = Next_Opponent(itr_players))
     {
         _help_entries[itr_players_help].help_idx = HLP_SHATTERED_GEM;
         _help_entries[(10 + itr_players_help)].help_idx = ST_UNDEFINED;

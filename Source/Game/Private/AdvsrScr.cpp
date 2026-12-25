@@ -848,7 +848,7 @@ void Powergraph_Screen_Draw(void)
         }
         months_count++;
     }
-    for(itr_players = 1; itr_players < _num_players; itr_players++)
+    for(itr_players = Next_Opponent(-1); itr_players < _num_players; itr_players = Next_Opponent(itr_players))
     {
         if(_FORTRESSES[itr_players].active == ST_TRUE)
         {
@@ -869,7 +869,7 @@ void Powergraph_Screen_Draw(void)
     Set_Font_Style_Shadow_Down(3, 15, 0, 0);
     Set_Outline_Color(254);
     Print(10, 23, _players[HUMAN_PLAYER_IDX].name);
-    for(itr_players = 1; itr_players < _num_players; itr_players++)
+    for(itr_players = Next_Opponent(-1); itr_players < _num_players; itr_players = Next_Opponent(itr_players))
     {
         /* OGBUG  the name list tests only Contacted, not _FORTRESSES[].active as the graph loop above does, so an eliminated wizard's name is still listed (with no graph line) */
         if(_players[_current_player_idx].Dipl.Contacted[itr_players] == ST_TRUE)

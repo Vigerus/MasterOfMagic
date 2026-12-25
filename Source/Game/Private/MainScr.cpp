@@ -1163,7 +1163,7 @@ g_clog_fields_trace = 1;
         /* Alt-P: random AI personalities - the only one of the six without a Check_Release_Version() test */
         if(input_field_idx == hotkey_idx_Alt_P)
         {
-            for(itr_players = 1; itr_players < _num_players; itr_players++)
+            for(itr_players = Next_Opponent(-1); itr_players < _num_players; itr_players = Next_Opponent(itr_players))
             {
                 _players[itr_players].Personality = (Random(6) - 1);
             }
@@ -2795,7 +2795,7 @@ int16_t Get_Background_Music(void)
 
     wizards_power = 255;
 
-    for(itr_players = 1; itr_players < _num_players; itr_players++)
+    for(itr_players = Next_Opponent(-1); itr_players < _num_players; itr_players = Next_Opponent(itr_players))
     {
 
         if(_players[itr_players].history[IDK] > Highest_Power)

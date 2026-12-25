@@ -794,7 +794,7 @@ int16_t CP_Is_Dead(void)
     int16_t itr_players = 0;
     int16_t active_computer_players = 0;
     active_computer_players = 0;
-    for(itr_players = 1; itr_players < _num_players; itr_players++)
+    for(itr_players = Next_Opponent(-1); itr_players < _num_players; itr_players = Next_Opponent(itr_players))
     {
         if(_FORTRESSES[itr_players].active == ST_TRUE)
         {

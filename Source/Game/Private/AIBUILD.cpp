@@ -184,7 +184,7 @@ void Player_Colony_Autobuild_CP(int16_t player_idx, int16_t city_idx)
         }
     }
     tradegoods_percentage_chance = (40 + (((total_city_count / 8) - tradegoods_city_count) * 10));
-    if(player_idx == HUMAN_PLAYER_IDX)
+    if(Is_Person(player_idx))
     {
         tradegoods_percentage_chance = 0;
     }

@@ -3,6 +3,8 @@
 #ifndef DEFS_GAME_DEFS_H
 #define DEFS_GAME_DEFS_H
 
+#include <cstdint>
+
 // New game options
 enum e_Difficulty
 {
@@ -42,7 +44,13 @@ enum e_Magic
 #define NUM_PLAYERS             6
 #define PLAYER_COUNT_MAX        6
 #define NUM_NONNPC_PLAYERS      5
-#define HUMAN_PLAYER_IDX        0
+// The people come first: players 0 to _person_count - 1. See Hotseat.h
+inline int16_t _person_count = 1;
+inline int16_t _person_at_screen = 0;
+#define HUMAN_PLAYER_IDX        _person_at_screen
+inline bool Is_Person(int player_idx) { return (player_idx >= 0) && (player_idx < _person_count); }
+// For loops over all others: starts with -1
+inline int16_t Next_Opponent(int player_idx) { return static_cast<int16_t>((player_idx + 1 == _person_at_screen) ? (player_idx + 2) : (player_idx + 1)); }
 #define NEUTRAL_PLAYER_IDX      5
 #define MOO_MONSTER_PLAYER_IDX  6
 
