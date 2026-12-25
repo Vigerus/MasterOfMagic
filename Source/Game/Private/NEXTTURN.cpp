@@ -2564,21 +2564,24 @@ void Determine_Offer(void)
             if(Random(100) <= offer_chance_pct)
             {
                 GUI_InHeroNaming = OldGameBridge::MakeItemForMerchant();
-                item_price = (_ITEMS[GUI_InHeroNaming].cost * 3);
-                // drake178: ; BUG: wrong order of operations
-                if(_players[HUMAN_PLAYER_IDX].gold_reserve < item_price)
+                if(GUI_InHeroNaming != ST_UNDEFINED)  // no room for one more item, no offer
                 {
-                    OldGameBridge::RemoveItem(GUI_InHeroNaming);
-                }
-                else
-                {
-                    if(_players[HUMAN_PLAYER_IDX].charismatic > 0)
+                    item_price = (_ITEMS[GUI_InHeroNaming].cost * 3);
+                    // drake178: ; BUG: wrong order of operations
+                    if(_players[HUMAN_PLAYER_IDX].gold_reserve < item_price)
                     {
-                        item_price = (item_price / 2);  // "half price"
+                        OldGameBridge::RemoveItem(GUI_InHeroNaming);
                     }
-                    Set_Mouse_List(1, mouse_list_default);
-                    Merchant_Popup();
-                    Set_Mouse_List(1, mouse_list_hourglass);
+                    else
+                    {
+                        if(_players[HUMAN_PLAYER_IDX].charismatic > 0)
+                        {
+                            item_price = (item_price / 2);  // "half price"
+                        }
+                        Set_Mouse_List(1, mouse_list_default);
+                        Merchant_Popup();
+                        Set_Mouse_List(1, mouse_list_hourglass);
+                    }
                 }
             }
         }

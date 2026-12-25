@@ -1,12 +1,15 @@
 // What a person sees when mercenaries or a hero offer themselves: every picture, and gold, new units and the world afterwards, as the old code had it.
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include "OldGameBridge.h"
+#include "OldGameItems.h"
 #include "OldGameUnits.h"
 
 #include "MOM_DAT.h"
@@ -112,6 +115,29 @@ TEST(FHireWindows, SamePicturesAndWorldAsBefore)
         FOldGame::RestoreSnapshot();
     }
     CheckExpectedText("HireWindows", Text);
+}
+
+// The original offered what is in memory before the first item.
+TEST(FHireWindows, NoMerchantWhenThereIsNoRoomForHisItem)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    StartWorld();
+    while(OldGameBridge::MakeItemForMerchant() != ST_UNDEFINED)
+    {
+    }
+    // An item for nothing before the first one, which would be offered
+    std::vector<s_ITEM> Items(NUM_ITEMS + 1);
+    std::copy_n(_ITEMS, NUM_ITEMS, Items.begin() + 1);
+    const s_ITEM * const Table = std::exchange(_ITEMS, &Items[1]);
+    _turn = 100;
+    DBG_trigger_offer_item = ST_TRUE;
+    Set_Random_Seed(4711);
+    Set_Stack_Garbage_Seed(FindHarmlessGarbage());
+
+    EXPECT_EQ(FOldGame::UseWindows([] { Determine_Offer(); }, {}), "");
+    _ITEMS = Table;
+    EXPECT_EQ(DBG_trigger_offer_item, ST_FALSE);
+    EXPECT_EQ(_players[Person].gold_reserve, 9999);
 }
 
 // The window for the name loaded its background in every frame, until the memory was used up.
