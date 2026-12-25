@@ -70,7 +70,8 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | # | Task | Done when |
 |---|---|---|
 | 8c | **Towns: the windows with the details** of food, production, gold, power and research | the five `City_..._Breakdown` functions and what only they use are gone, and the pictures are the same |
-| 9 | **Towns: production** | what can be built, costs, buying, selling and the queue come from the module, the old functions are gone |
+| 9 | **Towns: production.** What a product costs (may come with 8c), what can be built, the queue | `City_Can_Produce`, the functions of `CityQueue.cpp` and those for the costs ask the module or are gone |
+| 9b | **Towns: buying and selling**, and farmers. First record a full garrison, right clicks and the window of a new outpost | `Player_City_Buy_Production`, `City_Sell_Building` and `City_Remove_Building` are gone |
 | 10 | **Towns: the turn** | growth, outposts and finished products come from the module, `Apply_City_Changes` keeps only the enchantments |
 | 11 | **Towns: founding, conquering, destroying** | `Create_Outpost`, `Change_City_Ownership`, `Destroy_City` and `Apply_Damage_To_City` keep only what is not about the town |
 | 12 | **Battle part 1: finish and merge.** Unit tests, mistakes on purpose, speed | the "done when" of its `CLAUDE.md`, and `module/battle` is in `modules` |
