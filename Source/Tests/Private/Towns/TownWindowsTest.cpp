@@ -280,9 +280,18 @@ std::string PlayVisit(const FVisit & Visit, const std::function<void()> & ShowWi
     return Text;
 }
 
+// Original bug: City_Race_Can_Unlock_Building() looks up what "no building" requires, -1, in front of an array on the stack.
+// If a 0 happens to be there, the production window does not show what a building allows. It depends on the compiler, so it is avoided here.
+void AvoidGarbage()
+{
+    bldg_data_table[ToIndex(EBuilding::None)].reqd_bldg_1 = ToIndex(EBuilding::None);
+    bldg_data_table[ToIndex(EBuilding::None)].reqd_bldg_2 = ToIndex(EBuilding::None);
+}
+
 void CheckVisits(const std::string & ExpectedName, const std::vector<FVisit> & Visits, const std::function<void()> & ShowWindow = City_Screen)
 {
     FOldGame::StartNewWorld(Seed);
+    AvoidGarbage();
     for(int Turn = 0; Turn < 3; Turn++)
     {
         FOldGame::PlayTurn();
