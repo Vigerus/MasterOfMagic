@@ -130,6 +130,7 @@ int CalculatePower(const FTown & Town, const FTownFacts & Facts)
         return 0;
     }
     const int Religion = CalculatePowerOfReligion(Town, Facts);
+    // Probably a mistake of ReMoM: the building table of the game (BUILDDAT.LBX) and the window with the details have the Alchemists' Guild here.
     const int GuildPower = (Town.Has(EBuilding::AnimistsGuild) ? 3 : 0) + (Town.Has(EBuilding::WizardsGuild) ? 3 : 0);
     int Power = Religion + GuildPower + CalculatePowerOfPeople(Town) + CalculatePowerOfCapital(Town, Facts) + Facts.Land.GetPower(GetMiners(Town));
 

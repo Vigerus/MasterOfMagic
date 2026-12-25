@@ -215,7 +215,7 @@ FTownDetails ListPower(const FTown & Town, const FTownFacts & Facts)
     ListPowerOfLand(Town, Facts, Lines);
     Lines[PowerLine::Fortress] = CalculatePowerOfCapital(Town, Facts);
     Lines[PowerLine::People] = CalculatePowerOfPeople(Town);
-    // Original bug: the town gets this for its Animists' Guild.
+    // The town gets this for its Animists' Guild, see CalculatePower().
     Lines[PowerLine::AlchemistsGuild] = Town.Has(EBuilding::AlchemistsGuild) ? 3 : 0;
     Lines[PowerLine::WizardsGuild] = Town.Has(EBuilding::WizardsGuild) ? 3 : 0;
     return Lines;
