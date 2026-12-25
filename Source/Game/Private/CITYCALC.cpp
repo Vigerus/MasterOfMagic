@@ -247,7 +247,7 @@ int16_t Player_Armies_And_Enchantments_Mana_Upkeep(int16_t player_idx)
 int16_t Player_City_Enchantments_Upkeep(int16_t city_idx, int16_t player_idx)
 {
     int16_t mana_upkeep;
-    int8_t * city_enchantments;
+    const TOldTownField<int8_t> * city_enchantments;
     int16_t itr_city_enchantments;
 
     mana_upkeep = 0;

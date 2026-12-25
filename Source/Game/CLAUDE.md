@@ -38,6 +38,13 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - `_units` is read-only. `AddUnitSlot()` makes a unit of the slot behind the last one, which can be filled freely before. `DropLastUnitSlot()` and `RemoveUnitSlot()` take units away.
 - After writing past the fields (`memcpy`, `fread`, `Refresh()`, `_units_writable`) call `TakeOverGame()`.
 
+`_CITIES`, `_city_queues` and `_FORTRESSES` are prepared to become windows onto Towns, but **nobody listens yet**: `OnOldTownChanged()` is empty.
+
+- Their fields are `TOldTownField` and `TOldTownText`, and notice every write. The padding and `road_connections`, which belongs to World, stay raw.
+- A name is filled in a local text first, then `Set()`. A bit in `contacts` is set in a copy, which is then written back.
+- `_cities` is read-only. `AddTownSlot()` makes a town of the slot behind the last one, which can be filled freely before. `RemoveTownSlot()` takes one away, with its queue.
+- Only loading and starting a game write past the fields and to `_cities_writable`.
+
 `OldGameBridge::CreateSession()` gives the session the modules that are still old code (`FOldModules` in Session), so a connected module can use them. When another module is connected, it goes out of there.
 
 The windows of a person are in `OldGameLairs.cpp`: `FPersonAtTheScreen` answers `IPlayerDecisions`, `ShowEvent()` shows events at once.

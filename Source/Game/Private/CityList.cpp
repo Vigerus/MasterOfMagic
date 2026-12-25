@@ -585,7 +585,7 @@ void CityList_Screen_Draw(void)
         }
 
         // TODO  Print_Far()
-        Print(31, (27 + (14 * itr_list_item_count)), _CITIES[city_idx].name);
+        Print(31, (27 + (14 * itr_list_item_count)), _CITIES[city_idx].name.AsOldText());
         Print(87, (27 + (14 * itr_list_item_count)), *_race_type_table[_CITIES[city_idx].race].name);
         Print_Integer_Right(148, (27 + (14 * itr_list_item_count)), _CITIES[city_idx].population);
         Print_Integer_Right(168, (27 + (14 * itr_list_item_count)), (_CITIES[city_idx].gold_units - _CITIES[city_idx].building_maintenance));

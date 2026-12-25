@@ -1474,7 +1474,7 @@ int16_t Combat_Screen(int16_t combat_attacker_player_idx, int16_t combat_defende
     _page_flip_effect = pfe_Default;
     if(_combat_environ == cnv_Enemy_City)
     {
-        String_Copy_Far(_combat_city_name, _CITIES[_combat_environ_idx].name);
+        String_Copy_Far(_combat_city_name, _CITIES[_combat_environ_idx].name.AsOldText());
     }
     Allocate_Combat_Base_Blocks();
     Combat_Screen_Load_Resources();  /* calls Allocate_Combat_Near_Buffers() */
@@ -17052,7 +17052,7 @@ int16_t Combat_Results_Scroll_Text(void)
         } break;
         case csmt_CityLost:
         {
-            String_Copy_Far(GUI_NearMsgString, _CITIES[_combat_environ_idx].name);
+            String_Copy_Far(GUI_NearMsgString, _CITIES[_combat_environ_idx].name.AsOldText());
             stu_strcat(GUI_NearMsgString, cnst_CityLost_Msg);  /* " has been conquered" */
             Print_Centered(160, (_scroll_text_top + 25), GUI_NearMsgString);
         } break;
@@ -17067,14 +17067,14 @@ int16_t Combat_Results_Scroll_Text(void)
     if(_active_battle_unit == 668)  /* ; 668 - rampage, created ruins */
     {
         Set_Font_Colors_15(1, &colors2[0]);
-        String_Copy_Far(message, _CITIES[_combat_environ_idx].name);
+        String_Copy_Far(message, _CITIES[_combat_environ_idx].name.AsOldText());
         stu_strcat(message, cnst_NewRuins_Msg);  /* " has been reduced to ruins" */
         Print_Paragraph(75, (_scroll_text_top + text_height), 175, message, 2);
         text_height += (Get_Paragraph_Max_Height(175, message) + 2);  /* OGBUG: passes 3rd argument */
     }
     if(_active_battle_unit == 667)  /* ; 667 - raiders won (city neutral) */
     {
-        String_Copy_Far(message, _CITIES[_combat_environ_idx].name);
+        String_Copy_Far(message, _CITIES[_combat_environ_idx].name.AsOldText());
         stu_strcat(message, cnst_CityRaided_Msg);  /* " has fallen to raiders" */
         Print_Paragraph(75, (_scroll_text_top + text_height), 175, message, 2);
         text_height += (Get_Paragraph_Max_Height(175, message) + 2);  /* OGBUG: passes 3rd argument */
@@ -22100,12 +22100,12 @@ void Build_Battlefield(int16_t wx, int16_t wy, int16_t wp)
                     city_has_stone_walls = ST_FALSE;
                 }
             }
-            enchantments_ptr1 = &_CITIES[itr].enchantments[0];
+            const TOldTownField<int8_t> * town_enchantments = &_CITIES[itr].enchantments[0];
             enchantments_ptr2 = &battlefield->city_enchantments[0];
-            while(enchantments_ptr1 <= (int8_t *)&_CITIES[itr].enchantments[ToIndex(ECityEnchantment::Nightshade)])
+            while(town_enchantments <= &_CITIES[itr].enchantments[ToIndex(ECityEnchantment::Nightshade)])
             {
-                *enchantments_ptr2 = *enchantments_ptr1;
-                enchantments_ptr1++;
+                *enchantments_ptr2 = *town_enchantments;
+                town_enchantments++;
                 enchantments_ptr2++;
             }
         }

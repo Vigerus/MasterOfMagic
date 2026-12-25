@@ -67,7 +67,7 @@ FOldState::FOldState() : Seed(Get_Random_Seed())
     Copy(movement_mode_cost_maps, NUM_PLANES * sizeof(s_MOVE_MODE_COST_MAPS));
     Copy(events_table, sizeof(*events_table));
     Copy(&_units_writable, sizeof(_units_writable));
-    Copy(&_cities, sizeof(_cities));
+    Copy(&_cities_writable, sizeof(_cities_writable));
     Copy(&_difficulty, sizeof(_difficulty));
     Copy(&grand_vizier, sizeof(grand_vizier));
 }
@@ -411,8 +411,8 @@ void FOldWorldTest::FillGarrisons()
         {
             Unit.wx = City.wx;
             Unit.wy = City.wy;
-            Unit.wp = Maybe(95) ? City.wp : static_cast<int8_t>(1 - City.wp);
-            Unit.owner_idx = Maybe(95) ? City.owner_idx : Unit.owner_idx;
+            Unit.wp = Maybe(95) ? static_cast<int>(City.wp) : (1 - City.wp);
+            Unit.owner_idx = Maybe(95) ? static_cast<int>(City.owner_idx) : static_cast<int>(Unit.owner_idx);
         }
         Unit.in_tower = Maybe(5) ? ST_TRUE : ST_FALSE;
     }

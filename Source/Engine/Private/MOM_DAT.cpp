@@ -2959,7 +2959,8 @@ const int16_t & _units = _units_writable;
 /*
 *always* use itr_cities
 */
-int16_t _cities;
+int16_t _cities_writable;
+const int16_t & _cities = _cities_writable;
 int16_t _difficulty;                        /* enum e_Difficulty {Intro, Easy, Normal, Hard, Impossible} */
 int16_t _magic;                             /* enum e_MagicLevel {None, Low, Medium, High} */
 int16_t _landsize;                          /* enum e_LandSize {Tiny, Small, Medium, Large, Huge} */

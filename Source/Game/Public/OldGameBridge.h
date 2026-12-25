@@ -70,6 +70,8 @@ void WriteItems(const std::vector<FItem> & Items);
 // _CITIES with their queues, and _FORTRESSES. Writing sets the number of towns, but not the roads between them.
 std::vector<FTown> ReadTowns();
 void WriteTowns(const std::vector<FTown> & Towns);
+void AddTownSlot();                 // makes a town of the slot behind the last one, which is filled before
+void RemoveTownSlot(int Slot);      // the slots behind it move up, with their queues
 std::vector<FCapital> ReadCapitals();       // one for each wizard, FCapital::bHasFortress says whether it stands
 const ITownMap & GetTownMap();
 FTownInput ReadTownInput(const FOverlandEnchantmentSet & Enchantments);     // keeps a reference to the enchantments

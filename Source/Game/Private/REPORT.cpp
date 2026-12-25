@@ -862,7 +862,7 @@ void Chancellor_Screen_Scroll_Draw(int16_t flag)
 
             x = Clipped_Print(70, (_scroll_start_x + _scroll_text_top + y_add), str_Plague);
 
-            Clipped_Print_Far(x, (_scroll_start_x + _scroll_text_top + y_add), _CITIES[events_table->Plague_Data].name);
+            Clipped_Print_Far(x, (_scroll_start_x + _scroll_text_top + y_add), _CITIES[events_table->Plague_Data].name.AsOldText());
 
             y_add += 7;
         }
@@ -877,7 +877,7 @@ void Chancellor_Screen_Scroll_Draw(int16_t flag)
 
             x = Clipped_Print(70, (_scroll_start_x + _scroll_text_top + y_add), aPopulationBoom);
 
-            Clipped_Print_Far(x, (_scroll_start_x + _scroll_text_top + y_add), _CITIES[events_table->Population_Boom_Data].name);
+            Clipped_Print_Far(x, (_scroll_start_x + _scroll_text_top + y_add), _CITIES[events_table->Population_Boom_Data].name.AsOldText());
 
             y_add += 7;
         }
@@ -1031,7 +1031,7 @@ void Chancellor_Screen_Scroll_Draw(int16_t flag)
 
                 stu_strcat(GUI_NearMsgString, aIn);
 
-                String_Copy_Far(temp_string, _CITIES[MSG_UnitKilled_Array[itr].City].name);
+                String_Copy_Far(temp_string, _CITIES[MSG_UnitKilled_Array[itr].City].name.AsOldText());
 
                 stu_strcat(GUI_NearMsgString, temp_string);
 
@@ -1063,7 +1063,7 @@ void Chancellor_Screen_Scroll_Draw(int16_t flag)
         for(itr = 0; MSG_CityGrowth_Count > itr; itr++)
         {
 
-            next_x = Clipped_Print_Far(70, (_scroll_start_x + _scroll_text_top + y_add), _CITIES[MSG_CityGrowth_Array[itr]].name);
+            next_x = Clipped_Print_Far(70, (_scroll_start_x + _scroll_text_top + y_add), _CITIES[MSG_CityGrowth_Array[itr]].name.AsOldText());
 
             next_x = Clipped_Print((next_x + 1), (_scroll_start_x + _scroll_text_top + y_add), aHasGrownToAPop);
 
@@ -1092,7 +1092,7 @@ void Chancellor_Screen_Scroll_Draw(int16_t flag)
         for(itr = 0; MSG_CityDeath_Count > itr; itr++)
         {
 
-            next_x = Clipped_Print_Far(70, (_scroll_start_x + _scroll_text_top + y_add), _CITIES[MSG_CityDeath_Array[itr]].name);
+            next_x = Clipped_Print_Far(70, (_scroll_start_x + _scroll_text_top + y_add), _CITIES[MSG_CityDeath_Array[itr]].name.AsOldText());
 
             next_x = Clipped_Print((next_x + 1), (_scroll_start_x + _scroll_text_top + y_add), aNowHasAPopulat);
 
@@ -1121,7 +1121,7 @@ void Chancellor_Screen_Scroll_Draw(int16_t flag)
         for(itr = 0; MSG_BldLost_Count > itr; itr++)
         {
 
-            next_x = Clipped_Print_Far(70, (_scroll_start_x + _scroll_text_top + y_add), _CITIES[MSG_BldLost_Array[itr].city_idx].name);
+            next_x = Clipped_Print_Far(70, (_scroll_start_x + _scroll_text_top + y_add), _CITIES[MSG_BldLost_Array[itr].city_idx].name.AsOldText());
 
             next_x = Clipped_Print((next_x + 1), (_scroll_start_x + _scroll_text_top + y_add), aHasLostIts);
 
@@ -1178,7 +1178,7 @@ void Chancellor_Screen_Scroll_Draw(int16_t flag)
         {
 
             // next_x = Clipped_Print((next_x + 1), (_scroll_start_x + _scroll_text_top + y_add), _CITIES[MSG_CEsLost_Array[itr]].name);
-            /* CLAUDE */ /* REBUG */ next_x = Clipped_Print_Far(70, (_scroll_start_x + _scroll_text_top + y_add), _CITIES[MSG_CEsLost_Array[itr]].name);  /* asm: mov ax, 70 / push ax / call Clipped_Print_Far */  /* OGBUG: dead store -- next_x is not read again */
+            /* CLAUDE */ /* REBUG */ next_x = Clipped_Print_Far(70, (_scroll_start_x + _scroll_text_top + y_add), _CITIES[MSG_CEsLost_Array[itr]].name.AsOldText());  /* asm: mov ax, 70 / push ax / call Clipped_Print_Far */  /* OGBUG: dead store -- next_x is not read again */
             
             y_add += 7;
 

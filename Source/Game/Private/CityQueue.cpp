@@ -140,7 +140,7 @@ void City_Queue_Remove(struct s_CITY_QUEUE * queue, int16_t queue_idx)
 
 void City_Queue_Toggle_Last(struct s_CITY_QUEUE * queue)
 {
-    int16_t * last = &queue->products[(queue->count - 1)];
+    TOldTownField<int16_t> * last = &queue->products[(queue->count - 1)];
 
     if(*last == ToIndex(EBuilding::TradeGoods))
     {

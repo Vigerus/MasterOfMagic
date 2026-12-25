@@ -69,7 +69,6 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 
 | # | Task | Done when |
 |---|---|---|
-| 7b | **Towns: windows.** The fields of `_CITIES`, `_city_queues` and `_FORTRESSES` get types that notice every write, `_cities` can only be changed by the bridge. Nobody listens yet | the game is the same, no old code writes past the types |
 | 7c | **Towns: connect** | the module owns the towns, the three tables are windows, checked in every recorded game |
 | 8 | **Towns: numbers and unrest** | `Do_City_Calculations`, `City_Rebel_Count`, `Player_Resource_Income_Total` and what only they use are gone |
 | 9 | **Towns: production** | what can be built, costs, buying, selling and the queue come from the module, the old functions are gone |
@@ -80,7 +79,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | 14 | **Battle: damage and attacks** | the same for resistance, defense, damage of spells, healing and attacks. The old code only draws |
 | 15 | **Units: no dead slots.** Waits for 14, because a battle keeps the slots of its units until the end, and loops of the computer players kill while they count up | a dead unit leaves `_UNITS` at once, `Delete_Dead_Units` is gone |
 
-**Decided for Towns** (tasks 7b to 11)
+**Decided for Towns** (tasks 7c to 11)
 
 - A town that is too full: `Grow` calls `HasNoRoom` with the unit that has to go, and the caller moves or removes it. Until World knows the land around, that caller is the old `Evict_Weakest_Unit`.
 - `SetLeader` has to follow the game: `PersonWithVizier` when the Grand Vizier is turned on, `Computer` for the computer players.

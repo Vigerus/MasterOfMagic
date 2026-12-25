@@ -1737,9 +1737,9 @@ void Change_Home_City_Name_Popup(int16_t city_idx)
 
     Copy_Off_To_Back();
 
-    Random_City_Name_By_Race(_CITIES[city_idx].race, _CITIES[city_idx].name);
+    Random_City_Name_By_Race(_CITIES[city_idx].race, Text);
 
-    stu_strcpy(Text, _CITIES[city_idx].name);
+    _CITIES[city_idx].name.Set(Text);
 
     stu_strcpy(default_cityname, Text);
 
@@ -1760,7 +1760,7 @@ void Change_Home_City_Name_Popup(int16_t city_idx)
         stu_strcpy(Text, default_cityname);
     }
 
-    stu_strcpy(_CITIES[city_idx].name, Text);
+    _CITIES[city_idx].name.Set(Text);
 
     _page_flip_effect = pfe_Dissolve;
 

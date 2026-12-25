@@ -42,7 +42,7 @@ TEST_F(FOldGameBridgeTownsTest, KeepsTheTowns)
     for(size_t Slot = 0; Slot < Towns.size(); Slot++)
     {
         s_CITY After = _CITIES[Slot];
-        std::memcpy(After.name, Before[Slot].name, sizeof(After.name));     // what is behind the end of the name means nothing
+        After.name = Before[Slot].name;     // what is behind the end of the name means nothing
         // In a new world these two have what was in memory: the flag is any number, the contacts have bits of players that do not exist.
         After.sold_building = Before[Slot].sold_building;
         After.contacts = Before[Slot].contacts;
@@ -64,7 +64,7 @@ TEST_F(FOldGameBridgeTownsTest, KnowsTheCapitalsAlsoWithoutAFortress)
     for(size_t Player = 0; Player < Capitals.size(); Player++)
     {
         const s_FORTRESS & Old = _FORTRESSES[Player];
-        const FMapPosition Position{{Old.wx, Old.wy}, static_cast<EPlane>(Old.wp)};
+        const FMapPosition Position{{Old.wx, Old.wy}, static_cast<EPlane>(static_cast<int>(Old.wp))};
         const FCapital Expected{OldGameBridge::ToWizardId(static_cast<int>(Player)), Position, static_cast<ERace>(_players[Player].capital_race), Player != 1};
         EXPECT_EQ(Capitals[Player], Expected) << "player " << Player;
     }

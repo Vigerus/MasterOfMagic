@@ -1,4 +1,5 @@
-// Deprecated. A field of an old table that belongs to a new module now: of s_WIZARD to Wizards, of s_UNIT to Units.
+// Deprecated. A field of an old table that belongs to a new module now: of s_WIZARD to Wizards, of s_UNIT to Units,
+// of s_CITY, s_CITY_QUEUE and s_FORTRESS to Towns.
 //
 // The old code reads and writes it as before, but it is only a window: writing goes to the module at once, and OldGameBridge copies back what
 // the module changes. It has the size of T, so saves stay the same. Goes away when the old code uses the modules.
@@ -10,6 +11,8 @@
 void OnOldWizardChanged(const void * Field);
 // The same for a unit in _UNITS, or a hero in _players
 void OnOldUnitChanged(const void * Field);
+// The same for a town in _CITIES, its queue in _city_queues, or a fortress in _FORTRESSES
+void OnOldTownChanged(const void * Field);
 
 template<typename T, void (*OnChanged)(const void *)>
 class TOldField
@@ -56,12 +59,23 @@ template<typename T>
 using TOldWizardField = TOldField<T, OnOldWizardChanged>;
 template<typename T>
 using TOldUnitField = TOldField<T, OnOldUnitChanged>;
+template<typename T>
+using TOldTownField = TOldField<T, OnOldTownChanged>;
 
-// A text of a unit. Reading it is as with the array that it was.
-template<int TSize>
-class TOldUnitText
+// A text of a unit or a town. Reading it is as with the array that it was.
+template<int TSize, void (*OnChanged)(const void *)>
+class TOldText
 {
 public:
+    TOldText() = default;
+    TOldText(const TOldText & Other) = default;
+
+    TOldText & operator=(const TOldText & Other)
+    {
+        SetBytes(Other.Value);
+        return *this;
+    }
+
     operator const char *() const { return Value; }
     // For old functions that only print it but take no const. Never write through it.
     char * AsOldText() const { return const_cast<char *>(Value); }
@@ -69,7 +83,7 @@ public:
     void Set(const char * Text)
     {
         Refresh(Text);
-        OnOldUnitChanged(this);
+        OnChanged(this);
     }
 
     // All bytes, also those behind the end of the text
@@ -79,7 +93,7 @@ public:
         {
             Value[Index] = Bytes[Index];
         }
-        OnOldUnitChanged(this);
+        OnChanged(this);
     }
 
     // Only for OldGameBridge. What is behind the end of the text stays.
@@ -96,5 +110,10 @@ public:
 private:
     char Value[TSize];
 };
+
+template<int TSize>
+using TOldUnitText = TOldText<TSize, OnOldUnitChanged>;
+template<int TSize>
+using TOldTownText = TOldText<TSize, OnOldTownChanged>;
 
 #endif // ENGINE_OLD_FIELD_H

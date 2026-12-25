@@ -439,7 +439,7 @@ void Load_SAVE_GAM(int16_t save_gam_idx)
     stu_fread(&_landsize, 1, 2, file_pointer);
     stu_fread(&_magic, 1, 2, file_pointer);
     stu_fread(&_difficulty, 1, 2, file_pointer);
-    stu_fread(&_cities, 1, 2, file_pointer);
+    stu_fread(&_cities_writable, 1, 2, file_pointer);
     stu_fread(&_units_writable, 1, 2, file_pointer);
     stu_fread(&_turn, 1, 2, file_pointer);
     stu_fread(&_unit, 1, 2, file_pointer);
@@ -499,6 +499,7 @@ void Load_SAVE_GAM(int16_t save_gam_idx)
     file_pointer_position = stu_ftell(file_pointer);
     assert(file_pointer_position == 26104);
 
+    /* past the types of _FORTRESSES, _CITIES and _city_queues: every caller goes on to TakeOverGame() */
     stu_fread(_FORTRESSES, NUM_FORTRESSES, 4, file_pointer);
     // stu_fread(_FORTRESSES, FORTRESS_COUNT_MAX, sizeof(struct s_FORTRESS), file_pointer);
 

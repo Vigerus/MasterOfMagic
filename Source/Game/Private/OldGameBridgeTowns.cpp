@@ -15,7 +15,6 @@
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
 #include "MOX_DEF.h"
-#include "stu_compat.h"
 #include "Util.h"
 
 #include "CITYCALC.h"
@@ -23,6 +22,9 @@
 #include "Terrain.h"
 #include "UNITTYPE.h"
 
+static_assert(sizeof(s_CITY) == 114);
+static_assert(sizeof(s_CITY_QUEUE) == 28);
+static_assert(sizeof(s_FORTRESS) == 4);
 static_assert(ToIndex(ECityEnchantment::Nightshade) == NUM_CITY_ENCHANTMENTS - 1);
 
 namespace
@@ -101,7 +103,7 @@ FTown ReadTown(int Slot)
     FTown Town;
     Town.Id = ToTownId(Slot);
     Town.Name = std::string(Old.name, strnlen(Old.name, LEN_CITY_NAME));
-    Town.Race = static_cast<ERace>(Old.race);
+    Town.Race = static_cast<ERace>(static_cast<int>(Old.race));
     Town.Position = MakePosition(Old.wx, Old.wy, Old.wp);
     Town.Owner = ToWizardId(Old.owner_idx);
     Town.Population = Old.population;
@@ -134,8 +136,9 @@ FTown ReadTown(int Slot)
 void WriteTown(const FTown & Town, int Slot)
 {
     s_CITY & Old = _CITIES[Slot];
-    std::memset(Old.name, 0, sizeof(Old.name));
-    stu_strcpy(Old.name, Town.Name.substr(0, sizeof(Old.name) - 1).c_str());
+    char Name[LEN_CITY_NAME] = {};
+    std::copy_n(Town.Name.begin(), std::min(Town.Name.size(), std::size(Name) - 1), std::begin(Name));
+    Old.name.SetBytes(Name);
     Old.race = static_cast<int8_t>(ToIndex(Town.Race));
     Old.wx = static_cast<int8_t>(Town.Position.Square.X);
     Old.wy = static_cast<int8_t>(Town.Position.Square.Y);
@@ -163,11 +166,12 @@ void WriteTown(const FTown & Town, int Slot)
     Old.building_maintenance = static_cast<uint8_t>(Town.Output.Upkeep);
     Old.research_units = static_cast<uint8_t>(Town.Output.Research);
     Old.mana_units = static_cast<uint8_t>(Town.Output.Power);
-    Old.contacts = 0;
+    uint8_t Contacts = 0;
     for(const FWizardId Wizard : Town.KnownBy)
     {
-        Set_Bit_Field(ToShortIndex(Wizard), &Old.contacts);
+        Set_Bit_Field(ToShortIndex(Wizard), &Contacts);
     }
+    Old.contacts = Contacts;
 }
 
 
@@ -299,11 +303,28 @@ std::vector<FTown> OldGameBridge::ReadTowns()
 void OldGameBridge::WriteTowns(const std::vector<FTown> & Towns)
 {
     assert(Towns.size() <= MAX_CITY_COUNT);
-    _cities = static_cast<int16_t>(Towns.size());
+    _cities_writable = static_cast<int16_t>(Towns.size());
     for(size_t Slot = 0; Slot < Towns.size(); Slot++)
     {
         WriteTown(Towns[Slot], static_cast<int>(Slot));
     }
+}
+
+
+void OldGameBridge::AddTownSlot()
+{
+    assert(_cities < NUM_CITIES);
+    _cities_writable++;
+}
+
+
+void OldGameBridge::RemoveTownSlot(int Slot)
+{
+    assert((Slot >= 0) && (Slot < _cities));
+    const size_t Behind = static_cast<size_t>(_cities - 1 - Slot);
+    std::memmove(static_cast<void *>(_CITIES + Slot), _CITIES + Slot + 1, Behind * sizeof(s_CITY));
+    std::memmove(static_cast<void *>(_city_queues + Slot), _city_queues + Slot + 1, Behind * sizeof(s_CITY_QUEUE));
+    _cities_writable--;
 }
 
 
@@ -350,4 +371,10 @@ FTownBonus OldGameBridge::ReadTownBonus(FWizardId Wizard)
     }
     const s_DIFFICULTY_MODIFIERS & Old = difficulty_modifiers_table[_difficulty];
     return FTownBonus{Old.population_growth, Old.food, Old.production, Old.gold, Old.maintenance, Old.research, Old.mana};
+}
+
+
+// Nobody listens yet. Towns will, when it is connected.
+void OnOldTownChanged(const void *)
+{
 }

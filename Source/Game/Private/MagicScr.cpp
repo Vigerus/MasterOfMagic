@@ -1242,7 +1242,7 @@ void Magic_Screen_Draw(void)
     else
     {
         // TODO  Print_Far()
-        Print(156, 193, _CITIES[human_player_summoning_circle_city_idx].name);
+        Print(156, 193, _CITIES[human_player_summoning_circle_city_idx].name.AsOldText());
     }
 
     /*

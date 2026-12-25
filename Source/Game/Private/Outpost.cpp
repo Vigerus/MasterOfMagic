@@ -155,7 +155,9 @@ int16_t Create_Outpost(int16_t outpost_wx, int16_t outpost_wy, int16_t outpost_w
             }
             else
             {
-                Random_City_Name_By_Race(_CITIES[city_idx].race, _CITIES[city_idx].name);
+                char city_name[LEN_CITY_NAME] = {};
+                Random_City_Name_By_Race(_CITIES[city_idx].race, city_name);
+                _CITIES[city_idx].name.Set(city_name);
             }
 
             for(itr_players = 0; itr_players < _num_players; itr_players++)
@@ -168,7 +170,9 @@ int16_t Create_Outpost(int16_t outpost_wx, int16_t outpost_wy, int16_t outpost_w
                     }
                     else
                     {
-                        Set_Bit_Field(itr_players, &_CITIES[city_idx].contacts);
+                        uint8_t contacts = _CITIES[city_idx].contacts;
+                        Set_Bit_Field(itr_players, &contacts);
+                        _CITIES[city_idx].contacts = contacts;
                     }
                 }
             }
@@ -639,9 +643,9 @@ void Change_City_Name_Popup(int16_t city_idx, int16_t player_idx)
 
     Set_Mouse_List(1, mouse_list_default);
 
-    Random_City_Name_By_Race(_CITIES[city_idx].race, _CITIES[city_idx].name);
+    Random_City_Name_By_Race(_CITIES[city_idx].race, city_name);
 
-    stu_strcpy(city_name, _CITIES[city_idx].name);
+    _CITIES[city_idx].name.Set(city_name);
 
     stu_strcpy(default_city_name, city_name);
 
@@ -666,7 +670,7 @@ void Change_City_Name_Popup(int16_t city_idx, int16_t player_idx)
         stu_strcpy(city_name, default_city_name);
     }
 
-    stu_strcpy(_CITIES[city_idx].name, city_name);
+    _CITIES[city_idx].name.Set(city_name);
 
     Deactivate_Auto_Function();
 
@@ -803,7 +807,9 @@ void Cast_Awareness(int16_t player_idx)
         else
         {
 
-            Set_Bit_Field(player_idx, &_CITIES[itr].contacts);
+            uint8_t contacts = _CITIES[itr].contacts;
+            Set_Bit_Field(player_idx, &contacts);
+            _CITIES[itr].contacts = contacts;
 
         }
 

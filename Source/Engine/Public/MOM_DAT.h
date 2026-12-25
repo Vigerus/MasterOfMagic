@@ -827,42 +827,42 @@ struct s_CITY_ENCHANTMENTS
 #pragma pack(2)
 struct s_CITY
 {
-    /* 00 */ char name[LEN_CITY_NAME];  // pointer  2-byte in 16-bit DOS  8-byte in 64-bit Windows
-    /* 0E */ int8_t race;   /* 1-byte, signed */
-    /* 0F */ int8_t wx;
-    /* 10 */ int8_t wy;
-    /* 11 */ int8_t wp;
-    /* 12 */ int8_t owner_idx;
-    /* 13 */ int8_t size;
-    /* 14 */ int8_t population;  // 1-byte, signed;  in Units of 1000 (1K)
-    /* 15 */ int8_t farmer_count;
-    /* 16 */ int8_t sold_building;  // {F/T} sold a building a this turn  // TODO  rename did_sell/just_sold_building
+    /* 00 */ TOldTownText<LEN_CITY_NAME> name;  // pointer  2-byte in 16-bit DOS  8-byte in 64-bit Windows
+    /* 0E */ TOldTownField<int8_t> race;   /* 1-byte, signed */
+    /* 0F */ TOldTownField<int8_t> wx;
+    /* 10 */ TOldTownField<int8_t> wy;
+    /* 11 */ TOldTownField<int8_t> wp;
+    /* 12 */ TOldTownField<int8_t> owner_idx;
+    /* 13 */ TOldTownField<int8_t> size;
+    /* 14 */ TOldTownField<int8_t> population;  // 1-byte, signed;  in Units of 1000 (1K)
+    /* 15 */ TOldTownField<int8_t> farmer_count;
+    /* 16 */ TOldTownField<int8_t> sold_building;  // {F/T} sold a building a this turn  // TODO  rename did_sell/just_sold_building
     /* 17 */ int8_t pad2B_17h;  /* 2-byte aligment padding */
-    /* 18 */ int16_t Pop_10s;   /* also used as 'House Count' */
-    /* 1A */ uint8_t contacts;  /* Bit-Field;  bit per player_idx {F,T} in-contact */
+    /* 18 */ TOldTownField<int16_t> Pop_10s;   /* also used as 'House Count' */
+    /* 1A */ TOldTownField<uint8_t> contacts;  /* Bit-Field;  bit per player_idx {F,T} in-contact */
     /* 1B */ int8_t pad2B_1Bh;  /* 2-byte aligment padding */
-    /* 1C */ int16_t construction;  /* ~== `product_idx`  < 100 building, >= 100 unit .. 0 is meaning? ... 99 max bldg, 256 - 1 - 99 = 156 max unit types? */
-    /* 1E */ int8_t bldg_cnt;
+    /* 1C */ TOldTownField<int16_t> construction;  /* ~== `product_idx`  < 100 building, >= 100 unit .. 0 is meaning? ... 99 max bldg, 256 - 1 - 99 = 156 max unit types? */
+    /* 1E */ TOldTownField<int8_t> bldg_cnt;
     /* 1F */ // struct s_CITY_BUILDINGS buildings;
-             int8_t bldg_status[NUM_BUILDINGS];  // ~ Building Status  ¿ {..., -1, 0, 1, 2, ...} ?  unbuilt, replaced, built, sold/destroyed
+             TOldTownField<int8_t> bldg_status[NUM_BUILDINGS];  // ~ Building Status  ¿ {..., -1, 0, 1, 2, ...} ?  unbuilt, replaced, built, sold/destroyed
     /* 43 */ // struct s_CITY_ENCHANTMENTS enchantments;
              // uint8_t enchantments[26];  /* ¿ 0 for NONE, (player_idx + 1) for which wizard has which spell on this city ? */
     /* 5C */ // int8_t Nightshade;  as seens in Player_City_Enchantments_Upkeep() for city_enchantment_upkeep_table
-             int8_t enchantments[NUM_CITY_ENCHANTMENTS];    /* 1-byte, signed */
+             TOldTownField<int8_t> enchantments[NUM_CITY_ENCHANTMENTS];    /* 1-byte, signed */
     // /* 5D */ int8_t production_units;
     /* CLAUDE */  /* REBUG */  /* asm: every load is mov al, [s_CITY.production_units] / mov ah, 0 and every byte compare is unsigned (jb / jbe / jnb) - an unsigned byte */
-    /* 5D */ uint8_t production_units;
-    /* 5E */ int16_t Prod_Accu;
-    /* 60 */ uint8_t gold_units;  // AKA Income
+    /* 5D */ TOldTownField<uint8_t> production_units;
+    /* 5E */ TOldTownField<int16_t> Prod_Accu;
+    /* 60 */ TOldTownField<uint8_t> gold_units;  // AKA Income
     // /* 61 */ int8_t building_maintenance;  // AKA Upkeep
     /* CLAUDE */  /* REBUG */  /* asm: every load is mov al, [s_CITY.building_maintenance] / mov ah, 0 and every byte compare is unsigned (jb / jbe / jnb) - an unsigned byte */
-    /* 61 */ uint8_t building_maintenance;  // AKA Upkeep
-    /* 62 */ uint8_t mana_units;             /* 1-byte, unsigned */
+    /* 61 */ TOldTownField<uint8_t> building_maintenance;  // AKA Upkeep
+    /* 62 */ TOldTownField<uint8_t> mana_units;             /* 1-byte, unsigned */
     // /* 63 */ int8_t research_units;
     // /* 64 */ int8_t food_units;
     /* CLAUDE */  /* REBUG */  /* asm: every load is mov al, [s_CITY.research_units / food_units] / mov ah, 0 and every byte compare is unsigned (jb / jbe / jnb) - an unsigned byte */
-    /* 63 */ uint8_t research_units;
-    /* 64 */ uint8_t food_units;
+    /* 63 */ TOldTownField<uint8_t> research_units;
+    /* 64 */ TOldTownField<uint8_t> food_units;
     /* 65 */ int8_t road_connections[13];  // Bit-Field; use Test_Bit_Field(); bit_idx is city_idx;
     /* 66 */ 
 };
@@ -1122,10 +1122,10 @@ struct s_TOWER
 #pragma pack(2)
 struct s_FORTRESS
 {
-    /* 00 */ int8_t wx;
-    /* 01 */ int8_t wy;
-    /* 02 */ int8_t wp;
-    /* 03 */ int8_t active;  /* When is this ST_FALSE? */
+    /* 00 */ TOldTownField<int8_t> wx;
+    /* 01 */ TOldTownField<int8_t> wy;
+    /* 02 */ TOldTownField<int8_t> wp;
+    /* 03 */ TOldTownField<int8_t> active;  /* When is this ST_FALSE? */
     /* 04 */
 };
 #pragma pack(pop)
@@ -3143,8 +3143,8 @@ extern struct s_CITY * _CITIES;
 
 struct s_CITY_QUEUE
 {
-    int16_t count;
-    int16_t products[CITY_QUEUE_SIZE];
+    TOldTownField<int16_t> count;
+    TOldTownField<int16_t> products[CITY_QUEUE_SIZE];
 };
 
 extern struct s_CITY_QUEUE _city_queues[NUM_CITIES];
@@ -3294,7 +3294,9 @@ extern int16_t _turn;
 extern const int16_t & _units;
 // Only for new games, loading and OldGameBridge
 extern int16_t _units_writable;
-extern int16_t _cities;
+extern const int16_t & _cities;
+// Only for new games, loading and OldGameBridge
+extern int16_t _cities_writable;
 extern int16_t _difficulty;
 extern int16_t _magic;
 extern int16_t _landsize;

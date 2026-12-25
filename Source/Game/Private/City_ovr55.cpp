@@ -55,6 +55,7 @@
 #include "stu_compat.h"
 
 #include "City_ovr55.h"
+#include "OldGameBridge.h"
 #include "OldGameWizards.h"
 
 
@@ -742,7 +743,7 @@ int16_t Init_Outpost(void)
     _CITIES[_cities].mana_units = 0;
     _CITIES[_cities].food_units = 0;
 
-    _cities++;
+    OldGameBridge::AddTownSlot();
 
     return ST_TRUE;
 
@@ -757,7 +758,7 @@ void Change_City_Ownership(int16_t city_idx, int16_t player_idx)
     int16_t city_count = 0;
     int16_t summon_city_idx = 0;
     int16_t fortress_city_idx = 0;
-    int8_t * city_enchantments = 0;
+    TOldTownField<int8_t> * city_enchantments = 0;
     int16_t city_owner_idx = 0;
     int16_t itr = 0;  // _DI_
 
@@ -929,12 +930,9 @@ void Destroy_City(int16_t city_idx)
     {
         if(itr_cities == city_idx)
         {
-            Delete_Structure(itr_cities, (uint8_t *)&_CITIES[0], (int16_t)sizeof(struct s_CITY), _cities);
-            Delete_Structure(itr_cities, (uint8_t *)&_city_queues[0], (int16_t)sizeof(struct s_CITY_QUEUE), _cities);
+            OldGameBridge::RemoveTownSlot(itr_cities);
 
             City_Delete_Building_Complete_Messages(city_idx);
-
-            _cities--;
 
             did_destroy_city = ST_TRUE;
 
@@ -1035,7 +1033,7 @@ void Print_City_Enchantment_List(int16_t start_x, int16_t start_y, int16_t * cit
 */
 void Turn_Off_City_Enchantment(int16_t city_idx, int16_t ench_idx)
 {
-    int8_t * echantments = 0;
+    TOldTownField<int8_t> * echantments = 0;
 
     echantments = &_CITIES[city_idx].enchantments[0];
 
@@ -1979,7 +1977,7 @@ void City_Screen_Draw_Production_Coins(int16_t city_idx)
 // drake178: ¿ ?
 void Build_City_Enchantment_List(int16_t city_idx, int16_t city_enchantment_list[], int16_t city_enchantment_owner_list[], int16_t * city_enchantment_list_count)
 {
-    int8_t * city_enchantments = 0;
+    const TOldTownField<int8_t> * city_enchantments = 0;
     int16_t city_owner_idx = 0;
     int16_t itr1_city_enchantment_count = 0;
     int16_t itr_city_enchantments = 0;  // _SI_
