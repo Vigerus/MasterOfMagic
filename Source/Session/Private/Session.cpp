@@ -38,7 +38,8 @@ public:
         , Heroes(CreateHeroes(Data.UnitTypes, Data.HeroTypes, *Wizards, Choose<IRandom>(OldModules.Random, Random)))
         , Units(CreateUnits(Data.UnitTypes, Choose(OldModules.Wizards, *Wizards), Choose(OldModules.Heroes, *Heroes), Choose(OldModules.Items, *Items),
             Choose<IRandom>(OldModules.Random, Random), Ids, Events))
-        , Towns(CreateTowns(Data.Towns, Data.UnitTypes, Settings, *Wizards, *Units, Random, Ids, Events))
+        , Towns(CreateTowns(Data.Towns, Data.UnitTypes, Settings, Choose(OldModules.Wizards, *Wizards), Choose(OldModules.Units, *Units),
+            Choose<IRandom>(OldModules.Random, Random), Ids, Events))
         , Diplomacy(CreateDiplomacy(*Wizards, Random))
         , Spells(CreateSpells(Data.Spells, *Wizards, Random))
         , Battles(CreateBattles(*Wizards, *Units, Random))
@@ -53,10 +54,12 @@ public:
     IItems & GetItems() override { return *Items; }
     IHeroes & GetHeroes() override { return *Heroes; }
     IUnits & GetUnits() override { return *Units; }
+    ITowns & GetTowns() override { return *Towns; }
     ILairs & GetLairs() override { return *Lairs; }
     const IMapPathfinder & GetMapPathfinder() const override { return *MapPathfinder; }
     const IBattlePathfinder & GetBattlePathfinder() const override { return *BattlePathfinder; }
     FGameEvents & GetEvents() override { return Events; }
+    void SetSettings(const FGameSettings & InSettings) override { Settings = InSettings; }
 
     void Serialize(FArchive & Archive) override
     {
@@ -74,7 +77,7 @@ public:
 private:
     FOldModules OldModules;
 
-    FGameSettings Settings;
+    FGameSettings Settings;     // Towns has a reference to it
     FRandom Random;
     FIdGenerator Ids;
     FGameEvents Events;

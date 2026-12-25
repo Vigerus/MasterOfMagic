@@ -11,10 +11,11 @@
 void OnOldWizardChanged(const void * Field);
 // The same for a unit in _UNITS, or a hero in _players
 void OnOldUnitChanged(const void * Field);
-// The same for a town in _CITIES, its queue in _city_queues, or a fortress in _FORTRESSES
+// The same for a town in _CITIES, its queue in _city_queues, a fortress in _FORTRESSES, or the capital_race of a wizard in _players
 void OnOldTownChanged(const void * Field);
 
-template<typename T, void (*OnChanged)(const void *)>
+// bSkipsSameValue: a value that is there already is not told again.
+template<typename T, void (*OnChanged)(const void *), bool bSkipsSameValue = false>
 class TOldField
 {
 public:
@@ -28,7 +29,15 @@ public:
     template<typename TNumber>
     TOldField & operator=(TNumber NewValue)
     {
-        Value = static_cast<T>(NewValue);
+        const T Converted = static_cast<T>(NewValue);
+        if constexpr(bSkipsSameValue)
+        {
+            if(Value == Converted)
+            {
+                return *this;
+            }
+        }
+        Value = Converted;
         OnChanged(this);
         return *this;
     }
@@ -59,8 +68,9 @@ template<typename T>
 using TOldWizardField = TOldField<T, OnOldWizardChanged>;
 template<typename T>
 using TOldUnitField = TOldField<T, OnOldUnitChanged>;
+// The old code writes towns very often, and mostly what is there already.
 template<typename T>
-using TOldTownField = TOldField<T, OnOldTownChanged>;
+using TOldTownField = TOldField<T, OnOldTownChanged, true>;
 
 // A text of a unit or a town. Reading it is as with the array that it was.
 template<int TSize, void (*OnChanged)(const void *)>

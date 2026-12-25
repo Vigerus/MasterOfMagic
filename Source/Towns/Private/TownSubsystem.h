@@ -59,10 +59,13 @@ public:
 
     std::vector<FCityId> GetUndecided(FWizardId Wizard) const override;
     void SetLeader(FWizardId Wizard, ETownLeader Leader) override;
+    ETownLeader GetLeader(FWizardId Wizard) const override;
     void SetBonus(FWizardId Wizard, const FTownBonus & Bonus) override;
 
     void TakeOver(std::vector<FTown> InTowns, std::vector<FCapital> InCapitals) override;
     void Overwrite(const FTown & Town) override;
+    FCityId Adopt(const FTown & Town) override;
+    void Forget(FCityId Town) override;
 
     void Serialize(FArchive & Archive) override;
 
@@ -107,7 +110,6 @@ private:
     int CalculateCost(const FTown & Town, const FProduct & Product, const FTownInput & Input) const;
     int CalculateCostLeft(const FTown & Town, const FTownInput & Input) const;
 
-    ETownLeader GetLeader(FWizardId Wizard) const;
     bool IsLedByComputer(const FTown & Town) const;
     void SynchronizeQueue(FTown & Town) const;
     void StartNextProduct(FTown & Town, const FTownInput & Input) const;

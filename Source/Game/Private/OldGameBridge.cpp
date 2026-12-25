@@ -290,6 +290,7 @@ void OldGameBridge::TakeOverGame()
 {
     if(Session != nullptr)
     {
+        Session->SetSettings(ReadSettings());
         Session->GetWizards().TakeOver(ReadWizards());
         TakeOverItems();
         Session->GetHeroes().Clear();
@@ -302,6 +303,7 @@ void OldGameBridge::TakeOverGame()
             }
         }
         TakeOverUnits();
+        TakeOverTowns();
         Session->GetLairs().TakeOver(ReadLairs());
     }
 }

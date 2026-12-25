@@ -153,7 +153,7 @@ void FTownSubsystem::AddKnownBy(FCityId Town, FWizardId Wizard)
     std::vector<FWizardId> & KnownBy = Change(Town).KnownBy;
     if(std::find(KnownBy.begin(), KnownBy.end(), Wizard) == KnownBy.end())
     {
-        KnownBy.push_back(Wizard);
+        KnownBy.insert(std::upper_bound(KnownBy.begin(), KnownBy.end(), Wizard), Wizard);
     }
 }
 
@@ -231,6 +231,20 @@ void FTownSubsystem::TakeOver(std::vector<FTown> InTowns, std::vector<FCapital> 
 void FTownSubsystem::Overwrite(const FTown & Town)
 {
     Change(Town.Id) = Town;
+}
+
+
+FCityId FTownSubsystem::Adopt(const FTown & Town)
+{
+    Towns.push_back(Town);
+    Towns.back().Id = Ids.Create<FCityId>();
+    return Towns.back().Id;
+}
+
+
+void FTownSubsystem::Forget(FCityId Town)
+{
+    std::erase_if(Towns, [Town](const FTown & Candidate) { return Candidate.Id == Town; });
 }
 
 

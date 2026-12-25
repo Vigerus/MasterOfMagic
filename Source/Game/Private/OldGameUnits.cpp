@@ -6,7 +6,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <functional>
 #include <iterator>
 #include <optional>
 #include <string>
@@ -216,17 +215,6 @@ void TellModule(int Slot)
     {
         Id = Module().Adopt(ReadUnit(Slot));
     }
-}
-
-template<typename T>
-std::optional<size_t> FindOffset(const void * Field, const T * Table, size_t Count)
-{
-    const std::less<const void *> IsBefore;
-    if((Table == nullptr) || IsBefore(Field, Table) || !IsBefore(Field, Table + Count))
-    {
-        return std::nullopt;
-    }
-    return static_cast<size_t>(static_cast<const char *>(Field) - reinterpret_cast<const char *>(Table));
 }
 
 // Random numbers are used up unit by unit, and the original goes by slots. The module can have another order.

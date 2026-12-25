@@ -62,14 +62,13 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 |---|---|
 | [Wizards](Source/Wizards/CLAUDE.md), [Pathfinding](Source/Pathfinding/CLAUDE.md), [World](Source/World/CLAUDE.md) (lairs) | connected |
 | [Units](Source/Units/CLAUDE.md) | connected: the module owns units, heroes, items and vaults, and the old tables are windows. Upkeep, food, fame, moves, hits, levels, how stacks move, training and healing between turns, new units, lost units, hiring heroes, mercenaries and Chaos Channels come from the module, the rest is still calculated by the old code |
-| [Towns](Source/Towns/CLAUDE.md) | in `modules` with all its tests, not connected. Connecting is next |
+| [Towns](Source/Towns/CLAUDE.md) | connected: owns `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race`, which are windows now. The rules still come from the old functions, tasks 8 to 11 replace them |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
 **The next tasks, in this order.** One is started when the one before is merged. The later ones may be cut again. For all of them: the tests pass with gcc and clang, the recorded games, the 40-turn games and the tactical battles are the same as before, no new warnings, documents up to date.
 
 | # | Task | Done when |
 |---|---|---|
-| 7c | **Towns: connect** | the module owns the towns, the three tables are windows, checked in every recorded game |
 | 8 | **Towns: numbers and unrest** | `Do_City_Calculations`, `City_Rebel_Count`, `Player_Resource_Income_Total` and what only they use are gone |
 | 9 | **Towns: production** | what can be built, costs, buying, selling and the queue come from the module, the old functions are gone |
 | 10 | **Towns: the turn** | growth, outposts and finished products come from the module, `Apply_City_Changes` keeps only the enchantments |
@@ -79,11 +78,12 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | 14 | **Battle: damage and attacks** | the same for resistance, defense, damage of spells, healing and attacks. The old code only draws |
 | 15 | **Units: no dead slots.** Waits for 14, because a battle keeps the slots of its units until the end, and loops of the computer players kill while they count up | a dead unit leaves `_UNITS` at once, `Delete_Dead_Units` is gone |
 
-**Decided for Towns** (tasks 7c to 11)
+**Decided for Towns** (tasks 8 to 11)
 
 - A town that is too full: `Grow` calls `HasNoRoom` with the unit that has to go, and the caller moves or removes it. Until World knows the land around, that caller is the old `Evict_Weakest_Unit`.
-- `SetLeader` has to follow the game: `PersonWithVizier` when the Grand Vizier is turned on, `Computer` for the computer players.
-- `FCapital::bHasFortress` has to follow `_FORTRESSES[].active`. The entry of a wizard without a fortress stays.
+- After every change through the module comes `RefreshTowns()`, before old code runs on.
+- The entry of a wizard without a fortress stays in the capitals.
+- The old functions change farmers when they are only asked. The module follows, but its own functions that only answer do not change the town.
 
 | Step | State |
 |---|---|

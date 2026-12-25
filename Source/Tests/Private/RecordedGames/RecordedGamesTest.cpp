@@ -36,6 +36,7 @@ TEST_P(FRecordedGame, SameWorldAsBefore)
         ASSERT_TRUE(OldGameBridge::AreHeroesInStep()) << "after turn " << Turn;
         ASSERT_TRUE(OldGameBridge::AreItemsInStep()) << "after turn " << Turn;
         ASSERT_TRUE(OldGameBridge::AreUnitsInStep()) << "after turn " << Turn;
+        ASSERT_TRUE(OldGameBridge::AreTownsInStep()) << "after turn " << Turn;
         if((Turn % 10) == 0)
         {
             Text << "\n" << FOldGame::DescribeWorld();

@@ -623,3 +623,35 @@ TEST_F(FTownsTest, IdsOfTheOldGameAreNotGivenOutAgain)
     EXPECT_EQ(Towns->GetAll(), std::vector{FCityId(500)});
     EXPECT_GT(Add(1).GetValue(), 500U);
 }
+
+
+TEST_F(FTownsTest, TheOldGameAddsAndTakesAwayTowns)
+{
+    const FCityId First = Add(3);
+    const FCityId Second = Add(5, FarAway);
+    FTown Copy = Get(First);
+    Copy.Name = "Rivendell";
+    const FCityId Third = Towns->Adopt(Copy);
+    EXPECT_EQ(Towns->GetAll(), (std::vector{First, Second, Third}));
+    Copy.Id = Third;
+    EXPECT_EQ(Get(Third), Copy);
+
+    Reports.clear();
+    Towns->Forget(Second);
+    EXPECT_EQ(Towns->GetAll(), (std::vector{First, Third}));
+    EXPECT_TRUE(Reports.empty());
+    Towns->Forget(Second);
+    EXPECT_EQ(Towns->GetAll().size(), 2U);
+    EXPECT_GT(Towns->Adopt(Copy).GetValue(), Third.GetValue());
+}
+
+
+TEST_F(FTownsTest, KnowsWhoLeads)
+{
+    EXPECT_EQ(Towns->GetLeader(Merlin), ETownLeader::Person);
+    EXPECT_EQ(Towns->GetLeader(FWizardId()), ETownLeader::Computer);
+    Towns->SetLeader(Merlin, ETownLeader::PersonWithVizier);
+    Towns->SetLeader(Raven, ETownLeader::Computer);
+    EXPECT_EQ(Towns->GetLeader(Merlin), ETownLeader::PersonWithVizier);
+    EXPECT_EQ(Towns->GetLeader(Raven), ETownLeader::Computer);
+}

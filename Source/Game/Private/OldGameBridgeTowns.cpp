@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <iterator>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -34,9 +35,12 @@ using namespace OldGameBridge;
 
 constexpr int MineralBits = 0x0F;       // of the terrain special
 
-FCityId ToTownId(int Slot)
+// Which town of the module is in which slot of _CITIES
+std::array<FCityId, NUM_CITIES> TownIds;
+
+ITowns & Module()
 {
-    return FCityId(static_cast<uint32_t>(Slot + 1));
+    return GetSession().GetTowns();
 }
 
 FProduct ToProduct(int Old)
@@ -97,12 +101,17 @@ ETownTerrain ToTerrain(int Old)
     }
 }
 
+std::string ReadName(const s_CITY & Old)
+{
+    return std::string(Old.name, strnlen(Old.name, LEN_CITY_NAME));
+}
+
 FTown ReadTown(int Slot)
 {
     const s_CITY & Old = _CITIES[Slot];
     FTown Town;
-    Town.Id = ToTownId(Slot);
-    Town.Name = std::string(Old.name, strnlen(Old.name, LEN_CITY_NAME));
+    Town.Id = TownIds[static_cast<size_t>(Slot)];
+    Town.Name = ReadName(Old);
     Town.Race = static_cast<ERace>(static_cast<int>(Old.race));
     Town.Position = MakePosition(Old.wx, Old.wy, Old.wp);
     Town.Owner = ToWizardId(Old.owner_idx);
@@ -133,45 +142,139 @@ FTown ReadTown(int Slot)
     return Town;
 }
 
+ETownLeader ReadLeader(int Player)
+{
+    if(Player != HUMAN_PLAYER_IDX)
+    {
+        return ETownLeader::Computer;
+    }
+    return (grand_vizier == ST_TRUE) ? ETownLeader::PersonWithVizier : ETownLeader::Person;
+}
+
+FCapital ReadCapital(int Player)
+{
+    const s_FORTRESS & Old = _FORTRESSES[Player];
+    return FCapital{ToWizardId(Player), MakePosition(Old.wx, Old.wy, Old.wp), static_cast<ERace>(static_cast<int>(_players[Player].capital_race)),
+        Old.active == ST_TRUE};
+}
+
+void WriteCapital(const FCapital & Capital)
+{
+    const int Player = ToPlayerIndex(Capital.Wizard);
+    s_FORTRESS & Old = _FORTRESSES[Player];
+    Old.wx.Refresh(static_cast<int8_t>(Capital.Position.Square.X));
+    Old.wy.Refresh(static_cast<int8_t>(Capital.Position.Square.Y));
+    Old.wp.Refresh(static_cast<int8_t>(Capital.Position.Plane));
+    Old.active.Refresh(Capital.bHasFortress ? ST_TRUE : ST_FALSE);
+    _players[Player].capital_race.Refresh(static_cast<uint8_t>(ToIndex(Capital.Race)));
+}
+
+// Contacts of players that do not exist stay.
+uint8_t ToOldContacts(const FTown & Town, uint8_t Before)
+{
+    uint8_t Contacts = Before;
+    for(int Player = 0; Player < _num_players; Player++)
+    {
+        const bool bIsKnown = std::find(Town.KnownBy.begin(), Town.KnownBy.end(), ToWizardId(Player)) != Town.KnownBy.end();
+        const uint8_t Bit = static_cast<uint8_t>(1U << Player);
+        Contacts = static_cast<uint8_t>(bIsKnown ? (Contacts | Bit) : (Contacts & ~Bit));
+    }
+    return Contacts;
+}
+
+void WriteQueue(const std::vector<FProduct> & Queue, s_CITY_QUEUE & Old)
+{
+    const size_t Count = std::min<size_t>(Queue.size(), CITY_QUEUE_SIZE);
+    Old.count.Refresh(static_cast<int16_t>(Count));
+    for(size_t Index = 0; Index < Count; Index++)
+    {
+        Old.products[Index].Refresh(ToOldProduct(Queue[Index]));
+    }
+}
+
+// Only the window. What the module does not know stays: building status 3 for example, or what is behind the end of the name.
 void WriteTown(const FTown & Town, int Slot)
 {
     s_CITY & Old = _CITIES[Slot];
-    char Name[LEN_CITY_NAME] = {};
-    std::copy_n(Town.Name.begin(), std::min(Town.Name.size(), std::size(Name) - 1), std::begin(Name));
-    Old.name.SetBytes(Name);
-    Old.race = static_cast<int8_t>(ToIndex(Town.Race));
-    Old.wx = static_cast<int8_t>(Town.Position.Square.X);
-    Old.wy = static_cast<int8_t>(Town.Position.Square.Y);
-    Old.wp = static_cast<int8_t>(Town.Position.Plane);
-    Old.owner_idx = static_cast<int8_t>(ToPlayerIndex(Town.Owner));
-    Old.population = static_cast<int8_t>(Town.Population);
-    Old.Pop_10s = static_cast<int16_t>(Town.Growth);
-    Old.size = static_cast<int8_t>(Town.Size);
-    Old.farmer_count = static_cast<int8_t>(Town.Farmers);
-    std::transform(Town.Buildings.begin(), Town.Buildings.end(), std::begin(Old.bldg_status), ToOldState);
-    Old.bldg_cnt = static_cast<int8_t>(Town.BuildingCount);
-    Old.sold_building = Town.bHasSoldBuilding ? ST_TRUE : ST_FALSE;
+    if(ReadName(Old) != Town.Name)
+    {
+        Old.name.Refresh(Town.Name.c_str());
+    }
+    Old.race.Refresh(static_cast<int8_t>(ToIndex(Town.Race)));
+    Old.wx.Refresh(static_cast<int8_t>(Town.Position.Square.X));
+    Old.wy.Refresh(static_cast<int8_t>(Town.Position.Square.Y));
+    Old.wp.Refresh(static_cast<int8_t>(Town.Position.Plane));
+    Old.owner_idx.Refresh(static_cast<int8_t>(ToPlayerIndex(Town.Owner)));
+    Old.population.Refresh(static_cast<int8_t>(Town.Population));
+    Old.Pop_10s.Refresh(static_cast<int16_t>(Town.Growth));
+    Old.size.Refresh(static_cast<int8_t>(Town.Size));
+    Old.farmer_count.Refresh(static_cast<int8_t>(Town.Farmers));
+    for(size_t Index = 0; Index < Town.Buildings.size(); Index++)
+    {
+        if(ToState(Old.bldg_status[Index]) != Town.Buildings[Index])
+        {
+            Old.bldg_status[Index].Refresh(ToOldState(Town.Buildings[Index]));
+        }
+    }
+    Old.bldg_cnt.Refresh(static_cast<int8_t>(Town.BuildingCount));
+    if((Old.sold_building != ST_FALSE) != Town.bHasSoldBuilding)
+    {
+        Old.sold_building.Refresh(Town.bHasSoldBuilding ? ST_TRUE : ST_FALSE);
+    }
     for(size_t Index = 0; Index < static_cast<size_t>(ToIndex(ECityEnchantment::Nightshade)); Index++)
     {
-        Old.enchantments[Index] = static_cast<int8_t>(Town.Enchantments[Index].GetValue());      // player index + 1, as the ID
+        Old.enchantments[Index].Refresh(static_cast<int8_t>(Town.Enchantments[Index].GetValue()));      // player index + 1, as the ID
     }
-    Old.enchantments[ToIndex(ECityEnchantment::Nightshade)] = static_cast<int8_t>(Town.NightshadeCount);
-    Old.construction = ToOldProduct(Town.Product);
-    Old.Prod_Accu = static_cast<int16_t>(Town.Production);
-    _city_queues[Slot].count = static_cast<int16_t>(std::min<size_t>(Town.Queue.size(), CITY_QUEUE_SIZE));
-    std::transform(Town.Queue.begin(), Town.Queue.begin() + _city_queues[Slot].count, _city_queues[Slot].products, ToOldProduct);
-    Old.food_units = static_cast<uint8_t>(Town.Output.Food);
-    Old.production_units = static_cast<uint8_t>(Town.Output.Production);
-    Old.gold_units = static_cast<uint8_t>(Town.Output.Gold);
-    Old.building_maintenance = static_cast<uint8_t>(Town.Output.Upkeep);
-    Old.research_units = static_cast<uint8_t>(Town.Output.Research);
-    Old.mana_units = static_cast<uint8_t>(Town.Output.Power);
-    uint8_t Contacts = 0;
-    for(const FWizardId Wizard : Town.KnownBy)
+    Old.enchantments[ToIndex(ECityEnchantment::Nightshade)].Refresh(static_cast<int8_t>(Town.NightshadeCount));
+    Old.construction.Refresh(ToOldProduct(Town.Product));
+    Old.Prod_Accu.Refresh(static_cast<int16_t>(Town.Production));
+    WriteQueue(Town.Queue, _city_queues[Slot]);
+    Old.food_units.Refresh(static_cast<uint8_t>(Town.Output.Food));
+    Old.production_units.Refresh(static_cast<uint8_t>(Town.Output.Production));
+    Old.gold_units.Refresh(static_cast<uint8_t>(Town.Output.Gold));
+    Old.building_maintenance.Refresh(static_cast<uint8_t>(Town.Output.Upkeep));
+    Old.research_units.Refresh(static_cast<uint8_t>(Town.Output.Research));
+    Old.mana_units.Refresh(static_cast<uint8_t>(Town.Output.Power));
+    Old.contacts.Refresh(ToOldContacts(Town, Old.contacts));
+}
+
+// The old code has changed this slot.
+void TellModule(int Slot)
+{
+    FCityId & Id = TownIds[static_cast<size_t>(Slot)];
+    if(Id.IsValid())
     {
-        Set_Bit_Field(ToShortIndex(Wizard), &Contacts);
+        Module().Overwrite(ReadTown(Slot));
     }
-    Old.contacts = Contacts;
+    else
+    {
+        Id = Module().Adopt(ReadTown(Slot));
+    }
+}
+
+void TellModuleOfCapital(int Player)
+{
+    if(Player < _num_players)
+    {
+        Module().SetCapital(ReadCapital(Player));
+    }
+}
+
+bool AreCapitalsAndLeadersInStep()
+{
+    for(int Player = 0; Player < NEUTRAL_PLAYER_IDX; Player++)
+    {
+        const std::optional<FCapital> Capital = Module().GetCapital(ToWizardId(Player));
+        if(Capital != ((Player < _num_players) ? std::optional(ReadCapital(Player)) : std::nullopt))
+        {
+            return false;
+        }
+        if((Player < _num_players) && (Module().GetLeader(ToWizardId(Player)) != ReadLeader(Player)))
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 
@@ -303,28 +406,135 @@ std::vector<FTown> OldGameBridge::ReadTowns()
 void OldGameBridge::WriteTowns(const std::vector<FTown> & Towns)
 {
     assert(Towns.size() <= MAX_CITY_COUNT);
+    TownIds = {};
     _cities_writable = static_cast<int16_t>(Towns.size());
     for(size_t Slot = 0; Slot < Towns.size(); Slot++)
     {
+        assert(Towns[Slot].Id.IsValid());
+        TownIds[Slot] = Towns[Slot].Id;
         WriteTown(Towns[Slot], static_cast<int>(Slot));
     }
+    if(HasSession())
+    {
+        Module().TakeOver(ReadTowns(), ReadCapitals());
+    }
+}
+
+
+FCityId OldGameBridge::ToTownId(int Slot)
+{
+    const bool bIsTown = (Slot >= 0) && (Slot < _cities);
+    return bIsTown ? TownIds[static_cast<size_t>(Slot)] : FCityId();
+}
+
+
+void OldGameBridge::TakeOverTowns()
+{
+    TownIds = {};
+    for(int Slot = 0; Slot < _cities; Slot++)
+    {
+        TownIds[static_cast<size_t>(Slot)] = FCityId(static_cast<uint32_t>(Slot + 1));
+    }
+    Module().TakeOver(ReadTowns(), ReadCapitals());
+    for(int Player = 0; Player < _num_players; Player++)
+    {
+        const FWizardId Wizard = ToWizardId(Player);
+        Module().SetLeader(Wizard, ReadLeader(Player));
+        Module().SetBonus(Wizard, ReadTownBonus(Wizard));
+    }
+}
+
+
+void OldGameBridge::RefreshTowns()
+{
+    for(int Slot = _cities - 1; Slot >= 0; Slot--)
+    {
+        if(Module().Find(TownIds[static_cast<size_t>(Slot)]) == nullptr)
+        {
+            RemoveTownSlot(Slot);
+        }
+    }
+    const std::vector<FCityId> Ids = Module().GetAll();
+    assert(Ids.size() <= NUM_CITIES);
+    for(size_t Index = 0; Index < Ids.size(); Index++)
+    {
+        const int Slot = static_cast<int>(Index);
+        const bool bIsNew = (Slot >= _cities);
+        if(bIsNew)
+        {
+            _cities_writable++;
+            TownIds[Index] = Ids[Index];
+        }
+        assert((TownIds[Index] == Ids[Index]) && "new towns go to the end");
+        const FTown & Town = *Module().Find(Ids[Index]);
+        if(bIsNew || !(Town == ReadTown(Slot)))
+        {
+            WriteTown(Town, Slot);
+        }
+    }
+    for(int Player = 0; Player < _num_players; Player++)
+    {
+        const std::optional<FCapital> Capital = Module().GetCapital(ToWizardId(Player));
+        if(Capital && !(*Capital == ReadCapital(Player)))
+        {
+            WriteCapital(*Capital);
+        }
+    }
+}
+
+
+bool OldGameBridge::AreTownsInStep()
+{
+    const std::vector<FCityId> Ids = Module().GetAll();
+    if(Ids.size() != static_cast<size_t>(_cities))
+    {
+        return false;
+    }
+    for(size_t Index = 0; Index < Ids.size(); Index++)
+    {
+        // The IDs are compared with the towns.
+        if(!(*Module().Find(Ids[Index]) == ReadTown(static_cast<int>(Index))))
+        {
+            return false;
+        }
+    }
+    return AreCapitalsAndLeadersInStep();
 }
 
 
 void OldGameBridge::AddTownSlot()
 {
     assert(_cities < NUM_CITIES);
+    TownIds[static_cast<size_t>(_cities)] = FCityId();
     _cities_writable++;
+    if(HasSession())
+    {
+        TellModule(_cities - 1);
+    }
 }
 
 
 void OldGameBridge::RemoveTownSlot(int Slot)
 {
     assert((Slot >= 0) && (Slot < _cities));
+    const auto Removed = TownIds.begin() + Slot;
+    if(HasSession())
+    {
+        Module().Forget(*Removed);
+    }
     const size_t Behind = static_cast<size_t>(_cities - 1 - Slot);
+    std::copy(Removed + 1, Removed + 1 + static_cast<std::ptrdiff_t>(Behind), Removed);
     std::memmove(static_cast<void *>(_CITIES + Slot), _CITIES + Slot + 1, Behind * sizeof(s_CITY));
     std::memmove(static_cast<void *>(_city_queues + Slot), _city_queues + Slot + 1, Behind * sizeof(s_CITY_QUEUE));
     _cities_writable--;
+    TownIds[static_cast<size_t>(_cities)] = FCityId();
+}
+
+
+void OldGameBridge::SetGrandVizier(bool bIsOn)
+{
+    grand_vizier = bIsOn ? ST_TRUE : ST_FALSE;
+    Module().SetLeader(ToWizardId(HUMAN_PLAYER_IDX), ReadLeader(HUMAN_PLAYER_IDX));
 }
 
 
@@ -333,9 +543,7 @@ std::vector<FCapital> OldGameBridge::ReadCapitals()
     std::vector<FCapital> Capitals;
     for(int Player = 0; Player < _num_players; Player++)
     {
-        const s_FORTRESS & Old = _FORTRESSES[Player];
-        Capitals.push_back({ToWizardId(Player), MakePosition(Old.wx, Old.wy, Old.wp), static_cast<ERace>(_players[Player].capital_race),
-            Old.active == ST_TRUE});
+        Capitals.push_back(ReadCapital(Player));
     }
     return Capitals;
 }
@@ -374,7 +582,28 @@ FTownBonus OldGameBridge::ReadTownBonus(FWizardId Wizard)
 }
 
 
-// Nobody listens yet. Towns will, when it is connected.
-void OnOldTownChanged(const void *)
+void OnOldTownChanged(const void * Field)
 {
+    if(!HasSession())
+    {
+        return;
+    }
+    const size_t TownCount = static_cast<size_t>(_cities);
+    if(const std::optional<size_t> Town = FindOffset(Field, _CITIES, TownCount))
+    {
+        TellModule(static_cast<int>(*Town / sizeof(s_CITY)));
+    }
+    else if(const std::optional<size_t> Queue = FindOffset(Field, _city_queues, TownCount))
+    {
+        TellModule(static_cast<int>(*Queue / sizeof(s_CITY_QUEUE)));
+    }
+    else if(const std::optional<size_t> Fortress = FindOffset(Field, _FORTRESSES, NUM_FORTRESSES))
+    {
+        TellModuleOfCapital(static_cast<int>(*Fortress / sizeof(s_FORTRESS)));
+    }
+    else if(const std::optional<size_t> Wizard = FindOffset(Field, _players, NUM_PLAYERS))
+    {
+        TellModuleOfCapital(static_cast<int>(*Wizard / sizeof(s_WIZARD)));
+    }
+    // Anything else is a copy, or a slot that is still being filled.
 }

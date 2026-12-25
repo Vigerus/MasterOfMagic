@@ -67,7 +67,7 @@ struct FNewTowns
 };
 
 
-FCityId ToTownId(int Slot);
+FCityId ToTownId(int Slot);       // in the connected module, and in FNewTowns when it was made from the same world
 const FTownTables & GetTownTables();
 const FUnitTypeTable & GetUnitTypes();
 // The IDs of the old game are the slots, which shift when a town goes. A queue that says no more than the product counts for nothing.

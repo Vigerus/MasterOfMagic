@@ -8,7 +8,7 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 
 `FOldModules` are modules the old code still plays, which the session gives to its other modules instead of its own.
 
-The getters in `ISession` are for connecting the old code. They go when it plays through actions and views.
+The getters in `ISession` are for connecting the old code, and so is `SetSettings()`: the old code creates the session before a game is chosen. They go when it plays through actions and views.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
