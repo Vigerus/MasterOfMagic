@@ -4,7 +4,7 @@ Towns and outposts: buildings, production and its queue, population, food, unres
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**State:** connected: the module of the session owns the towns, the capitals and who leads them. `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race` are windows onto it ([Game](../Game/CLAUDE.md)). What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, and its queue come from here; the old code asks through `OldGameTowns.h`. The other rules still come from the old functions in the table below, which are replaced next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
+**State:** connected: the module of the session owns the towns, the capitals and who leads them. `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race` are windows onto it ([Game](../Game/CLAUDE.md)). What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, its queue, and buying and selling come from here; the old code asks through `OldGameTowns.h`. The other rules still come from the old functions in the table below, which are replaced next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -47,8 +47,9 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 | `GetTotals`, `GetEnchantmentUpkeep` | done. Old code asks through `OldGameWizards.h`: `GetIncome()`, `GetManaUpkeep()`, `GetTownEnchantmentUpkeep()` |
 | `CanProduce`, `HasLandFor` | done. `ProdScr.cpp`: `Calculate_Product_Array`, the list for computer players, stays old: it counts building status 3 as there, which the module does not know. The same for `Building_Allows_List` and `City_Race_Can_Unlock_Building`, what the production window shows under "Allows" |
 | `GetCost`, `GetCostToBuy` | done. What is left is only for the surveyor: `Terrain.cpp`: `Square_Unit_Cost_Reduction` |
-| `Buy` | `City_ovr55.cpp`: `Player_City_Buy_Production` |
-| `CanSell`, `Sell`, `RemoveBuilding` | `City_ovr55.cpp`: `City_Building_Has_Requirement`, `City_Building_Not_Needed_For_Product`, `City_Sell_Building_Value`, `City_Sell_Building`, `City_Remove_Building` |
+| `Buy` | done |
+| `CanSell`, `Sell` | done |
+| `RemoveBuilding` | `City_ovr55.cpp`: `City_Remove_Building`, for damage by spells and battles, and for what the module refuses to sell |
 | `SetQueue`, `SynchronizeQueue`, `DropImpossibleProducts`, and `TownQueue.h`, with which a person edits a copy | done (new, not from the original). What is left is only for the turn: `CityQueue.cpp`: `City_Queue_Next`, `City_Queue_Skip` |
 | `Found` | `City_ovr55.cpp`: `Init_Outpost`; `Outpost.cpp`: `Create_Outpost`, only the rules for the town. The name stays empty, the caller sets it |
 | `Destroy`, `SetOwner`, `Damage` | `City_ovr55.cpp`: `Destroy_City`, `Change_City_Ownership`, `Apply_Damage_To_City`, `City_Check_Production`, `City_Cancel_Production`, without wizards, roads and exploring |
