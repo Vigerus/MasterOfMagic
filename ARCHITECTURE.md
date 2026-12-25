@@ -80,6 +80,12 @@ private:
 - A player acts by submitting a small action object: `Turn.Submit(FMoveUnits{Units, Target})`. The UI, the AI and the network all use the same ones.
 - An action that moves units has a **list of unit IDs**, because a player can pick only some units of a stack. There is no stack object with its own ID; a stack is just the units on one square.
 - The session checks every action itself, whoever sent it. It never trusts the sender.
+- **Only the server changes the world** (Łukasz, 2026-12-25), also in single player and hotseat, where it runs in the same process. The client has a read-only copy of what its player may see.
+- An action is a plain struct that both sides know (`FBuyProduct{Town, Product}`). There is no `Execute()` in it: the server has one function per action, `EActionResult Execute(const FBuyProduct &, FWizardId Player, FWorld &)`. So the client contains no rules.
+- An action names what the player has seen, for example the product he buys. When it has changed in the meantime, the server refuses.
+- `IGameServer` is an interface, because it has two implementations: `FLocalGameServer`, and `FRemoteGameServer` with the network. `Submit(Action)`, and `TakeUpdates()` for results and changes.
+- An update holds the whole object that has changed, for example the town, and only what this player may see. Single fields come later, if they are needed at all.
+- The UI must be able to wait for the answer. It comes in screen by screen, the town window first.
 - Actions are plain C++ structs in GameApi. **Protobuf stays inside the Network module**, which translates between messages and actions. Game, UI and AI never include a Protobuf header.
 
 **Events**

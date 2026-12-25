@@ -90,6 +90,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 **The shape of the modules is discussed with Łukasz first** (2026-12-25), one after the other, before anything is built. This comes before the tasks above.
 
 - Heroes: done, `FHeroRoster` with all three lists. Still open: name, slot and items move from `FUnit::Hero` to `FHero`.
+- Actions: they go to `IGameServer`, and only the server changes something (ARCHITECTURE.md, "Actions"). So a town knows no purse: `Execute(FBuyProduct)` takes the gold and calls `FTown::CompleteProduction()`.
 - Towns: `ITowns` goes. A town is an object with behaviour (`FTown`), all towns are in one list for the world (`FTownList`), a wizard's towns are a view of it. The world comes in as a read-only parameter (`FWorldView`) instead of `FTownInput`. The turn is a piece of its own (`TownTurn`) without callbacks: it returns what happened. It runs town by town, and the caller acts after each one, because what happens to a town changes the next one.
 - After that: `IUnits`, `IItems`, `IWizards`, `ILairs`, `IBattleRules`, the pathfinders.
 
