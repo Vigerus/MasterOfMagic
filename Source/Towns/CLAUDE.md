@@ -4,7 +4,7 @@ Towns and outposts: buildings, production and its queue, population, food, unres
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**State:** connected: the module of the session owns the towns, the capitals and who leads them. `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race` are windows onto it ([Game](../Game/CLAUDE.md)). The rules still come from the old functions in the table below, which are replaced next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
+**State:** connected: the module of the session owns the towns, the capitals and who leads them. `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race` are windows onto it ([Game](../Game/CLAUDE.md)). What a town earns, its rebels, needed farmers, largest size and growth come from here; the old code asks through `OldGameTowns.h`. The other rules still come from the old functions in the table below, which are replaced next (`PLAN.md`). The interface is `ITowns`, `ITownMap` (the land, passed in) and `TownData.h` in GameApi.
 
 **May use:** The rules group. That is Defs, Core, GameApi and the `Public` headers of World, Pathfinding, Units, Towns, Wizards, Spells, Battle, Diplomacy and Session.
 
@@ -39,9 +39,9 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 
 | New | Old |
 |---|---|
-| `CalculateOutput` | `CITYCALC.cpp`: `Do_City_Calculations` with `City_Food_Production`, `City_Production_Production`, `City_Gold_Production`, `City_Gold_Mainanence`, `City_Research_Production`, `City_Mana_Production`; `Terrain.cpp`: `City_Road_Trade_Bonus`, `Square_Gold_Income`, `Square_Magic_Power` |
-| `GetRebels` | `CITYCALC.cpp`: `City_Rebel_Count` |
-| `GetMaximumPopulation`, `GetMinimumFarmers`, `GetPopulationGrowth` | `CITYCALC.cpp`: `City_Maximum_Size`, `City_Minimum_Farmers`, `City_Growth_Rate`, `City_Food_Terrain`, `City_Food_WildGame` |
+| `CalculateOutput` | done. What is left is only for the windows with the details: `Terrain.cpp`: `City_Road_Trade_Bonus`, `Square_Gold_Income`, `Square_Magic_Power` |
+| `GetRebels` | done |
+| `GetMaximumPopulation`, `GetMinimumFarmers`, `GetPopulationGrowth` | done. What is left is only for the windows with the details, and outposts: `CITYCALC.cpp`: `City_Food_Terrain`, `City_Food_WildGame` |
 | which squares, and which are shared | `CITYCALC.cpp`: `Get_Useable_City_Area`, `Reset_City_Area_Bitfields`, `City_Area_Square_Is_Shared` |
 | `GetTotals` | `CITYCALC.cpp`: `Player_Resource_Income_Total`, only the towns. See `ReadGoldIncomeInput()` and `ReadPowerInput()` in the bridge |
 | `GetEnchantmentUpkeep` | `CITYCALC.cpp`: `Player_City_Enchantments_Upkeep` for all towns; the costs are in `city_enchantment_upkeep_table` |
@@ -59,9 +59,9 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 
 - The old values are bytes. Production, food, power and research wrap around after 255, gold is cut at 255 before the bonus. The bonus is applied to the byte, and the result is a byte again.
 - The order inside `CalculateOutput` matters: gold uses the production that is already in the town (`construction` is Trade Goods), before the bonus and from the calculation just before.
-- `City_Rebel_Count` changes the farmers: too many farmers and rebels together make **all** citizens farmers. `City_Food_Production` and `City_Production_Production` cut the farmers to the population. So `Update` changes `Farmers`, `CalculateOutput` must not, but must give the same numbers. In the old code even asking changes the town; report where that makes a difference.
+- The original corrects the farmers when it counts the rebels: too many farmers and rebels together make **all** citizens farmers, less than 0 become 0. Asking the module changes nothing. Who corrects them: `Update` in the module, and for the old code, which relies on it, the bridge: `CountRebels()` always, `GetPopulationGrowth()` only when the answer says so (`FTownGrowth::Farmers`: Housing, more than 1 citizen, and nothing that ends the calculation before). `CalculateOutput` gives the same numbers as `Update`, without changing the town.
 - `GreatWasting` and `Armageddon` of others set the calm to -1 or -2 and throw away what was counted before; what comes after still counts. Oracle and Animists' Guild calm only when built, not when replaced. The garrison is counted only when it is needed, on the plane of the town, without fantastic units.
-- For an independent town `City_Rebel_Count` reads player 5 (`tax_rate`, `capital_race`). Both are 0 there, so it is unrest under Barbarians without taxes. `ReadCapitals()` has no entry for it.
+- For an independent town the original reads player 5 (`tax_rate`, `capital_race`). Both are 0 there, so it is unrest under Barbarians without taxes. `ReadCapitals()` has no entry for it.
 - `ReadCapitals()` has an entry for every wizard, also when his fortress is gone: the race of his capital still counts for unrest, and the town at that place is still the capital. Nothing in the module may depend on `FCapital::bHasFortress`.
 - Shared squares: the old code marks only squares inside of the map, so across the left and right edge nothing is shared, although the squares belong to both towns. It looks at all towns, of all owners, also outposts. Halving is done per square, after all bonuses for it.
 - Minerals are compared with the whole special for gold, power and weapons, and with the low four bits for unit costs and outposts. A square with a mineral and wild game or nightshade at once gives no gold in the old code. `FTownSquare` has all three.
@@ -69,7 +69,7 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 - `GetPopulationGrowth`: nothing at exactly the maximum, also when the town starves. Growth over 100 is lost. At 25 nothing shrinks. Independent towns stop at `(Difficulty + 1) * 2`, but `Grow` cuts at 8.
 - `GrowOutposts`: the terrain special is read from the square with the number of the **town**, not of the loop, and from town 25 on from memory (`Stack_Garbage_Range`). Keep it for the first 25; for the others take the square of the loop and leave them out of the comparison. The bonus for outposts is `OutpostGrowth` of the difficulty for everyone, also for a person: 100, 100, 150, 200, 400 percent.
 - `Grow` goes through the towns by index while `Destroy_City` closes the gap, so the town after a deserted outpost is skipped, and the code goes on with the wrong one at once ("should `continue`"). The same for settlers who empty a town. Keep the order of the random numbers; find out what really happens and write it down here.
-- A town that shrinks keeps its number of farmers, and its size is not limited to 5 there. `City_Rebel_Count` may later make everybody a farmer.
+- A town that shrinks keeps its number of farmers, and its size is not limited to 5 there. Counting the rebels may later make everybody a farmer.
 - A building finished while `Removed` becomes 3 in the old code, which means nothing to anyone. Here it stays `Removed`; `CanProduce` allows it, as the old code does. Report whether it can really happen.
 - `Pestilence` rolls for every town that has it, also with 1 citizen: `Population > Random(10)`.
 - A unit: `Create` first, then, as with `Evict_Weakest_Unit`, at most one unit has to go for each new one: `HasNoRoom`, at once, before `AfterTown` and the next town. Not when no unit was created. When the caller does nothing, the square stays too full. `Create` gets `bIsFromTown`, `Weapons` from Alchemists' Guild, mithril and adamantium, `Experience` for level 1 (Fighters' Guild), 2 (War College) or 3 (Altar of Battle). The message about a lost unit belongs to the caller.
