@@ -1122,10 +1122,10 @@ struct s_TOWER
 #pragma pack(2)
 struct s_FORTRESS
 {
-    /* 00 */ int8_t wx;
-    /* 01 */ int8_t wy;
-    /* 02 */ int8_t wp;
-    /* 03 */ int8_t active;  /* When is this ST_FALSE? */
+    /* 00 */ TOldTownField<int8_t> wx;
+    /* 01 */ TOldTownField<int8_t> wy;
+    /* 02 */ TOldTownField<int8_t> wp;
+    /* 03 */ TOldTownField<int8_t> active;  /* When is this ST_FALSE? */
     /* 04 */
 };
 #pragma pack(pop)
@@ -3143,8 +3143,8 @@ extern struct s_CITY * _CITIES;
 
 struct s_CITY_QUEUE
 {
-    int16_t count;
-    int16_t products[CITY_QUEUE_SIZE];
+    TOldTownField<int16_t> count;
+    TOldTownField<int16_t> products[CITY_QUEUE_SIZE];
 };
 
 extern struct s_CITY_QUEUE _city_queues[NUM_CITIES];
@@ -3294,7 +3294,9 @@ extern int16_t _turn;
 extern const int16_t & _units;
 // Only for new games, loading and OldGameBridge
 extern int16_t _units_writable;
-extern int16_t _cities;
+extern const int16_t & _cities;
+// Only for new games, loading and OldGameBridge
+extern int16_t _cities_writable;
 extern int16_t _difficulty;
 extern int16_t _magic;
 extern int16_t _landsize;

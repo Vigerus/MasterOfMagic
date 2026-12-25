@@ -55,6 +55,7 @@
 #include "stu_compat.h"
 
 #include "City_ovr55.h"
+#include "OldGameBridge.h"
 #include "OldGameWizards.h"
 
 
@@ -742,7 +743,7 @@ int16_t Init_Outpost(void)
     _CITIES[_cities].mana_units = 0;
     _CITIES[_cities].food_units = 0;
 
-    _cities++;
+    OldGameBridge::AddTownSlot();
 
     return ST_TRUE;
 
@@ -929,12 +930,9 @@ void Destroy_City(int16_t city_idx)
     {
         if(itr_cities == city_idx)
         {
-            Delete_Structure(itr_cities, (uint8_t *)&_CITIES[0], (int16_t)sizeof(struct s_CITY), _cities);
-            Delete_Structure(itr_cities, (uint8_t *)&_city_queues[0], (int16_t)sizeof(struct s_CITY_QUEUE), _cities);
+            OldGameBridge::RemoveTownSlot(itr_cities);
 
             City_Delete_Building_Complete_Messages(city_idx);
-
-            _cities--;
 
             did_destroy_city = ST_TRUE;
 

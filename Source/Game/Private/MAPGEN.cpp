@@ -60,6 +60,7 @@ MoO2
 #include <string.h>     /* memcpy() memset(), stu_strcat(), stu_strcpy(), stricmp() */
 
 #include "MAPGEN.h"
+#include "OldGameBridge.h"
 #include "OldGameData.h"
 #include "OldGameLairs.h"
 #include "OldGameUnits.h"
@@ -1022,7 +1023,7 @@ Loop_Location_1:
 
 // @@Do_The_Cities:
 
-            _cities = 0;  /* NOTE: first settings of _cities */
+            _cities_writable = 0;  /* NOTE: first settings of _cities */
             memset(_city_queues, 0, sizeof(_city_queues));
 
             for(itr_players = 0; itr_players < _num_players; itr_players++)
@@ -1147,7 +1148,7 @@ Loop_Location_1:
 
                 Random_City_Name_By_Race_NewGame(_CITIES[_cities].race, _CITIES[_cities].name);
 
-                _cities++;
+                OldGameBridge::AddTownSlot();
 
             }
 
@@ -4721,7 +4722,7 @@ void Generate_Neutral_Cities(int16_t wp)
 
         /* Phase 7: Finalize City */
         Random_City_Name_By_Race_NewGame(_CITIES[_cities].race, _CITIES[_cities].name);
-        _cities++;
+        OldGameBridge::AddTownSlot();
 
     }
 

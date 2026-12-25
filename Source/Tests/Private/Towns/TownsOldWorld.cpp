@@ -67,7 +67,7 @@ FOldState::FOldState() : Seed(Get_Random_Seed())
     Copy(movement_mode_cost_maps, NUM_PLANES * sizeof(s_MOVE_MODE_COST_MAPS));
     Copy(events_table, sizeof(*events_table));
     Copy(&_units_writable, sizeof(_units_writable));
-    Copy(&_cities, sizeof(_cities));
+    Copy(&_cities_writable, sizeof(_cities_writable));
     Copy(&_difficulty, sizeof(_difficulty));
     Copy(&grand_vizier, sizeof(grand_vizier));
 }

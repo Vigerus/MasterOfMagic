@@ -299,11 +299,28 @@ std::vector<FTown> OldGameBridge::ReadTowns()
 void OldGameBridge::WriteTowns(const std::vector<FTown> & Towns)
 {
     assert(Towns.size() <= MAX_CITY_COUNT);
-    _cities = static_cast<int16_t>(Towns.size());
+    _cities_writable = static_cast<int16_t>(Towns.size());
     for(size_t Slot = 0; Slot < Towns.size(); Slot++)
     {
         WriteTown(Towns[Slot], static_cast<int>(Slot));
     }
+}
+
+
+void OldGameBridge::AddTownSlot()
+{
+    assert(_cities < NUM_CITIES);
+    _cities_writable++;
+}
+
+
+void OldGameBridge::RemoveTownSlot(int Slot)
+{
+    assert((Slot >= 0) && (Slot < _cities));
+    const size_t Behind = static_cast<size_t>(_cities - 1 - Slot);
+    std::memmove(static_cast<void *>(_CITIES + Slot), _CITIES + Slot + 1, Behind * sizeof(s_CITY));
+    std::memmove(static_cast<void *>(_city_queues + Slot), _city_queues + Slot + 1, Behind * sizeof(s_CITY_QUEUE));
+    _cities_writable--;
 }
 
 
@@ -350,4 +367,10 @@ FTownBonus OldGameBridge::ReadTownBonus(FWizardId Wizard)
     }
     const s_DIFFICULTY_MODIFIERS & Old = difficulty_modifiers_table[_difficulty];
     return FTownBonus{Old.population_growth, Old.food, Old.production, Old.gold, Old.maintenance, Old.research, Old.mana};
+}
+
+
+// Nobody listens yet. Towns will, when it is connected.
+void OnOldTownChanged(const void *)
+{
 }

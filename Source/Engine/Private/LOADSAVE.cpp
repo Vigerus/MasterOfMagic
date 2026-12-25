@@ -439,7 +439,7 @@ void Load_SAVE_GAM(int16_t save_gam_idx)
     stu_fread(&_landsize, 1, 2, file_pointer);
     stu_fread(&_magic, 1, 2, file_pointer);
     stu_fread(&_difficulty, 1, 2, file_pointer);
-    stu_fread(&_cities, 1, 2, file_pointer);
+    stu_fread(&_cities_writable, 1, 2, file_pointer);
     stu_fread(&_units_writable, 1, 2, file_pointer);
     stu_fread(&_turn, 1, 2, file_pointer);
     stu_fread(&_unit, 1, 2, file_pointer);
