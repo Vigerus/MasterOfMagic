@@ -84,6 +84,18 @@ EActionResult FTownSubsystem::SetQueue(FCityId Town, const std::vector<FProduct>
 }
 
 
+void FTownSubsystem::SynchronizeQueue(FCityId Town)
+{
+    SynchronizeQueue(Change(Town));
+}
+
+
+void FTownSubsystem::DropImpossibleProducts(FCityId Town, const FTownInput & Input)
+{
+    DropFromQueue(Change(Town), Input);
+}
+
+
 EActionResult FTownSubsystem::Buy(FCityId Town, const FTownInput & Input)
 {
     const FTown * Asked = Find(Town);
@@ -283,17 +295,25 @@ void FTownSubsystem::SkipProduct(FTown & Town) const
 }
 
 
+void FTownSubsystem::DropFromQueue(FTown & Town, const FTownInput & Input) const
+{
+    SynchronizeQueue(Town);
+    if(RemoveImpossible(Town.Queue, MakeTest(Town, Input.Map)))
+    {
+        Town.Product = Town.Queue.front();
+    }
+}
+
+
 void FTownSubsystem::DropImpossibleProducts(FTown & Town, const FTownInput & Input) const
 {
     if(IsLedByComputer(Town))
     {
         DropProductWithoutBuildings(Town);
-        return;
     }
-    SynchronizeQueue(Town);
-    if(RemoveImpossible(Town.Queue, MakeTest(Town, Input.Map)))
+    else
     {
-        Town.Product = Town.Queue.front();
+        DropFromQueue(Town, Input);
     }
 }
 

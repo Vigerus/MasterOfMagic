@@ -288,6 +288,12 @@ bool FTownSubsystem::CanProduce(FCityId Town, const FProduct & Product, const st
 }
 
 
+bool FTownSubsystem::HasLandFor(FCityId Town, EBuilding Building, const ITownMap & Map) const
+{
+    return HasLandFor(Get(Town), FProduct::Make(Building), Map);
+}
+
+
 int FTownSubsystem::CalculateCost(const FTown & Town, const FProduct & Product, const FTownInput & Input) const
 {
     constexpr int LowestPercent = 50;

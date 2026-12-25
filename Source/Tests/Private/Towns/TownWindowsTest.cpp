@@ -14,6 +14,7 @@
 #include "CityEnchantments.h"
 #include "OldGameBridge.h"
 #include "OldGameTowns.h"
+#include "OldGameUnits.h"
 #include "TownDefs.h"
 
 #include "MOM_DAT.h"
@@ -21,8 +22,10 @@
 #include "MOX_DEF.h"
 #include "MOX_T4.h"
 #include "Fonts.h"
+#include "Graphics.h"
 #include "Mouse.h"
 #include "STU_GARB.h"
+#include "VideoPages.h"
 #include "random.h"
 
 #include "CityList.h"
@@ -31,6 +34,8 @@
 #include "MainScr_Maps.h"
 #include "MOM_SCR.h"
 #include "Outpost.h"
+#include "ProdScr.h"
+#include "UNITTYPE.h"
 
 #include "Support/ExpectedText.h"
 #include "Support/OldGame.h"
@@ -173,6 +178,64 @@ std::vector<int> MakeQueue(const std::vector<EBuilding> & Products)
 void Build(EBuilding Building)
 {
     _CITIES[Town].bldg_status[ToIndex(Building)] = bs_Built;
+}
+
+constexpr int ToProduct(EUnitType Type)
+{
+    return ToIndex(EBuilding::FirstUnit) + ToIndex(Type);
+}
+
+int FindUnitOfTown(const std::string & Name)
+{
+    for(int Type = NUM_HERO_TYPES; Type < NUM_UNIT_TYPES; Type++)
+    {
+        if((_unit_type_table[Type].race_type == _CITIES[Town].race) && (Name == *_unit_type_table[Type].name))
+        {
+            return ToIndex(EBuilding::FirstUnit) + Type;
+        }
+    }
+    ADD_FAILURE() << "no " << Name;
+    return ToIndex(EBuilding::Housing);
+}
+
+int GetSpearmen()
+{
+    return FindUnitOfTown("Spearmen");
+}
+
+// As in an old save
+void LeaveWithoutQueue(int Product)
+{
+    _city_queues[Town].count = 0;
+    _CITIES[Town].construction = static_cast<int16_t>(Product);
+}
+
+void SetQueue(const std::vector<int> & Products)
+{
+    _city_queues[Town].count = static_cast<int16_t>(Products.size());
+    for(size_t Place = 0; Place < Products.size(); Place++)
+    {
+        _city_queues[Town].products[Place] = static_cast<int16_t>(Products[Place]);
+    }
+    _CITIES[Town].construction = static_cast<int16_t>(Products.front());
+}
+
+void FillGarrison()
+{
+    int Count = static_cast<int>(std::count_if(_UNITS, _UNITS + _units,
+        [](const s_UNIT & Unit) { return (Unit.wx == _CITIES[Town].wx) && (Unit.wy == _CITIES[Town].wy) && (Unit.wp == _CITIES[Town].wp); }));
+    for(; Count < MAX_STACK; Count++)
+    {
+        s_UNIT & Unit = _UNITS[_units];
+        Unit = _UNITS[0];
+        Unit.type = static_cast<uint8_t>(GetSpearmen() - ToIndex(EBuilding::FirstUnit));
+        Unit.Hero_Slot = ST_UNDEFINED;
+        Unit.owner_idx = Person;
+        Unit.wx = static_cast<int>(_CITIES[Town].wx);
+        Unit.wy = static_cast<int>(_CITIES[Town].wy);
+        Unit.wp = static_cast<int>(_CITIES[Town].wp);
+        OldGameBridge::AddUnitSlot();
+    }
 }
 
 void MakeRebels()
@@ -461,6 +524,135 @@ TEST(FTownWindows, Resources)
         {"gold", {{0, 60, 72}, Escape, Escape}, {}, {}},
         {"power", {Resource(3), Escape, Escape}, {}, {}},
     });
+}
+
+
+TEST(FTownWindows, Research)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    CheckVisits("TownWindowsResearch",
+    {
+        {"research", {Resource(4), Escape, Escape}, [] { Build(EBuilding::Library); _CITIES[Town].construction = ToIndex(EBuilding::Housing); }, {}},
+    });
+}
+
+
+TEST(FTownWindows, FullGarrison)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    CheckVisits("TownWindowsFullGarrison",
+    {
+        // InList(5) is a building, so it is still possible.
+        {"a unit refused", {Change, ShowUnits, InList(0), Escape, ShowUnits, InList(5), Ok, Escape}, FillGarrison,
+            [] { EXPECT_EQ(GetQueue(), MakeQueue({EBuilding::Library, EBuilding::Temple, EBuilding::Housing})); }},
+    });
+}
+
+
+TEST(FTownWindows, ImpossibleQueue)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    // Only the Library is possible: what the Wizards' Guild and the Parthenon need is missing, and the Granary is built already.
+    const auto Prepare = []
+    {
+        SetQueue({ToIndex(EBuilding::WizardsGuild), ToIndex(EBuilding::Parthenon), ToIndex(EBuilding::Library), ToIndex(EBuilding::Granary), ToIndex(EBuilding::Housing)});
+    };
+    const auto PrepareUnit = []
+    {
+        SetQueue({ToIndex(EBuilding::Library), ToProduct(EUnitType::Warship), ToIndex(EBuilding::Repeat)});
+    };
+    CheckVisits("TownWindowsImpossible",
+    {
+        {"ok", {Change, Ok, Escape}, Prepare,
+            [] { EXPECT_EQ(GetQueue(), MakeQueue({EBuilding::Library, EBuilding::Housing})); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Library)); }},
+        {"cancelled, so the town still has it", {Change, Cancel, Escape}, Prepare,
+            [] { EXPECT_EQ(GetQueue().size(), 5u); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::WizardsGuild)); }},
+        {"a unit that was to be repeated, ok", {Change, Ok, Escape}, PrepareUnit,
+            [] { EXPECT_EQ(GetQueue(), MakeQueue({EBuilding::Library, EBuilding::TradeGoods})); }},
+        {"a unit that was to be repeated, cancelled", {Change, Cancel, Escape}, PrepareUnit,
+            [] { EXPECT_EQ(GetQueue().size(), 3u); EXPECT_EQ(GetQueue().back(), ToIndex(EBuilding::Repeat)); }},
+    });
+}
+
+
+namespace
+{
+
+// The window of the town would look up the name of "nothing chosen", so only the production window is opened.
+void CheckVisitsWithoutQueue(const std::string & ExpectedName, bool bHasVizier)
+{
+    const auto WithProduct = [bHasVizier](int Product)
+    {
+        grand_vizier = bHasVizier ? ST_TRUE : ST_FALSE;
+        LeaveWithoutQueue(Product);
+    };
+    CheckVisits(ExpectedName,
+    {
+        {"a building", {Ok}, [=] { WithProduct(ToIndex(EBuilding::Library)); },
+            [] { EXPECT_EQ(GetQueue(), MakeQueue({EBuilding::Library, EBuilding::Housing})); }},
+        {"a building, cancelled", {Cancel}, [=] { WithProduct(ToIndex(EBuilding::Library)); },
+            [] { EXPECT_EQ(GetQueue(), MakeQueue({EBuilding::Library, EBuilding::Housing})); }},
+        {"a unit", {Ok}, [=] { WithProduct(GetSpearmen()); },
+            [=] { EXPECT_EQ(GetQueue(), (std::vector<int>{GetSpearmen(), ToIndex(bHasVizier ? EBuilding::Housing : EBuilding::Repeat)})); }},
+        {"trade goods", {Ok}, [=] { WithProduct(ToIndex(EBuilding::TradeGoods)); }, [] { EXPECT_EQ(GetQueue(), MakeQueue({EBuilding::TradeGoods})); }},
+        {"nothing chosen", {Ok}, [=] { WithProduct(ToIndex(EBuilding::Auto)); },
+            [] { EXPECT_EQ(GetQueue(), MakeQueue({EBuilding::Housing})); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Housing)); }},
+        {"nothing chosen, cancelled", {Cancel}, [=] { WithProduct(ToIndex(EBuilding::Auto)); },
+            [] { EXPECT_EQ(GetQueue(), MakeQueue({EBuilding::Housing})); EXPECT_EQ(GetProduct(), ToIndex(EBuilding::Auto)); }},
+    },
+    []
+    {
+        Set_Page_On();
+        Fill(0, 0, 319, 199, 0);
+        Production_Screen();
+    });
+}
+
+void CheckLastEntry(const std::string & ExpectedName, bool bHasVizier)
+{
+    const auto Prepare = [bHasVizier]
+    {
+        grand_vizier = bHasVizier ? ST_TRUE : ST_FALSE;
+        SetQueue({GetSpearmen(), ToIndex(EBuilding::Repeat)});
+    };
+    const auto ExpectLast = [](EBuilding Last) { return [Last] { EXPECT_EQ(GetQueue(), (std::vector<int>{GetSpearmen(), ToIndex(Last)})); }; };
+    CheckVisits(ExpectedName,
+    {
+        {"changed once", {Change, InQueue(1), Ok, Escape}, Prepare, ExpectLast(EBuilding::TradeGoods)},
+        {"changed twice", {Change, InQueue(1), InQueue(1), Ok, Escape}, Prepare, ExpectLast(EBuilding::Housing)},
+        {"changed three times", {Change, InQueue(1), InQueue(1), InQueue(1), Ok, Escape}, Prepare, ExpectLast(EBuilding::Repeat)},
+        {"without the unit", {Change, InQueue(0), Ok, Escape}, Prepare, [] { EXPECT_EQ(GetQueue(), MakeQueue({EBuilding::TradeGoods})); }},
+    });
+}
+
+} // namespace
+
+
+TEST(FTownWindows, WithoutQueue)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    CheckVisitsWithoutQueue("TownWindowsWithoutQueue", false);
+}
+
+
+TEST(FTownWindows, WithoutQueueUnderVizier)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    CheckVisitsWithoutQueue("TownWindowsWithoutQueueVizier", true);
+}
+
+
+TEST(FTownWindows, LastEntry)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    CheckLastEntry("TownWindowsLastEntry", false);
+}
+
+
+TEST(FTownWindows, LastEntryUnderVizier)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    CheckLastEntry("TownWindowsLastEntryVizier", true);
 }
 
 

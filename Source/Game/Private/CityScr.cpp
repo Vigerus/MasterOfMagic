@@ -44,7 +44,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "CityQueue.h"
 #include "CityScr.h"
 #include "OldGameTowns.h"
 
@@ -811,7 +810,7 @@ void City_Screen(void)
                             {
                                 City_Sell_Building(cityscape_bldg_idx, _city_idx, building_value);
 
-                                City_Queue_Refresh(_city_idx);
+                                OldGameBridge::DropImpossibleProducts(_city_idx);
 
                                 City_Screen_Required_Buildings_List(_city_idx);
                                 OldGameBridge::UpdateTown(_city_idx);

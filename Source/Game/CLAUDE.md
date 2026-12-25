@@ -38,11 +38,12 @@ The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the 
 - `_units` is read-only. `AddUnitSlot()` makes a unit of the slot behind the last one, which can be filled freely before. `DropLastUnitSlot()` and `RemoveUnitSlot()` take units away.
 - After writing past the fields (`memcpy`, `fread`, `Refresh()`, `_units_writable`) call `TakeOverGame()`.
 
-`_CITIES`, `_city_queues`, `_FORTRESSES` and `_players[].capital_race` can be written as before, too: every write tells Towns about the whole town, or the whole capital (`OnOldTownChanged()`). What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, and what products cost come from the module (`OldGameTowns.h`), the other rules still from the old functions. `AreTownsInStep()` checks both:
+`_CITIES`, `_city_queues`, `_FORTRESSES` and `_players[].capital_race` can be written as before, too: every write tells Towns about the whole town, or the whole capital (`OnOldTownChanged()`). What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, and its queue come from the module (`OldGameTowns.h`), the other rules still from the old functions. `AreTownsInStep()` checks both:
 
 - Their fields are `TOldTownField` and `TOldTownText`. The padding and `road_connections`, which belongs to World, stay raw. A field tells nothing when the value is there already, because the old code writes towns millions of times.
 - The slots are in the order of the module. The bridge keeps a table of which `FCityId` is in which slot (`ToTownId()`). A town keeps its ID when the slots move. Loading numbers them anew.
 - `UpdateTown()`, `CountRebels()` and the others need a slot that is a town already. Two of them correct the farmers, as the original did when it was only asked.
+- The production window edits a copy of the queue (`s_CITY_QUEUE`) with `AddToQueue()` and the others. `SetQueue()` gives it to the town, and asserts that it is possible.
 - **After every change through the module call `RefreshTowns()`**, before old code runs on: it writes back the towns and capitals that differ, closes the slots of towns that are gone, and adds new ones. Roads, messages and `Reset_City_Area_Bitfields()` are up to the caller.
 - The module does not know building status 3 (it reads as removed), other values of `sold_building` than yes and no, contacts of players that do not exist, products behind the end of the queue, and bytes behind the end of the name. They stay in the slot.
 - The Grand Vizier is turned on and off with `SetGrandVizier()`, which tells the module who leads. `TakeOverGame()` sets the leaders, the bonuses and the settings of the session.

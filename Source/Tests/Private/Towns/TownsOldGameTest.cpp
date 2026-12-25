@@ -20,11 +20,9 @@
 #include "AIBUILD.h"
 #include "CITYCALC.h"
 #include "City_ovr55.h"
-#include "CityQueue.h"
 #include "NEXTTURN.h"
 #include "OldGameTowns.h"
 #include "Outpost.h"
-#include "ProdScr.h"
 #include "Terrain.h"
 #include "WZD_o059.h"
 #include "WZD_o143.h"
@@ -38,31 +36,6 @@ namespace
 {
 
 const FWizardId Human(HUMAN_PLAYER_IDX + 1);
-
-FProduct ToProduct(int Old)
-{
-    if(Old >= ToIndex(EBuilding::FirstUnit))
-    {
-        return FProduct::Make(static_cast<EUnitType>(Old - ToIndex(EBuilding::FirstUnit)));
-    }
-    return FProduct::Make(static_cast<EBuilding>(Old));
-}
-
-
-std::vector<int> GetAllProducts()
-{
-    std::vector<int> Products;
-    for(int Building = ToIndex(EBuilding::Barracks); Building < NUM_BUILDINGS; Building++)
-    {
-        Products.push_back(Building);
-    }
-    for(int Type = ToIndex(EUnitType::Trireme); Type < NUM_UNIT_TYPES; Type++)
-    {
-        Products.push_back(ToIndex(EBuilding::FirstUnit) + Type);
-    }
-    return Products;
-}
-
 
 // The old function chooses, in a world as the new modules have it at this moment.
 void LetViziersChoose(const FNewTowns & New, FCityId Id)
@@ -142,7 +115,6 @@ protected:
         }
     }
 
-    void ComparePossibleProducts();
     void CompareTotals();
     void CompareQueues();
     void CompareBuying();
@@ -169,30 +141,6 @@ protected:
     int TooManyCount = 0;
     int ImpossibleCount = 0;
 };
-
-
-void FTownsAgainstOldGame::ComparePossibleProducts()
-{
-    const FNewTowns New;
-    for(int Slot = 0; Slot < _cities; Slot += 2)
-    {
-        const FCityId Town = ToTownId(Slot);
-        std::vector<FProduct> Queue = New.Towns->Find(Town)->Queue;
-        if(!Queue.empty())
-        {
-            Queue.pop_back();
-        }
-        for(const int Product : GetAllProducts())
-        {
-            const auto CanOldTown = [&](size_t QueuedCount)
-            {
-                return City_Can_Produce(static_cast<int16_t>(Slot), static_cast<int16_t>(Product), &_city_queues[Slot], static_cast<int16_t>(QueuedCount)) != ST_FALSE;
-            };
-            ASSERT_EQ(New.Towns->CanProduce(Town, ToProduct(Product), {}, New.Input), CanOldTown(0)) << "town " << Slot << " product " << Product;
-            ASSERT_EQ(New.Towns->CanProduce(Town, ToProduct(Product), Queue, New.Input), CanOldTown(Queue.size())) << "town " << Slot << " product " << Product;
-        }
-    }
-}
 
 
 void FTownsAgainstOldGame::CompareTotals()
@@ -224,7 +172,7 @@ void FTownsAgainstOldGame::CompareTotals()
 }
 
 
-// A queue is refused exactly when the old production window would drop something.
+// A queue is refused exactly when the production window would drop something.
 void FTownsAgainstOldGame::CompareQueues()
 {
     const FOldState Before;
@@ -240,8 +188,9 @@ void FTownsAgainstOldGame::CompareQueues()
             _CITIES[Slot].bldg_status[Index] = Maybe(5) ? int{bs_NotBuilt} : static_cast<int>(_CITIES[Slot].bldg_status[Index]);
         }
         const std::vector<FProduct> Queue = OldGameBridge::ReadTowns()[static_cast<size_t>(Slot)].Queue;
-        s_CITY_QUEUE OldQueue = _city_queues[Slot];
-        const bool bIsPossible = (City_Queue_Remove_Unavailable(&OldQueue, static_cast<int16_t>(Slot)) == 0);
+        s_CITY_QUEUE Possible = _city_queues[Slot];
+        OldGameBridge::RemoveImpossible(Possible, Slot);
+        const bool bIsPossible = (Possible.count == _city_queues[Slot].count);
         const s_CITY City = _CITIES[Slot];
         OldGameBridge::UpdateTown(Slot);
         const FTown Expected = OldGameBridge::ReadTowns()[static_cast<size_t>(Slot)];
@@ -319,7 +268,7 @@ void FTownsAgainstOldGame::CompareSelling()
             Compare([=]
             {
                 City_Sell_Building(Building, Slot, City_Sell_Building_Value(Building, Slot));
-                City_Queue_Refresh(Slot);
+                OldGameBridge::DropImpossibleProducts(Slot);
                 OldGameBridge::UpdateTown(Slot);
                 _CITIES[Slot].sold_building = ST_TRUE;
             },
@@ -455,7 +404,7 @@ void FTownsAgainstOldGame::CompareGrowth()
         }
         if(_CITIES[Slot].owner_idx == HUMAN_PLAYER_IDX)
         {
-            City_Queue_Sync(Slot);      // or the town after one that disappears gets a product from memory that was never set
+            OldGameBridge::SynchronizeQueue(Slot);      // or the town after one that disappears gets a product from memory that was never set
         }
     }
     // When a town disappears, the old event goes on in another one. So it is in the first town here, which has enough people to stay.
@@ -536,7 +485,7 @@ void FTownsAgainstOldGame::CompareRemovedBuildings()
                 if(g_bldg_msg_ctr > 0)
                 {
                     ImpossibleCount++;
-                    City_Queue_Refresh(Slot);
+                    OldGameBridge::DropImpossibleProducts(Slot);
                 }
             }
             _CITIES[Slot].sold_building = ST_FALSE;
@@ -549,7 +498,6 @@ void FTownsAgainstOldGame::CompareRemovedBuildings()
 
 void FTownsAgainstOldGame::CompareAll()
 {
-    ComparePossibleProducts();
     CompareTotals();
     CompareQueues();
     CompareBuying();

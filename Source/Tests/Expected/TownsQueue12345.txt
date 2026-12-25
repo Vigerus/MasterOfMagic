@@ -1,0 +1,12 @@
+turn 5 towns 55 possible 1308 7ff270a385deadc5 land adafcd747a4c562d queues 59475b816c959239
+turn 10 towns 55 possible 1286 2ef406f384622c6d land aabb5fec91cb472c queues 687ca793aa4cd036
+turn 15 towns 55 possible 1371 4388e6813ba9db34 land 8a0df09ed625306c queues cead17f4c56d815d
+turn 20 towns 60 possible 1444 691ca28f7a0a736d land a33f13d200118d55 queues 64bf5ae2583583c4
+turn 25 towns 65 possible 1565 d7dedf2e1302cf34 land 442d3f6bca01852c queues 7c67134cf2730388
+turn 30 towns 70 possible 1658 0649982d32550c35 land 627e3e8f122de464 queues 02294e5990c7fb82
+turn 35 towns 80 possible 1878 16099f7edbe15d6d land c4d7963961124ad4 queues 97386c9fc555a2a1
+turn 40 towns 80 possible 1859 c1f84eea09591f94 land 6a385b747fa4baa5 queues c1d5cb31c6a739f8
+turn 45 towns 80 possible 1841 81853c0da5f287ec land 914a1b2a105cdf45 queues 8b1abfe0d539f30f
+turn 50 towns 85 possible 1984 89adc880f41d6d25 land 5f37277cceaf455d queues b3171ab04ce7038f
+turn 55 towns 85 possible 2017 60f60fc9e71adbdc land 8c2ceb3a77065f54 queues b80e350325d5706a
+turn 60 towns 85 possible 1977 f127c9b27c0bec1c land aecfc83c7bc03864 queues dbdb3ba15275cf67

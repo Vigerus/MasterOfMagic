@@ -1,5 +1,7 @@
-#include "TownQueue.h"
+#include "TownQueueRules.h"
 
+#include <cassert>
+#include <cstddef>
 #include <utility>
 
 namespace
@@ -80,13 +82,48 @@ std::vector<FProduct> MakeQueue(const FProduct & Product, bool bRepeatsUnits)
 }
 
 
-void RemoveFirst(std::vector<FProduct> & Queue)
+bool AddProduct(std::vector<FProduct> & Queue, const FProduct & Product)
 {
-    if(Queue.size() > 1)
+    assert(!Queue.empty());
+    if(Queue.size() >= MaximumQueueLength)
     {
-        Queue.erase(Queue.begin());
+        return false;
+    }
+    Queue.insert(Queue.end() - 1, Product);
+    CorrectLast(Queue);
+    return true;
+}
+
+
+void RemoveProduct(std::vector<FProduct> & Queue, size_t Index)
+{
+    if(Index + 1 < Queue.size())
+    {
+        Queue.erase(Queue.begin() + static_cast<std::ptrdiff_t>(Index));
         CorrectLast(Queue);
     }
+}
+
+
+void ChangeLast(std::vector<FProduct> & Queue)
+{
+    assert(!Queue.empty());
+    FProduct Next{FProduct::EKind::TradeGoods};
+    if(Queue.back().Kind == FProduct::EKind::TradeGoods)
+    {
+        Next.Kind = FProduct::EKind::Housing;
+    }
+    else if((Queue.back().Kind == FProduct::EKind::Housing) && EndsWithUnit(Queue))
+    {
+        Next.Kind = FProduct::EKind::Repeat;
+    }
+    Queue.back() = Next;
+}
+
+
+void RemoveFirst(std::vector<FProduct> & Queue)
+{
+    RemoveProduct(Queue, 0);
 }
 
 
@@ -102,6 +139,10 @@ void RemoveFinished(std::vector<FProduct> & Queue)
 
 bool RemoveImpossible(std::vector<FProduct> & Queue, const FCanProduce & CanProduce)
 {
+    if(Queue.empty())
+    {
+        return false;
+    }
     std::vector<FProduct> Possible;
     for(size_t Index = 0; Index + 1 < Queue.size(); Index++)
     {
