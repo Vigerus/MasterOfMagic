@@ -177,3 +177,93 @@ movecosts c1f731a9dff9e2d8
 events 07ea967dfdcca343
 squareflags f7f63fdd345ef79d
 rest d0b1e2137e800646
+== item bought
+picture 6ddeec0cd3c9ef77
+picture f427534fea834a1f
+picture f94f4e830c081e3d
+picture ad4423cf6c45dab1
+gold 9149
+turn 100 random 2407530329 units 19 cities 11
+wizard 0 gold 9149 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 325b42b120ef3ee6
+counts cdda97167b1539da
+wizards 1339cc1d8e60c69b
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 124917406181f91b
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 2ff07c35dabf3fed
+cities adc70974d9fceaea
+units f031ee0321c582a1
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest b1dea2ecfcdab10a
+== item bought, charismatic
+picture 528d538d2995dd7a
+picture b47ad81501d25f1c
+picture 825501db234a83ae
+picture bc826646bdc60b3e
+gold 9574
+turn 100 random 2407530329 units 19 cities 11
+wizard 0 gold 9574 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 325b42b120ef3ee6
+counts cdda97167b1539da
+wizards ad2ebc050b17a32f
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 124917406181f91b
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 2ff07c35dabf3fed
+cities adc70974d9fceaea
+units f031ee0321c582a1
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest b1dea2ecfcdab10a
+== item rejected
+picture fbe6723d9191a753
+gold 9999
+turn 100 random 2407530329 units 19 cities 11
+wizard 0 gold 9999 mana 9 fame 0 skill 390
+wizard 1 gold 105 mana 21 fame 0 skill 396
+wizard 2 gold 17 mana 11 fame 0 skill 571
+wizard 3 gold 102 mana 27 fame 0 skill 405
+wizard 4 gold 105 mana 20 fame 0 skill 481
+heroes 325b42b120ef3ee6
+counts cdda97167b1539da
+wizards b3ed9108a089ee23
+terrain c936abbbfa09d3db
+connections f4d763c9ec8478ee
+landmasses 3a40f96c15e00f58
+nodes 415a74a94dcdf085
+fortresses 124917406181f91b
+towers 1b09ab2a58837809
+lairs 247e6fb744a7eefb
+items 6cb97b7244c7631e
+cities adc70974d9fceaea
+units f031ee0321c582a1
+specials 2e30549181627332
+explored 1a2dd07b26bb9c79
+movecosts c1f731a9dff9e2d8
+events 07ea967dfdcca343
+squareflags f7f63fdd345ef79d
+rest b1dea2ecfcdab10a

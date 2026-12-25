@@ -30,6 +30,11 @@ using namespace HireWindows;
 namespace
 {
 
+constexpr FInput Buy{0, 270, 143};
+constexpr FInput RejectItem{0, 270, 162};
+constexpr FInput FirstVaultSlot{0, 78, 181};      // the first click only closes the description
+constexpr FInput Ok{'O'};
+
 struct FOffer
 {
     std::string Name;
@@ -106,6 +111,9 @@ TEST(FHireWindows, SamePicturesAndWorldAsBefore)
         {"hero rejected", &DBG_trigger_offer_hero, {Reject}},
         // Somebody has to go, and is moved to a square nearby.
         {"hero hired, fortress full", &DBG_trigger_offer_hero, {Hire, Enter}, false, true},
+        {"item bought", &DBG_trigger_offer_item, {Buy, FirstVaultSlot, FirstVaultSlot, Ok}},
+        {"item bought, charismatic", &DBG_trigger_offer_item, {Buy, FirstVaultSlot, FirstVaultSlot, Ok}, true},
+        {"item rejected", &DBG_trigger_offer_item, {RejectItem}},
     };
     FOldGame::TakeSnapshot();
     std::string Text;
