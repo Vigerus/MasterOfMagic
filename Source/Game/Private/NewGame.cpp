@@ -1854,6 +1854,36 @@ int16_t Newgame_Screen_0(void)
 /* HACK */  return 0;
 }
 
+// By a person who has chosen before
+static bool Is_Wizard_Taken(int wizard_id)
+{
+    return std::any_of(&_players[0], &_players[_person_at_screen], [wizard_id](const s_WIZARD & player) { return player.wizard_id == wizard_id; });
+}
+
+
+static bool Is_Banner_Taken(int banner_id)
+{
+    return std::any_of(&_players[0], &_players[_person_at_screen], [banner_id](const s_WIZARD & player) { return player.banner_id == banner_id; });
+}
+
+
+// In the order of the picture
+static constexpr int banner_order[NUM_BANNER_SELECTIONS] = { BNR_Green, BNR_Blue, BNR_Red, BNR_Purple, BNR_Yellow };
+
+
+// For what can not be chosen: every other pixel is black.
+static void Darken(int x1, int y1, int x2, int y2)
+{
+    for(int y = y1; y <= y2; y++)
+    {
+        for(int x = x1 + ((x1 + y) % 2); x <= x2; x += 2)
+        {
+            current_video_page[(y * SCREEN_WIDTH) + x] = 0;
+        }
+    }
+}
+
+
 // The H of the big font looks like a small one. Takes the colors from an "l" that is already there, and replaces it.
 static void Draw_Big_H(uint8_t * const position, const uint8_t * const stone, const int stone_width)
 {
@@ -2293,7 +2323,7 @@ int16_t Newgame_Screen_1(void)
 
         for(itr = 0; itr < NUM_PRESET_WIZARDS; itr++)
         {
-            if(m_newgame_fields[itr] == input_field_idx)
+            if((m_newgame_fields[itr] == input_field_idx) && !Is_Wizard_Taken(itr))
             {
                 Deactivate_Auto_Function();
                 Deactivate_Help_List();
@@ -2480,6 +2510,16 @@ void Newgame_Screen_1_2_Draw(void)
 
     }
 
+    for(itr = 0; itr < NUM_PRESET_WIZARDS; itr++)
+    {
+        if(Is_Wizard_Taken(itr))
+        {
+            const int column = itr / 7;
+            const int row = itr % 7;
+            Darken((168 + (76 * column)), (26 + (22 * row)), (237 + (76 * column)), (42 + (22 * row)));
+        }
+    }
+
     /* Print Special ability Name */
     if(
         (_wizard_presets_table[m_displayed_wizard].special != ST_UNDEFINED)
@@ -2633,7 +2673,7 @@ int16_t Newgame_Screen_2(void)
 
         for(itr = 0; itr < NUM_PRESET_WIZARDS; itr++)
         {
-            if(m_newgame_fields[itr] == input_field_idx)
+            if((m_newgame_fields[itr] == input_field_idx) && !Is_Wizard_Taken(itr))
             {
                 Deactivate_Auto_Function();
                 Deactivate_Help_List();
@@ -2920,7 +2960,7 @@ int16_t Newgame_Screen_7(void)
         for(itr = 0; itr < NUM_BANNER_SELECTIONS; itr++)
         {
 
-            if(m_newgame_fields[itr] == input_field_idx)
+            if((m_newgame_fields[itr] == input_field_idx) && !Is_Banner_Taken(banner_order[itr]))
             {
 
                 switch(itr)
@@ -3031,6 +3071,14 @@ void Newgame_Screen_7_Draw(void)
     Draw(0, 0, newgame_background_seg);
 
     Draw(158, 0, IMG_NewG_RgtOverlay);
+    constexpr int banner_tops[NUM_BANNER_SELECTIONS + 1] = { 21, 56, 94, 129, 163, 200 };
+    for(itr = 0; itr < NUM_BANNER_SELECTIONS; itr++)
+    {
+        if(Is_Banner_Taken(banner_order[itr]))
+        {
+            Darken(175, banner_tops[itr], 313, (banner_tops[itr + 1] - 1));
+        }
+    }
 
     Set_Font_Style_Shadow_Down(5, 5, ST_NULL, ST_NULL);
 

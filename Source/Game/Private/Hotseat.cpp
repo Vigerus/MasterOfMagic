@@ -15,6 +15,7 @@
 #include "LBX_Load.h"
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
+#include "MOX_KEYS.h"
 #include "MOX_T4.h"
 #include "STU_GRAF.h"
 #include "VideoPages.h"
@@ -182,7 +183,7 @@ void Start_Turn_Of_First_Person()
 void Hand_Over_Popup(int16_t player_idx)
 {
     char File[] = "WIZARDS";
-    char EnterText[] = "\r";
+    char EnterText[] = { ST_KEY_ENTER, 0 };
     char EscapeText[] = "\x1B";
     char Hotkey[] = "O";
     char Button[] = "Ok";

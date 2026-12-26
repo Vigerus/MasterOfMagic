@@ -22,6 +22,7 @@
 
 #include "Platform.h"
 #include "Platform_Keys.h"
+#include <SDL3/SDL.h>
 
 #include "Buildings.h"
 #include "CityEnchantments.h"
@@ -175,7 +176,16 @@ void GiveNextInput()
 {
     const FInput Input = (WindowInputCount < WindowInputs.size()) ? WindowInputs[WindowInputCount] : FInput{27};
     WindowInputCount++;
-    if(Input.Key == 0)
+    if(Input.Key == 12)
+    {
+        SDL_Event Event = {};
+        Event.type = SDL_EVENT_KEY_DOWN;
+        Event.key.scancode = SDL_SCANCODE_RETURN;
+        Event.key.key = SDLK_RETURN;
+        Event.key.down = true;
+        SDL_PushEvent(&Event);
+    }
+    else if(Input.Key == 0)
     {
         Click(Input.X, Input.Y);
     }

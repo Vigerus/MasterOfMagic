@@ -87,7 +87,7 @@ TEST(FHotseatWindows, NewGameForTwo)
     constexpr FInput Ok{0, 283, 185};
     constexpr FInput FirstWizard{0, 205, 34};
     constexpr FInput SecondWizard{0, 205, 56};
-    constexpr FInput Enter{13};
+    constexpr FInput Enter{12};
     constexpr FInput Done{0, 262, 181};
     constexpr FInput NextTurn{0, 280, 186};
     constexpr FInput FirstRace{0, 232, 52};
@@ -95,11 +95,17 @@ TEST(FHotseatWindows, NewGameForTwo)
     constexpr FInput FirstBanner{0, 240, 50};
     constexpr FInput SecondBanner{0, 240, 85};
     FOldGame::UseWindows([] { EXPECT_EQ(Newgame_Control(), ST_TRUE); },
-        {Human, Ok, FirstWizard, Enter, FirstRace, FirstRace, FirstBanner, SecondWizard, Enter, SecondRace, SecondRace, SecondBanner});
+        {Human, Ok, FirstWizard, Enter, FirstRace, FirstBanner, FirstWizard, SecondWizard, Enter, SecondRace, FirstBanner, SecondBanner});
     EXPECT_EQ(_person_count, 2);
     EXPECT_EQ(_person_at_screen, 0);
-    EXPECT_NE(_players[0].wizard_id, _players[1].wizard_id);
-    EXPECT_NE(_players[0].banner_id, _players[1].banner_id);
+    for(int Player = 0; Player < _num_players; Player++)
+    {
+        for(int Other = 0; Other < Player; Other++)
+        {
+            EXPECT_NE(_players[Player].wizard_id, _players[Other].wizard_id) << Player << " " << Other;
+            EXPECT_NE(_players[Player].banner_id, _players[Other].banner_id) << Player << " " << Other;
+        }
+    }
     // Merlin: 5 books of Life and 5 of Nature. Raven: 6 of Sorcery and 5 of Nature.
     EXPECT_EQ(_players[0].spellranks[sbr_Nature], 5);
     EXPECT_EQ(_players[0].spellranks[sbr_Chaos], 0);
