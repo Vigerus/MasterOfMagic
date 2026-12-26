@@ -15,7 +15,7 @@ configure_file(
 )
 include_directories("${CMAKE_BINARY_DIR}/generated")
 
-# read_props_dir(<library> <out>)   the folder of a library, from <<library>Dir> in props/<library>.props. For Windows.
+# read_props_dir(<library> <out>)   the folder of a library, from <<library>Dir> in props/<library>.props, absolute or relative to the repository. For Windows.
 function(read_props_dir library out)
     set(props "${CMAKE_SOURCE_DIR}/props/${library}.props")
     set_property(DIRECTORY "${CMAKE_SOURCE_DIR}" APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${props}")
@@ -24,6 +24,7 @@ function(read_props_dir library out)
         message(FATAL_ERROR "props/${library}.props has no <${library}Dir>")
     endif()
     file(TO_CMAKE_PATH "${CMAKE_MATCH_1}" dir)
+    cmake_path(ABSOLUTE_PATH dir BASE_DIRECTORY "${CMAKE_SOURCE_DIR}" NORMALIZE)
     set(${out} "${dir}" PARENT_SCOPE)
 endfunction()
 

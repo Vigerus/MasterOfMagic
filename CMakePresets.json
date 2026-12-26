@@ -9,6 +9,15 @@
             "toolset": "host=x64,version=14.44.35207",
             "architecture": "x64",
             "binaryDir": "${sourceDir}"
+        },
+        {
+            "name": "vs2026",
+            "displayName": "Visual Studio 2026 x64",
+            "description": "Generates Magic.slnx in the repository root. SDL3 location: props/SDL3.props.",
+            "generator": "Visual Studio 18 2026",
+            "toolset": "host=x64",
+            "architecture": "x64",
+            "binaryDir": "${sourceDir}"
         }
     ],
     "buildPresets": [
