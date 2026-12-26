@@ -55,10 +55,11 @@ TEST(FHotseatWindows, TwoPeopleTakeTurns)
     const int FirstTurn = _turn;
     for(int Turn = 0; Turn < 30; Turn++)
     {
-        for(int Player = 0; Player < 2; Player++)       // so that nobody has to choose a spell
+        for(int Player = 0; Player < 2; Player++)       // so that nobody has to choose anything
         {
             _players[Player].researching_spell_idx = ToIndex(ESpell::GiantStrength);
             _players[Player].research_cost_remaining = 20000;
+            _players[Player].gold_reserve = 0;              // no offers, their windows need a click
         }
         FOldGame::UseWindows([]
         {
@@ -88,6 +89,7 @@ TEST(FHotseatWindows, NewGameForTwo)
     constexpr FInput FirstWizard{0, 205, 34};
     constexpr FInput SecondWizard{0, 205, 56};
     constexpr FInput Enter{12};
+    constexpr FInput FirstSpell{0, 60, 35};
     constexpr FInput Done{0, 262, 181};
     constexpr FInput NextTurn{0, 280, 186};
     constexpr FInput FirstRace{0, 232, 52};
@@ -137,6 +139,26 @@ TEST(FHotseatWindows, NewGameForTwo)
         EXPECT_NE(_square_explored[(Fortress.wp * WORLD_SIZE) + (Fortress.wy * WORLD_WIDTH) + Fortress.wx], 0);
         ShowMap();
         EXPECT_FALSE(Pass_Seat_To_Next_Person());
-    }, {Done, NextTurn, Enter, Done, NextTurn}, 40);
+    }, {Done, NextTurn, FirstSpell, Enter, Done, NextTurn, FirstSpell}, 40);
+    // Each one was asked at the end of the own turn.
+    EXPECT_GT(_players[0].researching_spell_idx, 0);
+    EXPECT_GT(_players[1].researching_spell_idx, 0);
+    EXPECT_NE(_players[0].researching_spell_idx, _players[1].researching_spell_idx);
+
+    // Nobody sees the results of the other one: nothing is shown before the popup.
+    _players[0].research_cost_remaining = 1;
+    _players[1].research_cost_remaining = 1;
+    const int FirstResearch = _players[0].researching_spell_idx;
+    const int SecondResearch = _players[1].researching_spell_idx;
+    const std::string Calculation = FOldGame::UseWindows([] { Next_Turn_Proc(); }, {});
+    EXPECT_EQ(Calculation, "");
+    EXPECT_EQ(_players[0].researching_spell_idx, FirstResearch);
+    EXPECT_EQ(_players[0].research_cost_remaining, 0);
+    FOldGame::UseWindows([] { Start_Turn_Of_First_Person(); }, {Enter, FInput{27}, FInput{27}, FInput{27}, FirstSpell, FirstSpell, FirstSpell});
+    EXPECT_NE(_players[0].researching_spell_idx, FirstResearch);
+    EXPECT_EQ(_players[1].researching_spell_idx, SecondResearch);
+    FOldGame::UseWindows([] { EXPECT_TRUE(Pass_Seat_To_Next_Person()); }, {Enter, FInput{27}, FInput{27}, FInput{27}, FirstSpell, FirstSpell, FirstSpell});
+    EXPECT_NE(_players[1].researching_spell_idx, SecondResearch);
+    FOldGame::UseWindows([] { EXPECT_FALSE(Pass_Seat_To_Next_Person()); }, {});
     Start_Hotseat(1);
 }

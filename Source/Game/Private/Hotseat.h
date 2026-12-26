@@ -7,6 +7,7 @@
 #define GAME_HOTSEAT_H
 
 #include <cstdint>
+#include <string>
 
 // All take their first turn. The world must be there.
 void Start_Hotseat(int16_t person_count);
@@ -30,6 +31,12 @@ private:
 bool Pass_Seat_To_Next_Person();
 // After the turn was calculated
 void Start_Turn_Of_First_Person();
+
+// With several people nothing is shown to them while the turn is calculated. Each one gets the report after the own popup.
+bool Gets_Report_Later(int player_idx);
+void Expect_Reports();
+// Now, or with the report
+void Tell_Person(const std::string & text);
 
 // Black screen, wizard, whose turn it is, OK
 void Hand_Over_Popup(int16_t player_idx);

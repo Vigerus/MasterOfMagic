@@ -402,6 +402,15 @@ void Next_Turn_Proc(void)
 
 
 
+    if(_person_count > 1)
+    {
+        Update_Units_MvsSts();
+        Expect_Reports();       // each person gets them at the start of the own turn
+        current_screen = scr_Main_Screen;
+        TRACE_EXIT();
+        return;
+    }
+
     // OG-MoM does not show/wait/do anything here if there are no message
     if(magic_set.end_of_turn_summary == ST_TRUE)
     {
@@ -665,7 +674,7 @@ void Next_Turn_Calc(void)
 /* CLAUDE */ PERF_CALL(Next_Turn_Process_Purify());
 
     // Initialize_Reports();
-/* CLAUDE */ PERF_CALL(Initialize_Reports());
+/* CLAUDE */ for(int16_t person = 0; person < _person_count; person++) { const FSeatGuard Seat(person); PERF_CALL(Initialize_Reports()); }
 
     /* CLAUDE */  /* REBUG */  // branch order 1:1 with ovr119/Next_Turn_Calc.asm 29-31 ('cmp g_timestop_player_num, 0 / jz loc_9EC56 / jmp loc_9ED9A'): the normal turn is the then-block, the Time Stop turn (asm 147-178) the else-block
 //    /* OGBUG  tests g_timestop_player_num, not the caster's Globals[EOverlandEnchantment::TimeStop]: an AI whose mana_reserve was 0 had all its globals, Time Stop included, cleared by AI_Sanity_Check_Overland_Enchantments() inside AI_Next_Turn() above, yet this turn still runs as a Time Stop turn */
@@ -816,8 +825,8 @@ void Next_Turn_Calc(void)
         // Diplomacy_Growth();
 /* CLAUDE */ PERF_CALL(Diplomacy_Growth());
 
-        // for(int16_t person = 0; person < _person_count; person++) { const FSeatGuard Seat(person); Determine_First_Contacts(); }
-/* CLAUDE */ PERF_CALL(Determine_First_Contacts());
+        // Determine_First_Contacts();
+/* CLAUDE */ for(int16_t person = 0; person < _person_count; person++) { const FSeatGuard Seat(person); PERF_CALL(Determine_First_Contacts()); }
 
         Set_Mouse_List(1, mouse_list_hourglass);
 
@@ -826,8 +835,8 @@ void Next_Turn_Calc(void)
         /* OGBUG  sets the hourglass cursor right before NPC_To_Human_Diplomacy(), whose conversations with the human are interactive: the mouse shows the hourglass while an AI wizard talks to you */
         Set_Mouse_List(1, mouse_list_hourglass);
 
-        // for(int16_t person = 0; person < _person_count; person++) { const FSeatGuard Seat(person); NPC_To_Human_Diplomacy(); }
-/* CLAUDE */ PERF_CALL(NPC_To_Human_Diplomacy());
+        // NPC_To_Human_Diplomacy();
+/* CLAUDE */ if(_person_count == 1) { PERF_CALL(NPC_To_Human_Diplomacy()); }
 
         // Resolve_Delayed_Diplomacy_Orders();
 /* CLAUDE */ PERF_CALL(Resolve_Delayed_Diplomacy_Orders());
@@ -2620,99 +2629,116 @@ void OfferHero(int16_t player_idx)
  *      Hire_Merc_Popup(), CreateUnit(), Evict_Weakest_Unit(),
  *      Hero_Slot_Open(), Pick_Random_Hero(), Hire_Hero_Popup(), AI_Accept_Hero()
  */
-void Determine_Offer(void)
+// player_fame: OGBUG  only set for a person, the computer players get what the last person had
+static void Determine_Offer_For(int16_t itr_players, int16_t & player_fame)
 {
-    int16_t player_fame = 0;
-    int16_t itr_players = 0;
     int16_t offer_chance_pct = 0;
-    for(itr_players = 0; itr_players < _num_players; itr_players++)
-    {
-        const FSeatGuard Seat(itr_players);
-        if(_players[itr_players].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
-        {
-            continue;
-        }
-        if(_FORTRESSES[itr_players].active == ST_FALSE)
-        {
-            continue;
-        }
-        if(itr_players == HUMAN_PLAYER_IDX)
-        {
-            player_fame = OldGameBridge::GetFame(itr_players);
-            offer_chance_pct = (2 + (player_fame / 25));
-            if(_players[itr_players].famous > 0)
-            {
-                offer_chance_pct = (offer_chance_pct * 2);
-            }
-            SETMAX(offer_chance_pct, 10);
-#ifdef STU_DEBUG  /* CLAUDE: debug trigger, compiled out of Release */
-            /* HACK: */ if(DBG_trigger_offer_item == ST_TRUE)
-            {
-                offer_chance_pct = 100;
-                _players[HUMAN_PLAYER_IDX].gold_reserve = 9999;
-                DBG_trigger_offer_item = ST_FALSE;
-            }
-#endif
-            if(Random(100) <= offer_chance_pct)
-            {
-                OfferItem(itr_players);
-            }
-        }
 
-        if(_units >= 947)
-        {
-            continue;
-        }
-        /* OGBUG  player_fame is only set in the human branch above; AI players get the human's fame for the mercenary and hero offer chances */
-        offer_chance_pct = (1 + (player_fame / 20));
+    if(_players[itr_players].casting_spell_idx == ToIndex(ESpell::SpellOfReturn))
+    {
+        return;
+    }
+    if(_FORTRESSES[itr_players].active == ST_FALSE)
+    {
+        return;
+    }
+    if(itr_players == HUMAN_PLAYER_IDX)
+    {
+        player_fame = OldGameBridge::GetFame(itr_players);
+        offer_chance_pct = (2 + (player_fame / 25));
         if(_players[itr_players].famous > 0)
         {
-            offer_chance_pct *= 2;
+            offer_chance_pct = (offer_chance_pct * 2);
         }
         SETMAX(offer_chance_pct, 10);
-        if(!Is_Person(itr_players))
-        {
-            offer_chance_pct += 10;
-        }
 #ifdef STU_DEBUG  /* CLAUDE: debug trigger, compiled out of Release */
-        /* HACK: */ if(DBG_trigger_offer_merc == ST_TRUE)
+        /* HACK: */ if(DBG_trigger_offer_item == ST_TRUE)
         {
             offer_chance_pct = 100;
             _players[HUMAN_PLAYER_IDX].gold_reserve = 9999;
-            DBG_trigger_offer_merc = ST_FALSE;
+            DBG_trigger_offer_item = ST_FALSE;
         }
 #endif
         if(Random(100) <= offer_chance_pct)
         {
-            OfferMercenaries(itr_players);
+            OfferItem(itr_players);
         }
+    }
 
-        offer_chance_pct = (3 + (player_fame / 25));
-        if(_players[itr_players].famous > 0)
-        {
-            offer_chance_pct *= 2;
-        }
-        SETMAX(offer_chance_pct, 10);
-        if(!Is_Person(itr_players))
-        {
-            offer_chance_pct += 10;
-        }
-        offer_chance_pct = (offer_chance_pct / (((Player_Hero_Count(itr_players) + 1) / 2) + 1));
+    if(_units >= 947)
+    {
+        return;
+    }
+    /* OGBUG  player_fame is only set in the human branch above; AI players get the human's fame for the mercenary and hero offer chances */
+    offer_chance_pct = (1 + (player_fame / 20));
+    if(_players[itr_players].famous > 0)
+    {
+        offer_chance_pct *= 2;
+    }
+    SETMAX(offer_chance_pct, 10);
+    if(!Is_Person(itr_players))
+    {
+        offer_chance_pct += 10;
+    }
 #ifdef STU_DEBUG  /* CLAUDE: debug trigger, compiled out of Release */
-        /* HACK*/ if(DBG_trigger_offer_hero == ST_TRUE)
-        {
-            offer_chance_pct = 100;
-            _players[HUMAN_PLAYER_IDX].gold_reserve = 9999;
-            DBG_trigger_offer_hero = ST_FALSE;
-        }
+    /* HACK: */ if(DBG_trigger_offer_merc == ST_TRUE)
+    {
+        offer_chance_pct = 100;
+        _players[HUMAN_PLAYER_IDX].gold_reserve = 9999;
+        DBG_trigger_offer_merc = ST_FALSE;
+    }
 #endif
-        if(
-            (Random(100) <= offer_chance_pct)
-            &&
-            ((_units + 1) < MAX_UNIT_COUNT)
-        )
+    if(Random(100) <= offer_chance_pct)
+    {
+        OfferMercenaries(itr_players);
+    }
+
+    offer_chance_pct = (3 + (player_fame / 25));
+    if(_players[itr_players].famous > 0)
+    {
+        offer_chance_pct *= 2;
+    }
+    SETMAX(offer_chance_pct, 10);
+    if(!Is_Person(itr_players))
+    {
+        offer_chance_pct += 10;
+    }
+    offer_chance_pct = (offer_chance_pct / (((Player_Hero_Count(itr_players) + 1) / 2) + 1));
+#ifdef STU_DEBUG  /* CLAUDE: debug trigger, compiled out of Release */
+    /* HACK*/ if(DBG_trigger_offer_hero == ST_TRUE)
+    {
+        offer_chance_pct = 100;
+        _players[HUMAN_PLAYER_IDX].gold_reserve = 9999;
+        DBG_trigger_offer_hero = ST_FALSE;
+    }
+#endif
+    if(
+        (Random(100) <= offer_chance_pct)
+        &&
+        ((_units + 1) < MAX_UNIT_COUNT)
+    )
+    {
+        OfferHero(itr_players);
+    }
+}
+
+
+void Determine_Offer_For(int16_t itr_players)
+{
+    int16_t player_fame = 0;
+    Determine_Offer_For(itr_players, player_fame);
+}
+
+
+void Determine_Offer(void)
+{
+    int16_t itr_players = 0;
+    int16_t player_fame = Gets_Report_Later(0) ? static_cast<int16_t>(OldGameBridge::GetFame(0)) : 0;
+    for(itr_players = 0; itr_players < _num_players; itr_players++)
+    {
+        if(!Gets_Report_Later(itr_players))
         {
-            OfferHero(itr_players);
+            Determine_Offer_For(itr_players, player_fame);
         }
     }
 }
@@ -2751,11 +2777,67 @@ void Determine_Offer(void)
  * @see Player_Gets_Spell(), Spell_Research_Select(),
  *      AI_Spell_Research_Select(), Players_Apply_Magic_Power()
  */
+// Learns what is finished, and chooses the next spell.
+void Check_Spell_Research(int16_t itr_players)
+{
+    int16_t did_learn_spell_anim = ST_FALSE;
+
+#ifdef STU_DEBUG
+    if(DBG_trigger_research == ST_TRUE)
+    {
+        _players[itr_players].research_cost_remaining = 0;
+        DBG_trigger_research = ST_FALSE;
+    }
+#endif
+    if(
+        (_players[itr_players].research_cost_remaining == 0)
+        &&
+        (_players[itr_players].researching_spell_idx > ToIndex(ESpell::None))
+    )
+    {
+        Player_Gets_Spell(itr_players, _players[itr_players].researching_spell_idx, 1);  // learned from research
+        did_learn_spell_anim = ST_TRUE;
+    }
+    if(
+        (_players[itr_players].researching_spell_idx < ToIndex(ESpell::None))
+        ||
+        (
+            (_players[itr_players].researching_spell_idx == ToIndex(ESpell::None))
+            &&
+            (_turn < 2)
+        )
+    )
+    {
+        if(itr_players == HUMAN_PLAYER_IDX)
+        {
+            Set_Mouse_List(1, mouse_list_default);
+            Spell_Research_Select();
+            Set_Mouse_List(1, mouse_list_hourglass);
+            if(did_learn_spell_anim == ST_TRUE)
+            {
+                Stop_All_Sounds__STUB();
+                Play_Background_Music();
+            }
+        }
+        else
+        {
+            AI_Spell_Research_Select(itr_players);
+        }
+        if(_players[itr_players].researching_spell_idx == ToIndex(ESpell::SpellOfMastery))
+        {
+            _players[itr_players].research_cost_remaining = _players[itr_players].som_research_cost;
+        }
+        else
+        {
+            _players[itr_players].research_cost_remaining = spell_data_table[_players[itr_players].researching_spell_idx].research_cost;
+        }
+    }
+}
+
+
 void Players_Check_Spell_Research(void)
 {
     int16_t itr_players = 0;
-    int16_t did_learn_spell_anim = 0;
-    did_learn_spell_anim = ST_FALSE;
 #ifdef STU_DEBUG  /* CLAUDE: debug trigger, compiled out of Release */
     if(DBG_trigger_complete_research_spell == ST_TRUE)
     {
@@ -2765,56 +2847,9 @@ void Players_Check_Spell_Research(void)
 #endif
     for(itr_players = 0; itr_players < _num_players; itr_players++)
     {
-        const FSeatGuard Seat(itr_players);
-#ifdef STU_DEBUG
-        if(DBG_trigger_research == ST_TRUE)
+        if(!Gets_Report_Later(itr_players))
         {
-            _players[itr_players].research_cost_remaining = 0;
-            DBG_trigger_research = ST_FALSE;
-        }
-#endif
-        if(
-            (_players[itr_players].research_cost_remaining == 0)
-            &&
-            (_players[itr_players].researching_spell_idx > ToIndex(ESpell::None))
-        )
-        {
-            Player_Gets_Spell(itr_players, _players[itr_players].researching_spell_idx, 1);  // learned from research
-            did_learn_spell_anim = ST_TRUE;
-        }
-        if(
-            (_players[itr_players].researching_spell_idx < ToIndex(ESpell::None))
-            ||
-            (
-                (_players[itr_players].researching_spell_idx == ToIndex(ESpell::None))
-                &&
-                (_turn < 2)
-            )
-        )
-        {
-            if(itr_players == HUMAN_PLAYER_IDX)
-            {
-                Set_Mouse_List(1, mouse_list_default);
-                Spell_Research_Select();
-                Set_Mouse_List(1, mouse_list_hourglass);
-                if(did_learn_spell_anim == ST_TRUE)
-                {
-                    Stop_All_Sounds__STUB();
-                    Play_Background_Music();
-                }
-            }
-            else
-            {
-                AI_Spell_Research_Select(itr_players);
-            }
-            if(_players[itr_players].researching_spell_idx == ToIndex(ESpell::SpellOfMastery))
-            {
-                _players[itr_players].research_cost_remaining = _players[itr_players].som_research_cost;
-            }
-            else
-            {
-                _players[itr_players].research_cost_remaining = spell_data_table[_players[itr_players].researching_spell_idx].research_cost;
-            }
+            Check_Spell_Research(itr_players);
         }
     }
 }

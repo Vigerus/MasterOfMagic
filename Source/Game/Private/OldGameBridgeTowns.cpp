@@ -1,4 +1,5 @@
 #include "OldGameBridge.h"
+#include "Hotseat.h"
 #include "OldGameBridgeHelpers.h"
 #include "OldGameTowns.h"
 #include "OldGameWizards.h"
@@ -402,7 +403,7 @@ void TellAboutTooManyUnits(const std::string & TownName)
     LBX_Load_Data_Static(MessageFile, 0, reinterpret_cast<SAMB_ptr>(Start.data()), 66, 1, TextLength);     // "Maximum number of units exceeded in "
     std::string Text = std::string(Start.data(), strnlen(Start.data(), Start.size())) + TownName
         + ". You must disband some units if you wish to build or summon any more.";
-    Warn0(Text.data());
+    Tell_Person(Text);
 }
 
 void OnBuildingFinished(int Slot, EBuilding Building, bool bIsOfPerson)
@@ -435,6 +436,7 @@ void OnTownReport(const FGameEvent & Event)
         return;
     }
     const int Slot = ToTownSlot(Report->Town);
+    const FSeatGuard Seat(ToPlayerIndex(Report->Owner));        // the message is for the owner
     const bool bIsOfPerson = (ToPlayerIndex(Report->Owner) == HUMAN_PLAYER_IDX);
     if((Report->Kind == FTownReport::EKind::ProductFinished) && (Report->Product.Kind == FProduct::EKind::Building))
     {

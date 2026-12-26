@@ -21,6 +21,10 @@
 #include "VideoPages.h"
 
 #include "Combat.h"
+#include "DIPLOMAC.h"
+#include "GENDRAW.h"
+#include "MOX_SET.h"
+#include "REPORT.h"
 #include "Explore.h"
 #include "LOADER.h"
 #include "MainScr.h"
@@ -33,8 +37,35 @@
 namespace
 {
 
+// What the globals with the same names hold for this person
+struct FTurnMessages
+{
+    decltype(::g_bldg_msg_ctr) Buildings_Count = {};
+    decltype(::MSG_Building_Complete) Building_Complete = {};
+    decltype(::MSG_CityLost_Count) CityLost_Count = {};
+    decltype(::MSG_CityLost_Names) CityLost_Names = {};
+    decltype(::MSG_CityGained_Count) CityGained_Count = {};
+    decltype(::MSG_CityGained_Array) CityGained_Array = {};
+    decltype(::MSG_BldLost_Count) BldLost_Count = {};
+    decltype(::MSG_BldLost_Array) BldLost_Array = {};
+    decltype(::MSG_UnitKilled_Count) UnitKilled_Count = {};
+    decltype(::MSG_UnitKilled_Array) UnitKilled_Array = {};
+    decltype(::MSG_CityGrowth_Count) CityGrowth_Count = {};
+    decltype(::MSG_CityGrowth_Array) CityGrowth_Array = {};
+    decltype(::MSG_CityDeath_Count) CityDeath_Count = {};
+    decltype(::MSG_CityDeath_Array) CityDeath_Array = {};
+    decltype(::MSG_UEsLost_Count) UEsLost_Count = {};
+    decltype(::MSG_UEsLost_Array) UEsLost_Array = {};
+    decltype(::MSG_CEsLost_Count) CEsLost_Count = {};
+    decltype(::MSG_CEsLost_Array) CEsLost_Array = {};
+    decltype(::MSG_GEs_Lost) GEs_Lost = {};
+};
+
 struct FSeat
 {
+    FTurnMessages Messages;
+    std::vector<std::string> Notices;
+    bool bGetsReport = false;           // the turn was calculated since the last own turn
     std::vector<uint8_t> Explored = std::vector<uint8_t>(NUM_PLANES * WORLD_SIZE, 0);
     std::array<s_INACTV_HERO, NUM_HERO_TYPES> HeroNames = {};
     uint16_t GrandVizier = ST_FALSE;
@@ -49,12 +80,37 @@ struct FSeat
 std::array<FSeat, NUM_PLAYERS> Seats;
 
 
+void Swap(FTurnMessages & Messages)
+{
+    std::swap(Messages.Buildings_Count, ::g_bldg_msg_ctr);
+    std::swap(Messages.Building_Complete, ::MSG_Building_Complete);
+    std::swap(Messages.CityLost_Count, ::MSG_CityLost_Count);
+    std::swap(Messages.CityLost_Names, ::MSG_CityLost_Names);
+    std::swap(Messages.CityGained_Count, ::MSG_CityGained_Count);
+    std::swap(Messages.CityGained_Array, ::MSG_CityGained_Array);
+    std::swap(Messages.BldLost_Count, ::MSG_BldLost_Count);
+    std::swap(Messages.BldLost_Array, ::MSG_BldLost_Array);
+    std::swap(Messages.UnitKilled_Count, ::MSG_UnitKilled_Count);
+    std::swap(Messages.UnitKilled_Array, ::MSG_UnitKilled_Array);
+    std::swap(Messages.CityGrowth_Count, ::MSG_CityGrowth_Count);
+    std::swap(Messages.CityGrowth_Array, ::MSG_CityGrowth_Array);
+    std::swap(Messages.CityDeath_Count, ::MSG_CityDeath_Count);
+    std::swap(Messages.CityDeath_Array, ::MSG_CityDeath_Array);
+    std::swap(Messages.UEsLost_Count, ::MSG_UEsLost_Count);
+    std::swap(Messages.UEsLost_Array, ::MSG_UEsLost_Array);
+    std::swap(Messages.CEsLost_Count, ::MSG_CEsLost_Count);
+    std::swap(Messages.CEsLost_Array, ::MSG_CEsLost_Array);
+    std::swap(Messages.GEs_Lost, ::MSG_GEs_Lost);
+}
+
+
 // The globals with the memory
 void Swap(FSeat & Seat)
 {
     std::swap_ranges(Seat.Explored.begin(), Seat.Explored.end(), _square_explored);
     std::swap_ranges(Seat.HeroNames.begin(), Seat.HeroNames.end(), hero_names_table);
     std::swap(Seat.GrandVizier, grand_vizier);
+    Swap(Seat.Messages);
     std::swap(Seat.MapX, _map_x);
     std::swap(Seat.MapY, _map_y);
     std::swap(Seat.MapPlane, _map_plane);
@@ -69,11 +125,9 @@ bool IsStillPlaying(int player_idx)
 }
 
 
-void Start_Turn(int16_t player_idx)
+void Update_Map()
 {
-    Take_Seat(player_idx);
-    Hand_Over_Popup(player_idx);
-    _prev_world_x = _map_x;
+    _prev_world_x = _map_x;             // the drawing goes by these
     _prev_world_y = _map_y;
     Update_Scouted_And_Contacted();     // what this person sees now
     _unit_stack_count = 0;
@@ -81,13 +135,58 @@ void Start_Turn(int16_t player_idx)
     Reset_Stack_Draw_Priority();
     Set_Entities_On_Map_Window(_map_x, _map_y, _map_plane);
     Reset_Map_Draw();
+}
+
+
+// What Next_Turn_Calc() and Next_Turn_Proc() show to a single person, in the same order
+void Show_Report(int16_t player_idx)
+{
+    FSeat & Seat = Seats[static_cast<size_t>(player_idx)];
+    Set_Mouse_List(1, mouse_list_default);
+    if(g_timestop_player_num == 0)
+    {
+        Check_Spell_Research(player_idx);
+        Determine_Offer_For(player_idx);
+        NPC_To_Human_Diplomacy();
+    }
     Cache_Graphics_Overland();
+    Set_Mouse_List(1, mouse_list_default);
+    for(std::string & Notice : std::exchange(Seat.Notices, {}))
+    {
+        Warn0(Notice.data());
+    }
+    if(magic_set.end_of_turn_summary == ST_TRUE)
+    {
+        Chancellor_Screen(0);
+    }
+    Show_Town_Messages();
+    g_bldg_msg_ctr = 0;
+    if((_players[player_idx].casting_cost_remaining <= 0) && (_players[player_idx].casting_spell_idx > ToIndex(ESpell::None)))
+    {
+        Cast_Spell_Overland(player_idx);
+        magic_master_idx = Get_Winner();
+    }
+}
+
+
+void Start_Turn(int16_t player_idx)
+{
+    Take_Seat(player_idx);
+    Hand_Over_Popup(player_idx);
+    Update_Map();
+    Cache_Graphics_Overland();
+    if(std::exchange(Seats[static_cast<size_t>(player_idx)].bGetsReport, false))
+    {
+        Show_Report(player_idx);
+        Update_Map();
+        Cache_Graphics_Overland();
+    }
     all_units_moved = ST_FALSE;
     WIZ_NextIdleStack(player_idx, &_map_x, &_map_y, &_map_plane);
-    _prev_world_x = _map_x;         // the drawing goes by these
+    _prev_world_x = _map_x;
     _prev_world_y = _map_y;
     Reset_Draw_Active_Stack();
-    current_screen = scr_Main_Screen;
+    current_screen = (magic_master_idx == ST_UNDEFINED) ? scr_Main_Screen : scr_Main_Menu_Screen;
 }
 
 
@@ -131,6 +230,12 @@ FSeatGuard::~FSeatGuard()
 void Start_Hotseat(int16_t person_count)
 {
     _person_count = person_count;
+    for(FSeat & Seat : Seats)
+    {
+        Seat.Messages = {};
+        Seat.Notices.clear();
+        Seat.bGetsReport = false;
+    }
     for(int16_t player_idx = 1; player_idx < person_count; player_idx++)
     {
         FSeat & Seat = Seats[static_cast<size_t>(player_idx)];
@@ -145,18 +250,44 @@ void Start_Hotseat(int16_t person_count)
 }
 
 
+bool Gets_Report_Later(int player_idx)
+{
+    return (_person_count > 1) && Is_Person(player_idx);
+}
+
+
+void Expect_Reports()
+{
+    for(int16_t player_idx = 0; player_idx < _person_count; player_idx++)
+    {
+        Seats[static_cast<size_t>(player_idx)].bGetsReport = true;
+    }
+}
+
+
+void Tell_Person(const std::string & text)
+{
+    std::string Text = text;
+    if(_person_count == 1)
+    {
+        Warn0(Text.data());
+        return;
+    }
+    Seats[static_cast<size_t>(_person_at_screen)].Notices.push_back(Text);
+}
+
+
 bool Pass_Seat_To_Next_Person()
 {
+    if((_person_count > 1) && (_players[_person_at_screen].researching_spell_idx <= ToIndex(ESpell::None)))
+    {
+        Check_Spell_Research(_person_at_screen);        // chooses the first spell
+    }
     for(int16_t player_idx = static_cast<int16_t>(_person_at_screen + 1); player_idx < _person_count; player_idx++)
     {
         if(IsStillPlaying(player_idx))
         {
             Start_Turn(player_idx);
-            // As at the end of Next_Turn_Proc() for the first person
-            if((_players[player_idx].casting_cost_remaining <= 0) && (_players[player_idx].casting_spell_idx > ToIndex(ESpell::None)))
-            {
-                Cast_Spell_Overland(player_idx);
-            }
             return true;
         }
     }
@@ -222,6 +353,10 @@ void Hand_Over_Popup(int16_t player_idx)
         PageFlip_FX();
     }
     Clear_Fields();
+    // The next screen may bring other colors.
+    Set_Page_Off();
+    Fill(SCREEN_XMIN, SCREEN_YMIN, SCREEN_XMAX, SCREEN_YMAX, 0);
+    PageFlip_FX();
 }
 
 
@@ -257,7 +392,7 @@ void Save_Hotseat(int16_t save_gam_idx)
 
 void Load_Hotseat(int16_t save_gam_idx)
 {
-    _person_count = 1;
+    Start_Hotseat(1);
     _person_at_screen = 0;
     _current_player_idx = 0;
     FILE * file = STU_GRAF_Open_User(GetFileName(save_gam_idx).c_str(), "rb");

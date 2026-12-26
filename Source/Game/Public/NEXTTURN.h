@@ -45,6 +45,8 @@ void Show_Town_Messages(void);
 
 // WZD o60p04
 void Next_Turn_Proc(void);
+void Check_Spell_Research(int16_t itr_players);
+void Determine_Offer_For(int16_t itr_players);
 
 // WZD o60p05
 void All_AI_Refresh_Units_Movement(void);
