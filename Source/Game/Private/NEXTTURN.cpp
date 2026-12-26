@@ -429,7 +429,10 @@ void Next_Turn_Proc(void)
     o59p10_empty_function();
 
 #ifdef STU_DEBUG
-    _players[HUMAN_PLAYER_IDX].casting_cost_remaining = 0;
+    if(_person_count == 1)      // a cheat for debugging, unfair with several people
+    {
+        _players[HUMAN_PLAYER_IDX].casting_cost_remaining = 0;
+    }
 #endif
 
     if(

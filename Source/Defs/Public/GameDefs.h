@@ -49,6 +49,8 @@ inline int16_t _person_count = 1;
 inline int16_t _person_at_screen = 0;
 #define HUMAN_PLAYER_IDX        _person_at_screen
 inline bool Is_Person(int player_idx) { return (player_idx >= 0) && (player_idx < _person_count); }
+// The others in order: 0 is the first one
+inline int16_t Get_Opponent(int index) { return static_cast<int16_t>((index < _person_at_screen) ? index : (index + 1)); }
 // For loops over all others: starts with -1
 inline int16_t Next_Opponent(int player_idx) { return static_cast<int16_t>((player_idx + 1 == _person_at_screen) ? (player_idx + 2) : (player_idx + 1)); }
 #define NEUTRAL_PLAYER_IDX      5

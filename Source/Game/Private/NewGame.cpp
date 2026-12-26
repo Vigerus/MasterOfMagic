@@ -1082,7 +1082,7 @@ char cnst_And__ovr050[] = " and ";
 {Nature, Death, Life, Sorcery, Chaos}
 _players[itr].spells_list[sbr * NUM_SPELLS_PER_MAGIC_REALM + ((_player_start_spells[itr].realms[sbr].spells[((0 * 13) + 10)] - 1) % NUM_SPELLS_PER_MAGIC_REALM)] = sls_Known;
 _players[itr].spells_list[((_player_start_spells[itr].realms[sbr].spells[IDK_itr_10] - 1) % NUM_SPELLS_PER_MAGIC_REALM)] = sls_Known;
-_player_start_spells[0].realms[sbr_Nature].spells[itr] = 0;
+_player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Nature].spells[itr] = 0;
 
 uses enum e_SPELL_BOOK_REALM
 not enum e_MAGIC_REALM
@@ -5075,7 +5075,7 @@ void Newgame_Screen_5_Spell_Fields(void)
         Selection_Realm = sbr_Death;
     }
 
-    spellrank_cnt = (_players[0].spellranks[m_select_spells_realm] - 1);
+    spellrank_cnt = (_players[HUMAN_PLAYER_IDX].spellranks[m_select_spells_realm] - 1);
 
     help_section = 0;
 
@@ -5623,15 +5623,15 @@ void Human_Player_Wizard_Profile(int16_t wizard_id)
     int16_t itr = 0;  // _SI_
     int16_t spellranks = 0;  // _DI_
 
-    _players[0].wizard_id = (uint8_t)wizard_id;
+    _players[HUMAN_PLAYER_IDX].wizard_id = (uint8_t)wizard_id;
 
-    _players[0].spellranks[sbr_Nature] = _wizard_presets_table[wizard_id].nature;
-    _players[0].spellranks[sbr_Sorcery]= _wizard_presets_table[wizard_id].sorcery;
-    _players[0].spellranks[sbr_Chaos] = _wizard_presets_table[wizard_id].chaos;
-    _players[0].spellranks[sbr_Life] = _wizard_presets_table[wizard_id].life;
-    _players[0].spellranks[sbr_Death] = _wizard_presets_table[wizard_id].death;
+    _players[HUMAN_PLAYER_IDX].spellranks[sbr_Nature] = _wizard_presets_table[wizard_id].nature;
+    _players[HUMAN_PLAYER_IDX].spellranks[sbr_Sorcery]= _wizard_presets_table[wizard_id].sorcery;
+    _players[HUMAN_PLAYER_IDX].spellranks[sbr_Chaos] = _wizard_presets_table[wizard_id].chaos;
+    _players[HUMAN_PLAYER_IDX].spellranks[sbr_Life] = _wizard_presets_table[wizard_id].life;
+    _players[HUMAN_PLAYER_IDX].spellranks[sbr_Death] = _wizard_presets_table[wizard_id].death;
 
-    wsa_ptr = &_players[0].alchemy;
+    wsa_ptr = &_players[HUMAN_PLAYER_IDX].alchemy;
 
     for(itr = 0; itr < NUM_RETORTS; itr++)
     {
@@ -5649,100 +5649,100 @@ void Human_Player_Wizard_Profile(int16_t wizard_id)
 
     for(itr = 0; itr < 13; itr++)
     {
-        _player_start_spells[0].realms[sbr_Nature].spells[itr] = 0;
-        _player_start_spells[0].realms[sbr_Sorcery].spells[itr] = 0;
-        _player_start_spells[0].realms[sbr_Chaos].spells[itr] = 0;
-        _player_start_spells[0].realms[sbr_Life].spells[itr] = 0;
-        _player_start_spells[0].realms[sbr_Death].spells[itr] = 0;
+        _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Nature].spells[itr] = 0;
+        _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Sorcery].spells[itr] = 0;
+        _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Chaos].spells[itr] = 0;
+        _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Life].spells[itr] = 0;
+        _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Death].spells[itr] = 0;
     }
 
-    spellranks = _players[0].spellranks[sbr_Nature];
+    spellranks = _players[HUMAN_PLAYER_IDX].spellranks[sbr_Nature];
     if(spellranks > 1)
     {
         /* OGBUG  a preset reads the count tables one entry late ([spellranks - 1]; Newgame_Screen_5() reads [spellranks - 2]): b books store b commons instead of b - 1, and 10 books store all 10 commons, 2 uncommons and 1 rare (the 11-book set); latent: below 11 books Init_Computer_Players_Spell_Library() makes known only picks 0 .. spellranks - 2 */
         for(itr = 0; m_select_count_common[(spellranks - 1)] > itr; itr++)
         {
-            _player_start_spells[0].realms[sbr_Nature].spells[( 0 + itr)] = _default_spells[sbr_Nature].spells[(0 + itr)];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Nature].spells[( 0 + itr)] = _default_spells[sbr_Nature].spells[(0 + itr)];
         }
         for(itr = 0; m_select_count_uncommon[(spellranks - 1)] > itr; itr++)
         {
-            _player_start_spells[0].realms[sbr_Nature].spells[(10 + itr)] = _default_spells[sbr_Nature].spells[(10 + itr)];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Nature].spells[(10 + itr)] = _default_spells[sbr_Nature].spells[(10 + itr)];
         }
         if(m_select_count_rare[(spellranks - 1)] > 0)
         {
-            _player_start_spells[0].realms[sbr_Nature].spells[12] = _default_spells[sbr_Nature].spells[12];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Nature].spells[12] = _default_spells[sbr_Nature].spells[12];
         }
     }
 
-    spellranks = _players[0].spellranks[sbr_Sorcery];
+    spellranks = _players[HUMAN_PLAYER_IDX].spellranks[sbr_Sorcery];
     if(spellranks > 1)
     {
         for(itr = 0; m_select_count_common[(spellranks - 1)] > itr; itr++)
         {
-            _player_start_spells[0].realms[sbr_Sorcery].spells[( 0 + itr)] = _default_spells[sbr_Sorcery].spells[(0 + itr)];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Sorcery].spells[( 0 + itr)] = _default_spells[sbr_Sorcery].spells[(0 + itr)];
         }
         for(itr = 0; m_select_count_uncommon[(spellranks - 1)] > itr; itr++)
         {
-            _player_start_spells[0].realms[sbr_Sorcery].spells[(10 + itr)] = _default_spells[sbr_Sorcery].spells[(10 + itr)];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Sorcery].spells[(10 + itr)] = _default_spells[sbr_Sorcery].spells[(10 + itr)];
         }
         if(m_select_count_rare[(spellranks - 1)] > 0)
         {
-            _player_start_spells[0].realms[sbr_Sorcery].spells[12] = _default_spells[sbr_Sorcery].spells[12];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Sorcery].spells[12] = _default_spells[sbr_Sorcery].spells[12];
         }
     }
 
-    spellranks = _players[0].spellranks[sbr_Chaos];
+    spellranks = _players[HUMAN_PLAYER_IDX].spellranks[sbr_Chaos];
     if(spellranks > 1)
     {
         for(itr = 0; m_select_count_common[(spellranks - 1)] > itr; itr++)
         {
-            _player_start_spells[0].realms[sbr_Chaos].spells[( 0 + itr)] = _default_spells[sbr_Chaos].spells[(0 + itr)];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Chaos].spells[( 0 + itr)] = _default_spells[sbr_Chaos].spells[(0 + itr)];
         }
         for(itr = 0; m_select_count_uncommon[(spellranks - 1)] > itr; itr++)
         {
-            _player_start_spells[0].realms[sbr_Chaos].spells[(10 + itr)] = _default_spells[sbr_Chaos].spells[(10 + itr)];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Chaos].spells[(10 + itr)] = _default_spells[sbr_Chaos].spells[(10 + itr)];
         }
         if(m_select_count_rare[(spellranks - 1)] > 0)
         {
-            _player_start_spells[0].realms[sbr_Chaos].spells[12] = _default_spells[sbr_Chaos].spells[12];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Chaos].spells[12] = _default_spells[sbr_Chaos].spells[12];
         }
     }
 
-    spellranks = _players[0].spellranks[sbr_Life];
+    spellranks = _players[HUMAN_PLAYER_IDX].spellranks[sbr_Life];
     if(spellranks > 1)
     {
         for(itr = 0; m_select_count_common[(spellranks - 1)] > itr; itr++)
         {
-            _player_start_spells[0].realms[sbr_Life].spells[( 0 + itr)] = _default_spells[sbr_Life].spells[(0 + itr)];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Life].spells[( 0 + itr)] = _default_spells[sbr_Life].spells[(0 + itr)];
         }
         for(itr = 0; m_select_count_uncommon[(spellranks - 1)] > itr; itr++)
         {
-            _player_start_spells[0].realms[sbr_Life].spells[(10 + itr)] = _default_spells[sbr_Life].spells[(10 + itr)];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Life].spells[(10 + itr)] = _default_spells[sbr_Life].spells[(10 + itr)];
         }
         if(m_select_count_rare[(spellranks - 1)] > 0)
         {
-            _player_start_spells[0].realms[sbr_Life].spells[12] = _default_spells[sbr_Life].spells[12];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Life].spells[12] = _default_spells[sbr_Life].spells[12];
         }
     }
 
-    spellranks = _players[0].spellranks[sbr_Death];
+    spellranks = _players[HUMAN_PLAYER_IDX].spellranks[sbr_Death];
     if(spellranks > 1)
     {
         for(itr = 0; m_select_count_common[(spellranks - 1)] > itr; itr++)
         {
-            _player_start_spells[0].realms[sbr_Death].spells[( 0 + itr)] = _default_spells[sbr_Death].spells[(0 + itr)];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Death].spells[( 0 + itr)] = _default_spells[sbr_Death].spells[(0 + itr)];
         }
         for(itr = 0; m_select_count_uncommon[(spellranks - 1)] > itr; itr++)
         {
-            _player_start_spells[0].realms[sbr_Death].spells[(10 + itr)] = _default_spells[sbr_Death].spells[(10 + itr)];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Death].spells[(10 + itr)] = _default_spells[sbr_Death].spells[(10 + itr)];
         }
         if(m_select_count_rare[(spellranks - 1)] > 0)
         {
-            _player_start_spells[0].realms[sbr_Death].spells[12] = _default_spells[sbr_Death].spells[12];
+            _player_start_spells[HUMAN_PLAYER_IDX].realms[sbr_Death].spells[12] = _default_spells[sbr_Death].spells[12];
         }
     }
 
-    stu_strcpy(_players[0].name, _wizard_presets_table[wizard_id].name);
+    stu_strcpy(_players[HUMAN_PLAYER_IDX].name, _wizard_presets_table[wizard_id].name);
 
 }
 

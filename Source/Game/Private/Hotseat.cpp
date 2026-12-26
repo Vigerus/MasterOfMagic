@@ -20,6 +20,7 @@
 #include "VideoPages.h"
 
 #include "Combat.h"
+#include "Explore.h"
 #include "LOADER.h"
 #include "MainScr.h"
 #include "MainScr_Maps.h"
@@ -73,6 +74,7 @@ void Start_Turn(int16_t player_idx)
     Hand_Over_Popup(player_idx);
     _prev_world_x = _map_x;
     _prev_world_y = _map_y;
+    Update_Scouted_And_Contacted();     // what this person sees now
     _unit_stack_count = 0;
     Set_Unit_Draw_Priority();
     Reset_Stack_Draw_Priority();

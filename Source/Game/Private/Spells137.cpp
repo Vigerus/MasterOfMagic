@@ -1310,17 +1310,17 @@ static void Target_Wizard_Screen_Load(int16_t spell_idx)
         x = (x_start + 19 + (itr2 % 2) * 77);
         y = (y_start + 27 + (itr2 / 2) * 61);
         if(
-            (_players[HUMAN_PLAYER_IDX].Dipl.Contacted[(1 + itr2)] == ST_TRUE)
+            (_players[HUMAN_PLAYER_IDX].Dipl.Contacted[Get_Opponent(itr2)] == ST_TRUE)
             &&
-            (_FORTRESSES[(1 + itr2)].active == ST_TRUE)
+            (_FORTRESSES[Get_Opponent(itr2)].active == ST_TRUE)
         )
         {
-            Draw(x, y, lilwiz_gem_segs[(1 + itr2)]);
+            Draw(x, y, lilwiz_gem_segs[Get_Opponent(itr2)]);
         }
         else
         {
 
-            if(_FORTRESSES[(1 + itr2)].active == ST_TRUE)
+            if(_FORTRESSES[Get_Opponent(itr2)].active == ST_TRUE)
             {
                 Draw(x, y, grey_gem_seg);
             }
@@ -1402,7 +1402,7 @@ static void Target_Wizard_Screen_Draw(void)
                 {
                     Set_Outline_Color(254);
                     Set_Font_Colors_15(4, &colors[0]);
-                    stu_itoa((_players[(1 + itr)].casting_cost_original - _players[(1 + itr)].casting_cost_remaining), string, 10);
+                    stu_itoa((_players[Get_Opponent(itr)].casting_cost_original - _players[Get_Opponent(itr)].casting_cost_remaining), string, 10);
                     stu_strcat(string, cnst_Space_MP_3);
                     Print_Centered((x_start + 39), (y_start + 149), string);
                 }
@@ -1410,7 +1410,7 @@ static void Target_Wizard_Screen_Draw(void)
                 {
                     Set_Font_Style(0, 3, 0, 0);
                     Set_Alias_Color(249);
-                    Print_Centered_Far((x + 21), (y + 49), spell_data_table[_players[(1 + itr)].casting_spell_idx].name);
+                    Print_Centered_Far((x + 21), (y + 49), spell_data_table[_players[Get_Opponent(itr)].casting_spell_idx].name);
                 }
 
             }
@@ -1527,13 +1527,13 @@ int16_t Target_Wizard_Screen(int16_t spell_idx)
             _help_entries[0].help_idx = ST_UNDEFINED;  \
             for(itr = 0; itr < 4; itr++)  \
             {  \
-                if(_players[(1 + itr)].casting_spell_idx == ToIndex(ESpell::None))  \
+                if(_players[Get_Opponent(itr)].casting_spell_idx == ToIndex(ESpell::None))  \
                 {  \
                     _help_entries[(3 + itr)].help_idx = HLP_NONE;  \
                 }  \
                 else  \
                 {  \
-                    _help_entries[(3 + itr)].help_idx = _players[(1 + itr)].casting_spell_idx;  \
+                    _help_entries[(3 + itr)].help_idx = _players[Get_Opponent(itr)].casting_spell_idx;  \
                 }  \
             }  \
         }  \
@@ -1562,13 +1562,13 @@ int16_t Target_Wizard_Screen(int16_t spell_idx)
             if(
                 (gem_player_nums[itr] == input_field_idx)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Dipl.Contacted[(1 + itr)] == ST_TRUE)
+                (_players[HUMAN_PLAYER_IDX].Dipl.Contacted[Get_Opponent(itr)] == ST_TRUE)
                 &&
-                (_FORTRESSES[(1 + itr)].active == ST_TRUE)
+                (_FORTRESSES[Get_Opponent(itr)].active == ST_TRUE)
             )
             {
                 Play_Left_Click();
-                player_idx = (itr + 1);
+                player_idx = Get_Opponent(itr);
                 if(spell_idx == ToIndex(ESpell::SpellBlast))
                 {
                     var_E = (_players[player_idx].casting_cost_original - _players[player_idx].casting_cost_remaining);
@@ -1590,13 +1590,13 @@ int16_t Target_Wizard_Screen(int16_t spell_idx)
             if(
                 (-(gem_player_nums[itr]) == input_field_idx)
                 &&
-                (_players[HUMAN_PLAYER_IDX].Dipl.Contacted[(1 + itr)] == ST_TRUE)
+                (_players[HUMAN_PLAYER_IDX].Dipl.Contacted[Get_Opponent(itr)] == ST_TRUE)
                 &&
-                (_FORTRESSES[(1 + itr)].active == ST_TRUE)
+                (_FORTRESSES[Get_Opponent(itr)].active == ST_TRUE)
             )
             {
                 Play_Left_Click();
-                player_idx = (itr + 1);
+                player_idx = Get_Opponent(itr);
                 Mirror_Screen(player_idx, (x_start + 17 + ((itr % 2) * 77)), (y_start + 27 + ((itr / 2) * 61)), (x_start + 62 + ((itr % 2) * 77)), (y_start + 72 + ((itr / 2) * 61)));
                 Target_Wizard_Screen_Load(spell_idx);
                 Assign_Auto_Function(Target_Wizard_Screen_Draw, 2);

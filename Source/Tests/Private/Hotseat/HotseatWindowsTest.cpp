@@ -5,8 +5,10 @@
 #include "MOM_DAT.h"
 #include "MOX_SET.h"
 
+#include "Explore.h"
 #include "Fields.h"
 #include "Hotseat.h"
+#include "OldGameWizards.h"
 #include "Input.h"
 #include "LOADSAVE.h"
 #include "LoadScr.h"
@@ -98,6 +100,14 @@ TEST(FHotseatWindows, NewGameForTwo)
     EXPECT_EQ(_person_at_screen, 0);
     EXPECT_NE(_players[0].wizard_id, _players[1].wizard_id);
     EXPECT_NE(_players[0].banner_id, _players[1].banner_id);
+    // Merlin: 5 books of Life and 5 of Nature. Raven: 6 of Sorcery and 5 of Nature.
+    EXPECT_EQ(_players[0].spellranks[sbr_Nature], 5);
+    EXPECT_EQ(_players[0].spellranks[sbr_Chaos], 0);
+    EXPECT_EQ(_players[1].spellranks[sbr_Sorcery], 6);
+    EXPECT_EQ(_players[1].spellranks[sbr_Nature], 5);
+    EXPECT_EQ(std::string(static_cast<const char *>(_players[0].name)), "Merlin");
+    EXPECT_EQ(std::string(static_cast<const char *>(_players[1].name)), "Raven");
+    EXPECT_GT(OldGameBridge::GetCastingSkill(1), 0);
     EXPECT_NE(_CITIES[0].race, _CITIES[1].race);
     EXPECT_EQ(_players[0].gold_reserve, _players[1].gold_reserve);
     FOldGame::UseWindows([]
@@ -117,6 +127,7 @@ TEST(FHotseatWindows, NewGameForTwo)
         EXPECT_TRUE(Pass_Seat_To_Next_Person());
         const s_FORTRESS & Fortress = _FORTRESSES[1];
         EXPECT_EQ(_map_plane, Fortress.wp);
+        EXPECT_EQ(Check_Square_Scouted(Fortress.wx, Fortress.wy, Fortress.wp), ST_TRUE);      // or its units are not drawn
         EXPECT_NE(_square_explored[(Fortress.wp * WORLD_SIZE) + (Fortress.wy * WORLD_WIDTH) + Fortress.wx], 0);
         ShowMap();
         EXPECT_FALSE(Pass_Seat_To_Next_Person());
