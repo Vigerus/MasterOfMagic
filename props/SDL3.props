@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Where the SDL3 library is. CMakeLists.txt reads SDL3Dir from here; changing it re-runs CMake on the next build. -->
+<!-- Where the SDL3 library is. CMakeLists.txt reads SDL3Dir from here, a relative path starts at the repository; changing it re-runs CMake on the next build. -->
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup Label="UserMacros">
-    <SDL3Dir>F:\progs\libs\SDL3-3.4.22</SDL3Dir>
+    <SDL3Dir>..\libs\SDL3-3.4.22</SDL3Dir>
   </PropertyGroup>
 </Project>

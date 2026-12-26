@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Where the source of GoogleTest is, for the tests. CMakeLists.txt reads GoogleTestDir from here; changing it re-runs CMake on the next build. -->
+<!-- Where the source of GoogleTest is, for the tests. CMakeLists.txt reads GoogleTestDir from here, a relative path starts at the repository; changing it re-runs CMake on the next build. -->
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup Label="UserMacros">
-    <GoogleTestDir>F:\progs\libs\GoogleTest</GoogleTestDir>
+    <GoogleTestDir>..\libs\GoogleTest</GoogleTestDir>
   </PropertyGroup>
 </Project>
