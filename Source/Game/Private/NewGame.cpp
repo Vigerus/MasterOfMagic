@@ -1249,8 +1249,7 @@ int16_t NEWG_Clicked_Race;
 int16_t _person_races[NUM_PLAYERS] = { 0, 0, 0, 0, 0, 0 };
 static int16_t newgame_person_count = 1;
 static char cnst_Players[] = "Players";
-static char cnst_Humans[] = "uman";
-static char cnst_l[] = "l";
+static char cnst_Humans[] = "Human";
 static int16_t newgame_persons_button_field = 0;
 
 // MGC  dseg:8EA6 00 00                                           dw 0
@@ -1884,52 +1883,6 @@ static void Darken(int x1, int y1, int x2, int y2)
 }
 
 
-// The H of the big font looks like a small one. Takes the colors from an "l" that is already there, and replaces it.
-static void Draw_Big_H(uint8_t * const position, const uint8_t * const stone, const int stone_width)
-{
-    static const char * const rows[] = { ".###...###.", "..##....##.", "..##....##.", "..##....##.", "..##....##.", "..########.", "..########.",
-        "..##....##.", "..##....##.", "..##....##.", "..##....##.", ".####..####" };
-    constexpr int width = 11;
-    constexpr int height = 12;
-    constexpr int letter_width = 8;
-    std::array<uint8_t, height> colors;
-    uint8_t color = 0;
-    uint8_t shadow = 0;
-    for(int y = 0; y < height; y++)
-    {
-        uint8_t * const line = position + (y * SCREEN_WIDTH);
-        const uint8_t * const old_line = stone + (y * stone_width);
-        bool bIsFirst = true;
-        for(int x = 0; x < letter_width; x++)
-        {
-            if(line[x] != old_line[x])
-            {
-                (bIsFirst ? color : shadow) = line[x];
-                bIsFirst = false;
-            }
-        }
-        colors[static_cast<size_t>(y)] = color;
-    }
-    for(int y = 0; y < height + 2; y++)
-    {
-        std::copy_n(stone + (y * stone_width), letter_width + 2, position + (y * SCREEN_WIDTH));
-    }
-    for(const bool bIsShadow : { true, false })
-    {
-        for(int y = 0; y < height; y++)
-        {
-            for(int x = 0; x < width; x++)
-            {
-                if(rows[y][x] == '#')
-                {
-                    position[((y + (bIsShadow ? 1 : 0)) * SCREEN_WIDTH) + x + (bIsShadow ? 1 : 0)] = bIsShadow ? shadow : colors[static_cast<size_t>(y)];
-                }
-            }
-        }
-    }
-}
-
-
 // The picture has the labels "Difficulty", "Opponents", "Land Size" and "Magic". The last two move down to make room for "Human".
 static void Draw_Newgame_Option_Labels()
 {
@@ -1955,9 +1908,7 @@ static void Draw_Newgame_Option_Labels()
     }
     Set_Font_Style_Shadow_Down(5, 5, ST_NULL, ST_NULL);
     Print(167, players_top + 3, cnst_Players);
-    Print(167, humans_top + 3, cnst_l);
-    Draw_Big_H(At(humans_top + 3) + 1, &stone[3 * width + 1], width);
-    Print(180, humans_top + 3, cnst_Humans);
+    Print(167, humans_top + 3, cnst_Humans);
 }
 
 
