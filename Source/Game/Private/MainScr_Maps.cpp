@@ -17,6 +17,10 @@ void Create_Reduced_Map_Picture(int16_t minimap_start_x, int16_t minimap_start_y
 
 */
 
+#include <algorithm>
+#include <array>
+#include <limits>
+
 #include "STU_DBG.h"
 #include "STU_GARB.h"
 
@@ -1276,14 +1280,62 @@ void Reduced_Map_Coords(int16_t * minimap_x, int16_t * minimap_y, int16_t mid_x,
 }
 
 
-// Explored, but nobody sees it now: every second pixel is black.
-static void Draw_Out_Of_Sight_Mask(int16_t screen_x, int16_t screen_y)
+// The closest color of the palette for each one at 60% brightness. Follows the palette when it changes.
+static const std::array<uint8_t, 256> & Get_Dark_Colors()
 {
-    for(int y = screen_y; y < screen_y + SQUARE_HEIGHT; y++)
+    constexpr int brightness_percent = 60;
+    static std::array<uint8_t, 768> palette = {};
+    static std::array<uint8_t, 256> dark_colors = {};
+    if(!std::equal(palette.begin(), palette.end(), current_palette))
     {
-        for(int x = screen_x + ((screen_x + y) % 2); x < screen_x + SQUARE_WIDTH; x += 2)
+        std::copy_n(current_palette, palette.size(), palette.begin());
+        const auto GetDistance = [](const uint8_t * dark, const uint8_t * other)
         {
-            current_video_page[(y * SCREEN_WIDTH) + x] = 0;
+            constexpr std::array<int, 3> weights = {30, 59, 11};     // the eye sees green best
+            int distance = 0;
+            for(size_t part = 0; part < weights.size(); part++)
+            {
+                const int difference = (dark[part] * brightness_percent) - (other[part] * 100);
+                distance += weights[part] * ((difference * difference) / 100);
+            }
+            return distance;
+        };
+        for(size_t color = 0; color < dark_colors.size(); color++)
+        {
+            int smallest = std::numeric_limits<int>::max();
+            for(size_t other = 0; other < dark_colors.size(); other++)
+            {
+                const int distance = GetDistance(&palette[color * 3], &palette[other * 3]);
+                if(distance < smallest)
+                {
+                    smallest = distance;
+                    dark_colors[color] = static_cast<uint8_t>(other);
+                }
+            }
+        }
+    }
+    return dark_colors;
+}
+
+
+void Darken_Map_Out_Of_Sight(int16_t screen_x, int16_t screen_y, int16_t map_grid_width, int16_t map_grid_height, int16_t world_grid_x, int16_t world_grid_y, int16_t wp)
+{
+    const std::array<uint8_t, 256> & dark_colors = Get_Dark_Colors();
+    for(int row = 0; row < map_grid_height; row++)
+    {
+        for(int column = 0; column < map_grid_width; column++)
+        {
+            const int16_t wx = static_cast<int16_t>((world_grid_x + column) % WORLD_WIDTH);
+            const int16_t wy = static_cast<int16_t>(world_grid_y + row);
+            if((Integrity_Terrain_Square_Is_Valid(wx, wy, wp) != ST_TRUE) || (Check_Square_Explored(wx, wy, wp) != ST_TRUE) || (Check_Square_Scouted(wx, wy, wp) == ST_TRUE))
+            {
+                continue;
+            }
+            for(int y = 0; y < SQUARE_HEIGHT; y++)
+            {
+                uint8_t * const line = current_video_page + ((screen_y + (row * SQUARE_HEIGHT) + y) * SCREEN_WIDTH) + screen_x + (column * SQUARE_WIDTH);
+                std::transform(line, line + SQUARE_WIDTH, line, [&](uint8_t color) { return dark_colors[color]; });
+            }
         }
     }
 }
@@ -1370,10 +1422,6 @@ void Redraw_Map_Unexplored_Area(int16_t screen_x, int16_t screen_y, int16_t map_
             {
                 Clipped_Fill(itr_screen_x, itr_screen_y, (itr_screen_x + SQUARE_WIDTH - 1), (itr_screen_y + SQUARE_HEIGHT - 1), 0);
             }
-            else if((square_is_valid == ST_TRUE) && (Check_Square_Scouted(curr_world_x, itr_world_y, wp) == ST_FALSE))
-            {
-                Draw_Out_Of_Sight_Mask(itr_screen_x, itr_screen_y);
-            }
 
 
             itr_screen_x += SQUARE_WIDTH;
@@ -1429,7 +1477,7 @@ void Draw_Map_Cities_In_Map_Window(int16_t screen_x, int16_t screen_y, int16_t m
         }
         city_wx = _CITIES[itr_cities].wx;
         city_wy = _CITIES[itr_cities].wy;
-        if(GET_SQUARE_EXPLORED(city_wx, city_wy, wp) == ST_FALSE)
+        if(Check_Square_Scouted(city_wx, city_wy, wp) == ST_FALSE)      // it is there already, and dark
         {
             continue;
         }
@@ -2245,6 +2293,7 @@ void Draw_Map_Window(int16_t screen_x, int16_t screen_y, int16_t map_w, int16_t 
     Draw_Map_Lairs(screen_x, screen_y, map_w, map_h, map_draw_curr_x, map_draw_curr_y, map_p);
     Draw_Map_Units(screen_x, screen_y, map_w, map_h, map_draw_curr_x, map_draw_curr_y);
     Draw_Map_Nodes(screen_x, screen_y, map_w, map_h, map_draw_curr_x, map_draw_curr_y, map_p);
+    Darken_Map_Out_Of_Sight(screen_x, screen_y, map_w, map_h, map_draw_curr_x, map_draw_curr_y, map_p);
     Draw_Map_Unexplored_Area(screen_x, screen_y, map_w, map_h, map_draw_curr_x, map_draw_curr_y, map_p);
 
     Cycle_Map_Animations();

@@ -1,4 +1,3 @@
-#include <algorithm>
 #include <sstream>
 #include <string>
 
@@ -13,6 +12,7 @@
 #include "MagicScr.h"
 #include "MainScr.h"
 #include "MainScr_Maps.h"
+#include "Fonts.h"
 #include "Graphics.h"
 #include "VideoPages.h"
 #include "WZD_o059.h"
@@ -43,7 +43,7 @@ TEST(FScreens, SamePictureAsBefore)
 }
 
 
-TEST(FScreens, SquaresOutOfSightAreDithered)
+TEST(FScreens, SquaresOutOfSightAreDark)
 {
     SKIP_WITHOUT_OLD_GAME();
 
@@ -52,29 +52,23 @@ TEST(FScreens, SquaresOutOfSightAreDithered)
     Set_Square_Explored_Flags_Range(Fortress.wx, Fortress.wy, Fortress.wp, 4);
     Update_Scouted_And_Contacted();
 
-    // Only the masks, on a page without black
-    constexpr uint8_t Color = 5;
-    const int MapX = Fortress.wx - (MAP_WIDTH / 2);
-    const int MapY = Fortress.wy - (MAP_HEIGHT / 2);
+    constexpr uint8_t Color = 20;
+    Load_Palette(0, ST_UNDEFINED, ST_NULL);
     Set_Page_Off();
     Fill(SCREEN_XMIN, SCREEN_YMIN, SCREEN_XMAX, SCREEN_YMAX, Color);
-    Redraw_Map_Unexplored_Area(MAP_SCREEN_X, MAP_SCREEN_Y, MAP_WIDTH, MAP_HEIGHT, static_cast<int16_t>(MapX), static_cast<int16_t>(MapY), Fortress.wp);
-    const auto CountBlack = [&](int DistanceX)
+    Darken_Map_Out_Of_Sight(MAP_SCREEN_X, MAP_SCREEN_Y, MAP_WIDTH, MAP_HEIGHT, static_cast<int16_t>(Fortress.wx - (MAP_WIDTH / 2)),
+        static_cast<int16_t>(Fortress.wy - (MAP_HEIGHT / 2)), Fortress.wp);
+    const auto IsDark = [](int DistanceX)
     {
-        const int Left = MAP_SCREEN_X + ((MAP_WIDTH / 2) + DistanceX) * SQUARE_WIDTH;
-        const int Top = MAP_SCREEN_Y + (MAP_HEIGHT / 2) * SQUARE_HEIGHT;
-        int Count = 0;
-        for(int Y = Top; Y < Top + SQUARE_HEIGHT; Y++)
-        {
-            const uint8_t * Line = current_video_page + (Y * SCREEN_WIDTH) + Left;
-            Count += static_cast<int>(std::count(Line, Line + SQUARE_WIDTH, uint8_t{0}));
-        }
-        return Count;
+        const int X = MAP_SCREEN_X + ((MAP_WIDTH / 2) + DistanceX) * SQUARE_WIDTH;
+        const int Y = MAP_SCREEN_Y + (MAP_HEIGHT / 2) * SQUARE_HEIGHT;
+        return current_video_page[(Y * SCREEN_WIDTH) + X] != Color;
     };
-    EXPECT_EQ(CountBlack(0), 0);
-    EXPECT_EQ(CountBlack(2), 0);                                        // the town sees two squares
-    EXPECT_EQ(CountBlack(3), SQUARE_WIDTH * SQUARE_HEIGHT / 2);
-    EXPECT_EQ(CountBlack(-3), SQUARE_WIDTH * SQUARE_HEIGHT / 2);
+    EXPECT_FALSE(IsDark(0));
+    EXPECT_FALSE(IsDark(2));        // the town sees two squares
+    EXPECT_TRUE(IsDark(3));
+    EXPECT_TRUE(IsDark(-3));
+    EXPECT_FALSE(IsDark(5));        // not explored, that is black anyway
 }
 
 

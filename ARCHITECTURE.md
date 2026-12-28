@@ -180,7 +180,7 @@ private:
 - **An AI plays by the same rules as a person:** it gets the player's view and submits actions. It cannot reach the subsystems.
 - **Easy, Medium, Hard and Impossible are different AIs, not bonuses.** They get no extra gold, food, mana or knowledge.
 - **The AI is chosen for each computer player.** The strength of monsters, lairs and events is a separate setting for the world, the same for everyone.
-- **Each AI remembers by itself** what it has seen. The view shows only the present, for people too, as in the original. The AI's memory and plans are saved as a block of their own that only that AI understands.
+- **New AIs see only the view of their player** (Łukasz, 2026-12-29), and that includes what the player saw last where nobody of his looks now, the same as for people. Only the original AI may see everything, see below. What an AI wants to remember beyond that, and its plans, are saved as a block of their own that only that AI understands.
 - **Personality and objective** (Ruthless, Militarist and so on) are given to every AI as traits, and it has to follow them. Difficulty decides how well an AI plays, personality how it behaves.
 
 **The original AI**
