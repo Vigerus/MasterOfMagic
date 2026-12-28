@@ -6417,6 +6417,7 @@ void Move_Units_Draw(int16_t player_idx, int16_t map_p, int16_t movepath_length,
                     // ; the same call with the same parameters is repeated below, except it more appropriately also updates the minimap after the call
                     // ; explores map squares in the specified radius, usually referred to as the scouting range
                     Set_Square_Explored_Flags_Range(unit_x, unit_y, map_p, scout_range);
+                    Set_Square_Scouted_Flags(unit_x, unit_y, map_p, scout_range);
                 }
 
             }
@@ -6450,6 +6451,7 @@ void Move_Units_Draw(int16_t player_idx, int16_t map_p, int16_t movepath_length,
                 {
                     Reset_Map_Draw();
                     Set_Square_Explored_Flags_Range(unit_x, unit_y, map_p, scout_range);
+                    Set_Square_Scouted_Flags(unit_x, unit_y, map_p, scout_range);
                     MainScr_Create_Reduced_Map_Picture();
                 }
 

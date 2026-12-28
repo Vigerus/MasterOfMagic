@@ -1275,6 +1275,20 @@ void Reduced_Map_Coords(int16_t * minimap_x, int16_t * minimap_y, int16_t mid_x,
 }
 
 
+// Explored, but nobody sees it now: every second pixel is black.
+static void Draw_Out_Of_Sight_Mask(int16_t screen_x, int16_t screen_y)
+{
+    for(int y = screen_y; y < screen_y + SQUARE_HEIGHT; y++)
+    {
+        for(int x = screen_x + ((screen_x + y) % 2); x < screen_x + SQUARE_WIDTH; x += 2)
+        {
+            current_video_page[(y * SCREEN_WIDTH) + x] = 0;
+        }
+    }
+}
+
+
+
 // WZD o68p04
 // drake178: OVL_RedrawScouting()
 void Redraw_Map_Unexplored_Area(int16_t screen_x, int16_t screen_y, int16_t map_grid_width, int16_t map_grid_height, int16_t world_grid_x, int16_t world_grid_y, int16_t wp)
@@ -1354,6 +1368,10 @@ void Redraw_Map_Unexplored_Area(int16_t screen_x, int16_t screen_y, int16_t map_
             if(square_explored_flag == 0)
             {
                 Clipped_Fill(itr_screen_x, itr_screen_y, (itr_screen_x + SQUARE_WIDTH - 1), (itr_screen_y + SQUARE_HEIGHT - 1), 0);
+            }
+            else if((square_is_valid == ST_TRUE) && (Check_Square_Scouted(curr_world_x, itr_world_y, wp) == ST_FALSE))
+            {
+                Draw_Out_Of_Sight_Mask(itr_screen_x, itr_screen_y);
             }
 
 

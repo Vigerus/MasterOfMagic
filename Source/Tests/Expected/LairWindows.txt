@@ -56,7 +56,7 @@ rest 52c3ed6079e1f141
 == won
 picture 745786a42ec44be3
 picture 86e2e95cc8733df4
-picture fc721cc4a491b7e9
+picture e5db28cffa0fc093
 lair type 4 cleared, guards 180: 0 of 2, guards 0: 0 of 0, gold 120 mana 1 spell 0 specials 0 prisoner 0 items 0 found 1 fought 1
 turn 5 random 3495333860 units 25 cities 11
 wizard 0 gold 128 mana 16 fame 0 skill 396

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <sstream>
 #include <string>
 
@@ -8,8 +9,13 @@
 #include "ArmyList.h"
 #include "CityList.h"
 #include "CityScr.h"
+#include "Explore.h"
 #include "MagicScr.h"
 #include "MainScr.h"
+#include "MainScr_Maps.h"
+#include "Graphics.h"
+#include "VideoPages.h"
+#include "WZD_o059.h"
 
 #include "Support/ExpectedText.h"
 #include "Support/Hash.h"
@@ -34,4 +40,39 @@ TEST(FScreens, SamePictureAsBefore)
     Text << "city " << ToHex(FOldGame::CaptureScreen(City_Screen)) << "\n";
 
     CheckExpectedText("Screens", Text.str());
+}
+
+
+TEST(FScreens, SquaresOutOfSightAreDithered)
+{
+    SKIP_WITHOUT_OLD_GAME();
+
+    FOldGame::StartNewWorld(12345);
+    const s_FORTRESS & Fortress = _FORTRESSES[0];
+    Set_Square_Explored_Flags_Range(Fortress.wx, Fortress.wy, Fortress.wp, 4);
+    Update_Scouted_And_Contacted();
+
+    // Only the masks, on a page without black
+    constexpr uint8_t Color = 5;
+    const int MapX = Fortress.wx - (MAP_WIDTH / 2);
+    const int MapY = Fortress.wy - (MAP_HEIGHT / 2);
+    Set_Page_Off();
+    Fill(SCREEN_XMIN, SCREEN_YMIN, SCREEN_XMAX, SCREEN_YMAX, Color);
+    Redraw_Map_Unexplored_Area(MAP_SCREEN_X, MAP_SCREEN_Y, MAP_WIDTH, MAP_HEIGHT, static_cast<int16_t>(MapX), static_cast<int16_t>(MapY), Fortress.wp);
+    const auto CountBlack = [&](int DistanceX)
+    {
+        const int Left = MAP_SCREEN_X + ((MAP_WIDTH / 2) + DistanceX) * SQUARE_WIDTH;
+        const int Top = MAP_SCREEN_Y + (MAP_HEIGHT / 2) * SQUARE_HEIGHT;
+        int Count = 0;
+        for(int Y = Top; Y < Top + SQUARE_HEIGHT; Y++)
+        {
+            const uint8_t * Line = current_video_page + (Y * SCREEN_WIDTH) + Left;
+            Count += static_cast<int>(std::count(Line, Line + SQUARE_WIDTH, uint8_t{0}));
+        }
+        return Count;
+    };
+    EXPECT_EQ(CountBlack(0), 0);
+    EXPECT_EQ(CountBlack(2), 0);                                        // the town sees two squares
+    EXPECT_EQ(CountBlack(3), SQUARE_WIDTH * SQUARE_HEIGHT / 2);
+    EXPECT_EQ(CountBlack(-3), SQUARE_WIDTH * SQUARE_HEIGHT / 2);
 }
