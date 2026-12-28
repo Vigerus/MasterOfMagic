@@ -751,7 +751,8 @@ void Set_Entities_On_Map_Window(int16_t wx, int16_t wy, int16_t wp)
         entity_wx = _UNITS[itr_units].wx;
         entity_wy = _UNITS[itr_units].wy;
         entity_wp = _UNITS[itr_units].wp;
-        square_is_scouted = Check_Square_Scouted(entity_wx, entity_wy, wp);
+        // A unit in a tower is on both planes. A dead one can have any position.
+        square_is_scouted = ((entity_owner_idx != ST_UNDEFINED) && Was_Square_Seen_This_Turn(entity_wx, entity_wy, wp)) ? ST_TRUE : ST_FALSE;
 
         if(entity_owner_idx != ST_UNDEFINED)
         {

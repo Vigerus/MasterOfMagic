@@ -388,7 +388,9 @@ void Next_Turn_Proc(void)
     Reset_Map_Draw();
 
 
+    Forget_Squares_Seen_Before();       // the others move now
     Next_Turn_Calc();
+    Forget_Squares_Seen_Before();
 
 
     Cache_Graphics_Overland();

@@ -3,6 +3,8 @@
     ovr092
 */
 
+#include <bitset>
+
 #include "STU_DBG.h"
 
 #include "MOX_DAT.h"  /* _players[] */
@@ -13,6 +15,8 @@
 #include "UnitMove.h"
 
 #include "Explore.h"
+
+static std::bitset<static_cast<size_t>(NUM_PLANES * WORLD_SIZE)> squares_seen_this_turn;
 
 
 
@@ -192,6 +196,28 @@ void Set_Square_Scouted(int16_t wx, int16_t wy, int16_t wp)
     else
     {
         Set_Bit_Field(world_square_idx, square_scouted_p1);
+    }
+    squares_seen_this_turn.set(static_cast<size_t>((wp * WORLD_SIZE) + world_square_idx));
+}
+
+
+bool Was_Square_Seen_This_Turn(int16_t wx, int16_t wy, int16_t wp)
+{
+    return squares_seen_this_turn.test(static_cast<size_t>((wp * WORLD_SIZE) + (wy * WORLD_WIDTH) + wx));
+}
+
+
+void Forget_Squares_Seen_Before()
+{
+    for(int16_t wp = 0; wp < NUM_PLANES; wp++)
+    {
+        for(int16_t wy = 0; wy < WORLD_HEIGHT; wy++)
+        {
+            for(int16_t wx = 0; wx < WORLD_WIDTH; wx++)
+            {
+                squares_seen_this_turn.set(static_cast<size_t>((wp * WORLD_SIZE) + (wy * WORLD_WIDTH) + wx), Check_Square_Scouted(wx, wy, wp) == ST_TRUE);
+            }
+        }
     }
 }
 

@@ -173,6 +173,8 @@ void Start_Turn(int16_t player_idx)
 {
     Take_Seat(player_idx);
     Hand_Over_Popup(player_idx);
+    Update_Scouted_And_Contacted();
+    Forget_Squares_Seen_Before();
     Update_Map();
     Cache_Graphics_Overland();
     if(std::exchange(Seats[static_cast<size_t>(player_idx)].bGetsReport, false))

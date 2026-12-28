@@ -41,6 +41,11 @@ void Contact_Other_Player(int16_t unit_idx, int16_t wp);
 // WZD o092p08
 int16_t Check_Square_Explored(int16_t wx, int16_t wy, int16_t world_plane);
 
+// Nobody else moves in the turn of a player, so what was on such a square is still there.
+bool Was_Square_Seen_This_Turn(int16_t wx, int16_t wy, int16_t wp);
+// Only what is in sight now counts as seen.
+void Forget_Squares_Seen_Before();
+
 
 #ifdef __cplusplus
 }

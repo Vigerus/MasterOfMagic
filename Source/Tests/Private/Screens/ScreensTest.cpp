@@ -76,3 +76,42 @@ TEST(FScreens, SquaresOutOfSightAreDithered)
     EXPECT_EQ(CountBlack(3), SQUARE_WIDTH * SQUARE_HEIGHT / 2);
     EXPECT_EQ(CountBlack(-3), SQUARE_WIDTH * SQUARE_HEIGHT / 2);
 }
+
+
+TEST(FScreens, UnitSeenThisTurnStaysOnTheMap)
+{
+    SKIP_WITHOUT_OLD_GAME();
+
+    FOldGame::StartNewWorld(12345);
+    const s_FORTRESS & Fortress = _FORTRESSES[0];
+    Set_Square_Explored_Flags_Range(Fortress.wx, Fortress.wy, Fortress.wp, 5);
+    const auto FindUnitOf = [](int Player)
+    {
+        int Unit = 0;
+        while(_UNITS[Unit].owner_idx != Player)
+        {
+            Unit++;
+        }
+        return Unit;
+    };
+    s_UNIT & Own = _UNITS[FindUnitOf(0)];
+    const int Other = FindUnitOf(1);
+    _UNITS[Other].wx = static_cast<int8_t>(Fortress.wx + 4);
+    _UNITS[Other].wy = static_cast<int8_t>(Fortress.wy);
+    _UNITS[Other].wp = static_cast<int8_t>(Fortress.wp);
+    const auto IsOnMap = [&]
+    {
+        Update_Scouted_And_Contacted();
+        Set_Unit_Draw_Priority();
+        Set_Entities_On_Map_Window(static_cast<int16_t>(Fortress.wx - (MAP_WIDTH / 2)), static_cast<int16_t>(Fortress.wy - (MAP_HEIGHT / 2)), Fortress.wp);
+        return entities_on_movement_map[((MAP_HEIGHT / 2) * MAP_WIDTH) + (MAP_WIDTH / 2) + 4] == Other;
+    };
+
+    EXPECT_FALSE(IsOnMap());
+    Own.wx = static_cast<int8_t>(Fortress.wx + 3);
+    EXPECT_TRUE(IsOnMap());
+    Own.wx = static_cast<int8_t>(Fortress.wx);
+    EXPECT_TRUE(IsOnMap());
+    Forget_Squares_Seen_Before();       // the next turn
+    EXPECT_FALSE(IsOnMap());
+}

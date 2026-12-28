@@ -265,6 +265,7 @@ void GAME_NextHumanStack(void)
     WIZ_NextIdleStack(_current_player_idx, &_map_x, &_map_y, &_map_plane);
 
     Update_Scouted_And_Contacted();
+    Forget_Squares_Seen_Before();
 
 }
 
