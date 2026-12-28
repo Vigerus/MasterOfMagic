@@ -31,6 +31,8 @@
 
 #include "CityList.h"
 #include "CityScr.h"
+#include "WZD_o059.h"
+#include "Explore.h"
 #include "City_ovr55.h"
 #include "MainScr_Maps.h"
 #include "MOM_SCR.h"
@@ -758,8 +760,25 @@ TEST(FTownWindows, EnemyTowns)
     []
     {
         _city_idx = 1;
+        Set_Square_Explored_Flags_Range(_CITIES[1].wx, _CITIES[1].wy, _CITIES[1].wp, 1);
+        Set_Square_Scouted(_CITIES[1].wx, _CITIES[1].wy, _CITIES[1].wp);
         Enemy_City_Screen();
     });
+}
+
+
+TEST(FTownWindows, EnemyTownOutOfSightTellsNothing)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(4711);
+    _city_idx = 1;
+    ASSERT_EQ(Check_Square_Scouted(_CITIES[1].wx, _CITIES[1].wy, _CITIES[1].wp), ST_FALSE);
+    const auto Show = [] { return FOldGame::UseWindows([] { Enemy_City_Screen(); }, {Escape}); };
+    const std::string Before = Show();
+    _CITIES[1].population = static_cast<int8_t>(_CITIES[1].population + 3);
+    _CITIES[1].bldg_status[ToIndex(EBuilding::Granary)] = bs_Built;
+    Enchant(1, ECityEnchantment::Famine, Person);
+    EXPECT_EQ(Show(), Before);
 }
 
 

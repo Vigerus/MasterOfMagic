@@ -179,6 +179,12 @@ int16_t x_start;
     WIZARDS.EXE  ovr055
 */
 
+static bool Is_City_In_Sight()
+{
+    return Check_Square_Scouted(_CITIES[_city_idx].wx, _CITIES[_city_idx].wy, _CITIES[_city_idx].wp) == ST_TRUE;
+}
+
+
 // WZD o55p01
 void Enemy_City_Screen(void)
 {
@@ -234,6 +240,11 @@ void Enemy_City_Screen(void)
     _enemy_city_seg = LBX_Reload(reload_lbx_file__ovr055, 26, _screen_seg);
 
     Do_Build_City_Enchantment_List();
+    if(!Is_City_In_Sight())
+    {
+        m_troop_count = 0;
+        city_enchantment_list_count = 0;
+    }
 
     OldGameBridge::UpdateTown(_city_idx);
 
@@ -489,13 +500,20 @@ void Enemy_City_Screen_Draw(void)
     Print((x_start + 6), (y_start + 19), *_race_type_table[_CITIES[_city_idx].race].name);
     Print((x_start + 6), 43, str_Units__ovr055);  // "Units"
 
-    City_Screen_Draw_Population_Row(_city_idx, (x_start + 4), (y_start + 27));
+    if(Is_City_In_Sight())
+    {
+        City_Screen_Draw_Population_Row(_city_idx, (x_start + 4), (y_start + 27));
+    }
+    else
+    {
+        Print((x_start + 82), (y_start + 31), str_NoReport);
+    }
 
     // TODO  mov     [_help_entries.help_04.entry_idx], HLP_CITY_GARRISONS
 
     Set_Font_Spacing_Width(1);
 
-    if(Check_Square_Scouted(_CITIES[_city_idx].wx, _CITIES[_city_idx].wy, _CITIES[_city_idx].wp) == ST_TRUE)
+    if(Is_City_In_Sight())
     {
         for(itr = 0; itr < m_troop_count; itr++)
         {
@@ -521,6 +539,14 @@ void Enemy_City_Screen_Draw(void)
     {
         // TODO  mov     [_help_entries.help_04.entry_idx], HLP_NO_REPORT
         Print((x_start + 54), (y_start + 64), str_NoReport);  // "No Report"
+    }
+
+    if(!Is_City_In_Sight())
+    {
+        Print((x_start + 150), (y_start + 64), str_NoReport);
+        Fill((x_start + 4), (y_start + 101), (x_start + 208), (y_start + 196), ST_BLACK);
+        Print((x_start + 82), (y_start + 145), str_NoReport);
+        return;
     }
 
     City_Screen_Draw_City_Enchantments((x_start + 139), (y_start + 51));
