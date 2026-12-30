@@ -351,7 +351,7 @@ int16_t WIZ_RollSpellReward(int16_t player_idx, int16_t rarity)
         //     (_players[player_idx].spellranks[itr] == 0)
         // )
         /* CLAUDE */  /* REBUG */  // asm: cmp itr, e_NUM_MAGIC_REALMS; jz -> valid; cmp spellranks[itr], 0; jle -> invalid
-        /* OGBUG  the loop runs 0..5 but tests itr == 6 for Arcane, so Arcane (itr 5) reads spellranks[5], which is the word at s_WIZARD +64h = the alchemy (low byte) and warlord (high byte) retorts: Arcane is a valid realm only for a wizard with Alchemy or Warlord */
+        /* OGBUG  the loop runs 0..5 but tests itr == 6 for Arcane, so Arcane (itr 5) reads spellranks[5], which is the word at s_WIZARD +64h = the alchemy (low byte) and warlord (high byte) perks: Arcane is a valid realm only for a wizard with Alchemy or Warlord */
         /* HACK */  // bound the spellranks[5] read: build the same word from alchemy / warlord
         if(
             (itr == NUM_MAGIC_REALMS)

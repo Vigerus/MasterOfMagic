@@ -261,7 +261,7 @@ private:
 | Pathfinding | paths on the map and in battle | the rules group |
 | Units | units, heroes, items | the rules group |
 | Towns | towns, buildings, production, population | the rules group |
-| Wizards | gold, mana, power, fame, retorts, known spells | the rules group |
+| Wizards | gold, mana, power, fame, perks, known spells | the rules group |
 | Spells | research, casting, effects outside battle, overland enchantments | the rules group |
 | Battle | a battle from setup to result | the rules group |
 | Diplomacy | relations, treaties, trades | the rules group |
@@ -371,7 +371,7 @@ Decided on 2026-12-23: agents build the new modules on the branch `modules`. If 
 
 | # | Step | Done when |
 |---|---|---|
-| 0 | **Enum names:** `ERace`, `EBuilding`, `ESpell`, `EUnitType`, `ERetort`, `ECityEnchantment`, `EOverlandEnchantment` | the compiled code is identical |
+| 0 | **Enum names:** `ERace`, `EBuilding`, `ESpell`, `EUnitType`, `EMagePerk`, `ECityEnchantment`, `EOverlandEnchantment` | the compiled code is identical |
 | 1 | **Safety net:** the Tests module, recorded games, comparing screens. GoogleTest is in `F:\progs\libs`, with its path in a props file, as for SDL3 | a deliberate mistake is found by a test |
 | 2 | **Foundation:** `FArchive`, `TDelegate`, ID types and random numbers in Core; GameApi with the first question and event; `FGameInstance` and an empty `FSession` created by `MOM_main` | the game runs through them and behaves the same |
 | 3 | **Pilot: lairs**, from the data to the window, following the recipe | `_LAIRS` is gone, lairs are tested, no UI call is left in them |

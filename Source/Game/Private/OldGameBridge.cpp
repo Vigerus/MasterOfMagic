@@ -49,7 +49,7 @@ ISession * Session = nullptr;
 
 FWizardId GetPersonAtTheScreen() { return FWizardId(static_cast<uint32_t>(HUMAN_PLAYER_IDX + 1)); }
 
-TOldWizardField<int8_t> * GetRetorts(s_WIZARD & Wizard)
+TOldWizardField<int8_t> * GetPerks(s_WIZARD & Wizard)
 {
     return &Wizard.alchemy;
 }
@@ -78,9 +78,9 @@ FWizard ReadWizard(int PlayerIndex)
     Wizard.Portrait = Old.wizard_id;
     Wizard.Banner = Old.banner_id;
     std::copy(std::begin(Old.spellranks), std::end(Old.spellranks), Wizard.Books.begin());
-    for(size_t Index = 0; Index < Wizard.Retorts.size(); Index++)
+    for(size_t Index = 0; Index < Wizard.Perks.size(); Index++)
     {
-        Wizard.Retorts[Index] = (GetRetorts(Old)[Index] > 0);
+        Wizard.Perks[Index] = (GetPerks(Old)[Index] > 0);
     }
     for(size_t Index = 0; Index < Wizard.Spells.size(); Index++)
     {
@@ -147,7 +147,7 @@ public:
     void AddSkillPoints(FWizardId Wizard, int Amount) override { Change([&](IWizards & It) { It.AddSkillPoints(Wizard, Amount); }); }
     void AddVolcanoes(FWizardId Wizard, int Amount) override { Change([&](IWizards & It) { It.AddVolcanoes(Wizard, Amount); }); }
     void AddBook(FWizardId Wizard, int Realm) override { Change([&](IWizards & It) { It.AddBook(Wizard, Realm); }); }
-    void AddRetort(FWizardId Wizard, ERetort Retort) override { Change([&](IWizards & It) { It.AddRetort(Wizard, Retort); }); }
+    void AddPerk(FWizardId Wizard, EMagePerk Perk) override { Change([&](IWizards & It) { It.AddPerk(Wizard, Perk); }); }
     void SetSpellState(FWizardId Wizard, ESpell Spell, ESpellState State) override { Change([&](IWizards & It) { It.SetSpellState(Wizard, Spell, State); }); }
     void SetSkillLeft(FWizardId Wizard, int Skill) override { Change([&](IWizards & It) { It.SetSkillLeft(Wizard, Skill); }); }
 
@@ -427,9 +427,9 @@ void OldGameBridge::WriteWizards(const std::vector<FWizard> & Wizards)
         {
             Old.spellranks[Index].Refresh(static_cast<int16_t>(Wizard.Books[Index]));
         }
-        for(size_t Index = 0; Index < Wizard.Retorts.size(); Index++)
+        for(size_t Index = 0; Index < Wizard.Perks.size(); Index++)
         {
-            GetRetorts(Old)[Index].Refresh(Wizard.Retorts[Index] ? 1 : 0);
+            GetPerks(Old)[Index].Refresh(Wizard.Perks[Index] ? 1 : 0);
         }
         for(size_t Index = 0; Index < Wizard.Spells.size(); Index++)
         {

@@ -1,12 +1,12 @@
 // The special abilities of a wizard, in the order of s_WIZARD.alchemy .. artificer
 
-#ifndef DEFS_RETORTS_H
-#define DEFS_RETORTS_H
+#ifndef DEFS_MAGE_PERKS_H
+#define DEFS_MAGE_PERKS_H
 
 #include <cstdint>
 
 // Two bytes, as s_WIZARD_PRESET.special
-enum class ERetort : int16_t
+enum class EMagePerk : int16_t
 {
     None = -1,
 
@@ -32,9 +32,9 @@ enum class ERetort : int16_t
     Count
 };
 
-constexpr int ToIndex(ERetort retort)
+constexpr int ToIndex(EMagePerk perk)
 {
-    return static_cast<int>(retort);
+    return static_cast<int>(perk);
 }
 
-#endif // DEFS_RETORTS_H
+#endif // DEFS_MAGE_PERKS_H

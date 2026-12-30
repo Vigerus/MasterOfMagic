@@ -19,22 +19,22 @@ constexpr int NoCostLimit = 0;
 constexpr int SubstituteItemCost = 1200;
 constexpr int SubstituteMana = 1000;
 
-constexpr int MaxBooks = 12;        // with more than that there are only retorts
-constexpr int MaxRetorts = 5;       // with more than that there are only books
-constexpr int MaxRetortRolls = 100;
+constexpr int MaxBooks = 12;        // with more than that there are only perks
+constexpr size_t MaxPerks = 5;      // with more than that there are only books
+constexpr int MaxPerkRolls = 100;
 
-// Books and retorts are paid with the SpecialCount of the lair.
+// Books and perks are paid with the SpecialCount of the lair.
 constexpr int BookPoints = 1;
 
-int GetPoints(ERetort Retort)
+int GetPoints(EMagePerk Perk)
 {
-    switch(Retort)
+    switch(Perk)
     {
-        case ERetort::Warlord:
-        case ERetort::Channeler:
-        case ERetort::DivinePower:
-        case ERetort::Famous:
-        case ERetort::InfernalPower: return 2;
+        case EMagePerk::Warlord:
+        case EMagePerk::Channeler:
+        case EMagePerk::DivinePower:
+        case EMagePerk::Famous:
+        case EMagePerk::InfernalPower: return 2;
         default: return 1;
     }
 }
@@ -94,7 +94,7 @@ FLairReward FLairRewards::Roll(FLair & Lair, FWizardId Wizard)
     Reward.Gold = Lair.Gold;
     Reward.Mana = Lair.Mana;
 
-    // Original bug: books and retorts count once more together, even when there were none.
+    // Original bug: books and perks count once more together, even when there were none.
     const bool Parts[] = {Lair.Gold > 0, bHadMana, Reward.Spell.has_value() || (Lair.SpecialCount > 0), Reward.Prisoner.has_value()};
     Reward.PartCount = static_cast<int>(std::count(std::begin(Parts), std::end(Parts), true));
     Reward.PartCount += static_cast<int>(Reward.Items.size() + Reward.Specials.size());
@@ -110,34 +110,34 @@ std::vector<FSpecialReward> FLairRewards::GiveSpecials(const FLair & Lair, FWiza
     {
         const FWizard & Wizard = Wizards.Get(WizardId);
         const bool bHasAllBooks = std::accumulate(Wizard.Books.begin(), Wizard.Books.end(), 0) > MaxBooks;
-        const bool bHasAllRetorts = std::count(Wizard.Retorts.begin(), Wizard.Retorts.end(), true) > MaxRetorts;
+        const bool bHasAllPerks = Wizard.Perks.count() > MaxPerks;
 
         const bool bPrefersBook = (Random.Roll(100) < 75);
-        if(bHasAllBooks && bHasAllRetorts)
+        if(bHasAllBooks && bHasAllPerks)
         {
             break;
         }
 
-        if(bHasAllRetorts || (bPrefersBook && !bHasAllBooks))
+        if(bHasAllPerks || (bPrefersBook && !bHasAllBooks))
         {
             const int Realm = RollBookRealm(Lair.Type);
             if(!IsForbidden(Wizard, Realm))
             {
                 Spells.GiveBook(WizardId, Realm);
-                Specials.push_back(FSpecialReward{Realm, ERetort::None});
+                Specials.push_back(FSpecialReward{Realm, EMagePerk::None});
                 Points -= BookPoints;
             }
-            else if(bHasAllRetorts && !HasAnyRealm(Lair.Type))
+            else if(bHasAllPerks && !HasAnyRealm(Lair.Type))
             {
                 break;      // it would be the same forbidden book again and again
             }
         }
-        else if(const std::optional<ERetort> Retort = RollRetort(Wizard, Points))
+        else if(const std::optional<EMagePerk> Perk = RollPerk(Wizard, Points))
         {
             // Original bug: Famous should give 10 fame at once.
-            Wizards.AddRetort(WizardId, *Retort);
-            Specials.push_back(FSpecialReward{sbr_NONE, *Retort});
-            Points -= GetPoints(*Retort);
+            Wizards.AddPerk(WizardId, *Perk);
+            Specials.push_back(FSpecialReward{sbr_NONE, *Perk});
+            Points -= GetPoints(*Perk);
         }
     }
     return Specials;
@@ -167,15 +167,15 @@ int FLairRewards::RollBookRealm(ELairType Type)
 }
 
 
-std::optional<ERetort> FLairRewards::RollRetort(const FWizard & Wizard, int Points)
+std::optional<EMagePerk> FLairRewards::RollPerk(const FWizard & Wizard, int Points)
 {
-    for(int Try = 0; Try < MaxRetortRolls; Try++)
+    for(int Try = 0; Try < MaxPerkRolls; Try++)
     {
         // Original bug: Infernal and Divine Power do not look for books of the opposite realm.
-        const ERetort Retort = static_cast<ERetort>(Random.Roll(NUM_RETORTS) - 1);
-        if(!Wizard.HasRetort(Retort) && (Retort != ERetort::Myrran) && (GetPoints(Retort) <= Points))
+        const EMagePerk Perk = static_cast<EMagePerk>(Random.Roll(NUM_MAGE_PERKS) - 1);
+        if(!Wizard.HasPerk(Perk) && (Perk != EMagePerk::Myrran) && (GetPoints(Perk) <= Points))
         {
-            return Retort;
+            return Perk;
         }
     }
     return std::nullopt;

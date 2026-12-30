@@ -251,8 +251,8 @@ void Mirror_Screen(int16_t player_idx, int16_t origin_x1, int16_t origin_y1, int
 // WZD o74p02
 void Mirror_Screen_Draw(void)
 {
-    int16_t retort_helps[NUM_RETORTS] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-    int8_t wizard_special_abilities_index[NUM_RETORTS] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    int16_t perk_helps[NUM_MAGE_PERKS] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    int8_t wizard_special_abilities_index[NUM_MAGE_PERKS] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     char space_string[4] = { 0, 0, 0, 0, };
     int16_t line_x_start = 0;
     int16_t string_width = 0;
@@ -271,24 +271,24 @@ void Mirror_Screen_Draw(void)
 
     stu_strcpy(space_string, str_SPACE__ovr074);
 
-    retort_helps[0] = HLP_ALCHEMY_Ret;
-    retort_helps[1] = HLP_WARLORD;
-    retort_helps[2] = HLP_CHAOS_MASTERY;
-    retort_helps[3] = HLP_NATURE_MASTERY;
-    retort_helps[4] = HLP_SORCERY_MASTERY;
-    retort_helps[5] = HLP_INFERNAL_POWER;
-    retort_helps[6] = HLP_DIVINE_POWER;
-    retort_helps[7] = HLP_SAGE_MASTER;
-    retort_helps[8] = HLP_CHANNELER;
-    retort_helps[9] = HLP_MYRRAN;
-    retort_helps[10] = HLP_ARCHMAGE;
-    retort_helps[11] = HLP_MANA_FOCUSING;
-    retort_helps[12] = HLP_NODE_MASTERY;
-    retort_helps[13] = HLP_FAMOUS;
-    retort_helps[14] = HLP_RUNEMASTER;
-    retort_helps[15] = HLP_CONJURER;
-    retort_helps[16] = HLP_CHARISMATIC;
-    retort_helps[17] = HLP_ARTIFICER;
+    perk_helps[0] = HLP_ALCHEMY_Ret;
+    perk_helps[1] = HLP_WARLORD;
+    perk_helps[2] = HLP_CHAOS_MASTERY;
+    perk_helps[3] = HLP_NATURE_MASTERY;
+    perk_helps[4] = HLP_SORCERY_MASTERY;
+    perk_helps[5] = HLP_INFERNAL_POWER;
+    perk_helps[6] = HLP_DIVINE_POWER;
+    perk_helps[7] = HLP_SAGE_MASTER;
+    perk_helps[8] = HLP_CHANNELER;
+    perk_helps[9] = HLP_MYRRAN;
+    perk_helps[10] = HLP_ARCHMAGE;
+    perk_helps[11] = HLP_MANA_FOCUSING;
+    perk_helps[12] = HLP_NODE_MASTERY;
+    perk_helps[13] = HLP_FAMOUS;
+    perk_helps[14] = HLP_RUNEMASTER;
+    perk_helps[15] = HLP_CONJURER;
+    perk_helps[16] = HLP_CHARISMATIC;
+    perk_helps[17] = HLP_ARTIFICER;
 
     if(mirror_screen_player_idx != _current_player_idx)
     {
@@ -444,7 +444,7 @@ void Mirror_Screen_Draw(void)
 
     wizard_special_abilities = &_players[mirror_screen_player_idx].alchemy;
 
-    for(itr = 0; itr < NUM_RETORTS; itr++)
+    for(itr = 0; itr < NUM_MAGE_PERKS; itr++)
     {
         if(wizard_special_abilities[itr] == ST_TRUE)
         {
@@ -508,7 +508,7 @@ void Mirror_Screen_Draw(void)
             _help_entries[(8 + itr)].y1 = line_y;
             _help_entries[(8 + itr)].x2 = (line_x + string_width);
             _help_entries[(8 + itr)].y2 = (line_y + 5);
-            _help_entries[(8 + itr)].help_idx = retort_helps[wizard_special_abilities_index[itr]];
+            _help_entries[(8 + itr)].help_idx = perk_helps[wizard_special_abilities_index[itr]];
 
             line_x += (string_width + 1);
 

@@ -24,7 +24,7 @@ TEST(FOldWizardWindow, PassesOnWhatTheOldCodeWrites)
     _players[2].spells_list[ToIndex(ESpell::Fireball) - 1] = static_cast<uint8_t>(ESpellState::Known);
     EXPECT_EQ(Wizards.Get(Wizard).Gold, 149);
     EXPECT_EQ(Wizards.Get(Wizard).Books[sbr_Chaos], 4);
-    EXPECT_TRUE(Wizards.Get(Wizard).HasRetort(ERetort::Charismatic));
+    EXPECT_TRUE(Wizards.Get(Wizard).HasPerk(EMagePerk::Charismatic));
     EXPECT_EQ(Wizards.Get(Wizard).GetSpellState(ESpell::Fireball), ESpellState::Known);
 
     // One field after the other, also between wizards

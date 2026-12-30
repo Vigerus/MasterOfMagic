@@ -360,7 +360,7 @@ TEST_F(FTownsValuesTest, PowerOfBuildings)
     Expect(EBuilding::WizardsGuild, 16);
     Enchant(ECityEnchantment::DarkRituals);
     EXPECT_EQ(GetOutput().Power, 26);
-    Wizards->AddRetort(Merlin, ERetort::DivinePower);
+    Wizards->AddPerk(Merlin, EMagePerk::DivinePower);
     EXPECT_EQ(GetOutput().Power, 36);
     Input.bIsManaShort = true;
     EXPECT_EQ(GetOutput().Power, 0);
@@ -370,7 +370,7 @@ TEST_F(FTownsValuesTest, PowerOfBuildings)
 TEST_F(FTownsValuesTest, InfernalPowerAlsoHelps)
 {
     SetState(Town, EBuilding::Cathedral);
-    Wizards->AddRetort(Merlin, ERetort::InfernalPower);
+    Wizards->AddPerk(Merlin, EMagePerk::InfernalPower);
     EXPECT_EQ(GetOutput().Power, 6);
 }
 
@@ -500,7 +500,7 @@ TEST_F(FTownsValuesTest, WhatCalmsThePeople)
 TEST_F(FTownsValuesTest, DivinePowerCalmsMore)
 {
     Wizards->SetTaxRate(Merlin, 6);
-    Wizards->AddRetort(Merlin, ERetort::DivinePower);
+    Wizards->AddPerk(Merlin, EMagePerk::DivinePower);
     SetState(Town, EBuilding::Shrine);
     EXPECT_EQ(GetRebels(), 6);
     SetState(Town, EBuilding::Temple);

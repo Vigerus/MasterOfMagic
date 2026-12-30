@@ -39,6 +39,6 @@ These functions are gone, old code calls `OldGameLairs.h` instead: `Square_Has_L
 - The number and the order of the entries are those of the original, 102, because random picks depend on them. `FLairId` is not the index: ruins get a new ID in an old entry.
 - `FLairFound` and `FLairCleared` tell more than other players may know. The session has to filter them.
 - Guards of ordinary unit types fight as undead (`Lair_Make_Guardians`). `FMonsterGroup` does not say so yet; Battle needs it.
-- `PartCount` counts books and retorts twice, because the message of the original depends on it.
+- `PartCount` counts books and perks twice, because the message of the original depends on it.
 
 **Still to do, with the modules they belong to:** old code reads `_LAIRS` in `AIDATA`, `AIDUDES`, `AIMOVE`, `MAPGEN`, `MainScr`, `MainScr_Maps`, `Outpost`, `Surveyor`, `AdvsrScr`, `Combat`, `ALLOC`, `MOM_SCR`, `LOADSAVE` and the debug tools in Core. `Lair_Combat_Do`, `Lair_Make_Guardians` and the lair blocks of `End_Of_Combat` go with Battle, the windows in `Lair.cpp` with GameUI.

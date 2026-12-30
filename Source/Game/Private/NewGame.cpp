@@ -107,7 +107,7 @@ char cnst_Conjurer__NEWGAME[] = "Conjurer";
 char cnst_Charismatic__NEWGAME[] = "Charismatic";
 char cnst_Artificer__NEWGAME[] = "Artificer";
 
-char * wsa_names[NUM_RETORTS] =
+char * wsa_names[NUM_MAGE_PERKS] =
 {
 cnst_Alchemy__NEWGAME,
 cnst_Warlord__NEWGAME,
@@ -473,21 +473,21 @@ uint8_t wziards_name_colors[8] = { 31, 30, 29, 28, 27, 26, 25, 24 };
 
 // MGC  dseg:2AD0
 struct s_WIZARD_PRESET _wizard_presets_table[15] = {
-    {"Merlin",  5,  0,  5, 0,  0, ToIndex(ERetort::SageMaster) },
-    {"Raven",   0,  6,  5, 0,  0, ToIndex(ERetort::None)},
-    {"Sharee",  0,  0,  0, 5,  5, ToIndex(ERetort::Conjurer)},
-    {"Lo Pan",  0,  5,  0, 0,  5, ToIndex(ERetort::Channeler)},
-    {"Jafar",   0, 10,  0, 0,  0, ToIndex(ERetort::Alchemy)},
-    {"Oberic",  0,  0,  5, 0,  5, ToIndex(ERetort::ManaFocusing)},
-    {"Rjak",    0,  0,  0, 9,  0, ToIndex(ERetort::InfernalPower)},
-    {"Sss'ra",  4,  0,  0, 0,  4, ToIndex(ERetort::Myrran)},
-    {"Tauron",  0,  0,  0, 0, 10, ToIndex(ERetort::ChaosMastery)},
-    {"Freya",   0,  0, 10, 0,  0, ToIndex(ERetort::NatureMastery)},
-    {"Horus",   5,  5,  0, 0,  0, ToIndex(ERetort::Archmage)},
-    {"Ariel",  10,  0,  0, 0,  0, ToIndex(ERetort::Charismatic)},
-    {"Tlaloc",  0,  0,  4, 5,  0, ToIndex(ERetort::Warlord)},
-    {"Kali",    0,  5,  0, 5,  0, ToIndex(ERetort::Artificer)},
-    {"Custom",  0,  0,  0, 0,  0, ToIndex(ERetort::None)}
+    {"Merlin",  5,  0,  5, 0,  0, ToIndex(EMagePerk::SageMaster) },
+    {"Raven",   0,  6,  5, 0,  0, ToIndex(EMagePerk::None)},
+    {"Sharee",  0,  0,  0, 5,  5, ToIndex(EMagePerk::Conjurer)},
+    {"Lo Pan",  0,  5,  0, 0,  5, ToIndex(EMagePerk::Channeler)},
+    {"Jafar",   0, 10,  0, 0,  0, ToIndex(EMagePerk::Alchemy)},
+    {"Oberic",  0,  0,  5, 0,  5, ToIndex(EMagePerk::ManaFocusing)},
+    {"Rjak",    0,  0,  0, 9,  0, ToIndex(EMagePerk::InfernalPower)},
+    {"Sss'ra",  4,  0,  0, 0,  4, ToIndex(EMagePerk::Myrran)},
+    {"Tauron",  0,  0,  0, 0, 10, ToIndex(EMagePerk::ChaosMastery)},
+    {"Freya",   0,  0, 10, 0,  0, ToIndex(EMagePerk::NatureMastery)},
+    {"Horus",   5,  5,  0, 0,  0, ToIndex(EMagePerk::Archmage)},
+    {"Ariel",  10,  0,  0, 0,  0, ToIndex(EMagePerk::Charismatic)},
+    {"Tlaloc",  0,  0,  4, 5,  0, ToIndex(EMagePerk::Warlord)},
+    {"Kali",    0,  5,  0, 5,  0, ToIndex(EMagePerk::Artificer)},
+    {"Custom",  0,  0,  0, 0,  0, ToIndex(EMagePerk::None)}
 };
 
 // MGC  dseg:2C1A 02 00 03 00 04 00 05 00 06 00 07 00 08 00 09 00+RP_Book_Table dw 2, 3, 4, 5, 6, 7, 8, 9, 0Ah, 0Bh ; repurposed in the worldgen customizer
@@ -630,12 +630,12 @@ struct s_DEFAULT_SPELLS _default_spells[5] = {
 // struct s_WIZARD_SPECIAL_ABILITIES_REQUIREMENTS wsa_prerequisites[18];
 /*
 column 1            column 2            column 3
-ERetort::Alchemy     ERetort::SageMaster   ERetort::ChaosMastery
-ERetort::Warlord     ERetort::Myrran       ERetort::NatureMastery
-ERetort::Channeler   ERetort::DivinePower  ERetort::SorceryMastery
-ERetort::Archmage    ERetort::Famous       ERetort::InfernalPower
-ERetort::Artificer   ERetort::Runemaster   ERetort::ManaFocusing
-ERetort::Conjurer    ERetort::Charismatic  ERetort::NodeMastery
+EMagePerk::Alchemy     EMagePerk::SageMaster   EMagePerk::ChaosMastery
+EMagePerk::Warlord     EMagePerk::Myrran       EMagePerk::NatureMastery
+EMagePerk::Channeler   EMagePerk::DivinePower  EMagePerk::SorceryMastery
+EMagePerk::Archmage    EMagePerk::Famous       EMagePerk::InfernalPower
+EMagePerk::Artificer   EMagePerk::Runemaster   EMagePerk::ManaFocusing
+EMagePerk::Conjurer    EMagePerk::Charismatic  EMagePerk::NodeMastery
 */
 /*
 0:
@@ -651,7 +651,7 @@ Node Mastery: To select Node Mastery you need: 1 pick in Chaos Magic, 1 pick in 
 Runemaster: To select Runemaster you need: 2 picks in any 3 Realms of Magic
 
 */
-int16_t wsa_prerequisites[NUM_RETORTS][7] =
+int16_t wsa_prerequisites[NUM_MAGE_PERKS][7] =
 {
     { 0, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0 },
@@ -674,26 +674,26 @@ int16_t wsa_prerequisites[NUM_RETORTS][7] =
 };
 
 // MGC  dseg:2DE8
-int16_t wsa_picklist_order[NUM_RETORTS] =
+int16_t wsa_picklist_order[NUM_MAGE_PERKS] =
 {
-    ToIndex(ERetort::Alchemy),         /*  0 */
-    ToIndex(ERetort::Warlord),         /*  1 */
-    ToIndex(ERetort::Channeler),       /*  2 */
-    ToIndex(ERetort::Archmage),        /*  3 */
-    ToIndex(ERetort::Artificer),       /*  4 */
-    ToIndex(ERetort::Conjurer),        /*  5 */
-    ToIndex(ERetort::SageMaster),      /*  6 */
-    ToIndex(ERetort::Myrran),          /*  7 */
-    ToIndex(ERetort::DivinePower),     /*  8 */
-    ToIndex(ERetort::Famous),          /*  9 */
-    ToIndex(ERetort::Runemaster),      /* 10 */
-    ToIndex(ERetort::Charismatic),     /* 11 */
-    ToIndex(ERetort::ChaosMastery),    /* 12 */
-    ToIndex(ERetort::NatureMastery),   /* 13 */
-    ToIndex(ERetort::SorceryMastery),  /* 14 */
-    ToIndex(ERetort::InfernalPower),   /* 15 */
-    ToIndex(ERetort::ManaFocusing),    /* 16 */
-    ToIndex(ERetort::NodeMastery)      /* 17 */
+    ToIndex(EMagePerk::Alchemy),         /*  0 */
+    ToIndex(EMagePerk::Warlord),         /*  1 */
+    ToIndex(EMagePerk::Channeler),       /*  2 */
+    ToIndex(EMagePerk::Archmage),        /*  3 */
+    ToIndex(EMagePerk::Artificer),       /*  4 */
+    ToIndex(EMagePerk::Conjurer),        /*  5 */
+    ToIndex(EMagePerk::SageMaster),      /*  6 */
+    ToIndex(EMagePerk::Myrran),          /*  7 */
+    ToIndex(EMagePerk::DivinePower),     /*  8 */
+    ToIndex(EMagePerk::Famous),          /*  9 */
+    ToIndex(EMagePerk::Runemaster),      /* 10 */
+    ToIndex(EMagePerk::Charismatic),     /* 11 */
+    ToIndex(EMagePerk::ChaosMastery),    /* 12 */
+    ToIndex(EMagePerk::NatureMastery),   /* 13 */
+    ToIndex(EMagePerk::SorceryMastery),  /* 14 */
+    ToIndex(EMagePerk::InfernalPower),   /* 15 */
+    ToIndex(EMagePerk::ManaFocusing),    /* 16 */
+    ToIndex(EMagePerk::NodeMastery)      /* 17 */
 };
 
 // MGC  dseg:2E0C 66 66 66 66                                     COL_SaveLoad1 db 4 dup( 66h)            ; DATA XREF: Load_Screen_Draw+Bvr ...
@@ -862,7 +862,7 @@ char realm_name_character_array[5][10] =
 };
 
 // MGC  dseg:2F7A
-int16_t TBL_2pickRetort_Lbls[5] = { 1, 2, 8, 9, 15 };
+int16_t TBL_2pickPerk_Lbls[5] = { 1, 2, 8, 9, 15 };
 // TBL_2pickRetort_Lbls dw RETORT_Labels.Warlord, RETORT_Labels.Channeler, RETORT_Labels.Divine_Power, RETORT_Labels.Famous, RETORT_Labels.Infernal_Power
 
 // MGC  dseg:2F84
@@ -889,7 +889,7 @@ uint8_t COL_NewG_Ret_Shdw[2] = { 16, 16 };
 starting setting for wsa picklist on screen4 wizard creation
 1 means the wsa is available for selection, 0 means it is not
 */
-int8_t wsa_picklist_start[NUM_RETORTS] =
+int8_t wsa_picklist_start[NUM_MAGE_PERKS] =
 {
     1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0
 };
@@ -1192,7 +1192,7 @@ IMG_NewG_RgtOverlay = LBX_Reload_Next(newgame_lbx_file__ovr050, 40, _screen_seg)
 SAMB_ptr IMG_NewG_RgtOverlay = 0;
 
 // MGC  dseg:8E6A
-int16_t wsa_picklist_fields[NUM_RETORTS];
+int16_t wsa_picklist_fields[NUM_MAGE_PERKS];
 
 // MGC  dseg:8E8E 00 00                                           _quit_active_seg dw 0                   ; DATA XREF: Load_Screen+32vw ...
 // MGC  dseg:8E90 00 00                                           _load_active_seg dw 0                   ; DATA XREF: Load_Screen+49vw ...
@@ -2316,11 +2316,11 @@ int16_t Newgame_Screen_1(void)
  * @details
  * Performs one render/update pass used by both New Game screen 1 (select
  * wizard preset) and screen 2 (select picture/custom path). The routine draws
- * list buttons, title, portrait preview, optional retort text, and shelf books
+ * list buttons, title, portrait preview, optional perk text, and shelf books
  * according to current mode and hovered control.
  *
  * Current behavior:
- * 1) Pulls font/shadow color ramps and alias retort text color.
+ * 1) Pulls font/shadow color ramps and alias perk text color.
  * 2) Reads hover/focus from `Auto_Input()` and updates `m_displayed_wizard`
  *    from `Scan_Input()` when a control is active.
  * 3) Draws background and right overlay, then title text:
@@ -2353,8 +2353,8 @@ void Newgame_Screen_1_2_Draw(void)
     int16_t Right_Column_Count = 0;
     uint8_t shadow_colors[COLOR_SET_COUNT] = { 31, 31, 31, 31, 31, 31, 31 };
     uint8_t font_colors[COLOR_SET_COUNT] = { 187, 187, 187, 187, 187, 187, 187, 187 };
-    uint8_t retort_text_colors[COLOR_SET_COUNT] = { 183, 178 };
-    char retort_string[30] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    uint8_t perk_text_colors[COLOR_SET_COUNT] = { 183, 178 };
+    char perk_string[30] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     int16_t itr = 0;  // _SI_
 
     l_auto_input_field_idx = Auto_Input();
@@ -2482,11 +2482,11 @@ void Newgame_Screen_1_2_Draw(void)
     {
         Set_Font_Style(0, 15, ST_NULL, ST_NULL);
         Set_Font_Colors_15(0, font_colors);
-        stu_strcpy(retort_string, wsa_names[_wizard_presets_table[m_displayed_wizard].special]);  // 1 + {-1,0,1,2,...}
-        stu_strcat(retort_string, cnst_DOT__ovr050);
-        Print(13, 181, retort_string);
-        Set_Font_Colors_15(0, retort_text_colors);
-        Print(12, 180, retort_string);
+        stu_strcpy(perk_string, wsa_names[_wizard_presets_table[m_displayed_wizard].special]);  // 1 + {-1,0,1,2,...}
+        stu_strcat(perk_string, cnst_DOT__ovr050);
+        Print(13, 181, perk_string);
+        Set_Font_Colors_15(0, perk_text_colors);
+        Print(12, 180, perk_string);
     }
 
     if(m_right_column_rows == RIGHT_COLUMN_ROWS_CUSTOM)
@@ -3130,8 +3130,8 @@ Module: RACESEL
  * 3) Processes input until a valid race is selected or ESC is pressed:
  *    - ESC returns `ST_UNDEFINED`.
  *    - Arcanus label click selects race immediately.
- *    - Myrran label click selects race only when Myrran retort is active
- *      (`_players[0].alchemy[ERetort::Myrran] == 1`); otherwise shows warning
+ *    - Myrran label click selects race only when Myrran perk is active
+ *      (`_players[0].alchemy[EMagePerk::Myrran] == 1`); otherwise shows warning
  *      dialog (`Warn0(cnst_Race_Error)`) and resumes draw/help handlers.
  * 4) While waiting for selection, performs manual frame updates
  *    (`Newgame_Screen_6_Draw`, palette apply, page toggle, timing).
@@ -3163,7 +3163,7 @@ int16_t Newgame_Screen_6(void)
     uint8_t highlight_colors[COLOR_SET_COUNT] = { 20, 176 };
     uint8_t normal_colors[COLOR_SET_COUNT] = { 25, 50 };
     uint8_t shadow_colors[COLOR_SET_COUNT] = { 2, 2 };
-    TOldWizardField<int8_t> * retorts_ptr = 0;
+    TOldWizardField<int8_t> * perks_ptr = 0;
     int16_t hotkey_esc = 0;
     int16_t itr = 0;  // _SI_
     int16_t itr2 = 0;  // _DI_
@@ -3192,7 +3192,7 @@ int16_t Newgame_Screen_6(void)
 
     first_draw_done = ST_NULL;
 
-    retorts_ptr = &_players[HUMAN_PLAYER_IDX].alchemy;
+    perks_ptr = &_players[HUMAN_PLAYER_IDX].alchemy;
 
     for(itr = 0; itr < NUM_RACES_ARCANUS; itr++)
     {
@@ -3236,7 +3236,7 @@ int16_t Newgame_Screen_6(void)
         for(itr = NUM_RACES_ARCANUS; itr < NUM_RACES; itr++)
         {
 
-            if(retorts_ptr[ToIndex(ERetort::Myrran)] == 1)
+            if(perks_ptr[ToIndex(EMagePerk::Myrran)] == 1)
             {
 
                 if(m_newgame_fields[itr] == input_field_idx)
@@ -3353,8 +3353,8 @@ int16_t Newgame_Screen_6(void)
  * 4) Draws bookshelf books from `_players[0].spellranks[]` and the composed
  *    abilities paragraph (`Draw_Special_Abilities_String()`).
  * 5) Draws Arcanus race labels as always available, with hover highlight.
- * 6) Draws Myrran race labels as available only when Myrran retort is selected
- *    (`_players[0].alchemy[ERetort::Myrran]`), otherwise uses unavailable colors.
+ * 6) Draws Myrran race labels as available only when Myrran perk is selected
+ *    (`_players[0].alchemy[EMagePerk::Myrran]`), otherwise uses unavailable colors.
  *
  * @param void This function accepts no parameters.
  *
@@ -3380,7 +3380,7 @@ void Newgame_Screen_6_Draw(void)
     uint8_t available_colors[COLOR_SET_COUNT] = { 25, 50 };
     uint8_t unavailable_colors[COLOR_SET_COUNT] = { 25, 22 };
     uint8_t shadow_colors[COLOR_SET_COUNT] = { 2, 2 };
-    TOldWizardField<int8_t> * retorts_ptr = 0;
+    TOldWizardField<int8_t> * perks_ptr = 0;
     int16_t itr = 0;
     int16_t itr_races = 0;
     Draw(0, 0, newgame_background_seg);
@@ -3397,7 +3397,7 @@ void Newgame_Screen_6_Draw(void)
     Set_Font_Colors_15(4, name_colors);
     Print_Centered(77, 119, _players[HUMAN_PLAYER_IDX].name);
     moused_control = Scan_Input();
-    retorts_ptr = &_players[HUMAN_PLAYER_IDX].alchemy;
+    perks_ptr = &_players[HUMAN_PLAYER_IDX].alchemy;
     /*
         BEGIN: same on Screen 6 & 7
     */
@@ -3455,7 +3455,7 @@ void Newgame_Screen_6_Draw(void)
     {
         Set_Font_Colors_15(2, shadow_colors);
         Print(221, (148 + (10 * itr_races)), *_race_type_table[myrran_races[itr_races]].name);
-        if(retorts_ptr[ToIndex(ERetort::Myrran)] == ST_TRUE)
+        if(perks_ptr[ToIndex(EMagePerk::Myrran)] == ST_TRUE)
         {
             if(m_newgame_fields[(NUM_RACES_ARCANUS + itr_races)] == moused_control)
             {
@@ -3488,7 +3488,7 @@ void Newgame_Screen_6_Draw(void)
  * 1) Initializes local buffers, color pointers, and special ability state counters.
  * 2) Points `wsa_ptr` at `_players[0].alchemy`, then treats the next 18 bytes
  *    as the contiguous special ability-flag array.
- * 3) Counts enabled special abilities (`== 1`) into `retort_count`.
+ * 3) Counts enabled special abilities (`== 1`) into `perk_count`.
  * 4) Rebuilds `string` by iterating enabled special abilities and calling
  *    `Add_Comma_Or_And_MGC(...)` before each appended special ability name from
  *    `wsa_names[itr]`.
@@ -3500,7 +3500,7 @@ void Newgame_Screen_6_Draw(void)
  *
  * Key local variables:
  * - `string[126]`: composed output paragraph buffer.
- * - `retort_count`: number of active special abilities.
+ * - `perk_count`: number of active special abilities.
  * - `list_size`: running count used by `Add_Comma_Or_And_MGC` formatting.
  * - `colors1` / `colors2`: palette ramps used for layered text draw.
  * - `start_y`: chosen Y origin for paragraph rendering.
@@ -3519,7 +3519,7 @@ void Draw_Special_Abilities_String(void)
 {
     uint8_t shadow_colors[COLOR_SET_COUNT] = { 187, 187, 187, 187 };
     uint8_t text_colors[COLOR_SET_COUNT] = { 183, 178 };
-    TOldWizardField<int8_t> * retorts_ptr = 0;
+    TOldWizardField<int8_t> * perks_ptr = 0;
     int16_t niu_flag = 0;
     int16_t list_size = 0;
     int16_t start_y = 0;
@@ -3531,21 +3531,21 @@ void Draw_Special_Abilities_String(void)
     niu_flag = 0;
     list_size = 0;
     string[0] = 0;
-    retorts_ptr = &_players[HUMAN_PLAYER_IDX].alchemy;
+    perks_ptr = &_players[HUMAN_PLAYER_IDX].alchemy;
     ability_count = 0;
 
-    for(itr = 0; itr < NUM_RETORTS; itr++)
+    for(itr = 0; itr < NUM_MAGE_PERKS; itr++)
     {
-        if(retorts_ptr[itr] == 1)
+        if(perks_ptr[itr] == 1)
         {
             ability_count++;
         }
     }
     stu_strcpy(string, empty_string__ovr050);
     list_size = 0;
-    for(itr = 0; itr < NUM_RETORTS; itr++)
+    for(itr = 0; itr < NUM_MAGE_PERKS; itr++)
     {
-        if(retorts_ptr[itr] == 1)
+        if(perks_ptr[itr] == 1)
         {
             Add_Comma_Or_And_MGC(&list_size, ability_count, &string[0]);
             stu_strcat(string, wsa_names[itr]);
@@ -3712,7 +3712,7 @@ int16_t Newgame_Screen_4(void)
     int16_t ability_count = 0;
     int16_t (*p_wsa_prerequisites)[7] = 0;
     int16_t realms_added = 0;
-    TOldWizardField<int8_t> * retorts_ptr = 0;
+    TOldWizardField<int8_t> * perks_ptr = 0;
     char buffer[6] = { 0, 0, 0, 0, 0, 0 };
     int16_t two_pick_label_indices[NUM_TWO_PICK_ABILITIES] = { 1, 2, 8, 9, 15 };
     int16_t hotkey_esc = 0;
@@ -3764,7 +3764,7 @@ int16_t Newgame_Screen_4(void)
     // Disable_Cancel();
     /* CLAUDE */ /* REBUG */ Enable_Cancel();  /* asm: Newgame_Screen_4  call Clear_Fields / call Enable_Cancel */
 
-    retorts_ptr = &_players[HUMAN_PLAYER_IDX].alchemy;
+    perks_ptr = &_players[HUMAN_PLAYER_IDX].alchemy;
 
     leave_screen = ST_FALSE;
 
@@ -3787,9 +3787,9 @@ int16_t Newgame_Screen_4(void)
     selected_load_game_slot_idx = 0;
     p_wsa_prerequisites = &wsa_prerequisites[0];
 
-    for(itr = 0; itr < NUM_RETORTS; itr++)
+    for(itr = 0; itr < NUM_MAGE_PERKS; itr++)
     {
-        retorts_ptr[itr] = 0;
+        perks_ptr[itr] = 0;
     }
 
     m_newgame_fields[0] = Add_Scroll_Field(190,  47, 0, 96, 0, 95, 96, 22, &m_bookshelf_life, empty_string__ovr050, ST_UNDEFINED);
@@ -3798,7 +3798,7 @@ int16_t Newgame_Screen_4(void)
     m_newgame_fields[3] = Add_Scroll_Field(190, 125, 0, 96, 0, 95, 96, 22, &m_bookshelf_nature, empty_string__ovr050, ST_UNDEFINED);
     m_newgame_fields[4] = Add_Scroll_Field(190, 151, 0, 96, 0, 95, 96, 22, &m_bookshelf_sorcery, empty_string__ovr050, ST_UNDEFINED);
 
-    for(itr = 0; itr < (NUM_RETORTS / 3); itr++)
+    for(itr = 0; itr < (NUM_MAGE_PERKS / 3); itr++)
     {
         wsa_picklist_fields[( 0 + itr)] = Add_Hidden_Field(164, (5 + (itr * 7)), 202, (10 + (itr * 7)), empty_string__ovr050, ST_UNDEFINED);
         wsa_picklist_fields[( 6 + itr)] = Add_Hidden_Field(203, (5 + (itr * 7)), 252, (10 + (itr * 7)), empty_string__ovr050, ST_UNDEFINED);
@@ -3838,9 +3838,9 @@ int16_t Newgame_Screen_4(void)
         }
         
         ability_count = 0;
-        for(itr = 0; itr < NUM_RETORTS; itr++)
+        for(itr = 0; itr < NUM_MAGE_PERKS; itr++)
         {
-            if(retorts_ptr[itr] == ST_TRUE)
+            if(perks_ptr[itr] == ST_TRUE)
             {
                 ability_count++;
             }
@@ -3951,13 +3951,13 @@ int16_t Newgame_Screen_4(void)
             NEWG_PickError = PICK_ERROR_NONE;
         }
 
-        for(itr = 0; itr < NUM_RETORTS; itr++)
+        for(itr = 0; itr < NUM_MAGE_PERKS; itr++)
         {
             if(wsa_picklist_fields[itr] == input_field_idx)
             {
-                if(retorts_ptr[wsa_picklist_order[itr]] == ST_TRUE)  // selected
+                if(perks_ptr[wsa_picklist_order[itr]] == ST_TRUE)  // selected
                 {
-                    retorts_ptr[wsa_picklist_order[itr]] = ST_FALSE;  // deselect
+                    perks_ptr[wsa_picklist_order[itr]] = ST_FALSE;  // deselect
                 }
                 else  // unselected
                 {
@@ -3984,7 +3984,7 @@ int16_t Newgame_Screen_4(void)
                                     }
                                     else
                                     {
-                                        retorts_ptr[wsa_picklist_order[itr]] = ST_TRUE;  // select
+                                        perks_ptr[wsa_picklist_order[itr]] = ST_TRUE;  // select
                                     }
                                     leave_screen = ST_TRUE;
                                 }
@@ -4000,14 +4000,14 @@ int16_t Newgame_Screen_4(void)
                                     }
                                     else
                                     {
-                                        retorts_ptr[ToIndex(ERetort::Myrran)] = ST_TRUE; // select Myrran
+                                        perks_ptr[ToIndex(EMagePerk::Myrran)] = ST_TRUE; // select Myrran
                                     }
                                     leave_screen = ST_TRUE;
                                 }
                             }
                             if(leave_screen == ST_FALSE)
                             {
-                                retorts_ptr[wsa_picklist_order[itr]] = ST_TRUE;  // select
+                                perks_ptr[wsa_picklist_order[itr]] = ST_TRUE;  // select
                             }
                             leave_screen = ST_FALSE;
                         }
@@ -4087,21 +4087,21 @@ void Newgame_Screen_4_Draw(void)
     int16_t ability_count = 0;
     int16_t two_book_realm_count = 0;
     int16_t possessed_realm_count = 0;
-    int16_t retorts_cost_total = 0;
+    int16_t perks_cost_total = 0;
     int16_t two_pick_label_indices[5] = { 1, 2, 8, 9, 15 };
     uint8_t wizard_name_shadow_colors[COLOR_SET_COUNT] = { 31, 31, 31, 31, 31 };
     uint8_t wizard_name_font_colors[COLOR_SET_COUNT] = { 187, 187, 187, 187, 187 };
-    uint8_t available_retort_colors[COLOR_SET_COUNT] = { 25, 50 };
-    uint8_t unavailable_retort_colors[COLOR_SET_COUNT] = { 25, 22 };
-    uint8_t known_retort_colors[COLOR_SET_COUNT] = { 22, 178 };
-    uint8_t retort_shadow_colors[COLOR_SET_COUNT] = { 16, 16 };
-    TOldWizardField<int8_t> * retorts_ptr = NULL;
+    uint8_t available_perk_colors[COLOR_SET_COUNT] = { 25, 50 };
+    uint8_t unavailable_perk_colors[COLOR_SET_COUNT] = { 25, 22 };
+    uint8_t known_perk_colors[COLOR_SET_COUNT] = { 22, 178 };
+    uint8_t perk_shadow_colors[COLOR_SET_COUNT] = { 16, 16 };
+    TOldWizardField<int8_t> * perks_ptr = NULL;
     char spellpicks_count_string[20] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-    int8_t picklist[NUM_RETORTS] = { 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0 };
+    int8_t picklist[NUM_MAGE_PERKS] = { 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0 };
     int16_t itr = 0;  // _SI_
     int16_t itr2 = 0;  // _DI_
 
-    retorts_ptr = &_players[HUMAN_PLAYER_IDX].alchemy;
+    perks_ptr = &_players[HUMAN_PLAYER_IDX].alchemy;
 
     mouse_focus_control = Auto_Input();
 
@@ -4114,26 +4114,26 @@ void Newgame_Screen_4_Draw(void)
     Fill(251, 181, 282, 196, 0);
 
     ability_count = 0;
-    for(itr = 0; itr < NUM_RETORTS; itr++)
+    for(itr = 0; itr < NUM_MAGE_PERKS; itr++)
     {
-        if(retorts_ptr[itr] == ST_TRUE) { ability_count += 1; }
+        if(perks_ptr[itr] == ST_TRUE) { ability_count += 1; }
     }
-    retorts_cost_total = ability_count;
+    perks_cost_total = ability_count;
     for(itr = 0; itr < NUM_TWO_PICK_ABILITIES; itr++)
     {
-        if(retorts_ptr[wsa_picklist_order[two_pick_label_indices[itr]]] == ST_TRUE)
+        if(perks_ptr[wsa_picklist_order[two_pick_label_indices[itr]]] == ST_TRUE)
         {
-            retorts_cost_total += (TWO_PICK_ABILITY_COST - 1);
+            perks_cost_total += (TWO_PICK_ABILITY_COST - 1);
         }
     }
-    if(retorts_ptr[ToIndex(ERetort::Myrran)] == ST_TRUE)
+    if(perks_ptr[ToIndex(EMagePerk::Myrran)] == ST_TRUE)
     {
-        retorts_cost_total += (MYRRAN_PICK_COST - 1);
+        perks_cost_total += (MYRRAN_PICK_COST - 1);
     }
 
     spellpicks_count = (
         CUSTOM_WIZARD_PICKS
-        - retorts_cost_total
+        - perks_cost_total
         - _players[HUMAN_PLAYER_IDX].spellranks[sbr_Life]
         - _players[HUMAN_PLAYER_IDX].spellranks[sbr_Death]
         - _players[HUMAN_PLAYER_IDX].spellranks[sbr_Chaos]
@@ -4399,7 +4399,7 @@ void Newgame_Screen_4_Draw(void)
 
     for(itr = 0; itr < NUM_TWO_PICK_ABILITIES; itr++)
     {
-        if(retorts_ptr[wsa_picklist_order[two_pick_label_indices[itr]]] != ST_TRUE)
+        if(perks_ptr[wsa_picklist_order[two_pick_label_indices[itr]]] != ST_TRUE)
         {
             if(spellpicks_count < TWO_PICK_ABILITY_COST)
             {
@@ -4408,7 +4408,7 @@ void Newgame_Screen_4_Draw(void)
         }
     }
 
-    if(retorts_ptr[ToIndex(ERetort::Myrran)] != ST_TRUE)
+    if(perks_ptr[ToIndex(EMagePerk::Myrran)] != ST_TRUE)
     {
         if(spellpicks_count < MYRRAN_PICK_COST)
         {
@@ -4434,29 +4434,29 @@ void Newgame_Screen_4_Draw(void)
         for(itr = 0; itr < 6; itr++)
         {
             if(
-                (retorts_ptr[wsa_picklist_order[(itr + (itr2 * 6))]] == ST_TRUE)
+                (perks_ptr[wsa_picklist_order[(itr + (itr2 * 6))]] == ST_TRUE)
                 &&
                 (picklist[(itr + (itr2 * 6))] == ST_TRUE)
                 &&
                 (spellpicks_count >= 0)
             )
             {
-                Set_Font_Colors_15(0, retort_shadow_colors);
+                Set_Font_Colors_15(0, perk_shadow_colors);
                 Print((172 + (itr2 * 39)), (6 + (itr * 7)), wsa_names[wsa_picklist_order[(itr + (itr2 * 6))]]);
-                Set_Font_Colors_15(0, known_retort_colors);
+                Set_Font_Colors_15(0, known_perk_colors);
                 Print((171 + (itr2 * 39)), (5 + (itr * 7)), wsa_names[wsa_picklist_order[(itr + (itr2 * 6))]]);
                 Draw((165 + (itr2 * 39)), (6 + (itr * 7)), _selection_marker_seg);  // check mark
             }
             else
             {
-                if(retorts_ptr[wsa_picklist_order[(itr + (itr2 * 6))]] == ST_TRUE)
+                if(perks_ptr[wsa_picklist_order[(itr + (itr2 * 6))]] == ST_TRUE)
                 {
                     if(picklist[(itr + (itr2 * 6))] == ST_FALSE)
                     {
                         NEWG_PickError = PICK_ERROR_PREREQUISITES;
                         NEWG_PickAttempt = wsa_picklist_order[(itr + (itr2 * 6))];
                     }
-                    retorts_ptr[wsa_picklist_order[(itr + (itr2 * 6))]] = ST_FALSE;
+                    perks_ptr[wsa_picklist_order[(itr + (itr2 * 6))]] = ST_FALSE;
                 }
                 if(
                     (picklist[(itr + (itr2 * 6))] == ST_TRUE)
@@ -4466,9 +4466,9 @@ void Newgame_Screen_4_Draw(void)
                     (spellpicks_count > 0)
                 )
                 {
-                    Set_Font_Colors_15(0, retort_shadow_colors);
+                    Set_Font_Colors_15(0, perk_shadow_colors);
                     Print((172 + (itr2 * 39)), (6 + (itr * 7)), wsa_names[wsa_picklist_order[(itr + (itr2 * 6))]]);
-                    Set_Font_Colors_15(0, available_retort_colors);
+                    Set_Font_Colors_15(0, available_perk_colors);
                 }
                 else
                 {
@@ -4476,9 +4476,9 @@ void Newgame_Screen_4_Draw(void)
                     {
                         picklist[(itr + (itr2 * 6))] = ST_FALSE;
                     }
-                    Set_Font_Colors_15(0, retort_shadow_colors);
+                    Set_Font_Colors_15(0, perk_shadow_colors);
                     Print((172 + (itr2 * 39)), (6 + (itr * 7)), wsa_names[wsa_picklist_order[(itr + (itr2 * 6))]]);
-                    Set_Font_Colors_15(0, unavailable_retort_colors);
+                    Set_Font_Colors_15(0, unavailable_perk_colors);
                 }
                 Print((171 + (itr2 * 39)), (5 + (itr * 7)), wsa_names[wsa_picklist_order[(itr + (itr2 * 6))]]);
             }
@@ -4488,29 +4488,29 @@ void Newgame_Screen_4_Draw(void)
     for(itr = 0; itr < 6; itr++)
     {
         if(
-            (retorts_ptr[wsa_picklist_order[(12 + itr)]] == ST_TRUE)
+            (perks_ptr[wsa_picklist_order[(12 + itr)]] == ST_TRUE)
             &&
             (picklist[(12 + itr)] == ST_TRUE)
             &&
             (spellpicks_count >= 0)
         )
         {
-            Set_Font_Colors_15(0, retort_shadow_colors);
+            Set_Font_Colors_15(0, perk_shadow_colors);
             Print(261, (6 + (itr * 7)), wsa_names[wsa_picklist_order[(12 + itr)]]);
-            Set_Font_Colors_15(0, known_retort_colors);
+            Set_Font_Colors_15(0, known_perk_colors);
             Print(260, (5 + (itr * 7)), wsa_names[wsa_picklist_order[(12 + itr)]]);
             Draw(254, (6 + (itr * 7)), _selection_marker_seg);  // check mark
         }
         else
         {
-            if(retorts_ptr[wsa_picklist_order[(12 + itr)]] == ST_TRUE)
+            if(perks_ptr[wsa_picklist_order[(12 + itr)]] == ST_TRUE)
             {
                 if(picklist[(12 + itr)] == ST_FALSE)
                 {
                     NEWG_PickError = PICK_ERROR_PREREQUISITES;
                     NEWG_PickAttempt = wsa_picklist_order[(12 + itr)];
                 }
-                retorts_ptr[wsa_picklist_order[(12 + itr)]] = ST_FALSE;
+                perks_ptr[wsa_picklist_order[(12 + itr)]] = ST_FALSE;
             }
             if(
                 (picklist[(12 + itr)] == ST_TRUE)
@@ -4520,9 +4520,9 @@ void Newgame_Screen_4_Draw(void)
                 (spellpicks_count > 0)
             )
             {
-                Set_Font_Colors_15(0, retort_shadow_colors);
+                Set_Font_Colors_15(0, perk_shadow_colors);
                 Print(261, (6 + (itr * 7)), wsa_names[wsa_picklist_order[(12 + itr)]]);
-                Set_Font_Colors_15(0, available_retort_colors);
+                Set_Font_Colors_15(0, available_perk_colors);
             }
             else
             {
@@ -4530,9 +4530,9 @@ void Newgame_Screen_4_Draw(void)
                 {
                     picklist[(12 + itr)] = ST_FALSE;
                 }
-                Set_Font_Colors_15(0, retort_shadow_colors);
+                Set_Font_Colors_15(0, perk_shadow_colors);
                 Print(261, (6 + (itr * 7)), wsa_names[wsa_picklist_order[(12 + itr)]]);
-                Set_Font_Colors_15(0, unavailable_retort_colors);
+                Set_Font_Colors_15(0, unavailable_perk_colors);
             }
                 Print(260, (5 + (itr * 7)), wsa_names[wsa_picklist_order[(12 + itr)]]);
         }
@@ -5600,8 +5600,8 @@ void Newgame_Screen_5_Draw_Spells(void)
  * 1) Sets `_players[0].wizard_id` from `wizard_id`.
  * 2) Copies preset realm book counts (`nature`, `sorcery`, `chaos`, `life`,
  *    `death`) into `_players[0].spellranks[]`.
- * 3) Rebuilds retort flags in `_players[0].alchemy` so only the preset's
- *    `special` retort index is enabled.
+ * 3) Rebuilds perk flags in `_players[0].alchemy` so only the preset's
+ *    `special` perk index is enabled.
  * 4) Clears all 5 realm start-spell arrays for player 0.
  * 5) For each realm with `spellranks > 1`, copies default common/uncommon spell
  *    entries from `_default_spells` using `m_select_count_common/U` thresholds.
@@ -5612,7 +5612,7 @@ void Newgame_Screen_5_Draw_Spells(void)
  * @return void
  *
  * @note This routine overwrites existing player-0 wizard customization state,
- *       including name, retorts, ranks, and starting spell selections.
+ *       including name, perks, ranks, and starting spell selections.
  * @note Assumes `wizard_id` is a valid preset index and global spell tables are
  *       initialized.
  */
@@ -5632,7 +5632,7 @@ void Human_Player_Wizard_Profile(int16_t wizard_id)
 
     wsa_ptr = &_players[HUMAN_PLAYER_IDX].alchemy;
 
-    for(itr = 0; itr < NUM_RETORTS; itr++)
+    for(itr = 0; itr < NUM_MAGE_PERKS; itr++)
     {
 
         if(_wizard_presets_table[wizard_id].special == itr)

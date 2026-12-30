@@ -47,7 +47,7 @@ struct FLair
     int Gold = 0;
     int Mana = 0;
     int SpellRarity = 0;                // 1 common to 4 very rare, 0 none
-    int SpecialCount = 0;               // points for books and retorts, 0 to 2. Never together with SpellRarity.
+    int SpecialCount = 0;               // points for books and perks, 0 to 2. Never together with SpellRarity.
     bool bHasPrisoner = false;
     std::vector<int> ItemValues;        // 0 to 3 items
 

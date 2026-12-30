@@ -10,17 +10,17 @@
 #include "GameIds.h"
 #include "LairTypes.h"
 #include "MapPosition.h"
-#include "Retorts.h"
+#include "MagePerks.h"
 #include "SpellDefs.h"
 #include "Spells.h"
 #include "TownData.h"
 #include "UnitTypes.h"
 
-// A spell book or a retort
+// A spell book or a perk
 struct FSpecialReward
 {
     int BookRealm = sbr_NONE;
-    ERetort Retort = ERetort::None;
+    EMagePerk Perk = EMagePerk::None;
 
     bool operator==(const FSpecialReward &) const = default;
 };

@@ -798,7 +798,7 @@ void Destroy_Item(void)
     Draw_Item_With_Name(start_x, start_y, m_cursor_item_idx);
     PageFlip_FX();
     Copy_On_To_Off_Page();
-    /* OGBUG  the anvil pays half the item's full value (s_ITEM.cost); Item_Make_Screen() takes the Artificer / Runemaster discount off the mana paid only and the forged item keeps its full cost, so with both retorts an item is paid 25% and smashed for 50% */
+    /* OGBUG  the anvil pays half the item's full value (s_ITEM.cost); Item_Make_Screen() takes the Artificer / Runemaster discount off the mana paid only and the forged item keeps its full cost, so with both perks an item is paid 25% and smashed for 50% */
     item_cost_mana = (_ITEMS[m_cursor_item_idx].cost / 2);
     stu_strcpy(GUI_String_1, cnst_ItemDestroyMsg1);  // "Do you want to destroy your \x02"
     stu_strcpy(GUI_String_2, _ITEMS[m_cursor_item_idx].name);

@@ -55,7 +55,7 @@ enum e_Newgame_Screens
 #define NUM_TWO_PICK_ABILITIES       5  /* the picklist slots of the abilities that cost 2 picks */
 #define TWO_PICK_ABILITY_COST        2
 #define MYRRAN_PICK_COST             3
-#define MYRRAN_PICKLIST_SLOT         7  /* wsa_picklist_order[7] == ERetort::Myrran */
+#define MYRRAN_PICKLIST_SLOT         7  /* wsa_picklist_order[7] == EMagePerk::Myrran */
 #define NUM_NEWGAME_SCREEN_4_HELP_ENTRIES  25
 /* NEWG_PickError: which warning Newgame_Screen_4() shows */
 #define PICK_ERROR_NONE                0
@@ -110,7 +110,7 @@ struct s_WIZARD_PRESET
     /* 0E */  int16_t nature;
     /* 10 */  int16_t death;
     /* 12 */  int16_t chaos;
-    /* 14 */  int16_t special;  // wizard special skill  (AKA retort) ; enum ERetort
+    /* 14 */  int16_t special;  // wizard special skill  (AKA perk) ; enum EMagePerk
     /* 16 */
 };
 

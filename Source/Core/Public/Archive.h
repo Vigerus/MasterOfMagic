@@ -2,6 +2,7 @@
 #define CORE_ARCHIVE_H
 
 #include <array>
+#include <bitset>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -123,6 +124,19 @@ public:
         for(T & Value : Values)
         {
             *this << Value;
+        }
+        return *this;
+    }
+
+    // One byte per bit, the same as an array of bool.
+    template<size_t TCount>
+    FArchive & operator<<(std::bitset<TCount> & Bits)
+    {
+        for(size_t Index = 0; Index < TCount; Index++)
+        {
+            bool bIsSet = Bits[Index];
+            *this << bIsSet;
+            Bits[Index] = bIsSet;
         }
         return *this;
     }

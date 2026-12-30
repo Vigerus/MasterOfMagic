@@ -1,3 +1,5 @@
+#include <array>
+#include <bitset>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -74,6 +76,24 @@ TEST(FArchive, LoadsWhatWasSaved)
     std::vector<FThing> Things;
     EXPECT_TRUE(Load(Save(MakeThings()), Things));
     EXPECT_EQ(Things, MakeThings());
+}
+
+
+TEST(FArchive, LoadsABitsetFromAnArrayOfBool)
+{
+    FArchive Old;
+    std::array<bool, 10> Flags = {true, false, false, true, false, false, false, false, false, true};
+    Old.Block("Flags", 1, [&] { Old << Flags; });
+
+    FArchive New(Old.GetData());
+    std::bitset<10> Bits;
+    New.Block("Flags", 1, [&] { New << Bits; });
+    EXPECT_FALSE(New.HasError());
+    EXPECT_EQ(Bits, std::bitset<10>("1000001001"));
+
+    FArchive Again;
+    Again.Block("Flags", 1, [&] { Again << Bits; });
+    EXPECT_EQ(Again.GetData(), Old.GetData());
 }
 
 

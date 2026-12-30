@@ -25,15 +25,15 @@ const FMapPosition CavePosition{{20, 15}, EPlane::Myrror};
 
 FSpecialReward Book(int Realm)
 {
-    return FSpecialReward{Realm, ERetort::None};
+    return FSpecialReward{Realm, EMagePerk::None};
 }
 
-FSpecialReward Retort(ERetort Type)
+FSpecialReward Perk(EMagePerk Type)
 {
     return FSpecialReward{sbr_NONE, Type};
 }
 
-int RollOf(ERetort Type)
+int RollOf(EMagePerk Type)
 {
     return ToIndex(Type) + 1;
 }
@@ -113,14 +113,14 @@ protected:
 
     bool HasCalled(const std::string & Call) const { return std::find(Log.begin(), Log.end(), Call) != Log.end(); }
 
-    // The cave has books or retorts to give, and the wizard has a number of both. The books are Nature.
-    void PrepareSpecials(int SpecialCount, int BookCount, std::vector<ERetort> Retorts)
+    // The cave has books or perks to give, and the wizard has a number of both. The books are Nature.
+    void PrepareSpecials(int SpecialCount, int BookCount, std::vector<EMagePerk> Perks)
     {
         Lair.SpecialCount = SpecialCount;
         Wizards.Wizard.Books[sbr_Nature] = BookCount;
-        for(const ERetort Type : Retorts)
+        for(const EMagePerk Type : Perks)
         {
-            Wizards.Wizard.Retorts[static_cast<size_t>(ToIndex(Type))] = true;
+            Wizards.Wizard.Perks.set(static_cast<size_t>(ToIndex(Type)));
         }
     }
 
@@ -421,48 +421,48 @@ TEST_F(FLairTest, GivesTheBooksOfThePlace)
 }
 
 
-TEST_F(FLairTest, GivesTwoSmallRetorts)
+TEST_F(FLairTest, GivesTwoSmallPerks)
 {
-    PrepareSpecials(2, 0, {ERetort::Alchemy});
+    PrepareSpecials(2, 0, {EMagePerk::Alchemy});
     // One that the wizard has, and Myrran, are rolled again.
-    Rolls.Rolls = {75, RollOf(ERetort::Alchemy), RollOf(ERetort::Myrran), RollOf(ERetort::Conjurer), 100, RollOf(ERetort::Artificer)};
+    Rolls.Rolls = {75, RollOf(EMagePerk::Alchemy), RollOf(EMagePerk::Myrran), RollOf(EMagePerk::Conjurer), 100, RollOf(EMagePerk::Artificer)};
     const FLairReward Reward = EnterForReward();
-    EXPECT_EQ(Reward.Specials, (std::vector{Retort(ERetort::Conjurer), Retort(ERetort::Artificer)}));
+    EXPECT_EQ(Reward.Specials, (std::vector{Perk(EMagePerk::Conjurer), Perk(EMagePerk::Artificer)}));
     EXPECT_EQ(Reward.PartCount, 3);
 }
 
 
-TEST_F(FLairTest, GivesOneBigRetortForTwoPoints)
+TEST_F(FLairTest, GivesOneBigPerkForTwoPoints)
 {
-    for(const ERetort Type : {ERetort::Warlord, ERetort::Channeler, ERetort::DivinePower, ERetort::Famous, ERetort::InfernalPower})
+    for(const EMagePerk Type : {EMagePerk::Warlord, EMagePerk::Channeler, EMagePerk::DivinePower, EMagePerk::Famous, EMagePerk::InfernalPower})
     {
         Lair = MakeCave();
         PrepareSpecials(2, 0, {});
-        Wizards.Wizard.Retorts = {};
+        Wizards.Wizard.Perks = {};
         Wizards.Wizard.Books[sbr_Life] = 1;     // does not keep Infernal Power away, as in the original
         Rolls.Rolls = {75, RollOf(Type)};
-        EXPECT_EQ(EnterForReward().Specials, std::vector{Retort(Type)});
+        EXPECT_EQ(EnterForReward().Specials, std::vector{Perk(Type)});
     }
 }
 
 
-TEST_F(FLairTest, GivesNoBigRetortForOnePoint)
+TEST_F(FLairTest, GivesNoBigPerkForOnePoint)
 {
     PrepareSpecials(1, 0, {});
-    Rolls.Rolls = {75, RollOf(ERetort::Warlord), RollOf(ERetort::Conjurer)};
-    EXPECT_EQ(EnterForReward().Specials, std::vector{Retort(ERetort::Conjurer)});
+    Rolls.Rolls = {75, RollOf(EMagePerk::Warlord), RollOf(EMagePerk::Conjurer)};
+    EXPECT_EQ(EnterForReward().Specials, std::vector{Perk(EMagePerk::Conjurer)});
 
     Lair = MakeCave();
     PrepareSpecials(2, 0, {});
-    Rolls.Rolls = {1, sbr_Nature + 1, 75, RollOf(ERetort::Famous), RollOf(ERetort::Artificer)};
-    EXPECT_EQ(EnterForReward().Specials, (std::vector{Book(sbr_Nature), Retort(ERetort::Artificer)}));
+    Rolls.Rolls = {1, sbr_Nature + 1, 75, RollOf(EMagePerk::Famous), RollOf(EMagePerk::Artificer)};
+    EXPECT_EQ(EnterForReward().Specials, (std::vector{Book(sbr_Nature), Perk(EMagePerk::Artificer)}));
 }
 
 
-TEST_F(FLairTest, StartsOverAfterAHundredUselessRetorts)
+TEST_F(FLairTest, StartsOverAfterAHundredUselessPerks)
 {
     PrepareSpecials(1, 0, {});
-    Rolls.Rolls.assign(101, RollOf(ERetort::Myrran));
+    Rolls.Rolls.assign(101, RollOf(EMagePerk::Myrran));
     Rolls.Rolls.front() = 75;
     Rolls.Rolls.push_back(1);
     Rolls.Rolls.push_back(sbr_Chaos + 1);
@@ -470,9 +470,9 @@ TEST_F(FLairTest, StartsOverAfterAHundredUselessRetorts)
 }
 
 
-const std::vector<ERetort> SixRetorts = {ERetort::Alchemy, ERetort::Archmage, ERetort::Runemaster, ERetort::Conjurer, ERetort::Charismatic, ERetort::Artificer};
+const std::vector<EMagePerk> SixPerks = {EMagePerk::Alchemy, EMagePerk::Archmage, EMagePerk::Runemaster, EMagePerk::Conjurer, EMagePerk::Charismatic, EMagePerk::Artificer};
 
-TEST_F(FLairTest, GivesOnlyRetortsAfterTwelveBooks)
+TEST_F(FLairTest, GivesOnlyPerksAfterTwelveBooks)
 {
     PrepareSpecials(1, 12, {});
     Rolls.Rolls = {1, sbr_Nature + 1};
@@ -480,17 +480,17 @@ TEST_F(FLairTest, GivesOnlyRetortsAfterTwelveBooks)
 
     Lair = MakeCave();
     PrepareSpecials(1, 13, {});
-    Rolls.Rolls = {1, RollOf(ERetort::Conjurer)};
-    EXPECT_EQ(EnterForReward().Specials, std::vector{Retort(ERetort::Conjurer)});
+    Rolls.Rolls = {1, RollOf(EMagePerk::Conjurer)};
+    EXPECT_EQ(EnterForReward().Specials, std::vector{Perk(EMagePerk::Conjurer)});
 }
 
 
-TEST_F(FLairTest, GivesOnlyBooksAfterFiveRetorts)
+TEST_F(FLairTest, GivesOnlyBooksAfterFivePerks)
 {
-    PrepareSpecials(1, 0, SixRetorts);
-    Wizards.Wizard.Retorts[static_cast<size_t>(ToIndex(ERetort::Artificer))] = false;
-    Rolls.Rolls = {100, RollOf(ERetort::Artificer)};
-    EXPECT_EQ(EnterForReward().Specials, std::vector{Retort(ERetort::Artificer)});
+    PrepareSpecials(1, 0, SixPerks);
+    Wizards.Wizard.Perks.reset(static_cast<size_t>(ToIndex(EMagePerk::Artificer)));
+    Rolls.Rolls = {100, RollOf(EMagePerk::Artificer)};
+    EXPECT_EQ(EnterForReward().Specials, std::vector{Perk(EMagePerk::Artificer)});
 
     Lair = MakeCave();
     Lair.SpecialCount = 1;
@@ -501,7 +501,7 @@ TEST_F(FLairTest, GivesOnlyBooksAfterFiveRetorts)
 
 TEST_F(FLairTest, GivesAnItemWhenTheWizardHasEverything)
 {
-    PrepareSpecials(2, 13, SixRetorts);
+    PrepareSpecials(2, 13, SixPerks);
     Lair.ItemValues = {500};
     Rolls.Rolls = {50};
     const FLairReward Reward = EnterForReward();
@@ -513,7 +513,7 @@ TEST_F(FLairTest, GivesAnItemWhenTheWizardHasEverything)
 
 TEST_F(FLairTest, GivesManaWhenThereIsNoRoomForAnItem)
 {
-    PrepareSpecials(2, 13, SixRetorts);
+    PrepareSpecials(2, 13, SixPerks);
     Lair.ItemValues = {500, 500, 500};
     Rolls.Rolls = {50};
     FLairReward Reward = EnterForReward();
@@ -535,7 +535,7 @@ TEST_F(FLairTest, GivesManaWhenThereIsNoRoomForAnItem)
 
 TEST_F(FLairTest, GivesAnItemWhenOnlyAForbiddenBookIsLeft)
 {
-    PrepareSpecials(2, 0, SixRetorts);
+    PrepareSpecials(2, 0, SixPerks);
     Lair.Type = ELairType::Dungeon;
     Wizards.Wizard.Books[sbr_Life] = 1;
     Rolls.Rolls = {1};

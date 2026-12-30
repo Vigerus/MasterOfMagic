@@ -88,7 +88,7 @@ Not here: drawing the town (`CITYSCAP`), its windows, what a computer player bui
 **Tests**
 
 - Unit tests with fakes for every method, every building, enchantment and race that has a rule, and `Serialize` with damaged data.
-- On real worlds, 3 seeds, 60 turns, before every turn: the module filled from `ReadTowns()` and `ReadCapitals()` against each old function in the table, for every town. The same again with rare things set in the old data: enchantments, buildings, population from 1 to 25, all tax rates, events, retorts, corruption, two towns next to each other, also across the edge.
+- On real worlds, 3 seeds, 60 turns, before every turn: the module filled from `ReadTowns()` and `ReadCapitals()` against each old function in the table, for every town. The same again with rare things set in the old data: enchantments, buildings, population from 1 to 25, all tax rates, events, perks, corruption, two towns next to each other, also across the edge.
 - `GrowOutposts` and `Grow` with the same random numbers: afterwards the same towns, units and state of the generator. Without the enchantments of the old code in between: turn off Consecration, Stream of Life, Chaos Rift, Gaia's Blessing and Nightshade for that.
 - Deliberate mistakes: change at least 30 places in a copy, one after the other; a test must find each.
 

@@ -152,7 +152,7 @@ int FUnitSubsystem::GetManaUpkeep(const FUnit & Unit) const
     {
         Upkeep += Info.Upkeep;
     }
-    if(HasRetort(Unit.Owner, ERetort::Conjurer))
+    if(HasPerk(Unit.Owner, EMagePerk::Conjurer))
     {
         Upkeep = ((Upkeep * 3) + 3) / 4;
     }

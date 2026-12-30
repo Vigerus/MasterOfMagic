@@ -18,7 +18,7 @@ public:
     void AddSkillPoints(FWizardId Wizard, int Amount) override;
     void AddVolcanoes(FWizardId Wizard, int Amount) override;
     void AddBook(FWizardId Wizard, int Realm) override;
-    void AddRetort(FWizardId Wizard, ERetort Retort) override;
+    void AddPerk(FWizardId Wizard, EMagePerk Perk) override;
     void SetSpellState(FWizardId Wizard, ESpell Spell, ESpellState State) override;
     void SetSkillLeft(FWizardId Wizard, int Skill) override;
 

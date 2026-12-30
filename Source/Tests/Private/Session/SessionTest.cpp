@@ -14,7 +14,7 @@ TEST(FSession, SavesAndLoadsEveryModule)
     FWizard Merlin;
     Merlin.Name = "Merlin";
     Merlin.Gold = 150;
-    Merlin.Retorts[ToIndex(ERetort::Archmage)] = true;
+    Merlin.Perks.set(ToIndex(EMagePerk::Archmage));
     const FWizardId First = Saved->GetWizards().Add(Merlin);
 
     FArchive Archive;
@@ -29,7 +29,7 @@ TEST(FSession, SavesAndLoadsEveryModule)
     ASSERT_EQ(Loaded->GetWizards().GetAll(), std::vector<FWizardId>{First});
     EXPECT_EQ(Loaded->GetWizards().Get(First).Name, "Merlin");
     EXPECT_EQ(Loaded->GetWizards().Get(First).Gold, 150);
-    EXPECT_TRUE(Loaded->GetWizards().Get(First).HasRetort(ERetort::Archmage));
+    EXPECT_TRUE(Loaded->GetWizards().Get(First).HasPerk(EMagePerk::Archmage));
 
     // The counter of the IDs is loaded, too.
     EXPECT_NE(Loaded->GetWizards().Add(Merlin), First);

@@ -114,7 +114,7 @@ TEST_F(FUnitsTest, ManaUpkeep)
     EXPECT_EQ(Units->GetManaUpkeep(Add(EUnitType::HalflingSpearmen, Home, Merlin)), 1);
     EXPECT_EQ(Units->GetManaUpkeep(AddSoldier(Merlin)), 0);
 
-    Wizards->AddRetort(Raven, ERetort::Conjurer);
+    Wizards->AddPerk(Raven, EMagePerk::Conjurer);
     EXPECT_EQ(Units->GetManaUpkeep(Add(Monster, Home, Raven)), 4);
 }
 

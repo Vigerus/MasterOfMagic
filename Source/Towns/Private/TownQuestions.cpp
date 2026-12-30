@@ -117,7 +117,7 @@ void FTownSubsystem::AddFactsAboutOwner(FTownFacts & Facts, const FTown & Town) 
     }
     Facts.bHasLifeBooks = (Owner.Books[sbr_Life] != 0);
     Facts.bHasDeathBooks = (Owner.Books[sbr_Death] != 0);
-    Facts.bHasHolyOrUnholyPower = Owner.HasRetort(ERetort::DivinePower) || Owner.HasRetort(ERetort::InfernalPower);
+    Facts.bHasHolyOrUnholyPower = Owner.HasPerk(EMagePerk::DivinePower) || Owner.HasPerk(EMagePerk::InfernalPower);
     if(const std::optional<FCapital> Capital = GetCapital(Town.Owner))
     {
         Facts.RulingRace = Capital->Race;

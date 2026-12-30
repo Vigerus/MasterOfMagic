@@ -19,31 +19,31 @@ constexpr int BonusPerBook = 10;
 
 struct FRealmBonus
 {
-    ERetort Retort;
+    EMagePerk Perk;
     int Realm;
     int Percent;
 };
 
 constexpr std::array RealmBonuses =
 {
-    FRealmBonus{ERetort::NatureMastery, sbr_Nature, 15},
-    FRealmBonus{ERetort::SorceryMastery, sbr_Sorcery, 15},
-    FRealmBonus{ERetort::ChaosMastery, sbr_Chaos, 15},
-    FRealmBonus{ERetort::Runemaster, sbr_Arcane, 25}
+    FRealmBonus{EMagePerk::NatureMastery, sbr_Nature, 15},
+    FRealmBonus{EMagePerk::SorceryMastery, sbr_Sorcery, 15},
+    FRealmBonus{EMagePerk::ChaosMastery, sbr_Chaos, 15},
+    FRealmBonus{EMagePerk::Runemaster, sbr_Arcane, 25}
 };
 
 struct FNodeRules
 {
     ENodeType Type;
-    ERetort Mastery;
+    EMagePerk Mastery;
 };
 
 // In the order in which their conjunctions are applied, which matters because each one rounds.
 constexpr std::array NodeRules =
 {
-    FNodeRules{ENodeType::Chaos, ERetort::ChaosMastery},
-    FNodeRules{ENodeType::Sorcery, ERetort::SorceryMastery},
-    FNodeRules{ENodeType::Nature, ERetort::NatureMastery}
+    FNodeRules{ENodeType::Chaos, EMagePerk::ChaosMastery},
+    FNodeRules{ENodeType::Sorcery, EMagePerk::SorceryMastery},
+    FNodeRules{ENodeType::Nature, EMagePerk::NatureMastery}
 };
 
 
@@ -71,7 +71,7 @@ int AddToReserve(int Reserve, int Amount, int Limit)
 
 int GetAlchemyDivisor(const FWizard & Wizard)
 {
-    return Wizard.HasRetort(ERetort::Alchemy) ? 1 : 2;
+    return Wizard.HasPerk(EMagePerk::Alchemy) ? 1 : 2;
 }
 
 
@@ -86,12 +86,12 @@ int GetSpellBonus(const FWizard & Wizard, const FSpellInfo & Spell)
     }
     for(const FRealmBonus & RealmBonus : RealmBonuses)
     {
-        if((RealmBonus.Realm == Spell.Realm) && Wizard.HasRetort(RealmBonus.Retort))
+        if((RealmBonus.Realm == Spell.Realm) && Wizard.HasPerk(RealmBonus.Perk))
         {
             Bonus += RealmBonus.Percent;
         }
     }
-    if((Spell.Category == scc_Summoning) && Wizard.HasRetort(ERetort::Conjurer))
+    if((Spell.Category == scc_Summoning) && Wizard.HasPerk(EMagePerk::Conjurer))
     {
         Bonus += 25;
     }
@@ -116,12 +116,12 @@ int GetNodePower(const FNodePower & Node, const FWizard & Owner, const FPowerInp
     }
     for(const FNodeRules & Rules : NodeRules)
     {
-        if((Node.Type == Rules.Type) && Owner.HasRetort(Rules.Mastery))
+        if((Node.Type == Rules.Type) && Owner.HasPerk(Rules.Mastery))
         {
             Power *= 2;
         }
     }
-    if(Owner.HasRetort(ERetort::NodeMastery))
+    if(Owner.HasPerk(EMagePerk::NodeMastery))
     {
         Power *= 2;
     }
@@ -157,7 +157,7 @@ int GetPower(const FWizard & Wizard, const FWizardPowerInput & WizardInput, cons
 void FWizard::Serialize(FArchive & Archive)
 {
     Archive << Id << Name << Portrait << Banner;
-    Archive << Books << Retorts << Spells;
+    Archive << Books << Perks << Spells;
     Archive << Gold << Mana << Fame << TaxRate;
     Archive << Power << Shares << Volcanoes;
     Archive << SkillPoints << NominalSkill << SkillLeft;
@@ -255,14 +255,9 @@ void FWizardSubsystem::AddBook(FWizardId Wizard, int Realm)
 }
 
 
-void FWizardSubsystem::AddRetort(FWizardId Wizard, ERetort Retort)
+void FWizardSubsystem::AddPerk(FWizardId Wizard, EMagePerk Perk)
 {
-    const bool bIsRetort = (Retort > ERetort::None) && (Retort < ERetort::Count);
-    assert(bIsRetort);
-    if(bIsRetort)
-    {
-        Change(Wizard).Retorts[static_cast<size_t>(ToIndex(Retort))] = true;
-    }
+    Change(Wizard).Perks.set(static_cast<size_t>(ToIndex(Perk)));
 }
 
 
@@ -360,14 +355,14 @@ int FWizardSubsystem::GetCastingSkill(FWizardId Wizard) const
     {
         Skill++;
     }
-    return Skill + (Caster.HasRetort(ERetort::Archmage) ? 10 : 0);
+    return Skill + (Caster.HasPerk(EMagePerk::Archmage) ? 10 : 0);
 }
 
 
 int FWizardSubsystem::GetResearchBonus(FWizardId Wizard, ESpell Spell) const
 {
     const FWizard & Researcher = Get(Wizard);
-    return GetSpellBonus(Researcher, GetSpellInfo(Spell)) + (Researcher.HasRetort(ERetort::SageMaster) ? 25 : 0);
+    return GetSpellBonus(Researcher, GetSpellInfo(Spell)) + (Researcher.HasPerk(EMagePerk::SageMaster) ? 25 : 0);
 }
 
 
@@ -375,7 +370,7 @@ int FWizardSubsystem::GetCastingCostReduction(FWizardId Wizard, ESpell Spell) co
 {
     const FWizard & Caster = Get(Wizard);
     const FSpellInfo Info = GetSpellInfo(Spell);
-    const bool bIsArtificer = (Info.Category == scc_Crafting_Spell) && Caster.HasRetort(ERetort::Artificer);
+    const bool bIsArtificer = (Info.Category == scc_Crafting_Spell) && Caster.HasPerk(EMagePerk::Artificer);
     return GetSpellBonus(Caster, Info) + (bIsArtificer ? 50 : 0);
 }
 
@@ -408,7 +403,7 @@ FMagicIncome FWizardSubsystem::SplitPower(const FWizard & Owner, const FMagicInc
         Receiver += Income.Research;
         Income.Research = 0;
     }
-    if(Owner.HasRetort(ERetort::ManaFocusing))
+    if(Owner.HasPerk(EMagePerk::ManaFocusing))
     {
         Income.Mana = Wrap16(Income.Mana + (Income.Mana / 4));
     }
@@ -469,7 +464,7 @@ void FWizardSubsystem::ApplyMagicIncome(FWizardId Wizard, const FMagicIncome & I
 {
     FWizard & Owner = Change(Wizard);
     Owner.Mana = std::min(Owner.Mana + Income.Mana, MAX_SINT2);
-    Owner.SkillPoints += Owner.HasRetort(ERetort::Archmage) ? ((Income.Skill * 3) / 2) : Income.Skill;
+    Owner.SkillPoints += Owner.HasPerk(EMagePerk::Archmage) ? ((Income.Skill * 3) / 2) : Income.Skill;
 }
 
 

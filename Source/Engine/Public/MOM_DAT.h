@@ -74,7 +74,7 @@ struct s_BOOKSHELF
 // sizeof:  12h  18d
 #pragma pack(push)
 #pragma pack(2)
-struct s_RETORTS
+struct s_PERKS
 {
     /* 00 */ int8_t Alchemy;
     /* 01 */ int8_t Warlord;
@@ -495,7 +495,7 @@ struct s_WIZ_DIPL
  *
  * One slot per player (human or AI) in the game. Backs the global array
  * `_players[NUM_PLAYERS]` (see MOX_DAT.c). Aggregates everything that
- * persists about a Wizard across turns: name and banner, spellbook / retort
+ * persists about a Wizard across turns: name and banner, spellbook / perk
  * picks, mana / research / skill economy, the spell currently being cast and
  * the spell currently being researched, the Heroes roster and Vault items,
  * overland enchantments, diplomatic stance toward the other players, and the
@@ -524,9 +524,9 @@ struct s_WIZ_DIPL
  *  - @c s_WIZ_DIPL     — diplomatic relations vector
  *  - @c s_ASTROLOGER    — historian/astrologer snapshot
  *
- * @note Retorts block at offset 0x64..0x75 is laid out as 18 individual int8_t
+ * @note Perks block at offset 0x64..0x75 is laid out as 18 individual int8_t
  *       fields (alchemy, warlord, ..., artificer) rather than an array; preserve
- *       the order — it is observed by save/load and by retort-iteration code.
+ *       the order — it is observed by save/load and by perk-iteration code.
  *
  * sizeof: 4C8h  1224d
  */
@@ -571,7 +571,7 @@ struct s_WIZARD
 //     /* 0062 */ int16_t spellrank_death;    +8  sbr_Death
     /* 005A */ TOldWizardField<int16_t> spellranks[5];
 
-/* 0064 struct s_RETORTS Retorts; */
+/* 0064 struct s_PERKS Perks; */
     /* 064 */ TOldWizardField<int8_t> alchemy;
     /* 065 */ TOldWizardField<int8_t> warlord;
     /* 066 */ TOldWizardField<int8_t> chaos_mastery;
@@ -590,7 +590,7 @@ struct s_WIZARD
     /* 073 */ TOldWizardField<int8_t> conjurer;
     /* 074 */ TOldWizardField<int8_t> charismatic;
     /* 075 */ TOldWizardField<int8_t> artificer;
-    // /* 064 */ int8_t retorts[18];  /* Special Abilities */
+    // /* 064 */ int8_t perks[18];  /* Special Abilities */
 
     /* 0076 */ struct s_OWNED_HERO Heroes[NUM_HEROES];  /* indexed by s_UNIT.hero_slot_idx */
     /* 011E */ uint16_t Unknown_11Eh;

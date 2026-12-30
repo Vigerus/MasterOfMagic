@@ -387,7 +387,7 @@ void Lair_Treasure_Popup(const FLairReward & reward, int16_t window_y)
             else
             {
                 stu_strcat(lair_message_box_text, cnst_Reward_Msg_8);  // "a retort of "
-                stu_strcat(lair_message_box_text, _wizard_abilities_names[ToIndex(special.Retort)]);
+                stu_strcat(lair_message_box_text, _wizard_abilities_names[ToIndex(special.Perk)]);
             }
         }
     }

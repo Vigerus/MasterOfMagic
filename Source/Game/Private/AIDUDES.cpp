@@ -1750,8 +1750,8 @@ void AI_Update_Gold_And_Mana_Reserves(int16_t player_idx)
     else
     {
         // if(_players[player_idx].alchemy != 1)
-        /* CLAUDE */  /* REBUG */  /* asm loc_D41B0: cmp alchemy, 1; jz -> the retort path first, the non-alchemy path is the else (loc_D4318) */
-        /* CLAUDE */  if(_players[player_idx].alchemy == 1)  /* "the retort path" */
+        /* CLAUDE */  /* REBUG */  /* asm loc_D41B0: cmp alchemy, 1; jz -> the perk path first, the non-alchemy path is the else (loc_D4318) */
+        /* CLAUDE */  if(_players[player_idx].alchemy == 1)  /* "the perk path" */
         {
             // want more gold or more mana
             // if(_turn >= 150)
@@ -1774,7 +1774,7 @@ void AI_Update_Gold_And_Mana_Reserves(int16_t player_idx)
             _players[player_idx].gold_reserve = desired_gold;
             _players[player_idx].mana_reserve = desired_mana;
         }
-        // else  /* "the retort path" */
+        // else  /* "the perk path" */
         /* CLAUDE */  else
         {
             if(_players[player_idx].mana_reserve == 0)

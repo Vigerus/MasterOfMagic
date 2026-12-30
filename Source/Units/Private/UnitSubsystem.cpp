@@ -138,7 +138,7 @@ FUnit FUnitSubsystem::Make(const FNewUnit & NewUnit, const FOverlandEnchantmentS
 
 void FUnitSubsystem::AddTownBonuses(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments)
 {
-    if((Unit.Weapons == wq_Normal) && HasRetort(Unit.Owner, ERetort::Alchemy))
+    if((Unit.Weapons == wq_Normal) && HasPerk(Unit.Owner, EMagePerk::Alchemy))
     {
         Unit.Weapons = wq_Magic;
     }
@@ -376,7 +376,7 @@ void FUnitSubsystem::SetDrawPriority(FUnitId Unit, int DrawPriority)
 
 void FUnitSubsystem::UpdateLevel(FUnit & Unit, const FOverlandEnchantmentSet & Enchantments) const
 {
-    ::UpdateLevel(Unit, {HasRetort(Unit.Owner, ERetort::Warlord), Enchantments.Has(Unit.Owner, EOverlandEnchantment::Crusade)});
+    ::UpdateLevel(Unit, {HasPerk(Unit.Owner, EMagePerk::Warlord), Enchantments.Has(Unit.Owner, EOverlandEnchantment::Crusade)});
 }
 
 
@@ -392,9 +392,9 @@ const FUnitTypeInfo & FUnitSubsystem::GetInfo(const FUnit & Unit) const
 }
 
 
-bool FUnitSubsystem::HasRetort(FWizardId Wizard, ERetort Retort) const
+bool FUnitSubsystem::HasPerk(FWizardId Wizard, EMagePerk Perk) const
 {
-    return Wizard.IsValid() && Wizards.Get(Wizard).HasRetort(Retort);
+    return Wizard.IsValid() && Wizards.Get(Wizard).HasPerk(Perk);
 }
 
 

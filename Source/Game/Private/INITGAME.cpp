@@ -425,7 +425,7 @@ void Init_Summoning_Circle_And_Spell_Of_Mastery(void)
 // MGC o56p6
 // MoO2  Module: KEN  Init_NPC_Personalities_Objectives_Themes_()
 /*
-sets the primary and secondary realms into each player's wizard record, then rolls out the AI personalities and objectives based on that and the retorts already stored
+sets the primary and secondary realms into each player's wizard record, then rolls out the AI personalities and objectives based on that and the perks already stored
 BUG: the guaranteed AI researchable spells for Hard and Impossible will also remove those spells if the wizard already has them
 BUG: 2+ realm wizards with Nature as the primary will also always set that as the secondary
 */
@@ -446,7 +446,7 @@ BUG: 2+ realm wizards with Nature as the primary will also always set that as th
  *   - grants realm-based starting summon spells,
  *   - on hard+ difficulty applies additional realm-based spell seeding,
  *   - builds weighted personality/objective pools from realm tables,
- *   - applies retort-based weight modifiers,
+ *   - applies perk-based weight modifiers,
  *   - draws weighted random `Personality` and `Objective` assignments.
  *
  * The function also enforces realm-ethic constraints in weighting
@@ -802,7 +802,7 @@ void Init_CP_Strategy(void)
  * @details
  * Walks the active player range `[0, _num_players)` and derives each
  * wizard's opening fame, nominal casting skill, and invested casting skill
- * from stored spellbook counts and retorts. It then clears or seeds the core
+ * from stored spellbook counts and perks. It then clears or seeds the core
  * strategic resource fields used at game start, including mana, research,
  * casting progress, power-distribution ratios, tax rate, overland enchantment
  * flags, vault contents, and hero slot assignments.
@@ -899,37 +899,37 @@ void Init_Players(void)
     TRACE_EXIT();
 }
 
-// A random retort the wizard does not have yet. Myrran would move it to the other plane, and realm retorts need books of that realm.
-static void Give_Extra_Retort(int16_t player_idx)
+// A random perk the wizard does not have yet. Myrran would move it to the other plane, and realm perks need books of that realm.
+static void Give_Extra_Perk(int16_t player_idx)
 {
-    TOldWizardField<int8_t> * retorts = &_players[player_idx].alchemy;
+    TOldWizardField<int8_t> * perks = &_players[player_idx].alchemy;
     const int16_t * books = _players[player_idx].spellranks->AsArray();
     std::vector<int> available;
 
-    for(int retort = 0; retort < NUM_RETORTS; retort++)
+    for(int perk = 0; perk < NUM_MAGE_PERKS; perk++)
     {
-        bool allowed = (retorts[retort] == ST_FALSE);
+        bool allowed = (perks[perk] == ST_FALSE);
 
-        switch(static_cast<ERetort>(retort))
+        switch(static_cast<EMagePerk>(perk))
         {
-            case ERetort::Myrran:         { allowed = false; } break;
-            case ERetort::NatureMastery:  { allowed &= (books[sbr_Nature] > 0); } break;
-            case ERetort::SorceryMastery: { allowed &= (books[sbr_Sorcery] > 0); } break;
-            case ERetort::ChaosMastery:   { allowed &= (books[sbr_Chaos] > 0); } break;
-            case ERetort::DivinePower:    { allowed &= (books[sbr_Life] > 0); } break;
-            case ERetort::InfernalPower:  { allowed &= (books[sbr_Death] > 0); } break;
+            case EMagePerk::Myrran:         { allowed = false; } break;
+            case EMagePerk::NatureMastery:  { allowed &= (books[sbr_Nature] > 0); } break;
+            case EMagePerk::SorceryMastery: { allowed &= (books[sbr_Sorcery] > 0); } break;
+            case EMagePerk::ChaosMastery:   { allowed &= (books[sbr_Chaos] > 0); } break;
+            case EMagePerk::DivinePower:    { allowed &= (books[sbr_Life] > 0); } break;
+            case EMagePerk::InfernalPower:  { allowed &= (books[sbr_Death] > 0); } break;
             default: break;
         }
 
         if(allowed)
         {
-            available.push_back(retort);
+            available.push_back(perk);
         }
     }
 
     if(!available.empty())
     {
-        retorts[available[Random((int16_t)available.size()) - 1]] = ST_TRUE;
+        perks[available[Random((int16_t)available.size()) - 1]] = ST_TRUE;
     }
 }
 
@@ -937,8 +937,8 @@ static void Give_Extra_Retort(int16_t player_idx)
 // MGC o56p9
 void Init_Computer_Players_Wizard_Profile(void)
 {
-    int16_t Realm_Retort_Available = 0;
-    bool extra_retort[NUM_PLAYERS] = {};
+    int16_t Realm_Perk_Available = 0;
+    bool extra_perk[NUM_PLAYERS] = {};
     int16_t Realm_Index = 0;
     int16_t Bookshelf[5] = { 0, 0, 0, 0, 0 };
     int16_t myrran_count = 0;
@@ -1012,7 +1012,7 @@ BeginTopLevelPlayerLoop:
             Consolidate_Spell_Book_Realms(itr2);
         }
         wsa_ptr = &_players[itr2].alchemy;
-        for(itr1 = 0; itr1 < NUM_RETORTS; itr1++)
+        for(itr1 = 0; itr1 < NUM_MAGE_PERKS; itr1++)
         {
             wsa_ptr[itr1] = 0;
         }
@@ -1036,7 +1036,7 @@ BeginTopLevelPlayerLoop:
             case 4: { Erasure_Dice = (Random(5) + Random(5)); } break;
             case 5: { Erasure_Dice = (Random(8) + Random(8)); } break;
         }
-        extra_retort[itr2] = false;
+        extra_perk[itr2] = false;
         for(itr1 = 0; itr1 < Erasure_Dice; itr1++)
         {
             Trait_Type = Random(6);
@@ -1048,7 +1048,7 @@ BeginTopLevelPlayerLoop:
                 case 4: { if(_players[itr2].spellranks[sbr_Nature]  > 1) { _players[itr2].spellranks[sbr_Nature]  -= 1; } } break;
                 case 5: { if(_players[itr2].spellranks[sbr_Sorcery] > 1) { _players[itr2].spellranks[sbr_Sorcery] -= 1; } } break;
                 case 6: {
-                    extra_retort[itr2] = true;
+                    extra_perk[itr2] = true;
                 } break;
             }
         }
@@ -1071,26 +1071,26 @@ BeginTopLevelPlayerLoop:
             _players[itr2].spellranks[sbr_Sorcery]
         );
         Book_Count = Picks_Used;
-        for(itr1 = 0; itr1 < NUM_RETORTS; itr1++)
+        for(itr1 = 0; itr1 < NUM_MAGE_PERKS; itr1++)
         {
             if(wsa_ptr[itr1] == 0)
             {
                 continue;
             }
-            if(itr1 == ToIndex(ERetort::Myrran))
+            if(itr1 == ToIndex(EMagePerk::Myrran))
             {
                 Picks_Used += 3;
             }
             else if(
-                (itr1 == ToIndex(ERetort::Warlord))
+                (itr1 == ToIndex(EMagePerk::Warlord))
                 ||
-                (itr1 == ToIndex(ERetort::InfernalPower))
+                (itr1 == ToIndex(EMagePerk::InfernalPower))
                 ||
-                (itr1 == ToIndex(ERetort::DivinePower))
+                (itr1 == ToIndex(EMagePerk::DivinePower))
                 ||
-                (itr1 == ToIndex(ERetort::Famous))
+                (itr1 == ToIndex(EMagePerk::Famous))
                 ||
-                (itr1 == ToIndex(ERetort::Channeler))
+                (itr1 == ToIndex(EMagePerk::Channeler))
             )
             {
                 Picks_Used += 2;
@@ -1211,8 +1211,8 @@ BeginTopLevelPlayerLoop:
                 case 7:
                 case 8:
                 {
-                    Trait_Value = (Random(NUM_RETORTS) - 1);
-                    if( (Trait_Value >= ToIndex(ERetort::ChaosMastery)) && (Trait_Value <= ToIndex(ERetort::DivinePower)))
+                    Trait_Value = (Random(NUM_MAGE_PERKS) - 1);
+                    if( (Trait_Value >= ToIndex(EMagePerk::ChaosMastery)) && (Trait_Value <= ToIndex(EMagePerk::DivinePower)))
                     {
                         for(Realm_Index = 0; Realm_Index <= 4; Realm_Index++)
                         {
@@ -1230,7 +1230,7 @@ BeginTopLevelPlayerLoop:
                         {
                             Bookshelf[sbr_Sorcery] = 0;
                         }
-                        /* Semantically reads as "drop this realm from the weighted retort pool if the wizard already has the ability, or if picks are too tight to afford it" */
+                        /* Semantically reads as "drop this realm from the weighted perk pool if the wizard already has the ability, or if picks are too tight to afford it" */
                         if((_players[itr2].divine_power > 0) || ((Picks_Left - 2) < Picks_Used))
                         {
                             Bookshelf[sbr_Life] = 0;
@@ -1239,21 +1239,21 @@ BeginTopLevelPlayerLoop:
                         {
                             Bookshelf[sbr_Death] = 0;
                         }
-                        Realm_Retort_Available = 0;
+                        Realm_Perk_Available = 0;
                         for(Realm_Index = 0; Realm_Index <= 4; Realm_Index++)
                         {
-                            Realm_Retort_Available += Bookshelf[Realm_Index];
+                            Realm_Perk_Available += Bookshelf[Realm_Index];
                         }
-                        if(Realm_Retort_Available != 0)
+                        if(Realm_Perk_Available != 0)
                         {
                             Trait_Value = (2 + Get_Weighted_Choice(&Bookshelf[0], 5));
                             switch(Trait_Value)
                             {
-                                case 2: { Trait_Value = ToIndex(ERetort::NatureMastery); } break;
-                                case 3: { Trait_Value = ToIndex(ERetort::SorceryMastery); } break;
-                                case 4: { Trait_Value = ToIndex(ERetort::ChaosMastery); } break;
-                                case 5: { Trait_Value = ToIndex(ERetort::DivinePower); } break;
-                                case 6: { Trait_Value = ToIndex(ERetort::InfernalPower); } break;
+                                case 2: { Trait_Value = ToIndex(EMagePerk::NatureMastery); } break;
+                                case 3: { Trait_Value = ToIndex(EMagePerk::SorceryMastery); } break;
+                                case 4: { Trait_Value = ToIndex(EMagePerk::ChaosMastery); } break;
+                                case 5: { Trait_Value = ToIndex(EMagePerk::DivinePower); } break;
+                                case 6: { Trait_Value = ToIndex(EMagePerk::InfernalPower); } break;
                             }
                             wsa_ptr[Trait_Value] = ST_TRUE;
                         }
@@ -1261,11 +1261,11 @@ BeginTopLevelPlayerLoop:
                     else
                     {
                         if(
-                            (Trait_Value == ToIndex(ERetort::Warlord))
+                            (Trait_Value == ToIndex(EMagePerk::Warlord))
                             ||
-                            (Trait_Value == ToIndex(ERetort::Channeler))
+                            (Trait_Value == ToIndex(EMagePerk::Channeler))
                             ||
-                            (Trait_Value == ToIndex(ERetort::Famous))
+                            (Trait_Value == ToIndex(EMagePerk::Famous))
                         )
                         {
                             if((Picks_Left - 1) > Picks_Used)
@@ -1273,7 +1273,7 @@ BeginTopLevelPlayerLoop:
                                 wsa_ptr[Trait_Value] = ST_TRUE;
                             }
                         }
-                        else if(Trait_Value == ToIndex(ERetort::Myrran))
+                        else if(Trait_Value == ToIndex(EMagePerk::Myrran))
                         {
                             if((Picks_Left - 2) > Picks_Used)
                             {
@@ -1303,26 +1303,26 @@ BeginTopLevelPlayerLoop:
                 _players[itr2].spellranks[sbr_Sorcery]
             );
             Book_Count = Picks_Used;
-            for(itr1 = 0; itr1 < NUM_RETORTS; itr1++)
+            for(itr1 = 0; itr1 < NUM_MAGE_PERKS; itr1++)
             {
                 if(wsa_ptr[itr1] == ST_FALSE)
                 {
                     continue;
                 }
-                if(itr1 == ToIndex(ERetort::Myrran))
+                if(itr1 == ToIndex(EMagePerk::Myrran))
                 {
                     Picks_Used += 3;
                 }
                 else if(
-                        (itr1 == ToIndex(ERetort::Warlord))
+                        (itr1 == ToIndex(EMagePerk::Warlord))
                         ||
-                        (itr1 == ToIndex(ERetort::InfernalPower))
+                        (itr1 == ToIndex(EMagePerk::InfernalPower))
                         ||
-                        (itr1 == ToIndex(ERetort::DivinePower))
+                        (itr1 == ToIndex(EMagePerk::DivinePower))
                         ||
-                        (itr1 == ToIndex(ERetort::Famous))
+                        (itr1 == ToIndex(EMagePerk::Famous))
                         ||
-                        (itr1 == ToIndex(ERetort::Channeler))
+                        (itr1 == ToIndex(EMagePerk::Channeler))
                 )
                 {
                     Picks_Used += 2;
@@ -1336,9 +1336,9 @@ BeginTopLevelPlayerLoop:
         }
 
         // After the picks are spent, so it costs none
-        if(extra_retort[itr2])
+        if(extra_perk[itr2])
         {
-            Give_Extra_Retort(itr2);
+            Give_Extra_Perk(itr2);
         }
 
     }
@@ -1361,7 +1361,7 @@ BeginTopLevelPlayerLoop:
     /* dead-code for changing Sss'ra */
     /* Patch for specific preset table index if logic fails? */
     /* 9Ah 154d / sizeof(s_WIZARD_PRESET) = 7 */
-    /* {"Sss'ra",  4,  0,  0, 0,  4, ERetort::Myrran}, */
+    /* {"Sss'ra",  4,  0,  0, 0,  4, EMagePerk::Myrran}, */
     /* _wizard_presets_table[7].special = ST_UNDEFINED; */
     /* _wizard_presets_table[7].chaos = 7; */
 

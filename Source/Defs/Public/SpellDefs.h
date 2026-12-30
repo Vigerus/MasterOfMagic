@@ -1,10 +1,10 @@
-// Magic realms, spells, retorts, overland enchantments
+// Magic realms, spells, perks, overland enchantments
 
 #ifndef DEFS_SPELL_DEFS_H
 #define DEFS_SPELL_DEFS_H
 
 #include "OverlandEnchantments.h"
-#include "Retorts.h"
+#include "MagePerks.h"
 #include "Spells.h"
 
 // Limits
@@ -84,10 +84,10 @@ enum e_SPELL_LIST_TYPE
     slt_Library   = 2
 };
 
-// Retorts
-#define NUM_RETORTS  18
+// Perks
+#define NUM_MAGE_PERKS  18
 
-static_assert(ToIndex(ERetort::Count) == NUM_RETORTS);
+static_assert(ToIndex(EMagePerk::Count) == NUM_MAGE_PERKS);
 
 // Overland enchantments
 #define NUM_OVERLAND_ENCHANTMENTS  24

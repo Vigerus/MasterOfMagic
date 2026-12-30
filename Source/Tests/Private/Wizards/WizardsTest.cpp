@@ -63,10 +63,10 @@ class FWizardsTest : public testing::Test
 protected:
     FWizardId Add(const FWizard & Wizard) { return Wizards->Add(Wizard); }
 
-    FWizardId AddWithRetort(ERetort Retort)
+    FWizardId AddWithPerk(EMagePerk Perk)
     {
         const FWizardId Id = Add(FWizard());
-        Wizards->AddRetort(Id, Retort);
+        Wizards->AddPerk(Id, Perk);
         return Id;
     }
 
@@ -184,7 +184,7 @@ TEST_F(FWizardsTest, ChangesOnlyTheGivenWizard)
     Wizards->AddVolcanoes(Id, 2);
     Wizards->AddBook(Id, sbr_Death);
     Wizards->AddBook(Id, sbr_Death);
-    Wizards->AddRetort(Id, ERetort::Artificer);
+    Wizards->AddPerk(Id, EMagePerk::Artificer);
     Wizards->SetSpellState(Id, ESpell::EarthToMud, ESpellState::Known);
     Wizards->SetSpellState(Id, ESpell::SpellOfReturn, ESpellState::Researchable);
     Wizards->SetSkillLeft(Id, 17);
@@ -194,8 +194,8 @@ TEST_F(FWizardsTest, ChangesOnlyTheGivenWizard)
     EXPECT_EQ(Wizard.SkillPoints, 100000);
     EXPECT_EQ(Wizard.Volcanoes, 2);
     EXPECT_EQ(Wizard.Books, (std::array<int, NUM_MAGIC_TYPES>{0, 0, 0, 0, 2}));
-    EXPECT_TRUE(Wizard.HasRetort(ERetort::Artificer));
-    EXPECT_EQ(std::count(Wizard.Retorts.begin(), Wizard.Retorts.end(), true), 1);
+    EXPECT_TRUE(Wizard.HasPerk(EMagePerk::Artificer));
+    EXPECT_EQ(Wizard.Perks.count(), 1u);
     EXPECT_EQ(Wizard.GetSpellState(ESpell::EarthToMud), ESpellState::Known);
     EXPECT_EQ(Wizard.GetSpellState(ESpell::SpellOfReturn), ESpellState::Researchable);
     EXPECT_EQ(Wizard.SkillLeft, 17);
@@ -247,7 +247,7 @@ TEST_F(FWizardsTest, ExchangeLosesHalfWithoutAlchemy)
     EXPECT_EQ(Wizards->ExchangeManaForGold(Id, 125), EActionResult::Done);
     EXPECT_EQ(GetReserves(Id), std::pair(111, 0));
 
-    Wizards->AddRetort(Id, ERetort::Alchemy);
+    Wizards->AddPerk(Id, EMagePerk::Alchemy);
     EXPECT_EQ(Wizards->ExchangeGoldForMana(Id, 111), EActionResult::Done);
     EXPECT_EQ(GetReserves(Id), std::pair(0, 111));
     EXPECT_EQ(Wizards->ExchangeManaForGold(Id, 11), EActionResult::Done);
@@ -288,7 +288,7 @@ TEST_F(FWizardsTest, ActionsRefuseUnknownWizards)
 TEST_F(FWizardsTest, CastingSkillGrowsSlowerAndSlower)
 {
     const FWizardId Id = Add(FWizard());
-    const FWizardId Archmage = AddWithRetort(ERetort::Archmage);
+    const FWizardId Archmage = AddWithPerk(EMagePerk::Archmage);
     int Points = 0;
     for(const auto & [Total, Skill] : FPairs{{0, 0}, {1, 1}, {2, 1}, {3, 2}, {6, 2}, {7, 3}, {12, 3}, {13, 4}, {9900, 99}, {9901, 100}})
     {
@@ -321,12 +321,12 @@ TEST_F(FWizardsTest, BooksHelpFromTheEighthOn)
 }
 
 
-// Every retort with every kind of spell. What is not listed gives nothing.
-TEST_F(FWizardsTest, RetortsThatHelpWithSpells)
+// Every perk with every kind of spell. What is not listed gives nothing.
+TEST_F(FWizardsTest, PerksThatHelpWithSpells)
 {
     struct FBonus
     {
-        ERetort Retort;
+        EMagePerk Perk;
         std::vector<ESpell> Spells;
         int Research;
         int Casting;
@@ -334,20 +334,20 @@ TEST_F(FWizardsTest, RetortsThatHelpWithSpells)
     const std::vector<ESpell> AllSpells = {NatureSpell, NatureSummon, SorcerySpell, ChaosSpell, LifeSpell, DeathSpell, ArcaneSpell, ArcaneSummon, CraftingSpell};
     const std::vector<FBonus> Bonuses =
     {
-        {ERetort::NatureMastery, {NatureSpell, NatureSummon}, 15, 15},
-        {ERetort::SorceryMastery, {SorcerySpell}, 15, 15},
-        {ERetort::ChaosMastery, {ChaosSpell}, 15, 15},
-        {ERetort::Runemaster, {ArcaneSpell, ArcaneSummon, CraftingSpell}, 25, 25},
-        {ERetort::Conjurer, {NatureSummon, ArcaneSummon}, 25, 25},
-        {ERetort::Artificer, {CraftingSpell}, 0, 50},
-        {ERetort::SageMaster, AllSpells, 25, 0}
+        {EMagePerk::NatureMastery, {NatureSpell, NatureSummon}, 15, 15},
+        {EMagePerk::SorceryMastery, {SorcerySpell}, 15, 15},
+        {EMagePerk::ChaosMastery, {ChaosSpell}, 15, 15},
+        {EMagePerk::Runemaster, {ArcaneSpell, ArcaneSummon, CraftingSpell}, 25, 25},
+        {EMagePerk::Conjurer, {NatureSummon, ArcaneSummon}, 25, 25},
+        {EMagePerk::Artificer, {CraftingSpell}, 0, 50},
+        {EMagePerk::SageMaster, AllSpells, 25, 0}
     };
 
-    for(int Index = 0; Index < NUM_RETORTS; Index++)
+    for(int Index = 0; Index < NUM_MAGE_PERKS; Index++)
     {
-        const ERetort Retort = static_cast<ERetort>(Index);
-        const FWizardId Id = AddWithRetort(Retort);
-        const auto Bonus = std::find_if(Bonuses.begin(), Bonuses.end(), [Retort](const FBonus & Candidate) { return Candidate.Retort == Retort; });
+        const EMagePerk Perk = static_cast<EMagePerk>(Index);
+        const FWizardId Id = AddWithPerk(Perk);
+        const auto Bonus = std::find_if(Bonuses.begin(), Bonuses.end(), [Perk](const FBonus & Candidate) { return Candidate.Perk == Perk; });
         for(const ESpell Spell : AllSpells)
         {
             const bool bHelps = (Bonus != Bonuses.end()) && (std::count(Bonus->Spells.begin(), Bonus->Spells.end(), Spell) > 0);
@@ -361,9 +361,9 @@ TEST_F(FWizardsTest, RetortsThatHelpWithSpells)
 TEST_F(FWizardsTest, SpellBonusesAddUpWithoutALimit)
 {
     const FWizardId Id = AddWithBooks(13);
-    for(const ERetort Retort : {ERetort::NatureMastery, ERetort::Conjurer, ERetort::SageMaster, ERetort::Runemaster, ERetort::Artificer})
+    for(const EMagePerk Perk : {EMagePerk::NatureMastery, EMagePerk::Conjurer, EMagePerk::SageMaster, EMagePerk::Runemaster, EMagePerk::Artificer})
     {
-        Wizards->AddRetort(Id, Retort);
+        Wizards->AddPerk(Id, Perk);
     }
     EXPECT_EQ(Wizards->GetResearchBonus(Id, NatureSummon), 60 + 15 + 25 + 25);
     EXPECT_EQ(Wizards->GetCastingCostReduction(Id, NatureSummon), 60 + 15 + 25);
@@ -374,8 +374,8 @@ TEST_F(FWizardsTest, SpellBonusesAddUpWithoutALimit)
 TEST_F(FWizardsTest, ASpellThatDoesNotExistHasNoRealm)
 {
     const FWizardId Id = AddWithBooks(13);
-    Wizards->AddRetort(Id, ERetort::Conjurer);
-    Wizards->AddRetort(Id, ERetort::SageMaster);
+    Wizards->AddPerk(Id, EMagePerk::Conjurer);
+    Wizards->AddPerk(Id, EMagePerk::SageMaster);
     for(const ESpell Spell : {static_cast<ESpell>(-3), ESpell::Count})
     {
         EXPECT_EQ(Wizards->GetResearchBonus(Id, Spell), 25);
@@ -442,8 +442,8 @@ TEST_F(FWizardsTest, ManaFocusingAndResearchBonus)
     Wizard.Power = 100;
     Wizard.Shares = {.Mana = 50, .Research = 50, .Skill = 0};
     const FWizardId Id = Add(Wizard);
-    Wizards->AddRetort(Id, ERetort::ManaFocusing);
-    Wizards->AddRetort(Id, ERetort::SageMaster);
+    Wizards->AddPerk(Id, EMagePerk::ManaFocusing);
+    Wizards->AddPerk(Id, EMagePerk::SageMaster);
     EXPECT_EQ(Wizards->GetMagicIncome(Id, {.ExtraResearch = 11, .Research = LifeSpell}), (FMagicIncome{.Mana = 62, .Research = 76, .Skill = 0}));
 }
 
@@ -459,7 +459,7 @@ TEST_F(FWizardsTest, MagicIncomeWrapsAroundAsIn16Bits)
 
     Wizard.Shares = {.Mana = 100, .Research = 0, .Skill = 0};
     const FWizardId Focusing = Add(Wizard);
-    Wizards->AddRetort(Focusing, ERetort::ManaFocusing);
+    Wizards->AddPerk(Focusing, EMagePerk::ManaFocusing);
     EXPECT_EQ(Wizards->GetMagicIncome(Focusing, {}).Mana, 0);
 }
 
@@ -467,7 +467,7 @@ TEST_F(FWizardsTest, MagicIncomeWrapsAroundAsIn16Bits)
 TEST_F(FWizardsTest, MagicIncomeStopsAtTheLimit)
 {
     const FWizardId Id = AddWithReserves(0, 31990);
-    const FWizardId Archmage = AddWithRetort(ERetort::Archmage);
+    const FWizardId Archmage = AddWithPerk(EMagePerk::Archmage);
     Wizards->ApplyMagicIncome(Id, {.Mana = 11, .Research = 1000, .Skill = 7});
     Wizards->ApplyMagicIncome(Archmage, {.Mana = 11, .Research = 1000, .Skill = 7});
     EXPECT_EQ(Wizards->Get(Id).Mana, 32000);
@@ -537,18 +537,18 @@ TEST_F(FWizardsTest, MasteriesDoubleTheirNodes)
     const FNodePower Sorcery = MakeNode(ENodeType::Sorcery, 10);
     const FNodePower Nature = MakeNode(ENodeType::Nature, 10);
     const FNodePower Chaos = MakeNode(ENodeType::Chaos, 10);
-    for(int Index = 0; Index < NUM_RETORTS; Index++)
+    for(int Index = 0; Index < NUM_MAGE_PERKS; Index++)
     {
-        const ERetort Retort = static_cast<ERetort>(Index);
-        const FWizardId Id = AddWithRetort(Retort);
-        const bool bAll = (Retort == ERetort::NodeMastery);
-        EXPECT_EQ(GetPowerOf(Id, Sorcery, WithMagicStrength(1)), (bAll || (Retort == ERetort::SorceryMastery)) ? 20 : 10) << Index;
-        EXPECT_EQ(GetPowerOf(Id, Nature, WithMagicStrength(1)), (bAll || (Retort == ERetort::NatureMastery)) ? 20 : 10) << Index;
-        EXPECT_EQ(GetPowerOf(Id, Chaos, WithMagicStrength(1)), (bAll || (Retort == ERetort::ChaosMastery)) ? 20 : 10) << Index;
+        const EMagePerk Perk = static_cast<EMagePerk>(Index);
+        const FWizardId Id = AddWithPerk(Perk);
+        const bool bAll = (Perk == EMagePerk::NodeMastery);
+        EXPECT_EQ(GetPowerOf(Id, Sorcery, WithMagicStrength(1)), (bAll || (Perk == EMagePerk::SorceryMastery)) ? 20 : 10) << Index;
+        EXPECT_EQ(GetPowerOf(Id, Nature, WithMagicStrength(1)), (bAll || (Perk == EMagePerk::NatureMastery)) ? 20 : 10) << Index;
+        EXPECT_EQ(GetPowerOf(Id, Chaos, WithMagicStrength(1)), (bAll || (Perk == EMagePerk::ChaosMastery)) ? 20 : 10) << Index;
     }
 
-    const FWizardId Both = AddWithRetort(ERetort::NodeMastery);
-    Wizards->AddRetort(Both, ERetort::ChaosMastery);
+    const FWizardId Both = AddWithPerk(EMagePerk::NodeMastery);
+    Wizards->AddPerk(Both, EMagePerk::ChaosMastery);
     EXPECT_EQ(GetPowerOf(Both, Chaos, WithMagicStrength(1)), 40);
 }
 
@@ -620,7 +620,7 @@ TEST_F(FWizardsTest, LoadsWhatWasSaved)
     Merlin.SkillLeft = -12;
     const FWizardId First = Add(Merlin);
     Add(FWizard());
-    Wizards->AddRetort(First, ERetort::Channeler);
+    Wizards->AddPerk(First, EMagePerk::Channeler);
     Wizards->SetSpellState(First, ESpell::DemonLord, ESpellState::Known);
 
     const std::vector<uint8_t> Data = Save(*Wizards);
@@ -634,7 +634,7 @@ TEST_F(FWizardsTest, LoadsWhatWasSaved)
     EXPECT_EQ(Wizard.Name, "Merlin");
     EXPECT_EQ(Wizard.Books, Merlin.Books);
     EXPECT_EQ(Wizard.Shares, Merlin.Shares);
-    EXPECT_TRUE(Wizard.HasRetort(ERetort::Channeler));
+    EXPECT_TRUE(Wizard.HasPerk(EMagePerk::Channeler));
     EXPECT_EQ(Wizard.GetSpellState(ESpell::DemonLord), ESpellState::Known);
     EXPECT_EQ((std::vector<int>{Wizard.Portrait, Wizard.Banner, Wizard.Gold, Wizard.Mana, Wizard.Fame, Wizard.TaxRate, Wizard.Power, Wizard.Volcanoes}),
         (std::vector<int>{1, 2, -3, 32000, -7, 6, 77, 4}));

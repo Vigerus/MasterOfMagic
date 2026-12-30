@@ -122,7 +122,7 @@ TEST_F(FUnitsTest, ThereIsALimitForUnits)
 
 TEST_F(FUnitsTest, AlchemyIsOnlyForTownsWithoutBetterWeapons)
 {
-    Wizards->AddRetort(Merlin, ERetort::Alchemy);
+    Wizards->AddPerk(Merlin, EMagePerk::Alchemy);
     const auto GetWeapons = [&](const FNewUnit & NewUnit) { return Get(*Units->Create(NewUnit, None)).Weapons; };
     EXPECT_EQ(GetWeapons(FromTown(Soldier, Merlin, wq_Normal)), wq_Magic);
     EXPECT_EQ(GetWeapons(FromTown(Soldier, Merlin, wq_Mithril)), wq_Mithril);
@@ -179,7 +179,7 @@ TEST_F(FUnitsTest, ChaosChannelsRollsAgainForWhatDoesNotFit)
 
 TEST_F(FUnitsTest, TheLevelOfANewUnit)
 {
-    Wizards->AddRetort(Merlin, ERetort::Warlord);
+    Wizards->AddPerk(Merlin, EMagePerk::Warlord);
     const FOverlandEnchantmentSet Crusade = With(Merlin, EOverlandEnchantment::Crusade);
     const auto GetLevel = [&](const FNewUnit & NewUnit) { return Get(*Units->Create(NewUnit, Crusade)).Level; };
 
@@ -261,7 +261,7 @@ TEST_F(FUnitsTest, UpdatesTheLevelOfAUnitThatIsNotThere)
 
 TEST_F(FUnitsTest, TheBaseLevelHasNoBonuses)
 {
-    Wizards->AddRetort(Merlin, ERetort::Warlord);
+    Wizards->AddPerk(Merlin, EMagePerk::Warlord);
     FUnit Lost;
     Lost.Type = Soldier;
     Lost.Owner = Merlin;
@@ -371,7 +371,7 @@ TEST_F(FUnitsTest, HeroismEndsWhenTheUnitIsElite)
 
 TEST_F(FUnitsTest, WarlordAndCrusadeRaiseTheLevelUpToEight)
 {
-    Wizards->AddRetort(Merlin, ERetort::Warlord);
+    Wizards->AddPerk(Merlin, EMagePerk::Warlord);
     const FOverlandEnchantmentSet Crusade = With(Merlin, EOverlandEnchantment::Crusade);
 
     const FUnitId Id = AddSoldier(Merlin);
@@ -480,7 +480,7 @@ TEST_F(FUnitsTest, HeroesTakeTheFirstFreeSlot)
 
 TEST_F(FUnitsTest, AHiredHeroCanMoveAtOnce)
 {
-    Wizards->AddRetort(Merlin, ERetort::Warlord);
+    Wizards->AddPerk(Merlin, EMagePerk::Warlord);
     const FUnit Hero = Get(AddHero(Merlin, Bard, 0, 3));
     EXPECT_EQ(Hero.Hero, (FHeroGear{0, "Serena", {}}));
     EXPECT_EQ(Hero.Position, Home);
@@ -499,7 +499,7 @@ TEST_F(FUnitsTest, AHiredHeroCanMoveAtOnce)
 
 TEST_F(FUnitsTest, ResurrectionBringsBackTheExperience)
 {
-    Wizards->AddRetort(Merlin, ERetort::Warlord);
+    Wizards->AddPerk(Merlin, EMagePerk::Warlord);
     FHero Dead;
     Dead.Type = Bard;
     Dead.Name = "Serena";
@@ -560,7 +560,7 @@ TEST_F(FUnitsTest, WhatHappensToALostHero)
         {EUnitType::HeroChosen, EUnitLoss::Dismissed, true, true},
         {EUnitType::HeroChosen, EUnitLoss::Destroyed, true, true}
     };
-    Wizards->AddRetort(Merlin, ERetort::Warlord);
+    Wizards->AddPerk(Merlin, EMagePerk::Warlord);
     for(const FCase & Case : Cases)
     {
         const FUnitId Id = AddHero(Merlin, Case.Type, HSA_LUCKY);

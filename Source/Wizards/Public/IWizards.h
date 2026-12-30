@@ -2,6 +2,7 @@
 #define WIZARDS_I_WIZARDS_H
 
 #include <array>
+#include <bitset>
 #include <memory>
 #include <string>
 #include <vector>
@@ -21,7 +22,7 @@ struct FWizard
     int Banner = 0;
 
     std::array<int, NUM_MAGIC_TYPES> Books = {};            // index: sbr_, without Arcane
-    std::array<bool, NUM_RETORTS> Retorts = {};             // index: ToIndex(ERetort)
+    std::bitset<NUM_MAGE_PERKS> Perks;                      // index: ToIndex(EMagePerk)
     std::array<ESpellState, NUM_SPELLS> Spells = {};        // index: ToIndex(ESpell) - 1
 
     int Gold = 0;
@@ -37,7 +38,7 @@ struct FWizard
     int NominalSkill = 0;       // casting skill at the start of the turn
     int SkillLeft = 0;          // for casting on the map in this turn
 
-    bool HasRetort(ERetort Retort) const { return Retorts[static_cast<size_t>(ToIndex(Retort))]; }
+    bool HasPerk(EMagePerk Perk) const { return Perks[static_cast<size_t>(ToIndex(Perk))]; }
     ESpellState GetSpellState(ESpell Spell) const { return Spells[static_cast<size_t>(ToIndex(Spell) - 1)]; }
 
     bool operator==(const FWizard &) const = default;
@@ -118,7 +119,7 @@ public:
     virtual void AddSkillPoints(FWizardId Wizard, int Amount) = 0;
     virtual void AddVolcanoes(FWizardId Wizard, int Amount) = 0;
     virtual void AddBook(FWizardId Wizard, int Realm) = 0;
-    virtual void AddRetort(FWizardId Wizard, ERetort Retort) = 0;
+    virtual void AddPerk(FWizardId Wizard, EMagePerk Perk) = 0;
     virtual void SetSpellState(FWizardId Wizard, ESpell Spell, ESpellState State) = 0;
     virtual void SetSkillLeft(FWizardId Wizard, int Skill) = 0;
 

@@ -35,7 +35,7 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 | `ESpell` | `Spells.h` |
 | `EOverlandEnchantment` | `OverlandEnchantments.h` |
 | `ECityEnchantment` | `CityEnchantments.h` |
-| `ERetort` | `Retorts.h` |
+| `EMagePerk` | `MagePerks.h` |
 
 **Bugs fixed since the split from ReMoM** (ReMoM still has them):
 
@@ -52,7 +52,7 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 | `522544b6` | AI wizards on Hard and Impossible could lose a summoning spell they knew |
 | `e9ae41e8` | Stream of Life and Gaia's Blessing did not calm unrest |
 | `3689bb7d` | Sorcery, Chaos and Life Ward were always dispelled |
-| `585d0772` | A roll meant to clear an AI wizard's retorts now gives it one extra retort instead (Normal and up) |
+| `585d0772` | A roll meant to clear an AI wizard's perks now gives it one extra perk instead (Normal and up) |
 | `42094e0f` | With too many units, a town's new one sent somebody away where the last unit of all stood, and a person was told only from 999 units on |
 | `7b1e7cef` | The window for a new hero's name loaded its background in every frame, until the memory was used up and the program stopped |
 | `0f32b4c2` | The merchant offered what is in memory before the first item when there was no room for his |
@@ -183,8 +183,8 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `LairGenerator.cpp`: guards of caves, dungeons, keeps and monster lairs are always creatures of Nature. They should be of Death (2 of 5), Chaos (2 of 5) or Nature.
 - `LairGenerator.cpp`: a common spell in a tower raises the budget for its treasure instead of lowering it, and guards found with the last of 200 rolls are not used.
 - `LairRewards.cpp`: the value of an item in a lair is used as its power, so it never limits what the item is worth.
-- `LairRewards.cpp`: the retort Famous gives no fame at once, Infernal and Divine Power come without a look at the books of the opposite realm, and the book from a tower is always one of Nature.
-- `LairRewards.cpp`: books and retorts are counted twice, so the message about the treasure can end with a comma where an "and" belongs.
+- `LairRewards.cpp`: the perk Famous gives no fame at once, Infernal and Divine Power come without a look at the books of the opposite realm, and the book from a tower is always one of Nature.
+- `LairRewards.cpp`: books and perks are counted twice, so the message about the treasure can end with a comma where an "and" belongs.
 - `LairSubsystem.cpp`: a lair remembers two kinds of guards. When a battle leaves a third one, it is gone.
 - `AIMOVE.cpp`, `AI_Evaluation_Map`, and `AIDATA.cpp`: `guard1_count > 0` also counts guards that are dead, because the number at the start is in the same byte.
 - `OldGameHeroes.cpp`, `MakeLastUnitAHero`: when there are too many units for a new one, the last unit becomes the hero. Reached by an offer, a prisoner, and Resurrection of a computer player, which only stops at 980 units instead of 950. When that unit is no hero type and dies later, the program stops with an assert in `HeroSubsystem.cpp` (`SetHeroLost` for a type that is no hero); without asserts it writes behind the heroes.

@@ -57,10 +57,10 @@ public:
 
     void AddGold(FWizardId, int Amount) override { Log.push_back("gold " + std::to_string(Amount)); }
     void AddMana(FWizardId, int Amount) override { Log.push_back("mana " + std::to_string(Amount)); }
-    void AddRetort(FWizardId, ERetort Retort) override
+    void AddPerk(FWizardId, EMagePerk Perk) override
     {
-        Wizard.Retorts[static_cast<size_t>(ToIndex(Retort))] = true;
-        Log.push_back("retort " + std::to_string(ToIndex(Retort)));
+        Wizard.Perks.set(static_cast<size_t>(ToIndex(Perk)));
+        Log.push_back("perk " + std::to_string(ToIndex(Perk)));
     }
 
     void AddFame(FWizardId, int) override { ADD_FAILURE(); }

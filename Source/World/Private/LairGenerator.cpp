@@ -308,7 +308,7 @@ void FLairGenerator::AddTreasure(FLair & Lair)
         }
     }
 
-    // Books and retorts replace everything else.
+    // Books and perks replace everything else.
     if(Lair.SpecialCount > 0)
     {
         Lair.Gold = 0;

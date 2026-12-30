@@ -1,10 +1,10 @@
 # Wizards
 
-What belongs to a wizard: gold, mana, power and how it is split, casting skill, fame, retorts, books, known spells.
+What belongs to a wizard: gold, mana, power and how it is split, casting skill, fame, perks, books, known spells.
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Finished and connected.** `FWizardSubsystem` owns gold, mana, power, skill, fame, books, retorts and spells of all wizards, and the game uses it. Creating the wizards of a new game (`INITGAME`) and the score come later, with Session.
+**Finished and connected.** `FWizardSubsystem` owns gold, mana, power, skill, fame, books, perks and spells of all wizards, and the game uses it. Creating the wizards of a new game (`INITGAME`) and the score come later, with Session.
 
 `TakeOver()` and `Overwrite()` are only for the old code, see [Game](../Game/CLAUDE.md).
 

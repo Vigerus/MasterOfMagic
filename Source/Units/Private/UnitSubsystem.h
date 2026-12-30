@@ -111,7 +111,7 @@ private:
     std::vector<FUnit> GetStack(const std::vector<FUnitId> & Stack) const;
 
     const FUnitTypeInfo & GetInfo(const FUnit & Unit) const;
-    bool HasRetort(FWizardId Wizard, ERetort Retort) const;     // false for no wizard
+    bool HasPerk(FWizardId Wizard, EMagePerk Perk) const;     // false for no wizard
     uint32_t GetHeroAbilities(const FUnit & Unit) const;        // HSA_, 0 when it is no hero
     std::vector<const FItem *> GetItemsOf(const FUnit & Unit) const;
     uint32_t GetItemPowers(const FUnit & Unit) const;           // IP_
