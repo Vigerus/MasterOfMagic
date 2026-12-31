@@ -44,27 +44,4 @@ enum e_SCREENS
     scr_PoC_Screen          = 240
 };
 
-
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-
-
-/*
-    WIZARDS.EXE seg001
-*/
-
-// WZD s01p02
-// OON XREF:  main()  WZD s01p02
-void Screen_Control(void);
-
-
-
-#ifdef __cplusplus
-}
-#endif
-
 #endif /* MOM_SCR_H */

@@ -24,6 +24,9 @@ void StartNewGame(const FGameSettings & Settings);
 // Slot 0 is SAVE1.GAM. Returns MOM_NO_ERROR or an error. After an error the running game is as it was.
 int16_t LoadGame(int Slot);
 
+// After LoadGame(): the map comes next. With several people, the one whose turn it is takes the seat first.
+void EnterLoadedGame();
+
 } // namespace OldGameBridge
 
 #endif // GAME_OLD_GAME_START_H

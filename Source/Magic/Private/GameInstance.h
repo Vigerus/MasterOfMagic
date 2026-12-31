@@ -5,6 +5,7 @@
 #include <string>
 
 #include "ISession.h"
+#include "NextStep.h"
 
 // From the command line
 struct FStartOptions
@@ -26,11 +27,21 @@ public:
 private:
     void ShowIntro();
 
+    // What happens after a screen. Each returns what comes next.
+    FNextStep Handle(FNextScreen);
+    FNextStep Handle(FMainMenu);
+    FNextStep Handle(const FStartGame & Step);
+    FNextStep Handle(const FLoadGame & Step);
+    FNextStep Handle(FQuitProgram);
+
+    // From now on the old code plays with this session, or with none. Returns the one before.
+    std::unique_ptr<ISession> Play(std::unique_ptr<ISession> NewSession);
+
     FStartOptions Options;
 
     FStaticData Data;
 
-    // The game that is played. For now the old code, started by Screen_Control(), plays without it.
+    // The game that is played, none in the main menu
     std::unique_ptr<ISession> Session;
 };
 

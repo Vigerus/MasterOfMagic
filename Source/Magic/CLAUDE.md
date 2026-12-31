@@ -4,7 +4,7 @@ The program players start. `FGameInstance` creates Platform, Engine, static data
 
 The whole picture is in [ARCHITECTURE.md](../../ARCHITECTURE.md). These are the rules for this module.
 
-**Started:** `FGameInstance` loads the engine and the static data, creates a session and runs the old screens. `main()` with the settings and the command line, and `Init_Engine()`, are still old code.
+**Started:** `FGameInstance` loads the engine and the static data, runs the old screens one by one, and creates a session when a game is started or loaded (`FNextStep`). In the main menu there is none. `main()` with the settings and the command line, and `Init_Engine()`, are still old code.
 
 **May use:** Everything except the rules modules; of those only Session.
 

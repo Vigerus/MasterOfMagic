@@ -98,7 +98,7 @@ The architecture is built on `main` (the branch `modules` is merged and gone, 20
 - One session per game (2026-12-31): Continue, Load and New Game create it, instead of the start of the program. Three small steps:
     1. `FGameSettings` has `PlayerCount` and `HumanCount`: done.
     2. `Newgame_Control()` and `Load_Screen()` only choose. `StartNewGame()` and `LoadGame()` in `OldGameStart.h` create and load the game, for Continue, too: done.
-    3. `Screen_Control()` becomes a loop in `FGameInstance` without parameters. A screen returns what comes next (`FNextStep`: a screen, a new game, a save, or the end), and never gets `ISession`. The old `switch` stays in Game. A session that loads a save starts with the default `FGameSettings`, and loading overwrites them, so `SetSettings()` stays until the new save format (step 8).
+    3. The loop is in `FGameInstance`. `RunOldScreen()`, the old `switch`, runs one screen and returns what comes next (`FNextStep` in `NextStep.h`), and never gets `ISession`: done. `FNextScreen` is empty as long as old files write `current_screen`. In the main menu there is no session. After a failed load the old session goes on. A session that loads a save starts with the default `FGameSettings`, and loading overwrites them, so `SetSettings()` stays until the new save format (step 8).
     - `FNextStep` is in `Public` of Game until GameUI starts, because no new module starts before Units, Towns and Battle part 1 are connected. `IScreen` and the stack of screens come with Load/Save (step 12).
 
 **Decided for Towns** (tasks 8 to 11)
@@ -115,7 +115,7 @@ The architecture is built on `main` (the branch `modules` is merged and gone, 20
 |---|---|
 | 0 Enum names | done; the compiled code is the same except for the names in assert and log texts |
 | 1 Safety net | done: `Source/Tests` with 3 recorded games of 60 turns and 5 screens |
-| 2 Foundation | done; the program runs through `FGameInstance`, which creates a session that is not used yet |
+| 2 Foundation | done; the program runs through `FGameInstance`, which creates a session for each game |
 | 3 Pilot: lairs | done: the module owns the lairs, nothing in it draws or waits for input. `_LAIRS` is still there, but only for reading |
 | 4 to 8, 10, 11, 14 | see ARCHITECTURE.md |
 | 9 Hotseat | decided on 2026-12-24, comes after 8 |

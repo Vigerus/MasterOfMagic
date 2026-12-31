@@ -2,16 +2,22 @@
 
 #include "GameSettings.h"
 
+#include "Fields.h"
 #include "LOADSAVE.h"
 #include "MOM_DAT.h"
 #include "MOX_DAT.h"
+#include "MOX_T4.h"
 #include "STU_GD_MoM.h"
+#include "STU_LOG.h"
+#include "STU_PRN.h"
 
 #include "Hotseat.h"
 #include "INITGAME.h"
 #include "LoadScr.h"
 #include "MAPGEN.h"
+#include "MOM_SCR.h"
 #include "NEXTTURN.h"
+#include "OldGameWizards.h"
 #include "SPLMASTR.h"
 
 
@@ -72,4 +78,25 @@ int16_t OldGameBridge::LoadGame(int Slot)
     g_conquest_winner_idx = ST_UNDEFINED;
     Loaded_Game_Update();
     return MOM_NO_ERROR;
+}
+
+
+void OldGameBridge::EnterLoadedGame()
+{
+#ifdef STU_DEBUG
+    Print_Unit_Structure(0);
+    LOG_INFO(LOG_CAT_MOM_SCR, "_num_players: %d", _num_players);
+    for(int Player = 0; Player < _num_players; Player++)
+    {
+        const FOldIncome Income = GetIncome(Player);
+        LOG_DEBUG(LOG_CAT_GENERAL, "Player: %d, Gold: %d, Food: %d, Mana: %d", Player, Income.Gold, Income.Food, Income.Mana);
+    }
+#endif
+
+    Enable_Cancel();    // in the game a right-click must reach the screens as -field, the menu turns that off
+    current_screen = scr_Main_Screen;
+    if(_person_count > 1)
+    {
+        Hand_Over_Popup(_person_at_screen);
+    }
 }

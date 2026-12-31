@@ -54,6 +54,7 @@
 #include "Platform.h"  /* CLAUDE: MOUSE_LOG for screen transition timestamps */
 
 #include "MOM_SCR.h"
+#include "NextStep.h"
 #include "OldGameData.h"
 #include "OldGameStart.h"
 #include "OldGameWizards.h"
@@ -148,26 +149,6 @@ void UU_HLP_Load_MainMenu(void)
 }
 
 
-// Continue and Load. When the save can not be used, a running game goes on.
-static void Enter_Saved_Game(int slot)
-{
-    if(OldGameBridge::LoadGame(slot) != MOM_NO_ERROR)
-    {
-        Platform_Show_Error("Magic - Load Game", "This save is missing or not from this version of Magic.");
-        current_screen = (dirty_game_state == ST_TRUE) ? scr_Main_Screen : scr_Main_Menu_Screen;
-        return;
-    }
-
-    Enable_Cancel();    // in the game a right-click must reach the screens as -field, the menu turns that off
-    current_screen = scr_Main_Screen;
-    if(_person_count > 1)
-    {
-        Hand_Over_Popup(_person_at_screen);
-    }
-}
-
-
-
 // WZD s01p02
 // ~== MGC s01p03  Menu_Screen_Control()
 // MoO2 Module: MOX2
@@ -182,7 +163,7 @@ switch(main_menu_selection)
     4 case scr_HallOfFame
 
 */
-void Screen_Control(void)
+FNextStep RunOldScreen()
 {
     int16_t prev__Settings_BG_Music = 0;
     /*  BEGIN:  DEBUG */
@@ -190,65 +171,58 @@ void Screen_Control(void)
     int16_t lair_wp = 0;
     struct s_LAIR * lair_ptr = 0;
     /*  END:  DEBUG */
-    int quit_flag = 0;
-    int16_t DBG_player_idx = 0;
 
     TRACE_ENTER();
 
-    quit_flag = ST_FALSE;
+    Clear_Fields();
 
-    while(quit_flag == ST_FALSE)
+    Set_Mouse_List(1, mouse_list_default);
+
+    switch(current_screen)
     {
 
-        Clear_Fields();
-
-        Set_Mouse_List(1, mouse_list_default);
-
-        switch(current_screen)
+        case scr_Main_Menu_Screen:
         {
-
-            case scr_Main_Menu_Screen:
-            {
 #ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu ENTER screen=Main_Menu\n", (unsigned long long)Platform_Get_Millies());
+            MOUSE_LOG("SCR t=%llu ENTER screen=Main_Menu\n", (unsigned long long)Platform_Get_Millies());
 #endif
-                LOG_TRACE(LOG_CAT_GENERAL, "[SCR] ENTER scr_Main_Menu_Screen");
-                LOG_DEBUG(LOG_CAT_GENERAL, "[SCR] ENTER scr_Main_Menu_Screen");
-                /* game-state reset for {New, Continue, Load}, from four paths; (NOTE: Load during a running game does not reset state) */
-                if(dirty_game_state == ST_TRUE)
-                {
-                    Reset_Game_State();
-                    dirty_game_state = ST_FALSE;
-                }
-                /* HACK */  g_magic_exe_context = ST_TRUE;  /* MAGIC.EXE: OG Respawned MAGIC.EXE to show the Main Menu */
-                if(samb_headers_saved == ST_FALSE)
-                {
-                    memcpy(units_samb_header, _UNITS, SAMB_HEADER_BYTES);
-                    memcpy(items_samb_header, _ITEMS, SAMB_HEADER_BYTES);
-                    memcpy(lairs_samb_header, _LAIRS, SAMB_HEADER_BYTES);
-                    samb_headers_saved = ST_TRUE;
-                }
-
-
-                Load_Palette(2, -1, 0);
-                Apply_Palette();
-                // TODO  Main_Menu_Screen_Control();
-                Main_Menu_Screen();
-                previous_screen = scr_Main_Menu_Screen;  // MoO2
-#ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu LEAVE screen=Main_Menu next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);
-#endif
-                LOG_TRACE(LOG_CAT_GENERAL, "[SCR] LEAVE scr_Main_Menu_Screen -> next=%d", current_screen);
-                LOG_DEBUG(LOG_CAT_GENERAL, "[SCR] LEAVE scr_Main_Menu_Screen -> next=%d", current_screen);
-            } break;
-
-            case scr_Continue:
+            LOG_TRACE(LOG_CAT_GENERAL, "[SCR] ENTER scr_Main_Menu_Screen");
+            LOG_DEBUG(LOG_CAT_GENERAL, "[SCR] ENTER scr_Main_Menu_Screen");
+            /* game-state reset for {New, Continue, Load}, from four paths; (NOTE: Load during a running game does not reset state) */
+            if(dirty_game_state == ST_TRUE)
             {
-                LOG_DEBUG(LOG_CAT_MOM_SCR, "DEBUG: [%s, %d]: Screen_Control(): swicth(): scr_Continue", __FILE__, __LINE__);
-                LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Screen_Control(): swicth(): scr_Continue", __FILE__, __LINE__);
-                LOG_TRACE(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Screen_Control(): swicth(): scr_Continue", __FILE__, __LINE__);
+                Reset_Game_State();
+                dirty_game_state = ST_FALSE;
+            }
+            /* HACK */  g_magic_exe_context = ST_TRUE;  /* MAGIC.EXE: OG Respawned MAGIC.EXE to show the Main Menu */
+            if(samb_headers_saved == ST_FALSE)
+            {
+                memcpy(units_samb_header, _UNITS, SAMB_HEADER_BYTES);
+                memcpy(items_samb_header, _ITEMS, SAMB_HEADER_BYTES);
+                memcpy(lairs_samb_header, _LAIRS, SAMB_HEADER_BYTES);
+                samb_headers_saved = ST_TRUE;
+            }
+
+
+            Load_Palette(2, -1, 0);
+            Apply_Palette();
+            // TODO  Main_Menu_Screen_Control();
+            Main_Menu_Screen();
+            previous_screen = scr_Main_Menu_Screen;  // MoO2
 #ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu ENTER screen=Continue\n", (unsigned long long)Platform_Get_Millies());
+            MOUSE_LOG("SCR t=%llu LEAVE screen=Main_Menu next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);
+#endif
+            LOG_TRACE(LOG_CAT_GENERAL, "[SCR] LEAVE scr_Main_Menu_Screen -> next=%d", current_screen);
+            LOG_DEBUG(LOG_CAT_GENERAL, "[SCR] LEAVE scr_Main_Menu_Screen -> next=%d", current_screen);
+        } break;
+
+        case scr_Continue:
+        {
+            LOG_DEBUG(LOG_CAT_MOM_SCR, "DEBUG: [%s, %d]: Screen_Control(): swicth(): scr_Continue", __FILE__, __LINE__);
+            LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Screen_Control(): swicth(): scr_Continue", __FILE__, __LINE__);
+            LOG_TRACE(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Screen_Control(): swicth(): scr_Continue", __FILE__, __LINE__);
+#ifdef MOUSE_DEBUG
+            MOUSE_LOG("SCR t=%llu ENTER screen=Continue\n", (unsigned long long)Platform_Get_Millies());
 #endif
 
     // WZD Load_Palette(0, ST_UNDEFINED);
@@ -263,287 +237,273 @@ void Screen_Control(void)
     // WZD Loaded_Game_Update_WZD();
     // WZD m_magic_winner_idx = ST_UNDEFINED;
 
-                // MGC  fid0_Continue:                            ; case 0x0
-                // MGC  Stop_Music__STUB()
-                // MGC  j_GAME_WizardsLaunch(e_SAVE9GAM)
-                // /* HACK */ Load_SAVE_GAM(-1);  // SAVETEST.GAM
-                // FU CLAUDE  /* HACK */  Load_WZD_Resources();
-                /* HACK */ Load_WZD_Resources_Once();  /* CLAUDE  L57 */
+            // MGC  fid0_Continue:                            ; case 0x0
+            // MGC  Stop_Music__STUB()
+            // MGC  j_GAME_WizardsLaunch(e_SAVE9GAM)
+            // /* HACK */ Load_SAVE_GAM(-1);  // SAVETEST.GAM
+            // FU CLAUDE  /* HACK */  Load_WZD_Resources();
+            /* HACK */ Load_WZD_Resources_Once();  /* CLAUDE  L57 */
 
-                Load_Palette(0, ST_UNDEFINED, ST_NULL);
-                Calculate_Remap_Colors();
-                Set_Button_Down_Offsets(1, 1);
-                Cycle_Palette_Color(198, 40, 0, 0, 63, 0, 0, 1);  // (color_num, red_min, green_min, blue_min, red_max, green_max, blue_max, step_value)
-                Apply_Palette();
-                Fade_In();
-                Enter_Saved_Game(OldGameBridge::ContinueSlot);
+            Load_Palette(0, ST_UNDEFINED, ST_NULL);
+            Calculate_Remap_Colors();
+            Set_Button_Down_Offsets(1, 1);
+            Cycle_Palette_Color(198, 40, 0, 0, 63, 0, 0, 1);  // (color_num, red_min, green_min, blue_min, red_max, green_max, blue_max, step_value)
+            Apply_Palette();
+            Fade_In();
 #ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu LEAVE screen=Continue next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);
+            MOUSE_LOG("SCR t=%llu LEAVE screen=Continue next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);
 #endif
-            } break;
+            return FLoadGame{OldGameBridge::ContinueSlot};
+        }
 
-            case scr_Load_Screen:
+        case scr_Load_Screen:
+        {
+#ifdef MOUSE_DEBUG
+            MOUSE_LOG("SCR t=%llu ENTER screen=Load\n", (unsigned long long)Platform_Get_Millies());
+#endif
+            // TODO  WZD vs. MGC
+            /* WZD  GameState_01:  ; case 0x1 */
+            // FU CLAUDE  /* HACK */  Load_WZD_Resources();
+            /* HACK */ Load_WZD_Resources_Once();  /* CLAUDE  L57 */
+            prev__Settings_BG_Music = magic_set.background_music;
+            const std::optional<int> Slot = Load_Screen();
+
+            if(prev__Settings_BG_Music != magic_set.background_music)
             {
-#ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu ENTER screen=Load\n", (unsigned long long)Platform_Get_Millies());
-#endif
-                // TODO  WZD vs. MGC
-                /* WZD  GameState_01:  ; case 0x1 */
-                // FU CLAUDE  /* HACK */  Load_WZD_Resources();
-                /* HACK */ Load_WZD_Resources_Once();  /* CLAUDE  L57 */
-                prev__Settings_BG_Music = magic_set.background_music;
-                if(const std::optional<int> Slot = Load_Screen())
+                if(magic_set.background_music == ST_TRUE)
                 {
-                    Enter_Saved_Game(*Slot);
-                }
-#ifdef STU_DEBUG
-                Print_Unit_Structure(0);
-#endif
-#ifdef STU_DEBUG
-                LOG_INFO(LOG_CAT_MOM_SCR, "_num_players: %d", _num_players);
-                LOG_DEBUG(LOG_CAT_GENERAL, "_num_players: %d", _num_players);
-                // Meh. ~random AVRL in Player_Magic_Power_Distribution()
-                // for(DBG_player_idx = 0; DBG_player_idx < (_num_players + 1); DBG_player_idx++)
-                for(DBG_player_idx = 0; DBG_player_idx < _num_players; DBG_player_idx++)
-                {
-                    const OldGameBridge::FOldIncome income = OldGameBridge::GetIncome(DBG_player_idx);
-                    LOG_DEBUG(LOG_CAT_GENERAL, "DBG_player_idx: %d, DBG_gold_total: %d, DBG_food_total: %d, DBG_mana_total: %d", DBG_player_idx, income.Gold, income.Food, income.Mana);
-                }
-#endif
-
-                if(prev__Settings_BG_Music != magic_set.background_music)
-                {
-                    if(magic_set.background_music == ST_TRUE)
-                    {
-                        // DOMSDOS  Play_Background_Music();
-                        Play_Background_Music();
-                    }
-                    else
-                    {
-                        // DOMSDOS  Stop_Music__STUB();
-                    }
-                }
-#ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu LEAVE screen=Load next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);
-#endif
-            } break;
-
-            case scr_New_Game_Screen:
-            {
-#ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu ENTER screen=New_Game\n", (unsigned long long)Platform_Get_Millies());
-#endif
-                // MoO2  if(Newgame_Screen_() != ST_FALSE) { Init_New_Game() }
-                // Newgame_Control();  // MAGIC.EXE  ovr050  o050p001
-                if(const std::optional<FGameSettings> Settings = Newgame_Control())
-                {
-                    OldGameBridge::StartNewGame(*Settings);
-                    current_screen = scr_Continue;
+                    // DOMSDOS  Play_Background_Music();
+                    Play_Background_Music();
                 }
                 else
                 {
-                    current_screen = scr_Main_Menu_Screen;
+                    // DOMSDOS  Stop_Music__STUB();
                 }
-                // MoO2  _previous_screen = scr_New_Game
+            }
 #ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu LEAVE screen=New_Game next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);
+            MOUSE_LOG("SCR t=%llu LEAVE screen=Load next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);
 #endif
-            } break;
-
-            case scr_Quit_To_DOS:
+            if(Slot)
             {
+                return FLoadGame{*Slot};
+            }
+        } break;
+
+        case scr_New_Game_Screen:
+        {
 #ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu ENTER screen=Quit\n", (unsigned long long)Platform_Get_Millies());
+            MOUSE_LOG("SCR t=%llu ENTER screen=New_Game\n", (unsigned long long)Platform_Get_Millies());
 #endif
-                LOG_TRACE(LOG_CAT_GENERAL, "[SCR] ENTER scr_Quit_To_DOS -> setting quit_flag");
-                LOG_DEBUG(LOG_CAT_GENERAL, "[SCR] ENTER scr_Quit_To_DOS -> setting quit_flag");
-                // TODO  Auto_Save_Game()  ~== F-10 Quick_Save()
-                quit_flag = ST_TRUE;
-                // TODO  Exit_With_Message("Thank you for playing Master of Magic!\n\n");
+            // MoO2  if(Newgame_Screen_() != ST_FALSE) { Init_New_Game() }
+            // Newgame_Control();  // MAGIC.EXE  ovr050  o050p001
+            if(const std::optional<FGameSettings> Settings = Newgame_Control())
+            {
+                return FStartGame{*Settings};
+            }
+            current_screen = scr_Main_Menu_Screen;
+            // MoO2  _previous_screen = scr_New_Game
 #ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu LEAVE screen=Quit\n", (unsigned long long)Platform_Get_Millies());
+            MOUSE_LOG("SCR t=%llu LEAVE screen=New_Game next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);
 #endif
-            } break;
+        } break;
 
-            case scr_Hall_Of_Fame_Screen:
-            {
+        case scr_Quit_To_DOS:
+        {
 #ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu ENTER screen=Hall_Of_Fame\n", (unsigned long long)Platform_Get_Millies());
+            MOUSE_LOG("SCR t=%llu ENTER screen=Quit\n", (unsigned long long)Platform_Get_Millies());
 #endif
-                /*
-                    MGC
-                        switch(main_menu_selection)
-                            case fid4_HallOfFame:                          ; case 0x4
-                            j_GAME_Hall_of_Fame()
-                            j_Init_Credits()
-                */
-                Hall_Of_Fame_Screen();
-                // TODO  loop back to Menu_Screen_Control()
-                current_screen = scr_Main_Menu_Screen;
+            LOG_TRACE(LOG_CAT_GENERAL, "[SCR] ENTER scr_Quit_To_DOS");
+            LOG_DEBUG(LOG_CAT_GENERAL, "[SCR] ENTER scr_Quit_To_DOS");
+            // TODO  Auto_Save_Game()  ~== F-10 Quick_Save()
+            // TODO  Exit_With_Message("Thank you for playing Master of Magic!\n\n");
 #ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu LEAVE screen=Hall_Of_Fame next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);
+            MOUSE_LOG("SCR t=%llu LEAVE screen=Quit\n", (unsigned long long)Platform_Get_Millies());
 #endif
-            } break;
+            return FQuitProgram{};
+        }
 
-            case scr_Settings_Screen:
-            {
-                // TODO  Settings_Screen();
-                /* DEMO */  current_screen = scr_Main_Screen;
-            } break;
-
-            // scr_City = 100,
-            case scr_City_Screen: /* WZD 0x00 */
-            {
-
-                City_Screen();
-
-            } break;
-            // scr_Load = 101,
-            case scr_Armies_Screen: /* WZD 0x02 */
-            {
-
-                ArmyList_Screen();
-
-            } break;
-            case scr_Cities_Screen:  /* WZD 0x03 */
-            {
-
-                CityList_Screen();
-
-            } break;
-            // scr_Quit = 104,
-            case scr_Main_Screen:
-            {
+        case scr_Hall_Of_Fame_Screen:
+        {
 #ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu ENTER screen=Main\n", (unsigned long long)Platform_Get_Millies());
+            MOUSE_LOG("SCR t=%llu ENTER screen=Hall_Of_Fame\n", (unsigned long long)Platform_Get_Millies());
 #endif
-                dirty_game_state = ST_TRUE;
-                /* HACK */  g_magic_exe_context = ST_FALSE;  /* WIZARDS.EXE: a game is running */
-                // BEGIN: WZD main()
-                // Load_SAVE_GAM(8)
-                // Load_WZD_Resources()
-                Load_Palette(0, -1, 0);  // NOTE(JimBalcomb,20230111): this is the only Load_Palette() leading to the Main_Screen()
-                // Calculate_Remap_Colors();
-                Set_Button_Down_Offsets(1, 1);
-                Cycle_Palette_Color(198, 40, 0, 0, 63, 0, 0, 1);
-                Apply_Palette();
-                // Fade_In()
-                // Clear_Fields()
-                // Loaded_Game_Update_WZD()
-                // END: WZD main()
-
-                // IDK  Set_Outline_Color(0);
-                // IDK  Set_Alias_Color(0);
-                // IDK  Set_Font_Style_Shadow_Down(0, 0, 0, 0);
-
-                Set_Page_Off();
-                Fill(SCREEN_XMIN, SCREEN_YMIN, SCREEN_XMAX, SCREEN_YMAX, 7);
-                Set_Page_On();
-                Fill(SCREEN_XMIN, SCREEN_YMIN, SCREEN_XMAX, SCREEN_YMAX, 5);
-                Set_Page_Off();
-
-                Main_Screen();
-
-                // MoO2  previous_screen = scr_Main_Screen
-                previous_screen = scr_Main_Screen;
+            /*
+                MGC
+                    switch(main_menu_selection)
+                        case fid4_HallOfFame:                          ; case 0x4
+                        j_GAME_Hall_of_Fame()
+                        j_Init_Credits()
+            */
+            Hall_Of_Fame_Screen();
+            // TODO  loop back to Menu_Screen_Control()
+            current_screen = scr_Main_Menu_Screen;
 #ifdef MOUSE_DEBUG
-                MOUSE_LOG("SCR t=%llu LEAVE screen=Main next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);
+            MOUSE_LOG("SCR t=%llu LEAVE screen=Hall_Of_Fame next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);
 #endif
-            } break;
-            // scr_Magic = 106,
-            case scr_Magic_Screen:
+        } break;
+
+        case scr_Settings_Screen:
+        {
+            // TODO  Settings_Screen();
+            /* DEMO */  current_screen = scr_Main_Screen;
+        } break;
+
+        // scr_City = 100,
+        case scr_City_Screen: /* WZD 0x00 */
+        {
+
+            City_Screen();
+
+        } break;
+        // scr_Load = 101,
+        case scr_Armies_Screen: /* WZD 0x02 */
+        {
+
+            ArmyList_Screen();
+
+        } break;
+        case scr_Cities_Screen:  /* WZD 0x03 */
+        {
+
+            CityList_Screen();
+
+        } break;
+        // scr_Quit = 104,
+        case scr_Main_Screen:
+        {
+#ifdef MOUSE_DEBUG
+            MOUSE_LOG("SCR t=%llu ENTER screen=Main\n", (unsigned long long)Platform_Get_Millies());
+#endif
+            dirty_game_state = ST_TRUE;
+            /* HACK */  g_magic_exe_context = ST_FALSE;  /* WIZARDS.EXE: a game is running */
+            // BEGIN: WZD main()
+            // Load_SAVE_GAM(8)
+            // Load_WZD_Resources()
+            Load_Palette(0, -1, 0);  // NOTE(JimBalcomb,20230111): this is the only Load_Palette() leading to the Main_Screen()
+            // Calculate_Remap_Colors();
+            Set_Button_Down_Offsets(1, 1);
+            Cycle_Palette_Color(198, 40, 0, 0, 63, 0, 0, 1);
+            Apply_Palette();
+            // Fade_In()
+            // Clear_Fields()
+            // Loaded_Game_Update_WZD()
+            // END: WZD main()
+
+            // IDK  Set_Outline_Color(0);
+            // IDK  Set_Alias_Color(0);
+            // IDK  Set_Font_Style_Shadow_Down(0, 0, 0, 0);
+
+            Set_Page_Off();
+            Fill(SCREEN_XMIN, SCREEN_YMIN, SCREEN_XMAX, SCREEN_YMAX, 7);
+            Set_Page_On();
+            Fill(SCREEN_XMIN, SCREEN_YMIN, SCREEN_XMAX, SCREEN_YMAX, 5);
+            Set_Page_Off();
+
+            Main_Screen();
+
+            // MoO2  previous_screen = scr_Main_Screen
+            previous_screen = scr_Main_Screen;
+#ifdef MOUSE_DEBUG
+            MOUSE_LOG("SCR t=%llu LEAVE screen=Main next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);
+#endif
+        } break;
+        // scr_Magic = 106,
+        case scr_Magic_Screen:
+        {
+
+            Magic_Screen();
+
+        } break;
+        case scr_Road_Build:
+        {
+
+            Road_Build_Screen();
+
+        } break;
+        case scr_Production_Screen:
+        {
+
+            Production_Screen();
+
+        } break;
+
+        case scr_Item_Screen:  /* 109 */
+        {
+
+            Item_Screen();
+
+        } break;
+        // scr_NextTurn = 110,
+        case scr_NextTurn:
+        {
+            if(Pass_Seat_To_Next_Person())
             {
-
-                Magic_Screen();
-
-            } break;
-            case scr_Road_Build:
-            {
-
-                Road_Build_Screen();
-
-            } break;
-            case scr_Production_Screen:
-            {
-
-                Production_Screen();
-
-            } break;
-
-            case scr_Item_Screen:  /* 109 */
-            {
-
-                Item_Screen();
-
-            } break;
-            // scr_NextTurn = 110,
-            case scr_NextTurn:
-            {
-                if(Pass_Seat_To_Next_Person())
-                {
-                    break;
-                }
+                break;
+            }
 #ifdef STU_DEBUG
-                {
-                    uint64_t nt_start_ms = Platform_Get_Millies();
-                    LOG_INFO(LOG_CAT_MOM_SCR, "[NEXTTURN] BEGIN Next_Turn_Proc() at %llu ms", (unsigned long long)nt_start_ms);
-                    LOG_DEBUG(LOG_CAT_GENERAL, "[NEXTTURN] BEGIN Next_Turn_Proc() at %llu ms", (unsigned long long)nt_start_ms);
-                    LOG_TRACE(LOG_CAT_GENERAL, "[NEXTTURN] BEGIN Next_Turn_Proc() at %llu ms", (unsigned long long)nt_start_ms);
-                    Next_Turn_Proc();
-                    {
-                        uint64_t nt_end_ms = Platform_Get_Millies();
-                        uint64_t nt_dur_ms = nt_end_ms - nt_start_ms;
-                        LOG_INFO(LOG_CAT_MOM_SCR, "[NEXTTURN] END   Next_Turn_Proc() at %llu ms (duration=%llu ms)", (unsigned long long)nt_end_ms, (unsigned long long)nt_dur_ms);
-                        LOG_DEBUG(LOG_CAT_GENERAL, "[NEXTTURN] END   Next_Turn_Proc() at %llu ms (duration=%llu ms)", (unsigned long long)nt_end_ms, (unsigned long long)nt_dur_ms);
-                        LOG_TRACE(LOG_CAT_GENERAL, "[NEXTTURN] END   Next_Turn_Proc() at %llu ms (duration=%llu ms)", (unsigned long long)nt_end_ms, (unsigned long long)nt_dur_ms);
-                    }
-                }
-#else
+            {
+                uint64_t nt_start_ms = Platform_Get_Millies();
+                LOG_INFO(LOG_CAT_MOM_SCR, "[NEXTTURN] BEGIN Next_Turn_Proc() at %llu ms", (unsigned long long)nt_start_ms);
+                LOG_DEBUG(LOG_CAT_GENERAL, "[NEXTTURN] BEGIN Next_Turn_Proc() at %llu ms", (unsigned long long)nt_start_ms);
+                LOG_TRACE(LOG_CAT_GENERAL, "[NEXTTURN] BEGIN Next_Turn_Proc() at %llu ms", (unsigned long long)nt_start_ms);
                 Next_Turn_Proc();
-#endif
-                if(current_screen == scr_Main_Screen)
                 {
-                    Start_Turn_Of_First_Person();
+                    uint64_t nt_end_ms = Platform_Get_Millies();
+                    uint64_t nt_dur_ms = nt_end_ms - nt_start_ms;
+                    LOG_INFO(LOG_CAT_MOM_SCR, "[NEXTTURN] END   Next_Turn_Proc() at %llu ms (duration=%llu ms)", (unsigned long long)nt_end_ms, (unsigned long long)nt_dur_ms);
+                    LOG_DEBUG(LOG_CAT_GENERAL, "[NEXTTURN] END   Next_Turn_Proc() at %llu ms (duration=%llu ms)", (unsigned long long)nt_end_ms, (unsigned long long)nt_dur_ms);
+                    LOG_TRACE(LOG_CAT_GENERAL, "[NEXTTURN] END   Next_Turn_Proc() at %llu ms (duration=%llu ms)", (unsigned long long)nt_end_ms, (unsigned long long)nt_dur_ms);
                 }
-
-            } break;
-            // /* ?default? */
-            case scr_Spellbook_Screen:
+            }
+#else
+            Next_Turn_Proc();
+#endif
+            if(current_screen == scr_Main_Screen)
             {
+                Start_Turn_Of_First_Person();
+            }
 
-                Spellbook_Screen();
+        } break;
+        // /* ?default? */
+        case scr_Spellbook_Screen:
+        {
 
-            } break;
-            // /* ?default? */
-            case scr_Advisor_Screen:
-            {
+            Spellbook_Screen();
 
-                Advisor_Screen(ST_UNDEFINED);
+        } break;
+        // /* ?default? */
+        case scr_Advisor_Screen:
+        {
 
-            } break;
+            Advisor_Screen(ST_UNDEFINED);
 
-            case scr_Diplomacy_Screen:
-            {
+        } break;
 
-                Diplomacy_Screen();
+        case scr_Diplomacy_Screen:
+        {
 
-            } break;
+            Diplomacy_Screen();
 
-            case scr_Test_Screen:
-            {
-                STU_DEBUG_BREAK();
-                // Test_Screen();
-            } break;
-            case scr_PoC_Screen:
-            {
-                STU_DEBUG_BREAK();
-                // PoC_Screen();
-            } break;
+        } break;
 
-        }  /* switch(current_screen) */
+        case scr_Test_Screen:
+        {
+            STU_DEBUG_BREAK();
+            // Test_Screen();
+        } break;
+        case scr_PoC_Screen:
+        {
+            STU_DEBUG_BREAK();
+            // PoC_Screen();
+        } break;
 
-    }  /* while(quit_flag == ST_FALSE) */
+    }  /* switch(current_screen) */
 
     TRACE_EXIT();
 
+    if(current_screen == scr_Main_Menu_Screen)
+    {
+        return FMainMenu{};
+    }
+    return FNextScreen{};
 }

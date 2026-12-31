@@ -1,5 +1,8 @@
 #include "GameInstance.h"
 
+#include <utility>
+
+#include "Platform.h"
 #include "STU_LOG.h"
 
 #include "FLIC_Draw.h"
@@ -19,6 +22,7 @@
 #include "LOADER.h"
 #include "MOM_SCR.h"
 #include "OldGameData.h"
+#include "OldGameStart.h"
 
 #include "Magic_Init.h"
 
@@ -46,14 +50,70 @@ int FGameInstance::Run()
         current_screen = Options.bContinue ? scr_Continue : scr_Main_Menu_Screen;
     }
 
-    Session = OldGameBridge::CreateSession(Data, OldGameBridge::ReadSettings(), Get_Random_Seed());
-    OldGameBridge::Connect(Session.get());
+    FNextStep Next = FNextScreen{};
+    while(!std::holds_alternative<FQuitProgram>(Next))
+    {
+        Next = std::visit([this](const auto & Step) { return Handle(Step); }, Next);
+    }
 
-    Screen_Control();
-
-    OldGameBridge::Connect(nullptr);
-    Session.reset();
+    Play(nullptr);
     return 0;
+}
+
+
+FNextStep FGameInstance::Handle(FNextScreen)
+{
+    return RunOldScreen();
+}
+
+
+FNextStep FGameInstance::Handle(FMainMenu)
+{
+    Play(nullptr);
+    current_screen = scr_Main_Menu_Screen;
+    return FNextScreen{};
+}
+
+
+FNextStep FGameInstance::Handle(const FStartGame & Step)
+{
+    Play(OldGameBridge::CreateSession(Data, Step.Settings, Get_Random_Seed()));
+    OldGameBridge::StartNewGame(Step.Settings);
+    current_screen = scr_Continue;      // it is saved, and entered like any other save
+    return FNextScreen{};
+}
+
+
+FNextStep FGameInstance::Handle(const FLoadGame & Step)
+{
+    std::unique_ptr<ISession> Before = Play(OldGameBridge::CreateSession(Data, FGameSettings(), Get_Random_Seed()));
+    if(OldGameBridge::LoadGame(Step.Slot) != MOM_NO_ERROR)
+    {
+        Platform_Show_Error("Magic - Load Game", "This save is missing or not from this version of Magic.");
+        if(Before == nullptr)
+        {
+            return FMainMenu{};
+        }
+        Play(std::move(Before));
+        current_screen = scr_Main_Screen;
+        return FNextScreen{};
+    }
+
+    OldGameBridge::EnterLoadedGame();
+    return FNextScreen{};
+}
+
+
+FNextStep FGameInstance::Handle(FQuitProgram)
+{
+    return FQuitProgram{};
+}
+
+
+std::unique_ptr<ISession> FGameInstance::Play(std::unique_ptr<ISession> NewSession)
+{
+    OldGameBridge::Connect(NewSession.get());
+    return std::exchange(Session, std::move(NewSession));
 }
 
 
