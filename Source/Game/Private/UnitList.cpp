@@ -684,7 +684,7 @@ void Unit_List_Window_Draw(void)
 
         stat_y = (y_start + 7);
 
-        Draw_Unit_List_Stats(stat_x, stat_y, *global_battle_unit, global_battle_unit->ranged_type);     // bug: should be Move_Flags
+        Draw_Unit_List_Stats(stat_x, stat_y, *global_battle_unit, static_cast<int16_t>(global_battle_unit->Move_Flags));
 
         y_start += 19;
     }
