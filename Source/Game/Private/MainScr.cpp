@@ -68,6 +68,7 @@
 #include "City_ovr55.h"
 #include "Combat.h"
 #include "Explore.h"
+#include "KnownTowns.h"
 #include "OldGameLairs.h"
 
 #include "stu_compat.h"
@@ -1253,7 +1254,7 @@ g_clog_fields_trace = 1;
         if(input_field_idx == hotkey_idx_F10)
         {
             Save_SAVE_GAM(8);
-            Save_Hotseat(8);
+            Save_People(8);
         }
 
         // empty MACRO / null-function-pointer
@@ -1935,7 +1936,23 @@ g_clog_fields_trace = 1;
         {
             entity_idx = entities_on_movement_map[( (_main_map_grid_y * MAP_WIDTH) + _main_map_grid_x )];
 
-            if(entity_idx == ST_UNDEFINED)
+            const FSeenTown * const remembered_town = Find_Remembered_Town(static_cast<int16_t>((_map_x + _main_map_grid_x) % WORLD_WIDTH), static_cast<int16_t>(_map_y + _main_map_grid_y), _map_plane);
+            if((remembered_town != nullptr) && ((entity_idx == ST_UNDEFINED) || (abs(entity_idx) >= MAX_UNIT_COUNT)))
+            {
+                Play_Left_Click__DUPE();
+                Deactivate_Help_List();
+                Seen_Town_Screen(*remembered_town);
+                Assign_Auto_Function(Main_Screen_Draw, 1);
+                Allocate_Reduced_Map();
+                Set_Mouse_List_Default();
+                Reset_Map_Draw();
+                MainScr_Create_Reduced_Map_Picture();
+                screen_changed = ST_TRUE;
+                Deactivate_Help_List();
+                Set_Main_Screen_Help_List();
+                niu_main_screen_flag = ST_TRUE;
+            }
+            else if(entity_idx == ST_UNDEFINED)
             {
                 _prev_world_x += (int16_t)(_main_map_grid_x - (MAP_WIDTH  / 2));
                 _prev_world_y += (int16_t)(_main_map_grid_y - (MAP_HEIGHT / 2));
@@ -6418,6 +6435,7 @@ void Move_Units_Draw(int16_t player_idx, int16_t map_p, int16_t movepath_length,
                     // ; explores map squares in the specified radius, usually referred to as the scouting range
                     Set_Square_Explored_Flags_Range(unit_x, unit_y, map_p, scout_range);
                     Set_Square_Scouted_Flags(unit_x, unit_y, map_p, scout_range);
+                    Remember_Towns_In_Sight();
                 }
 
             }
@@ -6452,6 +6470,7 @@ void Move_Units_Draw(int16_t player_idx, int16_t map_p, int16_t movepath_length,
                     Reset_Map_Draw();
                     Set_Square_Explored_Flags_Range(unit_x, unit_y, map_p, scout_range);
                     Set_Square_Scouted_Flags(unit_x, unit_y, map_p, scout_range);
+                    Remember_Towns_In_Sight();
                     MainScr_Create_Reduced_Map_Picture();
                 }
 

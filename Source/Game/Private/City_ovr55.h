@@ -27,6 +27,8 @@ extern "C" {
 
 // WZD o55p01
 void Enemy_City_Screen(void);
+// The same window, for a town that nobody of the person sees now, and that may be gone
+void Seen_Town_Screen(const struct FSeenTown & seen_town);
 
 // WZD o55p02
 void Enemy_City_Screen_Draw(void);

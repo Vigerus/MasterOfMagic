@@ -1556,7 +1556,7 @@ NOTE(JimBalcomb,20251221): definitely done-done, non-WIP
     // save new game as continue save
     Start_Hotseat(newgame_person_count);     // now their fortresses are there
     Save_SAVE_GAM(8);
-    Save_Hotseat(8);
+    Save_People(8);
 
     // printf("PLATFORM: %s\n", PLATFORM);
 
@@ -1615,9 +1615,9 @@ void GAME_WizardsLaunch(int16_t save_gam_idx)
     if(save_gam_idx != 8)
     {
         Load_SAVE_GAM(save_gam_idx);
-        Load_Hotseat(save_gam_idx);
+        Load_People(save_gam_idx);
         Save_SAVE_GAM(8);
-        Save_Hotseat(8);
+        Save_People(8);
     }
     /* EOG_HACK */  // DONT  Respawn(cnst_EXESwap_File, cnst_EXESwap_Arg, cnst_EXESwap_Arg, empty_string__ovr050);
 }

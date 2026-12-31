@@ -46,6 +46,7 @@
 #include "COMBINIT.h"
 #include "EVENTS.h"
 #include "Explore.h"
+#include "KnownTowns.h"
 #include "HIRE.h"
 #include "ItemMake.h"
 #include "Items.h"
@@ -389,7 +390,9 @@ void Next_Turn_Proc(void)
 
 
     Forget_Squares_Seen_Before();       // the others move now
+    Remember_Towns_In_Sight();
     Next_Turn_Calc();
+    Remember_Towns_In_Sight();
     Forget_Squares_Seen_Before();
 
 
@@ -3460,7 +3463,7 @@ void Do_Autosave(void)
     mouse_list[0].y2 = SCREEN_YMAX;
     Set_Mouse_List(1, mouse_list);
     Save_SAVE_GAM(8);
-    Save_Hotseat(8);
+    Save_People(8);
     Set_Mouse_List(1, mouse_list_default);
     IDK_autosave = ST_FALSE;
 }

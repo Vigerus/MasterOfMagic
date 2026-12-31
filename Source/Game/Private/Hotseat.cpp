@@ -18,6 +18,9 @@
 #include "MOX_KEYS.h"
 #include "MOX_T4.h"
 #include "STU_GRAF.h"
+#include "Archive.h"
+#include "STU_LOG.h"
+#include "TownMemory.h"
 #include "VideoPages.h"
 
 #include "Combat.h"
@@ -26,6 +29,7 @@
 #include "MOX_SET.h"
 #include "REPORT.h"
 #include "Explore.h"
+#include "KnownTowns.h"
 #include "LOADER.h"
 #include "MainScr.h"
 #include "MainScr_Maps.h"
@@ -74,6 +78,19 @@ struct FSeat
     int16_t MapPlane = 0;
     int16_t ActiveX = 0;
     int16_t ActiveY = 0;
+    UTownMemory Towns;                  // always up to date, also for the one at the screen
+
+    void Serialize(FArchive & Archive)
+    {
+        Archive << Explored;
+        Archive.Require(Explored.size() == (NUM_PLANES * WORLD_SIZE));
+        for(s_INACTV_HERO & Hero : HeroNames)
+        {
+            for(char & Letter : Hero.name) { Archive << Letter; }
+            Archive << Hero.experience_points;
+        }
+        Archive << GrandVizier << MapX << MapY << MapPlane << ActiveX << ActiveY << Towns;
+    }
 };
 
 // Only those who are not at the screen are up to date.
@@ -197,6 +214,76 @@ std::string GetFileName(int16_t save_gam_idx)
     return "HOTSEAT" + std::to_string(save_gam_idx + 1) + ".DAT";
 }
 
+
+std::string GetSaveName(int16_t save_gam_idx)
+{
+    return "SAVE" + std::to_string(save_gam_idx + 1) + ".GAM";
+}
+
+
+constexpr std::array<char, 4> PeopleId = {'P', 'E', 'O', 'P'};
+
+
+// The file ends with the data, its size and PeopleId. Empty: it has none.
+std::vector<uint8_t> Read_People(const std::string & file_name)
+{
+    std::vector<uint8_t> Data;
+    FILE * file = STU_GRAF_Open_User(file_name.c_str(), "rb");
+    if(file == nullptr)
+    {
+        return Data;
+    }
+    constexpr long tail_size = static_cast<long>(sizeof(uint32_t) + PeopleId.size());
+    uint32_t size = 0;
+    std::array<char, 4> Id = {};
+    fseek(file, 0, SEEK_END);
+    const long file_size = ftell(file);
+    if((file_size > tail_size) && (fseek(file, -tail_size, SEEK_END) == 0) && (fread(&size, sizeof(size), 1, file) == 1) && (fread(Id.data(), Id.size(), 1, file) == 1)
+        && (Id == PeopleId) && (static_cast<long>(size) <= (file_size - tail_size)) && (fseek(file, -(tail_size + static_cast<long>(size)), SEEK_END) == 0))
+    {
+        Data.resize(size);
+        if(fread(Data.data(), 1, size, file) != size)
+        {
+            Data.clear();
+        }
+    }
+    fclose(file);
+    return Data;
+}
+
+
+// The first hotseat versions wrote a file next to the save game.
+void Load_Old_Hotseat(int16_t save_gam_idx)
+{
+    FILE * file = STU_GRAF_Open_User(GetFileName(save_gam_idx).c_str(), "rb");
+    if(file == nullptr)
+    {
+        return;
+    }
+    int16_t head[2] = {1, 0};
+    bool bIsGood = (fread(head, sizeof(head), 1, file) == 1) && (head[0] >= 1) && (head[0] <= _num_players) && (head[1] >= 0) && (head[1] < head[0]);
+    for(int16_t player_idx = 0; bIsGood && (player_idx < head[0]); player_idx++)
+    {
+        FSeat & Seat = Seats[static_cast<size_t>(player_idx)];
+        int16_t Numbers[6] = {};
+        bIsGood = (fread(Seat.Explored.data(), Seat.Explored.size(), 1, file) == 1) && (fread(Seat.HeroNames.data(), sizeof(Seat.HeroNames), 1, file) == 1)
+            && (fread(Numbers, sizeof(Numbers), 1, file) == 1);
+        Seat.GrandVizier = static_cast<uint16_t>(Numbers[0]);
+        Seat.MapX = Numbers[1];
+        Seat.MapY = Numbers[2];
+        Seat.MapPlane = Numbers[3];
+        Seat.ActiveX = Numbers[4];
+        Seat.ActiveY = Numbers[5];
+    }
+    fclose(file);
+    if(bIsGood)
+    {
+        _person_count = head[0];
+        _person_at_screen = head[1];        // the save game has the globals of this one
+        _current_player_idx = head[1];
+    }
+}
+
 } // namespace
 
 
@@ -237,6 +324,7 @@ void Start_Hotseat(int16_t person_count)
         Seat.Messages = {};
         Seat.Notices.clear();
         Seat.bGetsReport = false;
+        Seat.Towns = {};
     }
     for(int16_t player_idx = 1; player_idx < person_count; player_idx++)
     {
@@ -281,6 +369,7 @@ void Tell_Person(const std::string & text)
 
 bool Pass_Seat_To_Next_Person()
 {
+    Remember_Towns_In_Sight();
     if((_person_count > 1) && (_players[_person_at_screen].researching_spell_idx <= ToIndex(ESpell::None)))
     {
         Check_Spell_Research(_person_at_screen);        // chooses the first spell
@@ -362,66 +451,73 @@ void Hand_Over_Popup(int16_t player_idx)
 }
 
 
-void Save_Hotseat(int16_t save_gam_idx)
+UTownMemory & Get_Town_Memory()
 {
-    if(_person_count < 2)
+    return Seats[static_cast<size_t>(_person_at_screen)].Towns;
+}
+
+
+void Save_People(int16_t save_gam_idx)
+{
+    FArchive Archive;
+    Archive.Block("People", 1, [&]
     {
-        FILE * old_file = STU_GRAF_Open_User(GetFileName(save_gam_idx).c_str(), "rb");
-        if(old_file == nullptr)
+        Archive << _person_count << _person_at_screen;
+        for(int player_idx = 0; player_idx < _person_count; player_idx++)
         {
-            return;
+            Archive << Seats[static_cast<size_t>(player_idx)];
         }
-        fclose(old_file);
-    }
-    FILE * file = STU_GRAF_Open_User(GetFileName(save_gam_idx).c_str(), "wb");
+    });
+    FILE * file = STU_GRAF_Open_User(GetSaveName(save_gam_idx).c_str(), "ab");
     if(file == nullptr)
     {
         return;
     }
-    const int16_t head[2] = {_person_count, _person_at_screen};
-    fwrite(head, sizeof(head), 1, file);
-    for(int16_t player_idx = 0; player_idx < _person_count; player_idx++)
-    {
-        FSeat & Seat = Seats[static_cast<size_t>(player_idx)];
-        const int16_t Numbers[6] = {static_cast<int16_t>(Seat.GrandVizier), Seat.MapX, Seat.MapY, Seat.MapPlane, Seat.ActiveX, Seat.ActiveY};
-        fwrite(Seat.Explored.data(), Seat.Explored.size(), 1, file);
-        fwrite(Seat.HeroNames.data(), sizeof(Seat.HeroNames), 1, file);
-        fwrite(Numbers, sizeof(Numbers), 1, file);
-    }
+    const uint32_t size = static_cast<uint32_t>(Archive.GetData().size());
+    fwrite(Archive.GetData().data(), 1, size, file);
+    fwrite(&size, sizeof(size), 1, file);
+    fwrite(PeopleId.data(), PeopleId.size(), 1, file);
     fclose(file);
 }
 
 
-void Load_Hotseat(int16_t save_gam_idx)
+void Load_People(int16_t save_gam_idx)
 {
     Start_Hotseat(1);
     _person_at_screen = 0;
     _current_player_idx = 0;
-    FILE * file = STU_GRAF_Open_User(GetFileName(save_gam_idx).c_str(), "rb");
-    if(file == nullptr)
+    std::vector<uint8_t> Data = Read_People(GetSaveName(save_gam_idx));
+    if(Data.empty())
     {
+        Load_Old_Hotseat(save_gam_idx);
+        for(int16_t player_idx = 0; player_idx < _person_count; player_idx++)
+        {
+            const FSeatGuard Seat(player_idx);
+            Remember_Explored_Towns();
+        }
         return;
     }
-    int16_t head[2] = {1, 0};
-    bool bIsGood = (fread(head, sizeof(head), 1, file) == 1) && (head[0] >= 1) && (head[0] <= _num_players) && (head[1] >= 0) && (head[1] < head[0]);
-    for(int16_t player_idx = 0; bIsGood && (player_idx < head[0]); player_idx++)
+    FArchive Archive(std::move(Data));
+    int16_t person_count = 1;
+    int16_t person_at_screen = 0;
+    std::array<FSeat, NUM_PLAYERS> LoadedSeats;
+    Archive.Block("People", 1, [&]
     {
-        FSeat & Seat = Seats[static_cast<size_t>(player_idx)];
-        int16_t Numbers[6] = {};
-        bIsGood = (fread(Seat.Explored.data(), Seat.Explored.size(), 1, file) == 1) && (fread(Seat.HeroNames.data(), sizeof(Seat.HeroNames), 1, file) == 1)
-            && (fread(Numbers, sizeof(Numbers), 1, file) == 1);
-        Seat.GrandVizier = static_cast<uint16_t>(Numbers[0]);
-        Seat.MapX = Numbers[1];
-        Seat.MapY = Numbers[2];
-        Seat.MapPlane = Numbers[3];
-        Seat.ActiveX = Numbers[4];
-        Seat.ActiveY = Numbers[5];
-    }
-    fclose(file);
-    if(bIsGood)
+        Archive << person_count << person_at_screen;
+        Archive.Require((person_count >= 1) && (person_count <= _num_players) && (person_at_screen >= 0) && (person_at_screen < person_count));
+        for(int player_idx = 0; !Archive.HasError() && (player_idx < person_count); player_idx++)
+        {
+            Archive << LoadedSeats[static_cast<size_t>(player_idx)];
+        }
+    });
+    if(Archive.HasError())
     {
-        _person_count = head[0];
-        _person_at_screen = head[1];        // the save game has the globals of this one
-        _current_player_idx = head[1];
+        LOG_ERROR(LOG_CAT_LOADSAVE, "The people in %s are damaged", GetSaveName(save_gam_idx).c_str());
+        Remember_Explored_Towns();
+        return;
     }
+    Seats = std::move(LoadedSeats);
+    _person_count = person_count;
+    _person_at_screen = person_at_screen;       // the save game has the globals of this one
+    _current_player_idx = person_at_screen;
 }

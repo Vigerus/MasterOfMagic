@@ -18,6 +18,9 @@ namespace OldGameBridge
 {
 
 void UpdateTown(int Slot);                      // what it earns, and its farmers
+const FTown & GetTown(int Slot);
+// Into the free slot behind the last town, for the windows of the old code. The game does not notice. Gives the slot.
+int16_t ShowTown(const FTown & Town);
 int16_t CountRebels(int Slot);                  // corrects its farmers
 int16_t CountMinimumFarmers(int Slot);
 int16_t GetMaximumPopulation(int Slot);

@@ -44,6 +44,7 @@ const char * g_load_save_gam_name_override = NULL;
     Magic's own data follows the original save data:
         char id[4], int16_t version, int16_t city count, then for each city: int16_t queue size, int16_t products[queue size]
     A save without it is an original or a ReMoM one, and is not loaded.
+    Behind that Save_People() adds what the people know, found from the end of the file. A save without it is loaded.
 */
 #define SAVE_GAM_VERSION 1
 

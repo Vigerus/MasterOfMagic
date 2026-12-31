@@ -36,6 +36,7 @@ void Create_Reduced_Map_Picture(int16_t minimap_start_x, int16_t minimap_start_y
 #include "random.h"
 
 #include "Explore.h"
+#include "KnownTowns.h"
 #include "Integrity_Check.h"  /* CLAUDE: Integrity_Terrain_Square_Is_Valid(), Integrity_Report_Refused_Squares() */
 #include "MainScr.h"
 #include "MOM_SCR.h"
@@ -812,11 +813,11 @@ void Set_Entities_On_Map_Window(int16_t wx, int16_t wy, int16_t wp)
         }
     }
 
-    for(itr_cities = 0; itr_cities < _cities; itr_cities++)
+    for(const FTownOnMap & Town : Get_Towns_On_Map(wp))
     {
-        entity_wx = _CITIES[itr_cities].wx;
-        entity_wy = _CITIES[itr_cities].wy;
-        entity_wp = _CITIES[itr_cities].wp;
+        entity_wx = Town.wx;
+        entity_wy = Town.wy;
+        entity_wp = wp;
         square_is_explored = GET_SQUARE_EXPLORED(entity_wx, entity_wy, entity_wp);
         if(
             (
@@ -828,7 +829,7 @@ void Set_Entities_On_Map_Window(int16_t wx, int16_t wy, int16_t wp)
             (square_is_explored != ST_FALSE)
         )
         {
-            entity_wy = _CITIES[itr_cities].wy;
+            entity_wy = Town.wy;
             if(
                 (entity_wy >= wy)
                 &&
@@ -837,7 +838,7 @@ void Set_Entities_On_Map_Window(int16_t wx, int16_t wy, int16_t wp)
             {
                 city_in_view = ST_FALSE;
                 entity_my = (entity_wy - wy);
-                entity_wx = _CITIES[itr_cities].wx;
+                entity_wx = Town.wx;
                 if(
                     ( (entity_wx >= wx) && (entity_wx < wx + MAP_WIDTH) ) ||
                     ( (entity_wx + WORLD_WIDTH >= wx) && (entity_wx + WORLD_WIDTH < wx + MAP_WIDTH) )
@@ -850,9 +851,9 @@ void Set_Entities_On_Map_Window(int16_t wx, int16_t wy, int16_t wp)
                     entity_mx = (entity_wx - wx);
                     city_in_view = ST_TRUE;
                 }
-                if(city_in_view == ST_TRUE)
+                if((city_in_view == ST_TRUE) && (Town.city_idx != ST_UNDEFINED))
                 {
-                    SET_MAP_ENTITY(entity_mx, entity_my, (itr_cities + MAX_UNIT_COUNT));
+                    SET_MAP_ENTITY(entity_mx, entity_my, (Town.city_idx + MAX_UNIT_COUNT));
                 }
             }
         }
@@ -2566,12 +2567,11 @@ void Draw_Map_Cities(int16_t screen_x, int16_t screen_y, int16_t map_grid_width,
         Set_Window(0, 20, 239, 199);
     }
 
-    for(itr_cities = 0; itr_cities < _cities; itr_cities++)
+    for(const FTownOnMap & Town : Get_Towns_On_Map(wp))
     {
-        if(_CITIES[itr_cities].wp == wp)
         {
-            city_x = _CITIES[itr_cities].wx;
-            city_y = _CITIES[itr_cities].wy;
+            city_x = Town.wx;
+            city_y = Town.wy;
             // DELETEME  if(_square_explored[((wp * WORLD_SIZE) + (city_y * WORLD_WIDTH) + city_x)] != ST_FALSE)
             if(GET_SQUARE_EXPLORED(city_x, city_y, wp)!= ST_FALSE)
             {
@@ -2594,14 +2594,13 @@ void Draw_Map_Cities(int16_t screen_x, int16_t screen_y, int16_t map_grid_width,
                         {
                             if(city_x - 1 < map_grid_width)
                             {
-                                city_owner = _CITIES[itr_cities].owner_idx;
+                                city_owner = Town.owner_idx;
                                 screen_start_x = screen_x + (city_x * SQUARE_WIDTH) - CITY_PICTURE_OVERHANG;  // start 6 pixels early, to overdraw the City Picture
                                 screen_start_y = screen_y + (city_y * SQUARE_HEIGHT) - CITY_PICTURE_OVERHANG;  // start 6 pixels early, to overdraw the City Picture
 
                                 // if(city_owner != NEUTRAL_PLAYER_IDX)  /* Neutral Player */
                                 // {
                                 //     /* OGBUG  tests == bs_Replaced (0): bs_NotBuilt (0xFF) and bs_Built (1) both take the walled picture, so every city shows walls; should test == bs_Built */
-                                //     if(_CITIES[itr_cities].bldg_status[CITY_WALLS] == bs_Replaced)
                                 //     {
                                 //         city_pict_seg = IMG_OVL_NoWall_City;  // CITYNOWA
                                 //     }
@@ -2614,7 +2613,6 @@ void Draw_Map_Cities(int16_t screen_x, int16_t screen_y, int16_t map_grid_width,
                                 //     // {1,4}-1/4=0 {5,8}-1/4=1 {9,12}-1/4=2 {13,16}-1/4=3  {17,20}-1/4=4 {21,24}-1/4=5 {25}-1/4=6
                                 //     // NOTE: this would seems to indicate than an 'Outpost' is not even in the cities table
                                 //     // TODO: figure out where Outposts get drawn on the map
-                                //     city_size = (_CITIES[itr_cities].population - 1) / 4;  
                                 //     if(city_size > 4)
                                 //     {
                                 //         city_size = 4;
@@ -2629,7 +2627,6 @@ void Draw_Map_Cities(int16_t screen_x, int16_t screen_y, int16_t map_grid_width,
                                 // else
                                 // {
                                 //     /* OGBUG  tests == bs_Replaced (0): bs_NotBuilt (0xFF) and bs_Built (1) both take the walled picture, so every city shows walls; should test == bs_Built */
-                                //     if(_CITIES[itr_cities].bldg_status[CITY_WALLS] == bs_Replaced)
                                 //     {
                                 //         city_pict_seg = IMG_OVL_NoWall_City;  // CITYNOWA
                                 //     }
@@ -2637,7 +2634,6 @@ void Draw_Map_Cities(int16_t screen_x, int16_t screen_y, int16_t map_grid_width,
                                 //     {
                                 //         city_pict_seg = IMG_OVL_Walled_City;
                                 //     }
-                                //     city_size = (_CITIES[itr_cities].population - 1) / 4;
                                 //     if(city_size > 4)
                                 //     {
                                 //         city_size = 4;
@@ -2653,7 +2649,7 @@ void Draw_Map_Cities(int16_t screen_x, int16_t screen_y, int16_t map_grid_width,
                                 if(city_owner == NEUTRAL_PLAYER_IDX)
                                 {
                                     /* OGBUG  tests == bs_Replaced (0): bs_NotBuilt (0xFF) and bs_Built (1) both take the walled picture, so every city shows walls; should test == bs_Built */
-                                    if(_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::CityWalls)] == bs_Replaced)
+                                    if(Town.are_walls_replaced)
                                     {
                                         city_pict_seg = IMG_OVL_NoWall_City;  // CITYNOWA
                                     }
@@ -2661,7 +2657,7 @@ void Draw_Map_Cities(int16_t screen_x, int16_t screen_y, int16_t map_grid_width,
                                     {
                                         city_pict_seg = IMG_OVL_Walled_City;
                                     }
-                                    city_size = (_CITIES[itr_cities].population - 1) / CITY_PICTURE_POPULATION_STEP;
+                                    city_size = (Town.population - 1) / CITY_PICTURE_POPULATION_STEP;
                                     if(city_size > MAX_CITY_PICTURE_FRAME)
                                     {
                                         city_size = MAX_CITY_PICTURE_FRAME;
@@ -2676,7 +2672,7 @@ void Draw_Map_Cities(int16_t screen_x, int16_t screen_y, int16_t map_grid_width,
                                 else
                                 {
                                     /* OGBUG  tests == bs_Replaced (0): bs_NotBuilt (0xFF) and bs_Built (1) both take the walled picture, so every city shows walls; should test == bs_Built */
-                                    if(_CITIES[itr_cities].bldg_status[ToIndex(EBuilding::CityWalls)] == bs_Replaced)
+                                    if(Town.are_walls_replaced)
                                     {
                                         city_pict_seg = IMG_OVL_NoWall_City;  // CITYNOWA
                                     }
@@ -2689,7 +2685,7 @@ void Draw_Map_Cities(int16_t screen_x, int16_t screen_y, int16_t map_grid_width,
                                     // {1,4}-1/4=0 {5,8}-1/4=1 {9,12}-1/4=2 {13,16}-1/4=3  {17,20}-1/4=4 {21,24}-1/4=5 {25}-1/4=6
                                     // NOTE: this would seems to indicate than an 'Outpost' is not even in the cities table
                                     // TODO: figure out where Outposts get drawn on the map
-                                    city_size = (_CITIES[itr_cities].population - 1) / CITY_PICTURE_POPULATION_STEP;  
+                                    city_size = (Town.population - 1) / CITY_PICTURE_POPULATION_STEP;  
                                     if(city_size > MAX_CITY_PICTURE_FRAME)
                                     {
                                         city_size = MAX_CITY_PICTURE_FRAME;
@@ -3597,12 +3593,11 @@ void Create_Reduced_Map_Picture(int16_t minimap_start_x, int16_t minimap_start_y
     /*
         BEGIN: Loop Cities
     */
-    for(itr_cities = 0; itr_cities < _cities; itr_cities++)
+    for(const FTownOnMap & Town : Get_Towns_On_Map(wp))
     {
-        if(_CITIES[itr_cities].wp == wp)
         {
-            city_world_x = _CITIES[itr_cities].wx;
-            city_world_y = _CITIES[itr_cities].wy;
+            city_world_x = Town.wx;
+            city_world_y = Town.wy;
             if(GET_SQUARE_EXPLORED(city_world_x, city_world_y, wp) != ST_FALSE)
             {
                 city_minimap_x = city_world_x - minimap_start_x;
@@ -3619,7 +3614,7 @@ void Create_Reduced_Map_Picture(int16_t minimap_start_x, int16_t minimap_start_y
                         {
                             if(city_minimap_x < minimap_width)
                             {
-                                city_owner_idx = _CITIES[itr_cities].owner_idx;
+                                city_owner_idx = Town.owner_idx;
                                 if(city_owner_idx == NEUTRAL_PLAYER_IDX)
                                 {
                                     *(minimap_pict_data_ptr + ((city_minimap_x * minimap_height) + city_minimap_y)) = COL_MinimapNeutral;

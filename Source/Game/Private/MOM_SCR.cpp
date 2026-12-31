@@ -263,7 +263,7 @@ void Screen_Control(void)
                 Enable_Cancel();
 
                 Load_SAVE_GAM(8);
-                Load_Hotseat(8);
+                Load_People(8);
 
                 /* 300-series: snapshot every save-loaded array right after Load_SAVE_GAM
                  * (matches OG's gd_wzd_landmark_probe @ Load_SAVE_GAM on-return). Numbered

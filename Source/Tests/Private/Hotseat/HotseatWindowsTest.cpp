@@ -121,7 +121,7 @@ TEST(FHotseatWindows, NewGameForTwo)
     FOldGame::UseWindows([]
     {
         Load_SAVE_GAM(8);
-        Load_Hotseat(8);
+        Load_People(8);
         Loaded_Game_Update();
         const auto ShowMap = []
         {

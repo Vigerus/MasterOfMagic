@@ -33,6 +33,10 @@
 #include "CityScr.h"
 #include "WZD_o059.h"
 #include "Explore.h"
+#include "Hotseat.h"
+#include "KnownTowns.h"
+#include "LOADSAVE.h"
+#include "LoadScr.h"
 #include "City_ovr55.h"
 #include "MainScr_Maps.h"
 #include "MOM_SCR.h"
@@ -779,6 +783,59 @@ TEST(FTownWindows, EnemyTownOutOfSightTellsNothing)
     _CITIES[1].bldg_status[ToIndex(EBuilding::Granary)] = bs_Built;
     Enchant(1, ECityEnchantment::Famine, Person);
     EXPECT_EQ(Show(), Before);
+}
+
+
+// A person sees a town, leaves, and the town changes, is saved, loaded, and destroyed.
+TEST(FTownWindows, TownOutOfSightLooksAsItWasSeenLast)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(4711);
+    const int16_t wx = _CITIES[1].wx;
+    const int16_t wy = _CITIES[1].wy;
+    const int16_t wp = _CITIES[1].wp;
+    const auto IsOnMap = [&]
+    {
+        const std::vector<FTownOnMap> Towns = Get_Towns_On_Map(wp);
+        return std::ranges::any_of(Towns, [&](const FTownOnMap & Town) { return (Town.wx == wx) && (Town.wy == wy); });
+    };
+    EXPECT_FALSE(IsOnMap());
+    Set_Square_Explored_Flags_Range(wx, wy, wp, 1);
+    EXPECT_FALSE(IsOnMap());            // on explored land, but nobody has seen it
+
+    Set_Square_Scouted(wx, wy, wp);
+    Remember_Towns_In_Sight();
+    Update_Scouted_And_Contacted();     // his units are somewhere else
+    ASSERT_NE(Find_Remembered_Town(wx, wy, wp), nullptr);
+    EXPECT_TRUE(Find_Remembered_Town(wx, wy, wp)->Garrison.has_value());
+    const auto Show = []
+    {
+        _city_idx = 1;
+        return FOldGame::UseWindows([] { Enemy_City_Screen(); }, {Escape});
+    };
+    const std::string Before = Show();
+    const int Population = Find_Remembered_Town(wx, wy, wp)->Town.Population;
+    _CITIES[1].population = static_cast<int8_t>(Population + 3);
+    _CITIES[1].bldg_status[ToIndex(EBuilding::Granary)] = bs_Built;
+    Enchant(1, ECityEnchantment::Famine, Person);
+    EXPECT_EQ(Show(), Before);
+    EXPECT_EQ(_city_idx, 1);
+    EXPECT_EQ(_CITIES[1].population, Population + 3);
+
+    Save_SAVE_GAM(7);
+    Save_People(7);
+    Get_Town_Memory() = {};
+    Load_SAVE_GAM(7);
+    Load_People(7);
+    Loaded_Game_Update();
+    ASSERT_NE(Find_Remembered_Town(wx, wy, wp), nullptr);
+    EXPECT_EQ(Show(), Before);
+
+    Destroy_City(1);
+    EXPECT_TRUE(IsOnMap());
+    Set_Square_Scouted(wx, wy, wp);
+    Remember_Towns_In_Sight();
+    EXPECT_FALSE(IsOnMap());
 }
 
 

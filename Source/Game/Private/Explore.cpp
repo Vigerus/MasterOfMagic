@@ -15,6 +15,7 @@
 #include "UnitMove.h"
 
 #include "Explore.h"
+#include "KnownTowns.h"
 
 static std::bitset<static_cast<size_t>(NUM_PLANES * WORLD_SIZE)> squares_seen_this_turn;
 
@@ -460,6 +461,7 @@ void Update_Scouted_And_Contacted(void)
 
     }
 
+    Remember_Towns_In_Sight();
 }
 
 // WZD o092p06

@@ -755,6 +755,20 @@ void OldGameBridge::UpdateTown(int Slot)
 }
 
 
+const FTown & OldGameBridge::GetTown(int Slot)
+{
+    return *Module().Find(GetTownId(Slot));
+}
+
+
+int16_t OldGameBridge::ShowTown(const FTown & Town)
+{
+    assert(_cities < MAX_CITY_COUNT);
+    WriteTown(Town, _cities);
+    return _cities;
+}
+
+
 int16_t OldGameBridge::CountRebels(int Slot)
 {
     const int Rebels = Ask(Slot, &ITowns::GetRebels);

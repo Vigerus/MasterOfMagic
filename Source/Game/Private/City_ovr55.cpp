@@ -54,6 +54,7 @@
 #include "stu_compat.h"
 
 #include "City_ovr55.h"
+#include "KnownTowns.h"
 #include "OldGameBridge.h"
 #include "OldGameTowns.h"
 #include "OldGameWizards.h"
@@ -179,9 +180,104 @@ int16_t x_start;
     WIZARDS.EXE  ovr055
 */
 
+static void Draw_Population_Row(int16_t city_idx, int16_t min_farmer_count, int16_t rebel_count, int16_t xstart, int16_t ystart)
+{
+    int16_t did_min_farmers = 0;
+    int16_t icon_space = 0;
+    int16_t farmer_count = 0;
+    int16_t itr_townsfolk = 0;
+    int16_t xadd = 0;
+
+    farmer_count = _CITIES[city_idx].farmer_count;
+
+    icon_space = 9;
+
+    if(_CITIES[city_idx].population > 19)
+    {
+        icon_space = 8;
+    }
+
+    xadd = 0;
+
+    did_min_farmers = ST_FALSE;
+
+    if(_CITIES[city_idx].population == 1)
+    {
+        did_min_farmers = ST_TRUE;
+    }
+
+    for(itr_townsfolk = 0; itr_townsfolk < farmer_count; itr_townsfolk++)
+    {
+        if((itr_townsfolk == min_farmer_count) && (did_min_farmers == ST_FALSE))
+        {
+            xadd += 4;
+            did_min_farmers = ST_TRUE;
+        }
+        Draw((xstart + xadd), ystart, city_farmer_icon_seg[_CITIES[city_idx].race]);
+        xadd += icon_space;
+    }
+
+    if(did_min_farmers == ST_FALSE)
+    {
+        xadd += 4;
+    }
+
+    for(itr_townsfolk = 0; itr_townsfolk < (_CITIES[city_idx].population - farmer_count - rebel_count); itr_townsfolk++)
+    {
+        Draw((xstart + xadd), ystart, city_worker_icon_seg[_CITIES[city_idx].race]);
+        xadd += icon_space;
+    }
+
+    xadd += 4;
+
+    for(itr_townsfolk = 0; itr_townsfolk < rebel_count; itr_townsfolk++)
+    {
+        Draw((xstart + xadd), (ystart - 2), city_rebel_icon_seg[_CITIES[city_idx].race]);
+        xadd += icon_space;
+    }
+
+}
+
+
+// The window shows this instead of the town as it is. None: the town is in sight.
+static const FSeenTown * shown_seen_town = nullptr;
+
+
 static bool Is_City_In_Sight()
 {
     return Check_Square_Scouted(_CITIES[_city_idx].wx, _CITIES[_city_idx].wy, _CITIES[_city_idx].wp) == ST_TRUE;
+}
+
+
+static void Draw_Seen_Garrison(int16_t xstart, int16_t ystart)
+{
+    const int16_t owner_idx = _CITIES[_city_idx].owner_idx;
+    const int banner_idx = (owner_idx == NEUTRAL_PLAYER_IDX) ? NEUTRAL_PLAYER_BANNER_COLOR_IDX : _players[owner_idx].banner_id;
+    int16_t itr = 0;
+    for(const EUnitType unit_type : *shown_seen_town->Garrison)
+    {
+        const SAMB_ptr pict_seg = _unit_type_table[static_cast<size_t>(unit_type)].pict_seg;
+        Set_Animation_Frame(pict_seg, 1);
+        Draw_Picture_To_Bitmap(pict_seg, UnitDraw_WorkArea);
+        for(int16_t itr_color = 0; itr_color < NUM_BANNER_REMAP_COLORS; itr_color++)
+        {
+            Replace_Color(UnitDraw_WorkArea, static_cast<uint8_t>(BANNER_REMAP_COLOR_BASE + itr_color), COL_Banners[(banner_idx * NUM_BANNER_REMAP_COLORS) + itr_color]);
+        }
+        Draw_Picture(static_cast<int16_t>(xstart + ((itr % 6) * 22) + 1), static_cast<int16_t>(ystart + ((itr / 6) * 20) + 1), UnitDraw_WorkArea);
+        itr++;
+    }
+}
+
+
+void Seen_Town_Screen(const FSeenTown & seen_town)
+{
+    const FSeenTown copy = seen_town;
+    const int16_t previous_city_idx = _city_idx;
+    shown_seen_town = &copy;
+    _city_idx = OldGameBridge::ShowTown(copy.Town);
+    Enemy_City_Screen();
+    _city_idx = previous_city_idx;
+    shown_seen_town = nullptr;
 }
 
 
@@ -197,6 +293,15 @@ void Enemy_City_Screen(void)
     int16_t itr_troops = 0;  // _SI_
     int16_t itr = 0;  // _SI_
     int16_t input_field_idx = 0;  // _DI_
+
+    if((shown_seen_town == nullptr) && !Is_City_In_Sight())
+    {
+        if(const FSeenTown * const remembered_town = Find_Remembered_Town(_CITIES[_city_idx].wx, _CITIES[_city_idx].wy, _CITIES[_city_idx].wp))
+        {
+            Seen_Town_Screen(*remembered_town);
+            return;
+        }
+    }
 
     Clear_Fields();
 
@@ -240,13 +345,19 @@ void Enemy_City_Screen(void)
     _enemy_city_seg = LBX_Reload(reload_lbx_file__ovr055, 26, _screen_seg);
 
     Do_Build_City_Enchantment_List();
-    if(!Is_City_In_Sight())
+    if(shown_seen_town != nullptr)
+    {
+        m_troop_count = 0;
+    }
+    else if(!Is_City_In_Sight())
     {
         m_troop_count = 0;
         city_enchantment_list_count = 0;
     }
-
-    OldGameBridge::UpdateTown(_city_idx);
+    else
+    {
+        OldGameBridge::UpdateTown(_city_idx);
+    }
 
     city_screen_scanned_field = ST_UNDEFINED;
 
@@ -500,7 +611,14 @@ void Enemy_City_Screen_Draw(void)
     Print((x_start + 6), (y_start + 19), *_race_type_table[_CITIES[_city_idx].race].name);
     Print((x_start + 6), 43, str_Units__ovr055);  // "Units"
 
-    if(Is_City_In_Sight())
+    if(shown_seen_town != nullptr)
+    {
+        char seen_text[40] = { 0 };
+        snprintf(seen_text, sizeof(seen_text), "Seen in turn %d", shown_seen_town->Turn);
+        Print_Right((x_start + 204), (y_start + 19), seen_text);
+        Draw_Population_Row(_city_idx, static_cast<int16_t>(shown_seen_town->MinimumFarmers), static_cast<int16_t>(shown_seen_town->Rebels), (x_start + 4), (y_start + 27));
+    }
+    else if(Is_City_In_Sight())
     {
         City_Screen_Draw_Population_Row(_city_idx, (x_start + 4), (y_start + 27));
     }
@@ -513,7 +631,11 @@ void Enemy_City_Screen_Draw(void)
 
     Set_Font_Spacing_Width(1);
 
-    if(Is_City_In_Sight())
+    if((shown_seen_town != nullptr) && shown_seen_town->Garrison.has_value())
+    {
+        Draw_Seen_Garrison((x_start + 5), (y_start + 52));
+    }
+    else if((shown_seen_town == nullptr) && Is_City_In_Sight())
     {
         for(itr = 0; itr < m_troop_count; itr++)
         {
@@ -541,7 +663,7 @@ void Enemy_City_Screen_Draw(void)
         Print((x_start + 54), (y_start + 64), str_NoReport);  // "No Report"
     }
 
-    if(!Is_City_In_Sight())
+    if((shown_seen_town == nullptr) && !Is_City_In_Sight())
     {
         Print((x_start + 150), (y_start + 64), str_NoReport);
         Fill((x_start + 4), (y_start + 101), (x_start + 208), (y_start + 196), ST_BLACK);
@@ -1890,12 +2012,7 @@ void City_Add_Fields_City_Enchantments(int16_t xstart, int16_t ystart)
 void City_Screen_Draw_Population_Row(int16_t city_idx, int16_t xstart, int16_t ystart)
 {
     int16_t rebel_count = 0;
-    int16_t did_min_farmers = 0;
-    int16_t icon_space = 0;
     int16_t min_farmer_count = 0;
-    int16_t farmer_count = 0;
-    int16_t itr_townsfolk = 0;
-    int16_t xadd = 0;  // _DI_
 
     min_farmer_count = OldGameBridge::CountMinimumFarmers(city_idx);
 
@@ -1915,54 +2032,7 @@ void City_Screen_Draw_Population_Row(int16_t city_idx, int16_t xstart, int16_t y
 
     }
 
-    farmer_count = _CITIES[city_idx].farmer_count;
-
-    icon_space = 9;
-
-    if(_CITIES[city_idx].population > 19)
-    {
-        icon_space = 8;
-    }
-
-    xadd = 0;
-
-    did_min_farmers = ST_FALSE;
-
-    if(_CITIES[city_idx].population == 1)
-    {
-        did_min_farmers = ST_TRUE;
-    }
-
-    for(itr_townsfolk = 0; itr_townsfolk < farmer_count; itr_townsfolk++)
-    {
-        if((itr_townsfolk == min_farmer_count) && (did_min_farmers == ST_FALSE))
-        {
-            xadd += 4;
-            did_min_farmers = ST_TRUE;
-        }
-        Draw((xstart + xadd), ystart, city_farmer_icon_seg[_CITIES[city_idx].race]);
-        xadd += icon_space;
-    }
-
-    if(did_min_farmers == ST_FALSE)
-    {
-        xadd += 4;
-    }
-
-    for(itr_townsfolk = 0; itr_townsfolk < (_CITIES[city_idx].population - farmer_count - rebel_count); itr_townsfolk++)
-    {
-        Draw((xstart + xadd), ystart, city_worker_icon_seg[_CITIES[city_idx].race]);
-        xadd += icon_space;
-    }
-
-    xadd += 4;
-
-    for(itr_townsfolk = 0; itr_townsfolk < rebel_count; itr_townsfolk++)
-    {
-        Draw((xstart + xadd), (ystart - 2), city_rebel_icon_seg[_CITIES[city_idx].race]);
-        xadd += icon_space;
-    }
-
+    Draw_Population_Row(city_idx, min_farmer_count, rebel_count, xstart, ystart);
 }
 
 
