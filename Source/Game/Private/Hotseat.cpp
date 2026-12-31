@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -21,6 +22,9 @@
 #include "Archive.h"
 #include "STU_LOG.h"
 #include "TownMemory.h"
+#include "UnitMemory.h"
+#include "OldGameBridge.h"
+#include "OldGameBridgeHelpers.h"
 #include "VideoPages.h"
 
 #include "Combat.h"
@@ -29,7 +33,7 @@
 #include "MOX_SET.h"
 #include "REPORT.h"
 #include "Explore.h"
-#include "KnownTowns.h"
+#include "KnownWorld.h"
 #include "LOADER.h"
 #include "MainScr.h"
 #include "MainScr_Maps.h"
@@ -78,7 +82,10 @@ struct FSeat
     int16_t MapPlane = 0;
     int16_t ActiveX = 0;
     int16_t ActiveY = 0;
-    UTownMemory Towns;                  // always up to date, also for the one at the screen
+    // Always up to date, also for the one at the screen
+    UTownMemory Towns;
+    UUnitMemory Units;
+    bool bHasMemory = true;             // not after loading an older save
 
     void Serialize(FArchive & Archive)
     {
@@ -90,11 +97,27 @@ struct FSeat
             Archive << Hero.experience_points;
         }
         Archive << GrandVizier << MapX << MapY << MapPlane << ActiveX << ActiveY << Towns;
+        if(Archive.Version() >= 2)
+        {
+            Archive << Units << bHasMemory;
+        }
     }
 };
 
 // Only those who are not at the screen are up to date.
 std::array<FSeat, NUM_PLAYERS> Seats;
+
+// In a save, and until the modules have taken over the game, FSeenUnit::Id is the slot of the unit + 1.
+bool are_unit_ids_slots = false;
+
+
+void Change_Unit_Ids(std::array<FSeat, NUM_PLAYERS> & People, const std::function<FUnitId(FUnitId)> & GetNewId)
+{
+    for(FSeat & Seat : People)
+    {
+        Seat.Units.ChangeIds(GetNewId);
+    }
+}
 
 
 void Swap(FTurnMessages & Messages)
@@ -318,6 +341,7 @@ FSeatGuard::~FSeatGuard()
 
 void Start_Hotseat(int16_t person_count)
 {
+    are_unit_ids_slots = false;
     _person_count = person_count;
     for(FSeat & Seat : Seats)
     {
@@ -325,6 +349,8 @@ void Start_Hotseat(int16_t person_count)
         Seat.Notices.clear();
         Seat.bGetsReport = false;
         Seat.Towns = {};
+        Seat.Units = {};
+        Seat.bHasMemory = true;
     }
     for(int16_t player_idx = 1; player_idx < person_count; player_idx++)
     {
@@ -369,7 +395,7 @@ void Tell_Person(const std::string & text)
 
 bool Pass_Seat_To_Next_Person()
 {
-    Remember_Towns_In_Sight();
+    Remember_What_Is_In_Sight();
     if((_person_count > 1) && (_players[_person_at_screen].researching_spell_idx <= ToIndex(ESpell::None)))
     {
         Check_Spell_Research(_person_at_screen);        // chooses the first spell
@@ -457,15 +483,26 @@ UTownMemory & Get_Town_Memory()
 }
 
 
+UUnitMemory & Get_Unit_Memory()
+{
+    return Seats[static_cast<size_t>(_person_at_screen)].Units;
+}
+
+
 void Save_People(int16_t save_gam_idx)
 {
+    std::array<FSeat, NUM_PLAYERS> SavedSeats = Seats;
+    if(!are_unit_ids_slots)
+    {
+        Change_Unit_Ids(SavedSeats, [](FUnitId Unit) { return FUnitId(OldGameBridge::ToUnitSlot(Unit) + 1); });
+    }
     FArchive Archive;
-    Archive.Block("People", 1, [&]
+    Archive.Block("People", 2, [&]
     {
         Archive << _person_count << _person_at_screen;
         for(int player_idx = 0; player_idx < _person_count; player_idx++)
         {
-            Archive << Seats[static_cast<size_t>(player_idx)];
+            Archive << SavedSeats[static_cast<size_t>(player_idx)];
         }
     });
     FILE * file = STU_GRAF_Open_User(GetSaveName(save_gam_idx).c_str(), "ab");
@@ -490,18 +527,14 @@ void Load_People(int16_t save_gam_idx)
     if(Data.empty())
     {
         Load_Old_Hotseat(save_gam_idx);
-        for(int16_t player_idx = 0; player_idx < _person_count; player_idx++)
-        {
-            const FSeatGuard Seat(player_idx);
-            Remember_Explored_Towns();
-        }
+        std::ranges::for_each(Seats, [](FSeat & Seat) { Seat.bHasMemory = false; });
         return;
     }
     FArchive Archive(std::move(Data));
     int16_t person_count = 1;
     int16_t person_at_screen = 0;
     std::array<FSeat, NUM_PLAYERS> LoadedSeats;
-    Archive.Block("People", 1, [&]
+    Archive.Block("People", 2, [&]
     {
         Archive << person_count << person_at_screen;
         Archive.Require((person_count >= 1) && (person_count <= _num_players) && (person_at_screen >= 0) && (person_at_screen < person_count));
@@ -513,11 +546,33 @@ void Load_People(int16_t save_gam_idx)
     if(Archive.HasError())
     {
         LOG_ERROR(LOG_CAT_LOADSAVE, "The people in %s are damaged", GetSaveName(save_gam_idx).c_str());
-        Remember_Explored_Towns();
+        Seats[0].bHasMemory = false;
         return;
     }
     Seats = std::move(LoadedSeats);
+    are_unit_ids_slots = true;
     _person_count = person_count;
     _person_at_screen = person_at_screen;       // the save game has the globals of this one
     _current_player_idx = person_at_screen;
+}
+
+
+void Connect_Loaded_People()
+{
+    if(std::exchange(are_unit_ids_slots, false))
+    {
+        Change_Unit_Ids(Seats, [](FUnitId Slot)
+        {
+            const int unit_idx = static_cast<int>(Slot.GetValue()) - 1;
+            return (unit_idx < _units) ? OldGameBridge::ToUnitId(unit_idx) : FUnitId();
+        });
+    }
+    for(int16_t player_idx = 0; player_idx < _person_count; player_idx++)
+    {
+        if(!std::exchange(Seats[static_cast<size_t>(player_idx)].bHasMemory, true))
+        {
+            const FSeatGuard Seat(player_idx);
+            Remember_Explored_Towns();
+        }
+    }
 }

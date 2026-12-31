@@ -46,7 +46,7 @@
 #include "COMBINIT.h"
 #include "EVENTS.h"
 #include "Explore.h"
-#include "KnownTowns.h"
+#include "KnownWorld.h"
 #include "HIRE.h"
 #include "ItemMake.h"
 #include "Items.h"
@@ -390,9 +390,9 @@ void Next_Turn_Proc(void)
 
 
     Forget_Squares_Seen_Before();       // the others move now
-    Remember_Towns_In_Sight();
+    Remember_What_Is_In_Sight();
     Next_Turn_Calc();
-    Remember_Towns_In_Sight();
+    Remember_What_Is_In_Sight();
     Forget_Squares_Seen_Before();
 
 

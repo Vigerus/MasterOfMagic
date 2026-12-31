@@ -9,6 +9,10 @@
 #include "CityList.h"
 #include "CityScr.h"
 #include "Explore.h"
+#include "Hotseat.h"
+#include "KnownWorld.h"
+#include "LOADSAVE.h"
+#include "LoadScr.h"
 #include "MagicScr.h"
 #include "MainScr.h"
 #include "MainScr_Maps.h"
@@ -108,4 +112,72 @@ TEST(FScreens, UnitSeenThisTurnStaysOnTheMap)
     EXPECT_TRUE(IsOnMap());
     Forget_Squares_Seen_Before();       // the next turn
     EXPECT_FALSE(IsOnMap());
+}
+
+
+TEST(FScreens, UnitSeenEarlierStaysWhereItWasSeenLast)
+{
+    SKIP_WITHOUT_OLD_GAME();
+
+    FOldGame::StartNewWorld(12345);
+    const s_FORTRESS & Fortress = _FORTRESSES[0];
+    Set_Square_Explored_Flags_Range(Fortress.wx, Fortress.wy, Fortress.wp, 5);
+    Update_Scouted_And_Contacted();
+    int Other = 0;
+    while(_UNITS[Other].owner_idx != 1)
+    {
+        Other++;
+    }
+    const auto MoveTo = [&](int DistanceX, int DistanceY)
+    {
+        _UNITS[Other].wx = static_cast<int8_t>(Fortress.wx + DistanceX);
+        _UNITS[Other].wy = static_cast<int8_t>(Fortress.wy + DistanceY);
+        _UNITS[Other].wp = static_cast<int8_t>(Fortress.wp);
+    };
+    const auto IsDrawnAt = [&](int DistanceX, int DistanceY)
+    {
+        constexpr uint8_t Color = 20;
+        Set_Page_Off();
+        Fill(SCREEN_XMIN, SCREEN_YMIN, SCREEN_XMAX, SCREEN_YMAX, Color);
+        Draw_Seen_Units(MAP_SCREEN_X, MAP_SCREEN_Y, MAP_WIDTH, MAP_HEIGHT, static_cast<int16_t>(Fortress.wx - (MAP_WIDTH / 2)),
+            static_cast<int16_t>(Fortress.wy - (MAP_HEIGHT / 2)), Fortress.wp);
+        const int X = MAP_SCREEN_X + ((MAP_WIDTH / 2) + DistanceX) * SQUARE_WIDTH + 2;
+        const int Y = MAP_SCREEN_Y + ((MAP_HEIGHT / 2) + DistanceY) * SQUARE_HEIGHT + 2;
+        return current_video_page[(Y * SCREEN_WIDTH) + X] != Color;
+    };
+
+    // Seen at 4, then nobody looks there any more, and the unit moves on.
+    MoveTo(4, 0);
+    Set_Square_Scouted(static_cast<int16_t>(Fortress.wx + 4), Fortress.wy, Fortress.wp);
+    Remember_What_Is_In_Sight();
+    Update_Scouted_And_Contacted();
+    Forget_Squares_Seen_Before();
+    MoveTo(0, 4);
+    Update_Scouted_And_Contacted();
+    EXPECT_TRUE(IsDrawnAt(4, 0));
+    EXPECT_FALSE(IsDrawnAt(0, 4));
+
+    Save_SAVE_GAM(7);
+    Save_People(7);
+    Load_SAVE_GAM(7);
+    Load_People(7);
+    Loaded_Game_Update();
+    Forget_Squares_Seen_Before();
+    EXPECT_TRUE(IsDrawnAt(4, 0));
+
+    // Seen somewhere else: recognized, also after loading.
+    Set_Square_Scouted(Fortress.wx, static_cast<int16_t>(Fortress.wy + 4), Fortress.wp);
+    Remember_What_Is_In_Sight();
+    Update_Scouted_And_Contacted();
+    Forget_Squares_Seen_Before();
+    EXPECT_FALSE(IsDrawnAt(4, 0));
+    EXPECT_TRUE(IsDrawnAt(0, 4));
+
+    // Somebody looks, and it is gone.
+    MoveTo(4, 0);
+    Set_Square_Scouted(Fortress.wx, static_cast<int16_t>(Fortress.wy + 4), Fortress.wp);
+    Remember_What_Is_In_Sight();
+    Update_Scouted_And_Contacted();
+    Forget_Squares_Seen_Before();
+    EXPECT_FALSE(IsDrawnAt(0, 4));
 }

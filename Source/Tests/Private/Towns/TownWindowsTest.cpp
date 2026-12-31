@@ -34,7 +34,7 @@
 #include "WZD_o059.h"
 #include "Explore.h"
 #include "Hotseat.h"
-#include "KnownTowns.h"
+#include "KnownWorld.h"
 #include "LOADSAVE.h"
 #include "LoadScr.h"
 #include "City_ovr55.h"
@@ -804,7 +804,7 @@ TEST(FTownWindows, TownOutOfSightLooksAsItWasSeenLast)
     EXPECT_FALSE(IsOnMap());            // on explored land, but nobody has seen it
 
     Set_Square_Scouted(wx, wy, wp);
-    Remember_Towns_In_Sight();
+    Remember_What_Is_In_Sight();
     Update_Scouted_And_Contacted();     // his units are somewhere else
     ASSERT_NE(Find_Remembered_Town(wx, wy, wp), nullptr);
     EXPECT_TRUE(Find_Remembered_Town(wx, wy, wp)->Garrison.has_value());
@@ -834,8 +834,26 @@ TEST(FTownWindows, TownOutOfSightLooksAsItWasSeenLast)
     Destroy_City(1);
     EXPECT_TRUE(IsOnMap());
     Set_Square_Scouted(wx, wy, wp);
-    Remember_Towns_In_Sight();
+    Remember_What_Is_In_Sight();
     EXPECT_FALSE(IsOnMap());
+}
+
+
+// A save game from before the memory
+TEST(FTownWindows, SaveWithoutMemoryRemembersExploredTowns)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(4711);
+    Set_Square_Explored_Flags_Range(_CITIES[1].wx, _CITIES[1].wy, _CITIES[1].wp, 1);
+    Save_SAVE_GAM(6);
+    FOldGame::StartNewWorld(99);
+    Load_SAVE_GAM(6);
+    Load_People(6);
+    Loaded_Game_Update();
+    const FSeenTown * Seen = Find_Remembered_Town(_CITIES[1].wx, _CITIES[1].wy, _CITIES[1].wp);
+    ASSERT_NE(Seen, nullptr);
+    EXPECT_EQ(Seen->Town.Name, _CITIES[1].name.AsOldText());
+    EXPECT_FALSE(Seen->Garrison.has_value());
 }
 
 

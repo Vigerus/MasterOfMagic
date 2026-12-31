@@ -10,6 +10,7 @@
 #include <string>
 
 class UTownMemory;
+class UUnitMemory;
 
 // All take their first turn. The world must be there.
 void Start_Hotseat(int16_t person_count);
@@ -45,9 +46,12 @@ void Hand_Over_Popup(int16_t player_idx);
 
 // The person at the screen
 UTownMemory & Get_Town_Memory();
+UUnitMemory & Get_Unit_Memory();
 
 // What the save game has no room for, behind its end: the people, and what each one knows. After Save_SAVE_GAM() and Load_SAVE_GAM().
 void Save_People(int16_t save_gam_idx);
 void Load_People(int16_t save_gam_idx);
+// After the modules have taken over the loaded game
+void Connect_Loaded_People();
 
 #endif // GAME_HOTSEAT_H

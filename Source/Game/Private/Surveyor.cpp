@@ -4,6 +4,9 @@
 
 */
 
+#include <algorithm>
+#include <vector>
+
 #include "Allocate.h"
 #include "FLIC_Draw.h"
 #include "Fields.h"
@@ -33,6 +36,7 @@
 #include "stu_compat.h"
 
 #include "Surveyor.h"
+#include "KnownWorld.h"
 
 
 
@@ -960,13 +964,16 @@ void Surveyor_IDK_Print_Terrain_And_Effect(int16_t IDK_type, int16_t IDK_IDK)
 
         IDK_IDK -= 300;
 
-        stu_strcpy(GUI_String_1, _city_size_names[_CITIES[IDK_IDK].size]);
+        const std::vector<FTownOnMap> Towns = Get_Towns_On_Map(_map_plane);
+        const FTownOnMap & Town = Towns[static_cast<size_t>(IDK_IDK)];
+
+        stu_strcpy(GUI_String_1, _city_size_names[Town.size]);
 
         stu_strcat(GUI_String_1, aOf_0);
 
         Print_Centered(280, 114, GUI_String_1);
 
-        String_Copy_Far(GUI_String_1, _CITIES[IDK_IDK].name.AsOldText());
+        stu_strcpy(GUI_String_1, Town.name.c_str());
 
         Print_Centered(280, 121, GUI_String_1);
 
@@ -1203,32 +1210,13 @@ int16_t Surveyor_Nodes(int16_t wx, int16_t wy, int16_t wp)
 // drake178: sub_7B6EA()
 /*
     IDK/IDGI
-        returns (300 + itr_cities)
+        returns (300 + the index in Get_Towns_On_Map(wp))
 */
 int16_t Surveyor_Cities(int16_t wx, int16_t wy, int16_t wp)
 {
-    int16_t itr_cities = 0;  // _CX_
-    int16_t return_value = 0;  // _SI_
-
-    return_value = ST_FALSE;
-
-    for(itr_cities = 0; ((itr_cities < _cities) && (return_value == ST_FALSE)); itr_cities++)
-    {
-
-        if(
-            (_CITIES[itr_cities].wp == wp)
-            &&
-            (_CITIES[itr_cities].wy == wy)
-            &&
-            (_CITIES[itr_cities].wx == wx)
-        )
-        {
-            return_value = (300 + itr_cities);
-        }
-
-    }
-
-    return return_value;
+    const std::vector<FTownOnMap> Towns = Get_Towns_On_Map(wp);
+    const auto Town = std::ranges::find_if(Towns, [&](const FTownOnMap & Other) { return (Other.wx == wx) && (Other.wy == wy); });
+    return (Town != Towns.end()) ? static_cast<int16_t>(300 + (Town - Towns.begin())) : int16_t{ST_FALSE};
 }
 
 

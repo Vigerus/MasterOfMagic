@@ -1,6 +1,8 @@
-#include "KnownTowns.h"
+#include "KnownWorld.h"
 
+#include <algorithm>
 #include <array>
+#include <functional>
 #include <utility>
 
 #include "MOM_DAT.h"
@@ -8,7 +10,11 @@
 
 #include "Explore.h"
 #include "Hotseat.h"
+#include "FLIC_Draw.h"
+#include "MainScr.h"
 #include "MainScr_Maps.h"
+#include "OldGameBridgeHelpers.h"
+#include "UnitMemory.h"
 #include "OldGameBridge.h"
 #include "OldGameTowns.h"
 #include "UNITTYPE.h"
@@ -70,10 +76,48 @@ std::vector<EUnitType> Get_Garrison(int16_t city_idx)
     return Garrison;
 }
 
+
+void Remember_Units_In_Sight()
+{
+    UUnitMemory & Memory = Get_Unit_Memory();
+    std::vector<FMapPosition> Visible;
+    for(const FSeenUnit & Seen : Memory.GetUnits())
+    {
+        if(Is_In_Sight(Seen.Position))
+        {
+            Visible.push_back(Seen.Position);
+        }
+    }
+    for(const FMapPosition & Position : Visible)
+    {
+        Memory.ForgetAt(Position);
+    }
+
+    std::vector<int16_t> Units;
+    for(int16_t unit_idx = 0; unit_idx < _units; unit_idx++)
+    {
+        const s_UNIT & Unit = _UNITS[unit_idx];
+        // Those in a town are its garrison.
+        if((Unit.owner_idx != ST_UNDEFINED) && (Unit.owner_idx != HUMAN_PLAYER_IDX) && (Unit.wp >= 0) && (Unit.wp < NUM_PLANES)
+            && (Check_Square_Scouted(Unit.wx, Unit.wy, Unit.wp) == ST_TRUE) && (Unit_Has_Invisibility(unit_idx) != ST_TRUE)
+            && (Find_City(GetPosition(Unit.wx, Unit.wy, Unit.wp)) == ST_UNDEFINED))
+        {
+            Units.push_back(unit_idx);
+        }
+    }
+    std::ranges::stable_sort(Units, std::greater(), [](int16_t unit_idx) { return static_cast<int>(_UNITS[unit_idx].Draw_Priority); });
+    for(const int16_t unit_idx : Units)
+    {
+        const s_UNIT & Unit = _UNITS[unit_idx];
+        Memory.Remember({OldGameBridge::ToUnitId(unit_idx), static_cast<EUnitType>(static_cast<uint8_t>(Unit.type)), OldGameBridge::ToWizardId(Unit.owner_idx),
+            GetPosition(Unit.wx, Unit.wy, Unit.wp), _turn});
+    }
+}
+
 } // namespace
 
 
-void Remember_Towns_In_Sight()
+void Remember_What_Is_In_Sight()
 {
     UTownMemory & Memory = Get_Town_Memory();
     std::vector<FMapPosition> Gone;
@@ -98,6 +142,7 @@ void Remember_Towns_In_Sight()
             Memory.Remember(Seen);
         }
     }
+    Remember_Units_In_Sight();
 }
 
 
@@ -129,7 +174,7 @@ std::vector<FTownOnMap> Get_Towns_On_Map(int16_t wp)
         if((City.wp == wp) && ((City.owner_idx == HUMAN_PLAYER_IDX) || (Check_Square_Scouted(City.wx, City.wy, wp) == ST_TRUE))
             && (Check_Square_Explored(City.wx, City.wy, wp) == ST_TRUE))
         {
-            Towns.push_back({City.wx, City.wy, City.owner_idx, City.population, City.bldg_status[ToIndex(EBuilding::CityWalls)] == bs_Replaced, city_idx});
+            Towns.push_back({City.wx, City.wy, City.owner_idx, City.population, City.size, City.name.AsOldText(), City.bldg_status[ToIndex(EBuilding::CityWalls)] == bs_Replaced, city_idx});
         }
     }
     for(const FSeenTown & Seen : Get_Town_Memory().GetTowns())
@@ -143,8 +188,33 @@ std::vector<FTownOnMap> Get_Towns_On_Map(int16_t wp)
                 continue;
             }
             Towns.push_back({static_cast<int16_t>(Position.Square.X), static_cast<int16_t>(Position.Square.Y), static_cast<int16_t>(OldGameBridge::ToPlayerIndex(Seen.Town.Owner)),
-                static_cast<int16_t>(Seen.Town.Population), Seen.Town.Buildings[static_cast<size_t>(ToIndex(EBuilding::CityWalls))] == EBuildingState::Replaced, city_idx});
+                static_cast<int16_t>(Seen.Town.Population), static_cast<int16_t>(Seen.Town.Size), Seen.Town.Name, Seen.Town.Buildings[static_cast<size_t>(ToIndex(EBuilding::CityWalls))] == EBuildingState::Replaced, city_idx});
         }
     }
     return Towns;
+}
+
+
+void Draw_Seen_Units(int16_t screen_x, int16_t screen_y, int16_t map_grid_width, int16_t map_grid_height, int16_t world_grid_x, int16_t world_grid_y, int16_t wp)
+{
+    std::vector<FMapPosition> Drawn;
+    for(const FSeenUnit & Seen : Get_Unit_Memory().GetUnits())
+    {
+        const int wx = Seen.Position.Square.X;
+        const int wy = Seen.Position.Square.Y;
+        const int column = (wx - world_grid_x + WORLD_WIDTH) % WORLD_WIDTH;
+        const int row = wy - world_grid_y;
+        if((static_cast<int>(Seen.Position.Plane) != wp) || (column >= map_grid_width) || (row < 0) || (row >= map_grid_height)
+            || (std::ranges::find(Drawn, Seen.Position) != Drawn.end())
+            || Was_Square_Seen_This_Turn(static_cast<int16_t>(wx), static_cast<int16_t>(wy), wp))      // what is there now is drawn already
+        {
+            continue;
+        }
+        Drawn.push_back(Seen.Position);
+        const int16_t owner_idx = static_cast<int16_t>(OldGameBridge::ToPlayerIndex(Seen.Owner));
+        const int16_t x = static_cast<int16_t>(screen_x + (column * SQUARE_WIDTH));
+        const int16_t y = static_cast<int16_t>(screen_y + (row * SQUARE_HEIGHT));
+        Draw(x, y, _unit_colored_backgrounds_seg[(owner_idx == NEUTRAL_PLAYER_IDX) ? BNR_Brown : _players[owner_idx].banner_id]);
+        Draw_Unit_Type_Figure(x, y, Seen.Type, owner_idx);
+    }
 }

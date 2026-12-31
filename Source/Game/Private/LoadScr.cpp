@@ -804,6 +804,7 @@ void Loaded_Game_Update(void)
     TRACE_ENTER();
 
     OldGameBridge::TakeOverGame();
+    Connect_Loaded_People();
 
     /* seg001 */ destroy_combat_city = ST_FALSE;
 

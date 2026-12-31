@@ -54,7 +54,7 @@
 #include "stu_compat.h"
 
 #include "City_ovr55.h"
-#include "KnownTowns.h"
+#include "KnownWorld.h"
 #include "OldGameBridge.h"
 #include "OldGameTowns.h"
 #include "OldGameWizards.h"
@@ -251,19 +251,10 @@ static bool Is_City_In_Sight()
 
 static void Draw_Seen_Garrison(int16_t xstart, int16_t ystart)
 {
-    const int16_t owner_idx = _CITIES[_city_idx].owner_idx;
-    const int banner_idx = (owner_idx == NEUTRAL_PLAYER_IDX) ? NEUTRAL_PLAYER_BANNER_COLOR_IDX : _players[owner_idx].banner_id;
     int16_t itr = 0;
     for(const EUnitType unit_type : *shown_seen_town->Garrison)
     {
-        const SAMB_ptr pict_seg = _unit_type_table[static_cast<size_t>(unit_type)].pict_seg;
-        Set_Animation_Frame(pict_seg, 1);
-        Draw_Picture_To_Bitmap(pict_seg, UnitDraw_WorkArea);
-        for(int16_t itr_color = 0; itr_color < NUM_BANNER_REMAP_COLORS; itr_color++)
-        {
-            Replace_Color(UnitDraw_WorkArea, static_cast<uint8_t>(BANNER_REMAP_COLOR_BASE + itr_color), COL_Banners[(banner_idx * NUM_BANNER_REMAP_COLORS) + itr_color]);
-        }
-        Draw_Picture(static_cast<int16_t>(xstart + ((itr % 6) * 22) + 1), static_cast<int16_t>(ystart + ((itr / 6) * 20) + 1), UnitDraw_WorkArea);
+        Draw_Unit_Type_Figure(static_cast<int16_t>(xstart + ((itr % 6) * 22)), static_cast<int16_t>(ystart + ((itr / 6) * 20)), unit_type, _CITIES[_city_idx].owner_idx);
         itr++;
     }
 }

@@ -14,6 +14,7 @@
     ovr097
 */
 
+#include "UnitTypes.h"
 #include "MOX_TYPE.h"
 
 #include "MOM_DEF.h"
@@ -472,6 +473,8 @@ void Draw_Unit_Picture(int16_t x, int16_t y, int16_t unit_idx, int16_t flag);
 
 // WZD o63p06
 void Draw_Unit_StatFig(int16_t x, int16_t y, int16_t unit_idx, int16_t flag);
+// Without the state of a certain unit: only a picture of its type
+void Draw_Unit_Type_Figure(int16_t x, int16_t y, EUnitType unit_type, int16_t owner_idx);
 
 // WZD o063p07
 void Unit_Window_Draw_Unit_Attributes(int16_t x, int16_t y, int16_t unit_idx);

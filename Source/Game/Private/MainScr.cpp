@@ -68,7 +68,7 @@
 #include "City_ovr55.h"
 #include "Combat.h"
 #include "Explore.h"
-#include "KnownTowns.h"
+#include "KnownWorld.h"
 #include "OldGameLairs.h"
 
 #include "stu_compat.h"
@@ -4195,6 +4195,20 @@ void Draw_Unit_Picture(int16_t x, int16_t y, int16_t unit_idx, int16_t flag)
 }
 
 
+void Draw_Unit_Type_Figure(int16_t x, int16_t y, EUnitType unit_type, int16_t owner_idx)
+{
+    const int banner_idx = (owner_idx == NEUTRAL_PLAYER_IDX) ? NEUTRAL_PLAYER_BANNER_COLOR_IDX : _players[owner_idx].banner_id;
+    const SAMB_ptr pict_seg = _unit_type_table[static_cast<size_t>(unit_type)].pict_seg;
+    Set_Animation_Frame(pict_seg, 1);
+    Draw_Picture_To_Bitmap(pict_seg, UnitDraw_WorkArea);
+    for(int16_t itr_color = 0; itr_color < NUM_BANNER_REMAP_COLORS; itr_color++)
+    {
+        Replace_Color(UnitDraw_WorkArea, static_cast<uint8_t>(BANNER_REMAP_COLOR_BASE + itr_color), COL_Banners[(banner_idx * NUM_BANNER_REMAP_COLORS) + itr_color]);
+    }
+    Draw_Picture(x + 1, y + 1, UnitDraw_WorkArea);
+}
+
+
 // WZD o063p06
 // AKA OVL_DrawUnitImage()
 // pict_seg is 
@@ -6435,7 +6449,7 @@ void Move_Units_Draw(int16_t player_idx, int16_t map_p, int16_t movepath_length,
                     // ; explores map squares in the specified radius, usually referred to as the scouting range
                     Set_Square_Explored_Flags_Range(unit_x, unit_y, map_p, scout_range);
                     Set_Square_Scouted_Flags(unit_x, unit_y, map_p, scout_range);
-                    Remember_Towns_In_Sight();
+                    Remember_What_Is_In_Sight();
                 }
 
             }
@@ -6470,7 +6484,7 @@ void Move_Units_Draw(int16_t player_idx, int16_t map_p, int16_t movepath_length,
                     Reset_Map_Draw();
                     Set_Square_Explored_Flags_Range(unit_x, unit_y, map_p, scout_range);
                     Set_Square_Scouted_Flags(unit_x, unit_y, map_p, scout_range);
-                    Remember_Towns_In_Sight();
+                    Remember_What_Is_In_Sight();
                     MainScr_Create_Reduced_Map_Picture();
                 }
 
