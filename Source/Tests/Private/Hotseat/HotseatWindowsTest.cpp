@@ -99,6 +99,8 @@ TEST(FHotseatWindows, NewGameForTwo)
     FOldGame::UseWindows([] { EXPECT_EQ(Newgame_Control(), ST_TRUE); },
         {Human, Ok, FirstWizard, Enter, FirstRace, FirstBanner, FirstWizard, SecondWizard, Enter, SecondRace, FirstBanner, SecondBanner});
     EXPECT_EQ(_person_count, 2);
+    EXPECT_EQ(OldGameBridge::ReadSettings().HumanCount, 2);
+    EXPECT_EQ(OldGameBridge::ReadSettings().PlayerCount, _num_players);
     EXPECT_EQ(_person_at_screen, 0);
     for(int Player = 0; Player < _num_players; Player++)
     {

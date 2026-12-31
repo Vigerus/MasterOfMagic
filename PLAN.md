@@ -95,6 +95,11 @@ The architecture is built on `main` (the branch `modules` is merged and gone, 20
 - Towns: `ITowns` goes. A town is an object with behaviour (`FTown`), all towns are in one list for the world (`FTownList`), a wizard's towns are a view of it. The world comes in as a read-only parameter (`FWorldView`) instead of `FTownInput`. The turn is a piece of its own (`TownTurn`) without callbacks: it returns what happened. It runs town by town, and the caller acts after each one, because what happens to a town changes the next one.
 - The order, each step small enough for a review on GitHub: 1. the heroes are finished; 2. `FTown` and `FWorldView`, only the calculations; 3. the first complete action, `FBuyProduct`, from the button of the town window through `FLocalGameServer` and back; 4. the other actions of a town, then `TownTurn`.
 - After that: `IUnits`, `IItems`, `IWizards`, `ILairs`, the pathfinders.
+- One session per game (2026-12-31): Continue, Load and New Game create it, instead of the start of the program. Three small steps:
+    1. `FGameSettings` has `PlayerCount` and `HumanCount`: done.
+    2. `Newgame_Control()` and `Load_Screen()` only choose. Creating and loading the game become functions of their own.
+    3. `Screen_Control()` becomes a loop in `FGameInstance` without parameters. A screen returns what comes next (`FNextStep`: a screen, a new game, a save, or the end), and never gets `ISession`. The old `switch` stays in Game. `SetSettings()` goes.
+    - `FNextStep` is in `Public` of Game until GameUI starts, because no new module starts before Units, Towns and Battle part 1 are connected. `IScreen` and the stack of screens come with Load/Save (step 12).
 
 **Decided for Towns** (tasks 8 to 11)
 

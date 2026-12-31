@@ -319,7 +319,7 @@ FSpellTable OldGameBridge::MakeSpellTable()
 
 FGameSettings OldGameBridge::ReadSettings()
 {
-    return FGameSettings{_difficulty, _magic, _landsize};
+    return FGameSettings{_difficulty, _magic, _landsize, _num_players, _person_count};
 }
 
 
