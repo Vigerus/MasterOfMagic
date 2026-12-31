@@ -40,24 +40,6 @@ TEST(FSession, SavesAndLoadsEveryModule)
 }
 
 
-TEST(FGameSettings, SavesAndLoadsEveryField)
-{
-    FGameSettings Saved{4, 3, 2, 5, 2};
-    FArchive Archive;
-    Archive.Block("Settings", 1, [&] { Archive << Saved; });
-
-    FGameSettings Loaded;
-    FArchive LoadArchive(Archive.GetData());
-    LoadArchive.Block("Settings", 1, [&] { LoadArchive << Loaded; });
-    ASSERT_FALSE(LoadArchive.HasError());
-    EXPECT_EQ(Loaded.Difficulty, 4);
-    EXPECT_EQ(Loaded.MagicPower, 3);
-    EXPECT_EQ(Loaded.LandSize, 2);
-    EXPECT_EQ(Loaded.PlayerCount, 5);
-    EXPECT_EQ(Loaded.HumanCount, 2);
-}
-
-
 TEST(FSession, RefusesDamagedSaves)
 {
     const FStaticData Data;

@@ -22,6 +22,7 @@
 #include "NewGame.h"
 #include "MOX_DAT.h"
 #include "OldGameBridge.h"
+#include "OldGameStart.h"
 #include "OldGameUnits.h"
 #include "OldGameTowns.h"
 
@@ -96,7 +97,13 @@ TEST(FHotseatWindows, NewGameForTwo)
     constexpr FInput SecondRace{0, 232, 62};
     constexpr FInput FirstBanner{0, 240, 50};
     constexpr FInput SecondBanner{0, 240, 85};
-    FOldGame::UseWindows([] { EXPECT_EQ(Newgame_Control(), ST_TRUE); },
+    FOldGame::UseWindows([]
+        {
+            const std::optional<FGameSettings> Settings = Newgame_Control();
+            ASSERT_TRUE(Settings);
+            EXPECT_EQ(Settings->HumanCount, 2);
+            OldGameBridge::StartNewGame(*Settings);
+        },
         {Human, Ok, FirstWizard, Enter, FirstRace, FirstBanner, FirstWizard, SecondWizard, Enter, SecondRace, FirstBanner, SecondBanner});
     EXPECT_EQ(_person_count, 2);
     EXPECT_EQ(OldGameBridge::ReadSettings().HumanCount, 2);
@@ -122,9 +129,8 @@ TEST(FHotseatWindows, NewGameForTwo)
     EXPECT_EQ(_players[0].gold_reserve, _players[1].gold_reserve);
     FOldGame::UseWindows([]
     {
-        Load_SAVE_GAM(8);
-        Load_Hotseat(8);
-        Loaded_Game_Update();
+        EXPECT_NE(OldGameBridge::LoadGame(3), MOM_NO_ERROR);      // nobody saved there
+        ASSERT_EQ(OldGameBridge::LoadGame(OldGameBridge::ContinueSlot), MOM_NO_ERROR);
         const auto ShowMap = []
         {
             current_screen = scr_Main_Screen;

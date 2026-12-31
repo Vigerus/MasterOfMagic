@@ -6,6 +6,8 @@
 #ifndef NEWGAME_H
 #define NEWGAME_H
 
+#include <optional>
+
 #include "MOX_TYPE.h"
 #include "Races.h"
 
@@ -152,6 +154,12 @@ struct s_DEFAULT_SPELLS
 
 
 
+struct FGameSettings;
+
+// MGC  o50p01
+std::optional<FGameSettings> Newgame_Control(void);
+
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -165,10 +173,6 @@ extern int16_t NEWG_Clicked_Race;
     MAGIC.EXE
     ovr050
 */
-
-// MGC  o50p01
-// void Newgame_Control(void);
-/* HACK */  int16_t Newgame_Control(void);
 
 // MGC o50p02
 void GAME_WizardsLaunch(int16_t save_gam_idx);

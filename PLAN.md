@@ -97,8 +97,8 @@ The architecture is built on `main` (the branch `modules` is merged and gone, 20
 - After that: `IUnits`, `IItems`, `IWizards`, `ILairs`, the pathfinders.
 - One session per game (2026-12-31): Continue, Load and New Game create it, instead of the start of the program. Three small steps:
     1. `FGameSettings` has `PlayerCount` and `HumanCount`: done.
-    2. `Newgame_Control()` and `Load_Screen()` only choose. Creating and loading the game become functions of their own.
-    3. `Screen_Control()` becomes a loop in `FGameInstance` without parameters. A screen returns what comes next (`FNextStep`: a screen, a new game, a save, or the end), and never gets `ISession`. The old `switch` stays in Game. `SetSettings()` goes.
+    2. `Newgame_Control()` and `Load_Screen()` only choose. `StartNewGame()` and `LoadGame()` in `OldGameStart.h` create and load the game, for Continue, too: done.
+    3. `Screen_Control()` becomes a loop in `FGameInstance` without parameters. A screen returns what comes next (`FNextStep`: a screen, a new game, a save, or the end), and never gets `ISession`. The old `switch` stays in Game. A session that loads a save starts with the default `FGameSettings`, and loading overwrites them, so `SetSettings()` stays until the new save format (step 8).
     - `FNextStep` is in `Public` of Game until GameUI starts, because no new module starts before Units, Towns and Battle part 1 are connected. `IScreen` and the stack of screens come with Load/Save (step 12).
 
 **Decided for Towns** (tasks 8 to 11)

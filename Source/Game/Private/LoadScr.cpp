@@ -276,13 +276,13 @@ void GAME_NextHumanStack(void)
 */
 
 // WZD o160p01
-void Load_Screen(void)
+std::optional<int> Load_Screen(void)
 {
     char found_file[LEN_FILE_NAME] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     char buffer2[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     char match_string[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     int16_t save_slot_fields[NUM_SAVE_SLOTS] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-    int16_t loaded_game_flag = 0;  // DNE in MGC
+    std::optional<int> chosen_slot;
     int16_t first_draw_done_flag = 0;
     int16_t x_start = 0;
     int16_t input_field_idx = 0;
@@ -297,8 +297,6 @@ void Load_Screen(void)
     LOG_DEBUG(LOG_CAT_LOADSCR, "DEBUG: [%s, %d]: BEGIN: Load_Screen()", __FILE__, __LINE__);
     LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: BEGIN: Load_Screen()", __FILE__, __LINE__);
     LOG_TRACE(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: BEGIN: Load_Screen()", __FILE__, __LINE__);
-
-    loaded_game_flag = ST_FALSE;
 
     load_screen_fade_in_flag = ST_TRUE;  // set to 0 on entering the settings screen
 
@@ -504,12 +502,7 @@ void Load_Screen(void)
 #ifdef MOUSE_DEBUG
             MOUSE_LOG("SCR t=%llu LOAD loading_savegame slot=%d\n", (unsigned long long)Platform_Get_Millies(), selected_load_game_slot_idx);
 #endif
-            Load_SAVE_GAM(selected_load_game_slot_idx);
-            Load_Hotseat(selected_load_game_slot_idx);
-#ifdef MOUSE_DEBUG
-            MOUSE_LOG("SCR t=%llu LOAD savegame loaded\n", (unsigned long long)Platform_Get_Millies());
-#endif
-            loaded_game_flag = ST_TRUE;
+            chosen_slot = selected_load_game_slot_idx;
             leave_screen_flag = ST_TRUE;
             /* HACK */ current_screen = scr_Main_Screen;
         }
@@ -611,7 +604,7 @@ void Load_Screen(void)
             // HACK: merge MGC Load_Screen() and WZD Load_Screen()
             current_screen = previous_screen;
         }
-        if(loaded_game_flag == ST_TRUE)
+        if(chosen_slot)
         {
             current_screen = scr_Main_Screen;
         }
@@ -632,15 +625,11 @@ void Load_Screen(void)
         Cycle_Palette_Color(198, 40, 0, 0, 63, 0, 0, 1);
     }
 
-    if(loaded_game_flag == ST_TRUE)
-    {
-        Loaded_Game_Update();
-    }
-
     LOG_DEBUG(LOG_CAT_LOADSCR, "DEBUG: [%s, %d]: END: Load_Screen()", __FILE__, __LINE__);
     LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: END: Load_Screen()", __FILE__, __LINE__);
     LOG_TRACE(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: END: Load_Screen()", __FILE__, __LINE__);
 
+    return chosen_slot;
 }
 
 // WZD o160p02

@@ -46,6 +46,7 @@
 #include <string.h>     /* memcpy() */
 
 #include "NewGame.h"
+#include "OldGameData.h"
 #include "STU_LOG.h"
 #include "STU_GD_MoM.h"  /* STU_GD_ONCE(), STU_GD_DO(), STU_GD_Dump_*() */  /* CLAUDE */
 #include "STU_GRAF.h"  /* STU_GRAF_Open_User / _User_DIR / _User_LOF -- MAGIC.SET -> user-data */
@@ -1410,14 +1411,14 @@ SAMB_ptr _ok_inactive_seg;
 ; continue slot (index 8), and launching WIZARDS.EXE
 */
 /*
-HACK returns {F,T} did create new game
+returns the settings of the new game, or nothing when it was cancelled; OldGameBridge::StartNewGame() creates it
 
 Newgame_Control();  // MAGIC.EXE  ovr050  o050p001
 
 NOTE(JimBalcomb,20251221): definitely done-done, non-WIP
 */
 // void Newgame_Control(void)
-/* HACK */  int16_t Newgame_Control(void)
+std::optional<FGameSettings> Newgame_Control(void)
 {
     int16_t Create_State = 0;
     int16_t Can_Create = 0;
@@ -1425,11 +1426,6 @@ NOTE(JimBalcomb,20251221): definitely done-done, non-WIP
     int16_t newgame_state = 0;  // _SI_
 
     TRACE_ENTER();
-
-    _landsize = 1;
-    _magic = 1;
-    _num_players = 1;  // ; NewGame: magic.opponents + 1
-    _difficulty = 1;
 
     newgame_state = 0;
 
@@ -1448,7 +1444,7 @@ NOTE(JimBalcomb,20251221): definitely done-done, non-WIP
             {
                 // return;  // ¿ cancel ?
                 TRACE_EXIT();
-                /* HACK */  return ST_FALSE;
+                return std::nullopt;
             } break;
             case ngscr_Options:
             {
@@ -1544,49 +1540,11 @@ NOTE(JimBalcomb,20251221): definitely done-done, non-WIP
         
     }
 
-    // ¿ MoO2  Module: HOMEGEN  Generate_Home_Worlds_() ?
-    // ¿ MoO2  Module: INITGAME  Init_New_Game_() ?
-    Start_Hotseat(newgame_person_count);
-    Init_New_Game();  /* GD series 100 */
-
-    Initialize_Events();
-
-    Init_Runtime();  /* GD series 200 */  // ... wrap it up ... 100%!
-
-    // save new game as continue save
-    Start_Hotseat(newgame_person_count);     // now their fortresses are there
-    Save_SAVE_GAM(8);
-    Save_Hotseat(8);
-
-    // printf("PLATFORM: %s\n", PLATFORM);
-
-    // // Helper macros to stringify the macro value
-    // #define STRINGIFY_(msg) #msg
-    // #define STRINGIFY(msg) STRINGIFY_(msg)
-    // // GCC output example: source.c: note: #pragma message: MY_VALUE=123
-    // #pragma message("PLATFORM=" STRINGIFY(PLATFORM))
-
-#ifdef PLATFORM
-    LOG_INFO(LOG_CAT_NEWGAME, "SUCCESS: PLATFORM is #defined");
-#endif
+    FGameSettings Settings = OldGameBridge::ReadSettings();
+    Settings.HumanCount = newgame_person_count;
 
     TRACE_EXIT();
-
-    /* HACK */  return ST_TRUE;
-
-#if   (PLATFORM == DOS16)
-    GAME_WizardsLaunch(8);
-#elif (PLATFORM == LIN64)
-    current_screen = scr_Main_Screen;
-#elif (PLATFORM == MAC64)
-    current_screen = scr_Main_Screen;
-#elif (PLATFORM == WIN64)
-    current_screen = scr_Main_Screen;
-#else
-    LOG_INFO(LOG_CAT_NEWGAME, "FAILURE: BAD_PLATFORM_VALUE: Newgame_Control()");
-#endif
-
-    /* HACK */  return ST_UNDEFINED;
+    return Settings;
 }
 
 

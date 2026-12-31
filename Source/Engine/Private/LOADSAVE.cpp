@@ -152,7 +152,7 @@ int16_t SAVE_GAM_Is_Supported(int16_t save_gam_idx)
     file_pointer = STU_GRAF_Open_User(name, "rb");
     if(file_pointer == NULL)
     {
-        return ST_TRUE;
+        return ST_FALSE;
     }
 
     if(fseek(file_pointer, LEN_SAVE_GAM_FILE, SEEK_SET) == 0)

@@ -20,6 +20,12 @@ MoO2  Module: LOADSAVE
 #ifndef LOADSCR_H
 #define LOADSCR_H
 
+#include <optional>
+
+// WZD o160p01
+// The slot of the game to load, or nothing. OldGameBridge::LoadGame() loads it.
+std::optional<int> Load_Screen(void);
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -51,9 +57,6 @@ void GAME_NextHumanStack(void);
 /*
     WIZARDS.EXE ovr160
 */
-
-// WZD o160p01
-void Load_Screen(void);
 
 // WZD o160p02
 void Load_Screen_Draw(void);

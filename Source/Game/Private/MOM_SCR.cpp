@@ -55,6 +55,7 @@
 
 #include "MOM_SCR.h"
 #include "OldGameData.h"
+#include "OldGameStart.h"
 #include "OldGameWizards.h"
 
 
@@ -147,6 +148,26 @@ void UU_HLP_Load_MainMenu(void)
 }
 
 
+// Continue and Load. When the save can not be used, a running game goes on.
+static void Enter_Saved_Game(int slot)
+{
+    if(OldGameBridge::LoadGame(slot) != MOM_NO_ERROR)
+    {
+        Platform_Show_Error("Magic - Load Game", "This save is missing or not from this version of Magic.");
+        current_screen = (dirty_game_state == ST_TRUE) ? scr_Main_Screen : scr_Main_Menu_Screen;
+        return;
+    }
+
+    Enable_Cancel();    // in the game a right-click must reach the screens as -field, the menu turns that off
+    current_screen = scr_Main_Screen;
+    if(_person_count > 1)
+    {
+        Hand_Over_Popup(_person_at_screen);
+    }
+}
+
+
+
 // WZD s01p02
 // ~== MGC s01p03  Menu_Screen_Control()
 // MoO2 Module: MOX2
@@ -223,14 +244,6 @@ void Screen_Control(void)
 
             case scr_Continue:
             {
-                if(SAVE_GAM_Is_Supported(8) == ST_FALSE)
-                {
-                    g_load_save_gam_name_override = NULL;
-                    Platform_Show_Error("Magic - Load Game", "This save is not from this version of Magic.");
-                    current_screen = scr_Main_Menu_Screen;
-                    break;
-                }
-
                 LOG_DEBUG(LOG_CAT_MOM_SCR, "DEBUG: [%s, %d]: Screen_Control(): swicth(): scr_Continue", __FILE__, __LINE__);
                 LOG_DEBUG(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Screen_Control(): swicth(): scr_Continue", __FILE__, __LINE__);
                 LOG_TRACE(LOG_CAT_GENERAL, "DEBUG: [%s, %d]: Screen_Control(): swicth(): scr_Continue", __FILE__, __LINE__);
@@ -257,52 +270,13 @@ void Screen_Control(void)
                 // FU CLAUDE  /* HACK */  Load_WZD_Resources();
                 /* HACK */ Load_WZD_Resources_Once();  /* CLAUDE  L57 */
 
-                /* CLAUDE */  /* WIZARDS.EXE _main: call Release_Version / call Enable_Cancel / ... / call Load_SAVE_GAM - the game runs with right-click cancel off
-                                 (mouse_cancel_disabled = ST_TRUE), so a right-click reaches Main_Screen as -field; MAGIC's Disable_Cancel() (Init_Engine(),
-                                 Newgame_Screen_4()) was still in effect here, so every right-click in the game came back as -1 (cancel) */
-                Enable_Cancel();
-
-                Load_SAVE_GAM(8);
-                Load_Hotseat(8);
-
-                /* 300-series: snapshot every save-loaded array right after Load_SAVE_GAM
-                 * (matches OG's gd_wzd_landmark_probe @ Load_SAVE_GAM on-return). Numbered
-                 * in save-load order; gaps (303/304/306/312/313) are Phase 2. */
-                STU_GD_DO(STU_GD_Dump_Heroes("301_Load_Heroes_H"));  /* CLAUDE */
-                STU_GD_DO(STU_GD_Dump_Players("302_Load_Players_P"));  /* CLAUDE */
-                STU_GD_DO(STU_GD_Dump_World_Map("303_Load_World_Maps_W"));  /* CLAUDE */
-                STU_GD_DO(STU_GD_Dump_Landmasses("304_Load_Landmasses_L"));  /* CLAUDE */
-                STU_GD_DO(STU_GD_Dump_Nodes("305_Load_Nodes_N"));  /* CLAUDE */
-                STU_GD_DO(STU_GD_Dump_Fortresses("306_Load_Fortresses_F"));  /* CLAUDE */
-                STU_GD_DO(STU_GD_Dump_Towers("307_Load_Towers_T"));  /* CLAUDE */
-                STU_GD_DO(STU_GD_Dump_Lairs("308_Load_Lairs_L"));  /* CLAUDE */
-                STU_GD_DO(STU_GD_Dump_Items("309_Load_Items_I"));  /* CLAUDE */
-                STU_GD_DO(STU_GD_Dump_Cities("310_Load_Cities_C"));  /* CLAUDE */
-                STU_GD_DO(STU_GD_Dump_Units("311_Load_Units_U"));  /* CLAUDE */
-                STU_GD_DO(STU_GD_Dump_Terrain_Specials("312_Load_Terrain_Specials_T"));  /* CLAUDE */
-                STU_GD_DO(STU_GD_Dump_Map_Square_Flags("313_Load_Map_Flags_M"));  /* CLAUDE */
-                /* 314: _ai_continents is derived AI scratch state, NOT saved data
-                 * (no loader) -- appended after the 13 canonical load arrays as an
-                 * at-load in-memory baseline, to compare against 603 (AICWL entry)
-                 * and 610 (AI_Reevaluate_Continent entry). */
-                STU_GD_DO(STU_GD_Dump_AI_Continents("314_Load_Continents"));  /* CLAUDE */
-
                 Load_Palette(0, ST_UNDEFINED, ST_NULL);
                 Calculate_Remap_Colors();
                 Set_Button_Down_Offsets(1, 1);
                 Cycle_Palette_Color(198, 40, 0, 0, 63, 0, 0, 1);  // (color_num, red_min, green_min, blue_min, red_max, green_max, blue_max, step_value)
                 Apply_Palette();
                 Fade_In();
-                current_screen = scr_Main_Screen;
-                _players[NEUTRAL_PLAYER_IDX].banner_id = BNR_Brown;
-                Clear_Fields();
-                Loaded_Game_Update();
-                if(_person_count > 1)
-                {
-                    Hand_Over_Popup(_person_at_screen);
-                }
-                m_magic_winner_idx = ST_UNDEFINED;
-                /* EOG_HACK */  g_conquest_winner_idx = ST_UNDEFINED;
+                Enter_Saved_Game(OldGameBridge::ContinueSlot);
 #ifdef MOUSE_DEBUG
                 MOUSE_LOG("SCR t=%llu LEAVE screen=Continue next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);
 #endif
@@ -318,11 +292,9 @@ void Screen_Control(void)
                 // FU CLAUDE  /* HACK */  Load_WZD_Resources();
                 /* HACK */ Load_WZD_Resources_Once();  /* CLAUDE  L57 */
                 prev__Settings_BG_Music = magic_set.background_music;
-                Load_Screen();  /* ... |-> Loaded_Game_Update() */
-                /* CLAUDE */  /* a game was loaded: as for scr_Continue, WIZARDS.EXE _main's Enable_Cancel(); a return to MAGIC's main menu keeps MAGIC's Disable_Cancel() */
-                if(current_screen == scr_Main_Screen)
+                if(const std::optional<int> Slot = Load_Screen())
                 {
-                    Enable_Cancel();
+                    Enter_Saved_Game(*Slot);
                 }
 #ifdef STU_DEBUG
                 Print_Unit_Structure(0);
@@ -339,9 +311,6 @@ void Screen_Control(void)
                 }
 #endif
 
-                m_magic_winner_idx = ST_UNDEFINED;
-                /* EOG_HACK */  g_conquest_winner_idx = ST_UNDEFINED;
-                destroy_combat_city = ST_FALSE;
                 if(prev__Settings_BG_Music != magic_set.background_music)
                 {
                     if(magic_set.background_music == ST_TRUE)
@@ -366,14 +335,15 @@ void Screen_Control(void)
 #endif
                 // MoO2  if(Newgame_Screen_() != ST_FALSE) { Init_New_Game() }
                 // Newgame_Control();  // MAGIC.EXE  ovr050  o050p001
-                /* HACK */  if(Newgame_Control())
-                /* HACK */  {
-                /* HACK */      current_screen = scr_Continue;
-                /* HACK */  }
-                /* HACK */  else
-                /* HACK */  {
-                /* HACK */      current_screen = scr_Main_Menu_Screen;
-                /* HACK */  }
+                if(const std::optional<FGameSettings> Settings = Newgame_Control())
+                {
+                    OldGameBridge::StartNewGame(*Settings);
+                    current_screen = scr_Continue;
+                }
+                else
+                {
+                    current_screen = scr_Main_Menu_Screen;
+                }
                 // MoO2  _previous_screen = scr_New_Game
 #ifdef MOUSE_DEBUG
                 MOUSE_LOG("SCR t=%llu LEAVE screen=New_Game next=%d\n", (unsigned long long)Platform_Get_Millies(), current_screen);

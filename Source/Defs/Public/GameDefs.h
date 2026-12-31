@@ -5,6 +5,9 @@
 
 #include <cstdint>
 
+// Result of a function that did not fail. ST_FALSE is 0 too, so always compare with this name.
+constexpr int16_t MOM_NO_ERROR = 0;
+
 // New game options
 enum e_Difficulty
 {
