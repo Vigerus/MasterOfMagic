@@ -57,6 +57,7 @@ The expected files `TownWindows*.txt` come from the old code, before Towns was c
 
 ## Rules
 
+- Few and broad: a test covers a feature, not each method (root `CLAUDE.md`).
 - Every converted subsystem is tested here in the same step.
 - GoogleTest is in `F:\progs\libs`, with its path in a props file, as for SDL3.
 - A test that uses `FOldGame` starts with `SKIP_WITHOUT_OLD_GAME()` and plays one game only.
@@ -65,4 +66,4 @@ The expected files `TownWindows*.txt` come from the old code, before Towns was c
 - A test needs no window, no sound and no waiting.
 - Recorded games: save, seed and number of turns, and the world that must come out.
 - Tests that need the original game files are skipped when `Original` is empty.
-- A fixed bug gets a test that fails without the fix.
+- A fixed bug in the rules of the game gets a test that fails without the fix. For screens and loading only when Łukasz asks for it.

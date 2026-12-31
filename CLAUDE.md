@@ -10,6 +10,7 @@
 - Keep changes minimal: edit the line in place. Do not comment out the old code and add a replacement below it; git has the history.
 - **Discuss before building.** For each feature: show Łukasz the class header, explain it, say what is wrong with it, ask, and only then write the code. Agents do not decide the shape of a class or an interface.
 - **What counts is the design as a whole:** neat modern C++, code that works, that a person reads easily, and that is easy to extend. An interface for every class is bloat, and so is a workaround only to avoid an interface. So usually a plain class, an interface where it makes the whole simpler, and no rule applied by the letter. When it is not clear, ask Łukasz. Never a name in the plural for an interface or a class. A type that encapsulates an array, where one is needed, ends in `Array` or `Collection`.
+- **Few and broad tests.** A test covers a feature as the game uses it (start a game for two, load it, go on), not each method by itself, when nothing calls it out of that context. A fixed bug in the rules of the game (combat, towns, magic) keeps a test of its own. For screens and loading only when Łukasz asks for it.
 - Data is given out as a view (`std::span<const FHero>`), changes are verbs of the game (`Hire`, `Kill`), never a `Set` of the whole record.
 - Do not write `/* CLAUDE */` markers, including `BEGIN` / `END` blocks.
 - Do not comment on simple code. Comment only when the reason is not clear from the code, and keep it to one short line.
