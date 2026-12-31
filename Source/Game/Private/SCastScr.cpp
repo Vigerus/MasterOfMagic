@@ -38,6 +38,7 @@
 #include <string.h>
 
 #include "SCastScr.h"
+#include "Explore.h"
 
 
 
@@ -154,6 +155,19 @@ int16_t _osc_cancel_button_field;
 
 
 
+bool Is_Spell_Target_In_Sight(int16_t spell_idx, int16_t spell_target_type, int16_t wx, int16_t wy, int16_t wp)
+{
+    const bool is_for_own = (spell_target_type == stt_Friendly_Unit) || (spell_target_type == stt_Friendly_Group) || (spell_target_type == stt_Friendly_City);
+    return is_for_own || (spell_idx == ToIndex(ESpell::EarthLore)) || (Check_Square_Scouted(wx, wy, wp) == ST_TRUE);
+}
+
+
+static bool Is_Map_Square_In_Reach(int64_t mx, int64_t my)
+{
+    return Is_Spell_Target_In_Sight(_osc_spell_idx, _osc_spell_target_type, static_cast<int16_t>((_map_x + mx) % WORLD_WIDTH), static_cast<int16_t>(_map_y + my), _map_plane);
+}
+
+
 // WZD o70p01
 int16_t Spell_Casting_Screen(int16_t spell_target_type, int16_t * wx, int16_t * wy, int16_t * wp, int16_t * target_wx, int16_t * target_wy, char * spell_name)
 {
@@ -227,7 +241,7 @@ int16_t Spell_Casting_Screen(int16_t spell_target_type, int16_t * wx, int16_t * 
         /*
             BEGIN:  Left-Click Movement Map
         */
-        if(input_field_idx == _main_map_grid_field)
+        if((input_field_idx == _main_map_grid_field) && Is_Map_Square_In_Reach(_main_map_grid_x, _main_map_grid_y))
         {
             have_valid_target = ST_FALSE;
             if(_osc_spell_target_type == stt_Node)
@@ -1160,6 +1174,11 @@ void Spell_Casting_Screen_Assign_Mouse_Images(void)
                         }
                     }
                 }
+            }
+
+            if(!Is_Map_Square_In_Reach(itr_mx, itr_my))
+            {
+                _scastscr_mouse_list[mouse_list_count].image_num = crsr_RedCross;
             }
 
             mouse_list_count++;

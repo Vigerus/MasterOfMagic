@@ -22,6 +22,9 @@ extern "C" {
 
 */
 
+// A person needs somebody who sees the target. Not for own towns and units, nor for Earth Lore, which shows unknown land.
+bool Is_Spell_Target_In_Sight(int16_t spell_idx, int16_t spell_target_type, int16_t wx, int16_t wy, int16_t wp);
+
 // WZD o70p01
 int16_t Spell_Casting_Screen(int16_t spell_target_type, int16_t * wx, int16_t * wy, int16_t * wp, int16_t * target_wx, int16_t * target_wy, char * spell_name);
 

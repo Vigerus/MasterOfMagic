@@ -13,6 +13,9 @@
 #include "KnownWorld.h"
 #include "LOADSAVE.h"
 #include "LoadScr.h"
+#include "MOX_DAT.h"
+#include "SCastScr.h"
+#include "SPELLDEF.h"
 #include "MagicScr.h"
 #include "MainScr.h"
 #include "MainScr_Maps.h"
@@ -180,4 +183,49 @@ TEST(FScreens, UnitSeenEarlierStaysWhereItWasSeenLast)
     Update_Scouted_And_Contacted();
     Forget_Squares_Seen_Before();
     EXPECT_FALSE(IsDrawnAt(0, 4));
+}
+
+
+// A click on the map, then Cancel
+TEST(FScreens, SpellsNeedSomebodyWhoSeesTheTarget)
+{
+    SKIP_WITHOUT_OLD_GAME();
+
+    FOldGame::StartNewWorld(12345);
+    const s_FORTRESS & Fortress = _FORTRESSES[0];
+    Set_Square_Explored_Flags_Range(Fortress.wx, Fortress.wy, Fortress.wp, 5);
+    Update_Scouted_And_Contacted();
+    static int16_t WasCast = ST_FALSE;
+    static int16_t Wx = 0;
+    static int16_t Wy = 0;
+    const auto ClickAt = [&](ESpell Spell, int DistanceX)
+    {
+        static ESpell CastSpell;
+        CastSpell = Spell;
+        _map_plane = Fortress.wp;
+        _map_x = static_cast<int16_t>(Fortress.wx - (MAP_WIDTH / 2));
+        _map_y = static_cast<int16_t>(Fortress.wy - (MAP_HEIGHT / 2));
+        _prev_world_x = _map_x;
+        _prev_world_y = _map_y;
+        Set_Unit_Draw_Priority();
+        Set_Entities_On_Map_Window(_map_x, _map_y, _map_plane);
+        const int X = MAP_SCREEN_X + ((MAP_WIDTH / 2) + DistanceX) * SQUARE_WIDTH + 10;
+        const int Y = MAP_SCREEN_Y + (MAP_HEIGHT / 2) * SQUARE_HEIGHT + 9;
+        FOldGame::UseWindows([]
+        {
+            int16_t Wp = 0;
+            int16_t TargetX = 0;
+            int16_t TargetY = 0;
+            char Name[] = "Spell";
+            _players[0].casting_spell_idx = static_cast<int16_t>(ToIndex(CastSpell));
+            Allocate_Reduced_Map();
+            WasCast = Spell_Casting_Screen(stt_Map_Square, &Wx, &Wy, &Wp, &TargetX, &TargetY, Name);
+        }, {FInput{0, X, Y}, FInput{0, 280, 186}});
+        return WasCast == ST_TRUE;
+    };
+    EXPECT_TRUE(ClickAt(ESpell::Corruption, 2));
+    EXPECT_EQ(Wx, Fortress.wx + 2);
+    EXPECT_FALSE(ClickAt(ESpell::Corruption, 4));           // explored, but out of sight
+    EXPECT_TRUE(ClickAt(ESpell::EarthLore, 4));
+    EXPECT_TRUE(Is_Spell_Target_In_Sight(ToIndex(ESpell::WallOfStone), stt_Friendly_City, 0, 0, 0));
 }
