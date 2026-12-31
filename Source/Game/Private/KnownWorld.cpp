@@ -12,6 +12,7 @@
 #include "Hotseat.h"
 #include "FLIC_Draw.h"
 #include "MainScr.h"
+#include "VideoPages.h"
 #include "MainScr_Maps.h"
 #include "OldGameBridgeHelpers.h"
 #include "UnitMemory.h"
@@ -23,6 +24,30 @@
 
 namespace
 {
+
+// So long units stay on the map after the turn in which they were seen. In the last one they are faint.
+constexpr int UnitEchoTurns = 2;
+
+
+// Every second pixel is as it was before.
+void Draw_Faint(int16_t x, int16_t y, const std::function<void()> & Draw_Picture)
+{
+    std::array<uint8_t, static_cast<size_t>(SQUARE_WIDTH * SQUARE_HEIGHT)> Before = {};
+    const auto Get_Line = [&](int row) { return current_video_page + ((y + row) * SCREEN_WIDTH) + x; };
+    for(int row = 0; row < SQUARE_HEIGHT; row++)
+    {
+        std::copy_n(Get_Line(row), SQUARE_WIDTH, &Before[static_cast<size_t>(row * SQUARE_WIDTH)]);
+    }
+    Draw_Picture();
+    for(int row = 0; row < SQUARE_HEIGHT; row++)
+    {
+        for(int column = (row % 2); column < SQUARE_WIDTH; column += 2)
+        {
+            Get_Line(row)[column] = Before[static_cast<size_t>((row * SQUARE_WIDTH) + column)];
+        }
+    }
+}
+
 
 FMapPosition GetPosition(int wx, int wy, int wp)
 {
@@ -80,6 +105,7 @@ std::vector<EUnitType> Get_Garrison(int16_t city_idx)
 void Remember_Units_In_Sight()
 {
     UUnitMemory & Memory = Get_Unit_Memory();
+    Memory.ForgetBefore(_turn - UnitEchoTurns);
     std::vector<FMapPosition> Visible;
     for(const FSeenUnit & Seen : Memory.GetUnits())
     {
@@ -225,7 +251,18 @@ void Draw_Seen_Units(int16_t screen_x, int16_t screen_y, int16_t map_grid_width,
         const int16_t owner_idx = static_cast<int16_t>(OldGameBridge::ToPlayerIndex(Seen.Owner));
         const int16_t x = static_cast<int16_t>(screen_x + (column * SQUARE_WIDTH));
         const int16_t y = static_cast<int16_t>(screen_y + (row * SQUARE_HEIGHT));
-        Draw(x, y, _unit_colored_backgrounds_seg[(owner_idx == NEUTRAL_PLAYER_IDX) ? BNR_Brown : _players[owner_idx].banner_id]);
-        Draw_Unit_Type_Figure(x, y, Seen.Type, owner_idx);
+        const auto Draw_Unit = [&]
+        {
+            Draw(x, y, _unit_colored_backgrounds_seg[(owner_idx == NEUTRAL_PLAYER_IDX) ? BNR_Brown : _players[owner_idx].banner_id]);
+            Draw_Unit_Type_Figure(x, y, Seen.Type, owner_idx);
+        };
+        if((_turn - Seen.Turn) >= UnitEchoTurns)
+        {
+            Draw_Faint(x, y, Draw_Unit);
+        }
+        else
+        {
+            Draw_Unit();
+        }
     }
 }

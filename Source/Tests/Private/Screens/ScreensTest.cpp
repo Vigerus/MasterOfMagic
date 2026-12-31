@@ -16,6 +16,7 @@
 #include "MOX_DAT.h"
 #include "SCastScr.h"
 #include "SPELLDEF.h"
+#include "UnitMemory.h"
 #include "UnitList.h"
 #include "MOX_T4.h"
 #include "MagicScr.h"
@@ -170,6 +171,19 @@ TEST(FScreens, UnitSeenEarlierStaysWhereItWasSeenLast)
     Forget_Squares_Seen_Before();
     EXPECT_TRUE(IsDrawnAt(4, 0));
 
+    // An echo: fainter, then gone.
+    const int16_t Turn = _turn;
+    _turn = static_cast<int16_t>(Turn + 2);
+    EXPECT_FALSE(IsDrawnAt(4, 0));      // this pixel is one of the others
+    Update_Scouted_And_Contacted();
+    EXPECT_EQ(Get_Unit_Memory().GetUnits().size(), 1u);
+    _turn = static_cast<int16_t>(Turn + 3);
+    Update_Scouted_And_Contacted();
+    EXPECT_TRUE(Get_Unit_Memory().GetUnits().empty());
+    _turn = Turn;
+    Load_People(7);
+    Connect_Loaded_People();
+
     // Seen somewhere else: recognized, also after loading.
     Set_Square_Scouted(Fortress.wx, static_cast<int16_t>(Fortress.wy + 4), Fortress.wp);
     Remember_What_Is_In_Sight();
@@ -239,6 +253,6 @@ TEST(FScreens, WindowOfUnitsSeenEarlier)
     FOldGame::StartNewWorld(12345);
     const FMapPosition Position = {{10, 10}, EPlane::Arcanus};
     static std::vector<FSeenUnit> Units;
-    Units = {{FUnitId(1), EUnitType{40}, FWizardId(2), Position, 12}, {FUnitId(2), EUnitType{44}, FWizardId(2), Position, 12}, {FUnitId(3), EUnitType{3}, FWizardId(2), Position, 9}};
+    Units = {{FUnitId(1), EUnitType{40}, FWizardId(2), Position, 12}, {FUnitId(2), EUnitType{44}, FWizardId(2), Position, 12}, {FUnitId(3), EUnitType{3}, FWizardId(2), Position, 12}};
     FOldGame::UseWindows([] { Main_Screen_Draw(); PageFlip_FX(); Seen_Units_Window(Units, 100, 100); }, {FInput{27}});
 }

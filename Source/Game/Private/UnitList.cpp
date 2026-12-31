@@ -478,11 +478,7 @@ static void Seen_Units_Window_Draw()
         Set_Font_Style_Outline(2, 15, 0, 0);
         Set_Outline_Color(251);
         std::string name = *_unit_type_table[static_cast<size_t>(Seen.Type)].name;
-        Print((x_start + 24), (y_start + 1), name.data());
-
-        std::string turn = "Seen in turn " + std::to_string(Seen.Turn);
-        Set_Font_Style_Outline(0, 15, 0, 0);
-        Print((x_start + 24), (y_start + 11), turn.data());
+        Print((x_start + 24), (y_start + 5), name.data());
 
         colors = {250, 252, 0, 0, 0, 0};
         Set_Font_Colors_15(1, colors.data());

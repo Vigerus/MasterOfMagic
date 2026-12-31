@@ -21,6 +21,12 @@ void UUnitMemory::ForgetAt(FMapPosition Position)
 }
 
 
+void UUnitMemory::ForgetBefore(int Turn)
+{
+    std::erase_if(Units, [&](const FSeenUnit & Seen) { return Seen.Turn < Turn; });
+}
+
+
 void UUnitMemory::ChangeIds(const std::function<FUnitId(FUnitId)> & GetNewId)
 {
     for(FSeenUnit & Seen : Units)

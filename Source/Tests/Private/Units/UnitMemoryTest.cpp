@@ -34,6 +34,17 @@ TEST(UUnitMemory, KeepsAUnitWhereItWasSeenLast)
 }
 
 
+TEST(UUnitMemory, Fades)
+{
+    UUnitMemory Memory;
+    Memory.Remember(MakeSeenUnit(1, 5));        // in turn 12
+    Memory.ForgetBefore(12);
+    EXPECT_EQ(Memory.GetUnits().size(), 1u);
+    Memory.ForgetBefore(13);
+    EXPECT_TRUE(Memory.GetUnits().empty());
+}
+
+
 TEST(UUnitMemory, SavesAndLoads)
 {
     UUnitMemory Memory;

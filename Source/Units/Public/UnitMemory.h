@@ -32,6 +32,8 @@ public:
     void Remember(const FSeenUnit & Seen);
     // The player sees the square, and what is there now.
     void ForgetAt(FMapPosition Position);
+    // The knowledge fades: what was seen before this turn is lost.
+    void ForgetBefore(int Turn);
     // Of several units on a square, the one shown on the map was remembered first.
     std::span<const FSeenUnit> GetUnits() const { return Units; }
 
