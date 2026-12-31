@@ -317,7 +317,7 @@ class FSession                          // one game
 
 ## 9. The way there
 
-Decided on 2026-12-23: agents build the new modules on the branch `modules`. If that does not work out, the branch is dropped and the steps below are done one by one. `main` can be played all the time.
+Decided on 2026-12-23: agents build the new modules. The branch `modules` was merged on 2026-12-31, and the work goes on in `main`, which can be played all the time.
 
 **Changed on 2026-12-24: one agent at a time.** Until then up to three module agents worked in parallel, and only the architect connected their modules. The modules came faster than they could be connected. Now nothing runs in parallel, and **no new module starts before Units, Towns and the first part of Battle are connected and the old functions they replace are gone.**
 
@@ -325,7 +325,7 @@ Decided on 2026-12-23: agents build the new modules on the branch `modules`. If 
 
 1. Agrees on each class header with Łukasz, decides about the order of the work, and writes one small task after the other. The list is in `PLAN.md`.
 2. Cuts the tasks so that each takes **at most about 30 to 40 minutes** and **ends with something connected or removed**.
-3. Reviews the result: reads the diff, runs the checks again, and merges the branch into `modules`. Only the architect does that.
+3. Reviews the result: reads the diff, runs the checks again, and merges the branch into `main`. Only the architect does that.
 4. Asks Łukasz when a decision changes how the game plays or looks, or goes against this document.
 
 **The agent**
@@ -338,9 +338,9 @@ Decided on 2026-12-23: agents build the new modules on the branch `modules`. If 
 6. Runs the tactical battles after everything that is connected.
 7. Finishes with a short report: what is done, what is missing, which old functions are gone, bugs found.
 
-Łukasz gets a status every 10 minutes. After each merge, `modules` is built with Visual Studio on his PC (`/W4 /WX`) and the tests run there, too. Each task is also checked with AddressSanitizer.
+Łukasz gets a status every 10 minutes. After each merge, `main` is built with Visual Studio on his PC (`/W4 /WX`) and the tests run there, too. Each task is also checked with AddressSanitizer.
 
-**When to stop:** a module cannot be connected without rewriting its callers, or without data that is kept twice and can differ. Then the agent stops, `modules` stays as it was, and the report says so plainly.
+**When to stop:** a module cannot be connected without rewriting its callers, or without data that is kept twice and can differ. Then the agent stops, `main` stays as it was, and the report says so plainly.
 
 **Rules for every step**
 

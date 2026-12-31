@@ -17,7 +17,7 @@ Tests can run at the same time: each has its own folder in `bin/Debug/TestData`,
 | once, at the end of a task | the 40 turns (`check.sh`), AddressSanitizer with all tests, text output and lint. The tactical battles only when the change can reach a battle: Units, Wizards, items, combat, or a value that a battle reads |
 | once, at the merge, by the architect | a clean clone with clang and all tests (`verify.sh`), and Visual Studio |
 
-**Where they run:** with gcc and clang on Linux, and with Visual Studio after the merge into `modules`. There, an error that the debug runtime finds makes the test fail.
+**Where they run:** with gcc and clang on Linux, and with Visual Studio after the merge into `main`. There, an error that the debug runtime finds makes the test fail.
 
 **Starting:** `Startup()` in `Support/OldGame.cpp` does the same as `FGameInstance`, in the same order: `Init_Engine()`, static data, session, and only then the resources. Keep it that way, or the tests hide mistakes of the program.
 

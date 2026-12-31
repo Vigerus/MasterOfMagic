@@ -1,6 +1,6 @@
 # Magic: plan and status
 
-For picking the work up again, also in a new Claude session. Last update: 2026-12-25. Rules for the code are in [CLAUDE.md](CLAUDE.md), building is in [README.md](README.md).
+For picking the work up again, also in a new Claude session. Last update: 2026-12-31. Rules for the code are in [CLAUDE.md](CLAUDE.md), building is in [README.md](README.md).
 
 ## Goal
 
@@ -65,7 +65,7 @@ Turn the ReMoM fork into a modern C++ game in its own repository: logic, drawing
 
 ## Next
 
-The architecture is built on the branch `modules`, since 2026-12-24 by **one agent at a time**: the architect writes a small task, one agent does it, the architect reviews and merges it (ARCHITECTURE.md, part 9). `main` stays as it was until then. No new modules until Units, Towns and Battle part 1 are connected and the old functions they replace are gone.
+The architecture is built on `main` (the branch `modules` is merged and gone, 2026-12-31), since 2026-12-24 by **one agent at a time**: the architect writes a small task, one agent does it, the architect reviews and merges it (ARCHITECTURE.md, part 9). No new modules until Units, Towns and Battle part 1 are connected and the old functions they replace are gone.
 
 | Module | State |
 |---|---|
@@ -74,7 +74,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 | [Towns](Source/Towns/CLAUDE.md) | connected: owns `_CITIES`, `_city_queues`, `_FORTRESSES` and `capital_race`, which are windows now. What a town earns and where it comes from, its rebels, needed farmers, largest size and growth, what it can produce and what that costs, its queue, buying and selling, its turn (growth and finished products), what is forgotten at the end of a turn, and what a wizard gets from his towns, come from the module, the other rules still from the old functions. Tasks 10c and 11 replace them |
 | [Battle](Source/Battle/CLAUDE.md), part 1: values, damage, attacks | written on the branch `module/battle`, tests not complete, not merged |
 
-**Pause since 2026-12-25, until the week after.** Everything on `modules` is merged and tested, no task is open, and the game can be played. It goes on with 10c when Łukasz has decided about the outposts (below), otherwise with 11. What is worth a try by hand meanwhile: some turns with several towns, buying and selling, the Grand Vizier, settlers and outposts, the item screen, heroes, battles.
+**Pause since 2026-12-25, until the week after.** Everything is merged and tested, no task is open, and the game can be played. It goes on with 10c when Łukasz has decided about the outposts (below), otherwise with 11. What is worth a try by hand meanwhile: some turns with several towns, buying and selling, the Grand Vizier, settlers and outposts, the item screen, heroes, battles.
 
 **The next tasks, in this order.** One is started when the one before is merged. The later ones may be cut again. For all of them: the tests pass with gcc and clang, the recorded games, the 40-turn games and the tactical battles are the same as before, no new warnings, documents up to date.
 
@@ -82,7 +82,7 @@ The architecture is built on the branch `modules`, since 2026-12-24 by **one age
 |---|---|---|
 | 10c | **Towns: outposts.** Waits for Łukasz (below) | `All_Outpost_Population_Growth` is gone |
 | 11 | **Towns: founding, conquering, destroying** | `Create_Outpost`, `Change_City_Ownership`, `Destroy_City` and `Apply_Damage_To_City` keep only what is not about the town |
-| 12 | **Battle part 1: finish and merge.** Unit tests, mistakes on purpose, speed | the "done when" of its `CLAUDE.md`, and `module/battle` is in `modules` |
+| 12 | **Battle part 1: finish and merge.** Unit tests, mistakes on purpose, speed | the "done when" of its `CLAUDE.md`, and `module/battle` is in `main` |
 | 13 | **Battle: values.** | `Load_Battle_Unit`, `Battle_Unit_Regular_Stats`, `Battle_Unit_Special_Stats`, `Battle_Unit_Moves2` and `Calc_Battlefield_Bonuses` call the module, the functions behind them are gone |
 | 14 | **Battle: damage and attacks** | the same for resistance, defense, damage of spells, healing and attacks. The old code only draws |
 | 15 | **Units: no dead slots.** Waits for 14, because a battle keeps the slots of its units until the end, and loops of the computer players kill while they count up | a dead unit leaves `_UNITS` at once, `Delete_Dead_Units` is gone |
@@ -215,7 +215,7 @@ About 1470 comments marked `OGBUG` describe original bugs. Each is a candidate f
 - `LVLMAKE.cpp`: the hotkey of the window for a hero's new level is the text `0x1B` instead of the character, so the key 0 closes it and Esc does not. A mistake of ReMoM.
 - `Fields.cpp`: `Enable_Cancel` and `Disable_Cancel` do the opposite of their names.
 
-**Not checked in the game yet:** nobody has played the game since `1ab8fa02`. Visual Studio builds `modules` with `/W4 /WX` since 2026-12-24, and the tests run there as well, but no test opens most of the windows. Nobody has listened to the scream or looked at the troll houses.
+**Not checked in the game yet:** nobody has played the game since `1ab8fa02`. Visual Studio builds `main` with `/W4 /WX` since 2026-12-24, and the tests run there as well, but no test opens most of the windows. Nobody has listened to the scream or looked at the troll houses.
 
 ## How changes are checked
 
