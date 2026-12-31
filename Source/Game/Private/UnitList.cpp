@@ -5,6 +5,11 @@
         ovr079
 */
 
+#include <algorithm>
+#include <array>
+#include <string>
+#include <vector>
+
 #include "STU_GARB.h"  /* CLAUDE */  /* Stack_Garbage() */
 #include "GENDRAW.h"  /* Draw_Expanding_Box(); Redraw_Expanding_Box_Lines() */
 #include "Allocate.h"
@@ -33,6 +38,8 @@
 #include <string.h>
 
 #include "UnitList.h"
+#include "OldGameBridge.h"
+#include "UnitMemory.h"
 
 
 
@@ -290,6 +297,259 @@ int16_t Unit_List_Window(int16_t unit_idx, int16_t flag, int16_t x, int16_t y)
 }
 
 
+static void Draw_Unit_List_Stats(int16_t stat_x, int16_t stat_y, const s_BATTLE_UNIT & battle_unit, int16_t move_flags)
+{
+    int16_t stats[5] = { 0, 0, 0, 0, 0 };
+    int16_t attack_type_icon = 0;
+    SAMB_ptr stat_icon_pict = NULL;
+    int16_t itr_stats = 0;
+
+    stats[0] = battle_unit.melee;
+
+
+    if(
+        (battle_unit.ranged_type != ST_UNDEFINED)
+        &&
+        (
+            ((battle_unit.ranged_type / 10) == 1)
+            ||
+            ((battle_unit.ranged_type / 10) == 2)
+            ||
+            ((battle_unit.ranged_type / 10) == 3)
+        )
+    )
+    {
+        stats[1] = battle_unit.ranged;
+    }
+    else
+    {
+        stats[1] = 0;
+    }
+
+    stats[2] = battle_unit.defense;
+
+    stats[3] = battle_unit.hits;
+
+    stats[4] = (battle_unit.movement_points / 2);
+
+
+    for(itr_stats = 0; itr_stats < 5; itr_stats++)
+    {
+
+        if(stats[itr_stats]  > 0)
+        {
+            Print_Integer_Right(stat_x, stat_y, stats[itr_stats]);
+
+// TODO  _help_entries
+// mov     ax, _SI_itr
+// mov     dx, 5
+// imul    dx
+// add     ax, _DI_itr_stats
+// mov     dx, 10
+// imul    dx
+// mov     dx, [bp+y]
+// add     dx, -9
+// mov     bx, ax
+// mov     [_help_entries.help_00.x1+bx], dx
+// mov     ax, _SI_itr
+// mov     dx, 5
+// imul    dx
+// add     ax, _DI_itr_stats
+// mov     dx, 10
+// imul    dx
+// mov     dx, [bp+x]
+// add     dx, 0FFFEh
+// mov     bx, ax
+// mov     [_help_entries.help_00.y1+bx], dx
+// mov     ax, _SI_itr
+// mov     dx, 5
+// imul    dx
+// add     ax, _DI_itr_stats
+// mov     dx, 10
+// imul    dx
+// mov     dx, [bp+y]
+// add     dx, 9
+// mov     bx, ax
+// mov     [_help_entries.help_00.x2+bx], dx
+// mov     ax, _SI_itr
+// mov     dx, 5
+// imul    dx
+// add     ax, _DI_itr_stats
+// mov     dx, 10
+// imul    dx
+// mov     dx, [bp+x]
+// add     dx, 5
+// mov     bx, ax
+// mov     [_help_entries.help_00.y2+bx], dx
+
+            switch(itr_stats)
+            {
+                case 0:
+                {
+                    // TODO  mov     [word ptr _help_entries.help_00.entry_idx+bx], HLP_MELEE
+                    Melee_Type_Icon(battle_unit.Weapon_Plus1, &attack_type_icon);
+                    stat_icon_pict = unitview_stat_icons_seg[attack_type_icon];
+                } break;
+                case 1:
+                {
+                    // TODO  mov     [word ptr _help_entries.help_00.entry_idx+bx], HLP_RANGE
+                    Ranged_Type_Icon(battle_unit.ranged_type, &attack_type_icon);
+                    stat_icon_pict = unitview_stat_icons_seg[attack_type_icon];
+                } break;
+                case 2:
+                {
+                    // TODO  mov     [word ptr _help_entries.help_00.entry_idx+bx], HLP_ARMOR
+                    stat_icon_pict = unitview_stat_icons_seg[9];
+                } break;
+                case 3:
+                {
+                    // TODO  mov     [word ptr _help_entries.help_00.entry_idx+bx], HLP_HITS
+                    stat_icon_pict = unitview_stat_icons_seg[10];
+                } break;
+                case 4:
+                {
+                    // TODO  mov     [word ptr _help_entries.help_00.entry_idx+bx], HLP_UNIT_MOVES
+                    Moves_Type_Icon(move_flags, &attack_type_icon);
+                    stat_icon_pict = unitview_stat_icons_seg[attack_type_icon];
+                } break;
+                // Error	C4703	potentially uninitialized local pointer variable 'stat_icon_pict' used	003_MoM	C:\STU\devel\ReMoM\MoM\src\UnitList.c	536		
+                default:
+                {
+                    stat_icon_pict = NULL;
+                }
+                break;
+            }
+
+            Draw((stat_x + 1), (stat_y - 2), stat_icon_pict);
+
+            Line((stat_x + 1), (stat_y - 1), (stat_x + 1), (stat_y + 5), 197);
+
+            Line((stat_x + 1), (stat_y + 5), (stat_x + 9), (stat_y + 5), 246);
+
+
+        }
+
+        stat_x += 20;
+    }
+}
+
+
+// The same window, for units that were seen earlier: their state now is not known.
+static std::vector<FSeenUnit> shown_seen_units;
+
+
+static void Seen_Units_Window_Draw()
+{
+    const int16_t owner_idx = static_cast<int16_t>(OldGameBridge::ToPlayerIndex(shown_seen_units[0].Owner));
+    if(owner_idx == NEUTRAL_PLAYER_IDX)
+    {
+        _players[owner_idx].banner_id = NEUTRAL_PLAYER_BANNER_COLOR_IDX;
+    }
+    std::array<uint8_t, 6> colors;
+    colors.fill(COL_Banners2[_players[owner_idx].banner_id]);
+    Set_Font_Colors_15(4, colors.data());
+    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
+    Set_Outline_Color(0);
+    Set_Page_Off();
+    Set_Window(SCREEN_XMIN, SCREEN_YMIN, SCREEN_XMAX, m_ulw_height);
+    Clipped_Draw(m_ulw_start_x, m_ulw_start_y, _unitlist_background_seg);
+    Reset_Window();
+    Draw(m_ulw_start_x, m_ulw_height, _unitlist_bottom_seg);
+
+    std::string title = std::string(_players[owner_idx].name) + str_Units;
+    if(owner_idx == NEUTRAL_PLAYER_IDX)
+    {
+        const bool is_fantastic = (_unit_type_table[static_cast<size_t>(shown_seen_units[0].Type)].Abilities & UA_FANTASTIC) != 0;
+        title = is_fantastic ? str_RampagingMonsters : str_Raiders;
+    }
+    Set_Font_Style_Outline(4, 15, 0, 0);
+    Set_Outline_Color(252);
+    Print_Centered((m_ulw_start_x + 118), (m_ulw_start_y + 7), title.data());
+
+    const int16_t x_start = (m_ulw_start_x + ULW_IDK_dim1);
+    int16_t y_start = (m_ulw_start_y + ULW_IDK_dim2);
+    for(const FSeenUnit & Seen : shown_seen_units)
+    {
+        Draw(x_start, y_start, _unit_colored_backgrounds_seg[_players[owner_idx].banner_id]);
+        Draw_Unit_Type_Figure(x_start, y_start, Seen.Type, owner_idx);
+
+        colors = {197, 255, 80, 255, 0, 0};
+        Set_Font_Colors_15(2, colors.data());
+        Set_Font_Style_Outline(2, 15, 0, 0);
+        Set_Outline_Color(251);
+        std::string name = *_unit_type_table[static_cast<size_t>(Seen.Type)].name;
+        Print((x_start + 24), (y_start + 1), name.data());
+
+        std::string turn = "Seen in turn " + std::to_string(Seen.Turn);
+        Set_Font_Style_Outline(0, 15, 0, 0);
+        Print((x_start + 24), (y_start + 11), turn.data());
+
+        colors = {250, 252, 0, 0, 0, 0};
+        Set_Font_Colors_15(1, colors.data());
+        Set_Font_Style(1, 15, 0, 0);
+        Set_Outline_Color(252);
+        // What everybody knows about such units, without experience and weapons
+        const s_UNIT_TYPE & unit_type = _unit_type_table[static_cast<size_t>(Seen.Type)];
+        s_BATTLE_UNIT basic_unit = {};
+        basic_unit.melee = unit_type.Melee;
+        basic_unit.ranged = unit_type.Ranged;
+        basic_unit.ranged_type = unit_type.Ranged_Type;
+        basic_unit.defense = unit_type.Defense;
+        basic_unit.hits = unit_type.Hits;
+        basic_unit.movement_points = unit_type.moves2_base;
+        Draw_Unit_List_Stats((m_ulw_start_x + 140), (y_start + 7), basic_unit, static_cast<int16_t>(unit_type.Move_Flags));
+        y_start += 19;
+    }
+}
+
+
+void Seen_Units_Window(const std::vector<FSeenUnit> & seen_units, int16_t x, int16_t y)
+{
+    shown_seen_units = seen_units;
+    shown_seen_units.resize(std::min(shown_seen_units.size(), static_cast<size_t>(MAX_STACK)));
+
+    Cache_Graphics_Unit_List_Window();
+    Load_Palette_From_Animation(_unitlist_background_seg);
+    Apply_Palette();
+    Set_Page_Off();
+    Copy_On_To_Off_Page();
+    Copy_Off_To_Back();
+    Set_Mouse_List(1, mouse_list_default);
+    ULW_stack_fields = (int16_t *)Near_Allocate_First(18);
+    m_ulw_start_x = 45;
+    ULW_IDK_dim1 = 8;
+    ULW_IDK_dim2 = 24;
+    const int16_t height = static_cast<int16_t>(ULW_IDK_dim2 + (static_cast<int16_t>(shown_seen_units.size()) * 19));
+    m_ulw_start_y = (97 - (height / 2));
+    m_ulw_height = (m_ulw_start_y + height);
+    Allocate_First_Block(_screen_seg, 1);
+    Seen_Units_Window_Draw();
+    Draw_Expanding_Box(m_ulw_start_x, m_ulw_start_y, (m_ulw_start_x + 238), (m_ulw_height + 5), x, y, (x + 19), (y + 16), ST_TRUE);
+    Deactivate_Auto_Function();
+    Assign_Auto_Function(Seen_Units_Window_Draw, 1);
+    Set_Input_Delay(1);
+    int16_t input_field_idx = ST_UNDEFINED;
+    do
+    {
+        Mark_Time();
+        Copy_Back_To_Off();
+        Seen_Units_Window_Draw();
+        PageFlip_FX();
+        Clear_Fields();
+        Unit_List_Window_Add_Fields(ST_FALSE);
+        input_field_idx = Get_Input();
+        Release_Time(1);
+    }
+    while(input_field_idx != _ulw_full_screen_ESC_field);
+
+    _page_flip_effect = pfe_Dissolve;
+    Deactivate_Auto_Function();
+    Reset_Window();
+    Clear_Fields();
+    Cache_Graphics_Overland();
+}
+
+
 // WZD o79p02
 /*
 
@@ -302,18 +562,14 @@ _unitlist_bottom_seg = LBX_Reload_Next(unitview_lbx_file, 29, GFX_Swap_Seg);
 void Unit_List_Window_Draw(void)
 {
     int16_t temp_unit_type = 0;
-    int16_t stats[5] = { 0, 0, 0, 0, 0 };
     int16_t stat_y = 0;
     int16_t stat_x = 0;
-    SAMB_ptr stat_icon_pict = NULL;
     uint8_t colors[6] = { 0, 0, 0, 0, 0, 0 };
     int16_t unit_type = 0;
     int16_t y_start = 0;
     int16_t x_start = 0;
     int16_t hero_unit_idx = 0;
-    int16_t attack_type_icon = 0;  // in Dasm, hero_unit_idx
     int16_t itr = 0;
-    int16_t itr_stats = 0;
 
     if(m_ulw_unit_owner_idx == NEUTRAL_PLAYER_IDX)
     {
@@ -432,133 +688,7 @@ void Unit_List_Window_Draw(void)
 
         stat_y = (y_start + 7);
 
-        stats[0] = global_battle_unit->melee;
-
-
-        if(
-            (global_battle_unit->ranged_type != ST_UNDEFINED)
-            &&
-            (
-                ((global_battle_unit->ranged_type / 10) == 1)
-                ||
-                ((global_battle_unit->ranged_type / 10) == 2)
-                ||
-                ((global_battle_unit->ranged_type / 10) == 3)
-            )
-        )
-        {
-            stats[1] = global_battle_unit->ranged;
-        }
-        else
-        {
-            stats[1] = 0;
-        }
-
-        stats[2] = global_battle_unit->defense;
-
-        stats[3] = global_battle_unit->hits;
-
-        stats[4] = (global_battle_unit->movement_points / 2);
-
-
-        for(itr_stats = 0; itr_stats < 5; itr_stats++)
-        {
-
-            if(stats[itr_stats]  > 0)
-            {
-                Print_Integer_Right(stat_x, stat_y, stats[itr_stats]);
-
-// TODO  _help_entries
-// mov     ax, _SI_itr
-// mov     dx, 5
-// imul    dx
-// add     ax, _DI_itr_stats
-// mov     dx, 10
-// imul    dx
-// mov     dx, [bp+y]
-// add     dx, -9
-// mov     bx, ax
-// mov     [_help_entries.help_00.x1+bx], dx
-// mov     ax, _SI_itr
-// mov     dx, 5
-// imul    dx
-// add     ax, _DI_itr_stats
-// mov     dx, 10
-// imul    dx
-// mov     dx, [bp+x]
-// add     dx, 0FFFEh
-// mov     bx, ax
-// mov     [_help_entries.help_00.y1+bx], dx
-// mov     ax, _SI_itr
-// mov     dx, 5
-// imul    dx
-// add     ax, _DI_itr_stats
-// mov     dx, 10
-// imul    dx
-// mov     dx, [bp+y]
-// add     dx, 9
-// mov     bx, ax
-// mov     [_help_entries.help_00.x2+bx], dx
-// mov     ax, _SI_itr
-// mov     dx, 5
-// imul    dx
-// add     ax, _DI_itr_stats
-// mov     dx, 10
-// imul    dx
-// mov     dx, [bp+x]
-// add     dx, 5
-// mov     bx, ax
-// mov     [_help_entries.help_00.y2+bx], dx
-
-                switch(itr_stats)
-                {
-                    case 0:
-                    {
-                        // TODO  mov     [word ptr _help_entries.help_00.entry_idx+bx], HLP_MELEE
-                        Melee_Type_Icon(global_battle_unit->Weapon_Plus1, &attack_type_icon);
-                        stat_icon_pict = unitview_stat_icons_seg[attack_type_icon];
-                    } break;
-                    case 1:
-                    {
-                        // TODO  mov     [word ptr _help_entries.help_00.entry_idx+bx], HLP_RANGE
-                        Ranged_Type_Icon(global_battle_unit->ranged_type, &attack_type_icon);
-                        stat_icon_pict = unitview_stat_icons_seg[attack_type_icon];
-                    } break;
-                    case 2:
-                    {
-                        // TODO  mov     [word ptr _help_entries.help_00.entry_idx+bx], HLP_ARMOR
-                        stat_icon_pict = unitview_stat_icons_seg[9];
-                    } break;
-                    case 3:
-                    {
-                        // TODO  mov     [word ptr _help_entries.help_00.entry_idx+bx], HLP_HITS
-                        stat_icon_pict = unitview_stat_icons_seg[10];
-                    } break;
-                    case 4:
-                    {
-                        // TODO  mov     [word ptr _help_entries.help_00.entry_idx+bx], HLP_UNIT_MOVES
-                        Moves_Type_Icon(global_battle_unit->ranged_type, &attack_type_icon);
-                        stat_icon_pict = unitview_stat_icons_seg[attack_type_icon];
-                    } break;
-                    // Error	C4703	potentially uninitialized local pointer variable 'stat_icon_pict' used	003_MoM	C:\STU\devel\ReMoM\MoM\src\UnitList.c	536		
-                    default:
-                    {
-                        stat_icon_pict = NULL;
-                    }
-                    break;
-                }
-
-                Draw((stat_x + 1), (stat_y - 2), stat_icon_pict);
-
-                Line((stat_x + 1), (stat_y - 1), (stat_x + 1), (stat_y + 5), 197);
-
-                Line((stat_x + 1), (stat_y + 5), (stat_x + 9), (stat_y + 5), 246);
-
-
-            }
-
-            stat_x += 20;
-        }
+        Draw_Unit_List_Stats(stat_x, stat_y, *global_battle_unit, global_battle_unit->ranged_type);     // bug: should be Move_Flags
 
         y_start += 19;
     }

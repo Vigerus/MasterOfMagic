@@ -195,6 +195,17 @@ std::vector<FTownOnMap> Get_Towns_On_Map(int16_t wp)
 }
 
 
+std::vector<FSeenUnit> Get_Remembered_Units(int16_t wx, int16_t wy, int16_t wp)
+{
+    std::vector<FSeenUnit> Units;
+    if(!Was_Square_Seen_This_Turn(wx, wy, wp))
+    {
+        std::ranges::copy_if(Get_Unit_Memory().GetUnits(), std::back_inserter(Units), [&](const FSeenUnit & Seen) { return Seen.Position == GetPosition(wx, wy, wp); });
+    }
+    return Units;
+}
+
+
 void Draw_Seen_Units(int16_t screen_x, int16_t screen_y, int16_t map_grid_width, int16_t map_grid_height, int16_t world_grid_x, int16_t world_grid_y, int16_t wp)
 {
     std::vector<FMapPosition> Drawn;

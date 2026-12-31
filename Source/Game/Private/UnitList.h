@@ -8,6 +8,8 @@
 #ifndef UNITLIST_H
 #define UNITLIST_H
 
+#include <vector>
+
 #include "MOX_TYPE.h"
 
 
@@ -24,6 +26,9 @@ extern "C" {
 
 // WZD o79p01
 int16_t Unit_List_Window(int16_t unit_idx, int16_t flag, int16_t x, int16_t y);
+
+// Not empty, all on one square. x, y: where the window opens from.
+void Seen_Units_Window(const std::vector<struct FSeenUnit> & seen_units, int16_t x, int16_t y);
 
 // WZD o79p02
 void Unit_List_Window_Draw(void);

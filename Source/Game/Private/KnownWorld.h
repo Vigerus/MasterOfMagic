@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "TownMemory.h"
+#include "UnitMemory.h"
 
 // Whenever sight, towns or units have changed, and before others move
 void Remember_What_Is_In_Sight();
@@ -31,6 +32,8 @@ struct FTownOnMap
 };
 std::vector<FTownOnMap> Get_Towns_On_Map(int16_t wp);
 
+// Empty if the person can still tell what is there now
+std::vector<FSeenUnit> Get_Remembered_Units(int16_t wx, int16_t wy, int16_t wp);
 // Units that were seen and are out of sight now, one for each square. World coordinates of the upper left square.
 void Draw_Seen_Units(int16_t screen_x, int16_t screen_y, int16_t map_grid_width, int16_t map_grid_height, int16_t world_grid_x, int16_t world_grid_y, int16_t wp);
 

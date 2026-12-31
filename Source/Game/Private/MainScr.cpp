@@ -1952,6 +1952,22 @@ g_clog_fields_trace = 1;
                 Set_Main_Screen_Help_List();
                 niu_main_screen_flag = ST_TRUE;
             }
+            else if(const std::vector<FSeenUnit> remembered_units = Get_Remembered_Units(static_cast<int16_t>((_map_x + _main_map_grid_x) % WORLD_WIDTH), static_cast<int16_t>(_map_y + _main_map_grid_y), _map_plane);
+                (entity_idx == ST_UNDEFINED) && !remembered_units.empty())
+            {
+                Play_Left_Click__DUPE();
+                Deactivate_Help_List();
+                Seen_Units_Window(remembered_units, static_cast<int16_t>(_main_map_grid_x * SQUARE_WIDTH), static_cast<int16_t>(MAP_SCREEN_Y + (_main_map_grid_y * SQUARE_HEIGHT)));
+                Assign_Auto_Function(Main_Screen_Draw, 1);
+                Allocate_Reduced_Map();
+                Set_Mouse_List_Default();
+                Reset_Map_Draw();
+                MainScr_Create_Reduced_Map_Picture();
+                Deactivate_Help_List();
+                Set_Main_Screen_Help_List();
+                screen_changed = ST_TRUE;
+                niu_main_screen_flag = ST_TRUE;
+            }
             else if(entity_idx == ST_UNDEFINED)
             {
                 _prev_world_x += (int16_t)(_main_map_grid_x - (MAP_WIDTH  / 2));

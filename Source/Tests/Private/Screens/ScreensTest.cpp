@@ -16,6 +16,8 @@
 #include "MOX_DAT.h"
 #include "SCastScr.h"
 #include "SPELLDEF.h"
+#include "UnitList.h"
+#include "MOX_T4.h"
 #include "MagicScr.h"
 #include "MainScr.h"
 #include "MainScr_Maps.h"
@@ -228,4 +230,15 @@ TEST(FScreens, SpellsNeedSomebodyWhoSeesTheTarget)
     EXPECT_FALSE(ClickAt(ESpell::Corruption, 4));           // explored, but out of sight
     EXPECT_TRUE(ClickAt(ESpell::EarthLore, 4));
     EXPECT_TRUE(Is_Spell_Target_In_Sight(ToIndex(ESpell::WallOfStone), stt_Friendly_City, 0, 0, 0));
+}
+
+
+TEST(FScreens, WindowOfUnitsSeenEarlier)
+{
+    SKIP_WITHOUT_OLD_GAME();
+    FOldGame::StartNewWorld(12345);
+    const FMapPosition Position = {{10, 10}, EPlane::Arcanus};
+    static std::vector<FSeenUnit> Units;
+    Units = {{FUnitId(1), EUnitType{40}, FWizardId(2), Position, 12}, {FUnitId(2), EUnitType{44}, FWizardId(2), Position, 12}, {FUnitId(3), EUnitType{3}, FWizardId(2), Position, 9}};
+    FOldGame::UseWindows([] { Main_Screen_Draw(); PageFlip_FX(); Seen_Units_Window(Units, 100, 100); }, {FInput{27}});
 }
